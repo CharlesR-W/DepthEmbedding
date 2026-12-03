@@ -292,7 +292,7 @@ export function facets(n) {
   const tail = parts.length > 1 ? parts[1] : parts[0], mm = tail.match(/^(.*) seed (\d+)$/);
   const arch = mm ? mm[1] : tail, seed = mm ? +mm[2] : null;
   let train = parts.length > 1 ? parts[0] : "CIFAR-10";
-  if (n.group === "ae") train = train.replace(/^Autoencoder, /, "Reconstruct · ");
+  if (n.group === "ae") train = train.replace(/^Autoencoder, (\d+)-d code$/, "Autoencoder, $1-d");
   return { sec: "CIFAR · 32 px", arch, train, seed };
 }
 const SEC_ORDER = ["CIFAR · 32 px", "ImageNet-scale · 224 px"];
@@ -383,7 +383,10 @@ export class DepthEmbedding {
     this.m = await D.meta();
     this.nets = netList(this.m);
     if (!this.nets.length) { $("emb-status").textContent = "This build has no through-depth data."; return; }
-    for (const n of this.nets) n.f = facets(n);
+    for (const n of this.nets) {      // plain names everywhere (legend, captions, GIF): architecture · training, seed
+      n.f = facets(n);
+      n.short = `${n.f.arch} · ${n.group === "pre" ? n.f.train.replace(/ \([^)]*\)/g, "") : n.f.train}${n.f.seed != null ? `, seed ${n.f.seed}` : ""}`;
+    }
     this.N = this.m.n; this.sel = new Uint8Array(this.N);
     this.byId = Object.fromEntries(this.nets.map(n => [n.id, n]));
     this.presets = PRESETS.map(p => ({ ...p, ids: p.ids.filter(id => this.byId[id]) })).filter(p => p.ids.length >= 2);
@@ -426,13 +429,13 @@ export class DepthEmbedding {
         for (const [train, list] of A.get(arch)) {
           if (list.length === 1 && list[0].f.seed == null) {      // one published checkpoint: the row is the toggle
             const n = list[0], b = el("button", "emb-netrow emb-single"); b.type = "button"; b.dataset.net = n.id; b.title = tip(n);
-            b.append(el("span", "emb-train", train), el("span", "emb-score", scoreTxt(n)));
+            b.append(Object.assign(el("span", "emb-train", train), { title: train }), el("span", "emb-score", scoreTxt(n)));
             rows.append(b); continue;
           }
-          const r = el("div", "emb-netrow"); r.append(el("span", "emb-train", train));
+          const r = el("div", "emb-netrow"); r.append(Object.assign(el("span", "emb-train", train), { title: train }));
           const chips = el("span", "emb-chips");
           for (const n of list) {
-            const b = el("button", "emb-chip", n.f.seed != null ? `s${n.f.seed}` : "●"); b.type = "button"; b.dataset.net = n.id; b.title = tip(n);
+            const b = el("button", "emb-chip", n.f.seed != null ? `seed ${n.f.seed}` : "●"); b.type = "button"; b.dataset.net = n.id; b.title = tip(n);
             chips.append(b);
           }
           r.append(chips); rows.append(r);
@@ -512,8 +515,8 @@ export class DepthEmbedding {
     $("emb-ax2").disabled = !st.three || st.method === "umap";
     document.body.classList.toggle("emb-rot", st.three);
     $("emb-reset3d").disabled = !st.three;
-    $("emb-mousehint").textContent = st.three ? "Drag to rotate · hover a dot to see its image · ← → step a site · Space plays."
-      : "Hover a dot to see its image · drag a box to highlight images · ← → step a site · Space plays.";
+    $("emb-mousehint").textContent = st.three ? "Drag to rotate · hover a dot to see its image · ← → step a layer · Space plays."
+      : "Hover a dot to see its image · drag a box to highlight images · ← → step a layer · Space plays.";
     const withBase = shown.some(n => n.base);
     this.root.querySelectorAll("input[name=emb-method]").forEach(r => {
       r.checked = r.value === st.method;
@@ -1177,6 +1180,7 @@ export class DepthEmbedding {
         }
         row.append(pair);
       });
+      el.append(mute("Click a network to hide or show it. ★ is the reference: its layers set the timeline and its modes the axes; click ☆ to make another network the reference."));
       if (byNet) return;
     }
     const p = this.plane(), refD = this.refD;
@@ -1314,7 +1318,7 @@ export class DepthEmbedding {
     const ref = this.refD.net, lc = Math.round(this.st.depth), s = this.st.depth;
     const near = Math.abs(s - lc) < 0.02, L = ref.sites.length;
     $("emb-sitehead").textContent = near ? ref.sites[lc] : `${ref.sites[Math.floor(s)]} → ${ref.sites[Math.min(L - 1, Math.floor(s) + 1)]}`;
-    $("emb-sitesub").textContent = `site ${near ? lc + 1 : (s + 1).toFixed(1)} of ${L}${this.panels.length > 1 ? ` · ${ref.short || ref.label} ★` : ""}`;
+    $("emb-sitesub").textContent = `layer ${near ? lc + 1 : (s + 1).toFixed(1)} of ${L}${this.panels.length > 1 ? ` of ${ref.short || ref.label} ★` : ""}`;
     $("emb-depth").setAttribute("aria-valuetext", `${near ? ref.sites[lc] : $("emb-sitehead").textContent}, site ${lc + 1} of ${L}`);
     if (this.panels.length === 1) [...$("emb-strip").children].forEach((f, l) => f.classList.toggle("on", l === lc));
     [...$("emb-ticks").children].forEach(t => t.classList.toggle("on", +t.dataset.l === lc && near));
@@ -1492,15 +1496,16 @@ export class DepthEmbedding {
   drawDis() {
     const card = $("emb-dis-card"), others = this.otherLoaded();
     if (!others.length || document.body.dataset.tab !== "embedding") return;
-    const mean = others.map(d => `${d.net.short || d.net.label} ${fmt(d.resid)}`).join(" · ");
-    $("emb-dis-sum").textContent = `· residual vs ${this.refD.net.short || this.refD.net.label}: ${mean}`;
-    $("emb-dis-what").innerHTML = `Relative residual Σ|Y<sub>B</sub> − Y<sub>ref</sub>|² / Σ|Y<sub>ref</sub>|² at each site of the reference, over all ${this.kD()} dimensions, ` +
-      `after the rotation (${ALIGN_TXT[this.drawnAlign]}). 0 = identical coordinates; 1 = as far apart as the reference is from the origin.` +
+    $("emb-dis-sum").textContent = "";
+    $("emb-dis-what").innerHTML = `How far each network's images sit from where the reference (★) puts them, after the alignment, at each layer
+      of the reference: 0 = the same positions; 1 = as far off as the reference's points are from the centre. Lower means the
+      networks represent the images more alike. In detail: relative residual Σ|Y<sub>B</sub> − Y<sub>ref</sub>|² / Σ|Y<sub>ref</sub>|² at each site of the reference, over all ${this.kD()} dimensions, ` +
+      `after the rotation (${ALIGN_TXT[this.drawnAlign]}).` +
       (this.fitInfo ? ` Generalised Procrustes: ${this.fitInfo.iters} sweeps.` : "") +
       (others.some(d => d.svMin != null && d.svMin < 0.05) ? " A weak fit (smallest/largest singular value of the cross-covariance under 0.05) means some rotation directions are barely constrained." : "");
     if (!card.open) { this.disBase = null; return; }
     const cv = $("emb-dis"), { g, w, h } = this.fit(cv), sites = this.refD.net.sites, L = sites.length;
-    const padL = 34, padR = Math.min(170, Math.max(100, w * 0.3)), padT = 8, padB = 18;
+    const padL = 34, padR = Math.min(260, Math.max(120, w * 0.36)), padT = 8, padB = 18;
     const ymax = Math.max(0.5, ...others.flatMap(d => d.dis.filter(v => v != null)));
     g.fillStyle = css("--surface"); g.fillRect(0, 0, w, h);
     const X = l => padL + (w - padL - padR) * l / Math.max(1, L - 1), Y = v => padT + (h - padT - padB) * (1 - v / ymax);
@@ -1576,9 +1581,7 @@ export class DepthEmbedding {
     const paper = st.variant === "paper", fi = d.net.fidx ? d.net.fidx[c] : c;
     $("emb-tlabel").textContent = paper ? "(not used by this variant)" : `t/t* = ${fmtFactor(S.factors[fi])} (${d.net.short || d.net.label}: t = ${fmt(t)})`;
     const off = this.panels.filter(x => !x.missing && x.unit && x.net.fidx && x.net.fidx[this.cIdx(x)] !== st.c && !paper).map(x => x.net.short || x.net.label);
-    $("emb-status").textContent = `${d.net.short || d.net.label}: eigenvalues 1–${this.kD()} ${rec.vals[c].slice(0, this.kD()).map(x => fmt(x)).join(", ")}` +
-      (paper ? "" : ` · coupling t/t* = ${fmtFactor(S.factors[fi])}`) + (st.norm === "site" ? " · every site scaled to equal size" : " · raw site sizes") +
-      (off.length ? ` · ${off.join(", ")}: only t/t* = 1 is shipped, shown instead` : "");
+    $("emb-status").textContent = off.length ? `${off.join(", ")}: only t/t* = 1 is shipped, shown instead.` : "";
   }
   lockForExport(on) {
     this.root.classList.toggle("exporting", on);
@@ -1629,7 +1632,7 @@ export class DepthEmbedding {
         const ref = this.refD.net, lc = Math.round(depth);
         g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H); g.textAlign = "left";
         g.fillStyle = "#16161a"; g.font = "600 17px system-ui, sans-serif";
-        g.fillText(`${ref.sites[lc]}  ·  site ${lc + 1} of ${L}${cvs.length > 1 || this.ov ? ` of ${ref.short || ref.label} ★` : ` · ${ref.label}`}`, gap, titleY, tw);
+        g.fillText(`${ref.sites[lc]}  ·  layer ${lc + 1} of ${L}${cvs.length > 1 || this.ov ? ` of ${ref.short || ref.label} ★` : ` · ${ref.label}`}`, gap, titleY, tw);
         g.font = small; g.fillStyle = "#4a4a50"; notes.forEach((t, k) => g.fillText(t, gap, notesY + 16 * (k + 1) - 4));
         let x = gap, y = legY + 14;
         for (const it of legend) {

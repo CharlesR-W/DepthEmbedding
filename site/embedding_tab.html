@@ -2,8 +2,9 @@
   <header class="emb-head">
     <h1>Many networks, one space</h1>
     <p>Each dot is one of 2,000 CIFAR-10 probe images, placed by its coordinates in the first K through-depth modes of a
-    network (one operator over all its sites, so every site shares one space). Pick networks from the list: they are
-    depth-matched and rotated into one shared space, then played from the input to the last layer.
+    network (one operator over all its sites, so every site shares one space). Choose networks in the
+    panel (a ready-made comparison, or one by one); they are matched layer to layer and rotated into one shared space.
+    Press <b>Play</b> or drag the slider to move from the input (stem) through the blocks (b1, b2, …) to the output.
     <a href="#method/through-depth">How it is built</a></p>
   </header>
 
@@ -26,8 +27,8 @@
       <div class="emb-card emb-main">
         <div class="emb-bar">
           <div class="emb-seg" role="radiogroup" aria-label="Layout">
-            <label><input type="radio" name="emb-layout" value="overlay" checked><span>One plot</span></label>
-            <label><input type="radio" name="emb-layout" value="grid"><span>Side by side</span></label>
+            <label><input type="radio" name="emb-layout" value="overlay" checked><span>All in one plot</span></label>
+            <label><input type="radio" name="emb-layout" value="grid"><span>One plot each</span></label>
           </div>
           <div class="emb-seg" role="radiogroup" aria-label="Colour points by" id="emb-ocol-seg">
             <label><input type="radio" name="emb-ocol" value="net" checked><span>Colour: network</span></label>
@@ -48,7 +49,7 @@
         <div id="emb-what" class="emb-what"></div>
         <div class="emb-foot">
           <span id="emb-status" class="emb-status">loading…</span>
-          <span class="emb-hint" id="emb-plothint"><span class="mouse-only" id="emb-mousehint">Hover a dot to see its image · drag a box to highlight images · ← → step a site · Space plays.</span><span class="touch-only">Tap a dot to see its image.</span></span>
+          <span class="emb-hint" id="emb-plothint"><span class="mouse-only" id="emb-mousehint">Hover a dot to see its image · drag a box to highlight images · ← → step a layer · Space plays.</span><span class="touch-only">Tap a dot to see its image.</span></span>
           <span id="emb-gifinfo" class="emb-hint" aria-live="polite"></span>
         </div>
         <div class="emb-touch touch-ui"><span class="emb-hint">Swipe on plot:</span>
@@ -62,8 +63,8 @@
         <div class="emb-cardhead">Every site at a glance <span class="emb-hint">(click one to jump to it)</span></div>
         <div class="emb-strip" id="emb-strip"></div>
       </div>
-      <details class="emb-card emb-fold" id="emb-dis-card" hidden>
-        <summary>How well the networks agree <span class="emb-hint" id="emb-dis-sum"></span></summary>
+      <details class="emb-card emb-fold" id="emb-dis-card" open hidden>
+        <summary>How well the networks agree, layer by layer <span class="emb-hint" id="emb-dis-sum"></span></summary>
         <p class="emb-hint" id="emb-dis-what"></p>
         <canvas id="emb-dis"></canvas>
       </details>
@@ -100,11 +101,18 @@
 
     <aside class="emb-ctl" id="emb-controls" aria-label="Viewer controls" tabindex="-1">
       <section class="emb-group emb-pick">
-        <div class="emb-pickhead"><h2>Networks</h2><span class="emb-hint" id="emb-count"></span><button type="button" id="emb-one" class="emb-link">Clear</button></div>
-        <div class="emb-presets" id="emb-presets" aria-label="Presets"></div>
+        <div class="emb-pickhead"><h2>Networks shown</h2><span class="emb-hint" id="emb-count"></span><button type="button" id="emb-one" class="emb-link" title="Remove every network except the reference (★)">Keep only ★</button></div>
+        <h3 class="emb-pickstep">Ready-made comparisons</h3>
+        <p class="emb-hint">Click one to replace the networks shown with that set.</p>
+        <div class="emb-presets" id="emb-presets" aria-label="Ready-made comparisons"></div>
+        <h3 class="emb-pickstep">Or choose networks one by one</h3>
+        <p class="emb-hint">Rows are grouped by architecture; each row is one way of training (data or objective). Click
+        <span class="emb-chipdemo">seed 0</span> or <span class="emb-chipdemo">seed 1</span> (same recipe, different random
+        initialisation) to add or remove that network; highlighted = shown. Rows without seed buttons are single
+        published checkpoints: click the row. For published networks the percentage is their ImageNet accuracy; hover any button for details.</p>
         <p class="emb-hint" id="emb-nets-dw" hidden>Off in the diffusion-wavelet view: it is built for ResNet-20 seed 0 at its final step only.</p>
         <div id="emb-nets" class="emb-nets"></div>
-        <p class="emb-hint emb-pickhelp">Click a seed (or a row) to add or remove that network. ★ marks the reference, which sets the depth clock and the axes; click ☆ beside another network in the legend above the plot to move it.</p>
+        <p class="emb-hint emb-pickhelp">★ marks the reference network: its layers set the timeline and its modes the axes. Change it with ☆ in the legend above the plot.</p>
       </section>
 
       <details class="emb-group emb-more" id="emb-more">
