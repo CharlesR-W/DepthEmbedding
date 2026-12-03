@@ -14,6 +14,7 @@
   <div class="x-num"><b>{{fact:x.ae-objective.readout.ae10.b9}}</b><span>of an autoencoder's neighbours at b9 share the image's class</span><small>classifiers: {{fact:x.ae-objective.readout.clf.b9}} · random: {{fact:x.ae-objective.readout.chance}} · nearest thumbnails: {{fact:x.ae-objective.thumb.purity}}</small></div>
   <div class="x-num"><b>{{fact:x.ae-objective.psnr.ae10_s0}} dB</b><span>reconstruction quality (test PSNR), 10-number code</span><small>rank-10 PCA: {{fact:x.ae-objective.psnr.pca10}} dB · mean image: {{fact:x.ae-objective.psnr.mean_image}} dB</small></div>
 </div>
+<p class="x-pointer">A published 224 px network trained to reconstruct (MAE) is compared in <a href="#experiments/x-pre-pipelines">Do published ImageNet networks trained in different ways agree on which images are neighbours?</a>; this entry remains the matched-recipe comparison.</p>
 
 <h3>The gap, site by site</h3>
 <p>Two classifiers also agree less with depth, so a falling curve alone does not show that the objectives diverge. What matters is how far the autoencoder–classifier pairs sit below the classifier pair at the same site (autoencoders with the 10-number code):</p>

@@ -110,6 +110,8 @@ input[type=checkbox], input[type=radio] { accent-color: var(--fg); margin: 0; fl
 .emb-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
 .emb-hint { font-size: 12px; color: var(--mute); font-style: normal; font-weight: 400; }
 p.emb-hint { margin: 0; line-height: 1.45; }
+p.emb-groupnote { margin: 2px 0 6px; max-width: 70ch; }
+.emb-netnote { font-style: italic; }
 .mouse-only { display: inline; }
 .touch-only { display: none; }
 @media (hover: none) and (pointer: coarse) { .mouse-only { display: none; } .touch-only { display: inline; } }

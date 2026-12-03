@@ -2282,6 +2282,776 @@
         "crw-depth-xp-results/embed/ae64-s0/c10/knn.npy": "ebd530d684e3680077395afde6dd4b2bf8bce012e3b1c94a5d14ec2db315e732",
         "crw-depth-xp-results/embed/ae64-s1/c10/knn.npy": "4fa271f31ccc98c2649345ec6d2b736990e892fa90e20bd9cb7b82c6cef4068f"
       }
+    },
+    "pre-r50-sup-tv1-free": {
+      "file": "crw-depth-xp-results/embed/r50-sup-tv1/c10up/op_knn15_free.npz",
+      "volume": "crw-depth-xp-results:embed/r50-sup-tv1/c10up/op_knn15_free.npz",
+      "producer": "xp/pretrained.py:embed",
+      "net": "r50-sup-tv1",
+      "kernel": {
+        "rule": "knn",
+        "param": 15,
+        "label": "k-NN 15"
+      },
+      "chain": "free",
+      "sites": [
+        "stem",
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6",
+        "b7",
+        "b8",
+        "b9",
+        "b10",
+        "b11",
+        "b12",
+        "b13",
+        "b14",
+        "b15",
+        "b16",
+        "pool"
+      ],
+      "K": 16,
+      "probe": {
+        "id": "c10up",
+        "dataset": "cifar10-test upsampled to 224 px",
+        "ids_from": "crw-depth-xp-results/embed/r50-sup-tv1/c10up/meta.npz:ids",
+        "labels_from": "crw-depth-xp-results/embed/r50-sup-tv1/c10up/meta.npz:labels",
+        "viewer": "local/data/r20s0b/probe.npz"
+      },
+      "checks": {
+        "done": "crw-depth-xp-results/embed/r50-sup-tv1/c10up/DONE",
+        "loader_manifest": "crw-depth-xp-results/pre_manifest.json"
+      },
+      "bundle": {
+        "crw-depth-xp-results/embed/r50-sup-tv1/c10up/op_knn15_free.npz": "2ada71842e8ed85d2acda4f840d67776f9416488f8555b534119a87bd732ad7a",
+        "local/data/r20s0b/probe.npz": "4819448905f04a5e02dcecb709b7e479007bcb0941085935652735674b7d18a0",
+        "crw-depth-xp-results/embed/r50-sup-tv1/c10up/meta.npz": "4561bfc534056e8a6927e7d144365f443a04d33e55717c08b8fbb953c832dbec",
+        "crw-depth-xp-results/embed/r50-sup-tv1/c10up/DONE": "34d3f7c3bf077fc5dc61feec517e47a8fa99cb2453c9fabc97dd549b2962078b",
+        "crw-depth-xp-results/pre_manifest.json": "b81e4cdf065c9a314ed3cb56e5c1c16df7cfffdeb0118e4aaf78d43fb3446b32",
+        "crw-depth-xp-results/pre/probes/probes.json": "55f39730205480939a5b303f030c3383f290c84925adbb99ea310604dc59f988",
+        "crw-depth-xp-results/compare_pre/c10up.npz": "356f1817fd46b057a772ac888797ae817043786617de1b430759c8586c704aa2",
+        "crw-depth-xp-results/compare_pre/inval.npz": "66ddd31cd325aeb9e0b1e0ec2fae9cc0eec4ee5d92e22ebaf772dd62d499c83f"
+      }
+    },
+    "pre-r50-sup-tv2-free": {
+      "file": "crw-depth-xp-results/embed/r50-sup-tv2/c10up/op_knn15_free.npz",
+      "volume": "crw-depth-xp-results:embed/r50-sup-tv2/c10up/op_knn15_free.npz",
+      "producer": "xp/pretrained.py:embed",
+      "net": "r50-sup-tv2",
+      "kernel": {
+        "rule": "knn",
+        "param": 15,
+        "label": "k-NN 15"
+      },
+      "chain": "free",
+      "sites": [
+        "stem",
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6",
+        "b7",
+        "b8",
+        "b9",
+        "b10",
+        "b11",
+        "b12",
+        "b13",
+        "b14",
+        "b15",
+        "b16",
+        "pool"
+      ],
+      "K": 16,
+      "probe": {
+        "id": "c10up",
+        "dataset": "cifar10-test upsampled to 224 px",
+        "ids_from": "crw-depth-xp-results/embed/r50-sup-tv2/c10up/meta.npz:ids",
+        "labels_from": "crw-depth-xp-results/embed/r50-sup-tv2/c10up/meta.npz:labels",
+        "viewer": "local/data/r20s0b/probe.npz"
+      },
+      "checks": {
+        "done": "crw-depth-xp-results/embed/r50-sup-tv2/c10up/DONE",
+        "loader_manifest": "crw-depth-xp-results/pre_manifest.json"
+      },
+      "bundle": {
+        "crw-depth-xp-results/embed/r50-sup-tv2/c10up/op_knn15_free.npz": "e59f105bcbd52200ad31d5c47d05848f2d9987a2f1b16491f7a24e72791aeff8",
+        "local/data/r20s0b/probe.npz": "4819448905f04a5e02dcecb709b7e479007bcb0941085935652735674b7d18a0",
+        "crw-depth-xp-results/embed/r50-sup-tv2/c10up/meta.npz": "65805a5f3b996cf5e437af087030161e0e5686497a11cced55d7eba4e32b4eb0",
+        "crw-depth-xp-results/embed/r50-sup-tv2/c10up/DONE": "809cdd5fc84b249cb79b6ed0e635a51889f6ce47897589ed96ae33787537164b",
+        "crw-depth-xp-results/pre_manifest.json": "b81e4cdf065c9a314ed3cb56e5c1c16df7cfffdeb0118e4aaf78d43fb3446b32",
+        "crw-depth-xp-results/pre/probes/probes.json": "55f39730205480939a5b303f030c3383f290c84925adbb99ea310604dc59f988",
+        "crw-depth-xp-results/compare_pre/c10up.npz": "356f1817fd46b057a772ac888797ae817043786617de1b430759c8586c704aa2",
+        "crw-depth-xp-results/compare_pre/inval.npz": "66ddd31cd325aeb9e0b1e0ec2fae9cc0eec4ee5d92e22ebaf772dd62d499c83f"
+      }
+    },
+    "pre-r50-sup-a1-free": {
+      "file": "crw-depth-xp-results/embed/r50-sup-a1/c10up/op_knn15_free.npz",
+      "volume": "crw-depth-xp-results:embed/r50-sup-a1/c10up/op_knn15_free.npz",
+      "producer": "xp/pretrained.py:embed",
+      "net": "r50-sup-a1",
+      "kernel": {
+        "rule": "knn",
+        "param": 15,
+        "label": "k-NN 15"
+      },
+      "chain": "free",
+      "sites": [
+        "stem",
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6",
+        "b7",
+        "b8",
+        "b9",
+        "b10",
+        "b11",
+        "b12",
+        "b13",
+        "b14",
+        "b15",
+        "b16",
+        "pool"
+      ],
+      "K": 16,
+      "probe": {
+        "id": "c10up",
+        "dataset": "cifar10-test upsampled to 224 px",
+        "ids_from": "crw-depth-xp-results/embed/r50-sup-a1/c10up/meta.npz:ids",
+        "labels_from": "crw-depth-xp-results/embed/r50-sup-a1/c10up/meta.npz:labels",
+        "viewer": "local/data/r20s0b/probe.npz"
+      },
+      "checks": {
+        "done": "crw-depth-xp-results/embed/r50-sup-a1/c10up/DONE",
+        "loader_manifest": "crw-depth-xp-results/pre_manifest.json"
+      },
+      "bundle": {
+        "crw-depth-xp-results/embed/r50-sup-a1/c10up/op_knn15_free.npz": "7bba6bc6364f1155383db1bce4b299b1d5e0d5352ccc5e4f47b67f629e2d2b4e",
+        "local/data/r20s0b/probe.npz": "4819448905f04a5e02dcecb709b7e479007bcb0941085935652735674b7d18a0",
+        "crw-depth-xp-results/embed/r50-sup-a1/c10up/meta.npz": "bc3037fd7e9395ca3d85986d7fb84f0a2d00f57fc184a86d70f04fae2497c3cf",
+        "crw-depth-xp-results/embed/r50-sup-a1/c10up/DONE": "ab6d55f243c490d0bd63b32047446bdd171983ab1ac3691b36fce703c5324b6d",
+        "crw-depth-xp-results/pre_manifest.json": "b81e4cdf065c9a314ed3cb56e5c1c16df7cfffdeb0118e4aaf78d43fb3446b32",
+        "crw-depth-xp-results/pre/probes/probes.json": "55f39730205480939a5b303f030c3383f290c84925adbb99ea310604dc59f988",
+        "crw-depth-xp-results/compare_pre/c10up.npz": "356f1817fd46b057a772ac888797ae817043786617de1b430759c8586c704aa2",
+        "crw-depth-xp-results/compare_pre/inval.npz": "66ddd31cd325aeb9e0b1e0ec2fae9cc0eec4ee5d92e22ebaf772dd62d499c83f"
+      }
+    },
+    "pre-r50-dino-free": {
+      "file": "crw-depth-xp-results/embed/r50-dino/c10up/op_knn15_free.npz",
+      "volume": "crw-depth-xp-results:embed/r50-dino/c10up/op_knn15_free.npz",
+      "producer": "xp/pretrained.py:embed",
+      "net": "r50-dino",
+      "kernel": {
+        "rule": "knn",
+        "param": 15,
+        "label": "k-NN 15"
+      },
+      "chain": "free",
+      "sites": [
+        "stem",
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6",
+        "b7",
+        "b8",
+        "b9",
+        "b10",
+        "b11",
+        "b12",
+        "b13",
+        "b14",
+        "b15",
+        "b16",
+        "pool"
+      ],
+      "K": 16,
+      "probe": {
+        "id": "c10up",
+        "dataset": "cifar10-test upsampled to 224 px",
+        "ids_from": "crw-depth-xp-results/embed/r50-dino/c10up/meta.npz:ids",
+        "labels_from": "crw-depth-xp-results/embed/r50-dino/c10up/meta.npz:labels",
+        "viewer": "local/data/r20s0b/probe.npz"
+      },
+      "checks": {
+        "done": "crw-depth-xp-results/embed/r50-dino/c10up/DONE",
+        "loader_manifest": "crw-depth-xp-results/pre_manifest.json"
+      },
+      "bundle": {
+        "crw-depth-xp-results/embed/r50-dino/c10up/op_knn15_free.npz": "b8420fb3087f7d71679becb88513b4d35245dc04082ad5c5ee9c8eb49ceeff45",
+        "local/data/r20s0b/probe.npz": "4819448905f04a5e02dcecb709b7e479007bcb0941085935652735674b7d18a0",
+        "crw-depth-xp-results/embed/r50-dino/c10up/meta.npz": "ac4b560120c538037d667ba42083b4154800c3aa296d07e0d4adcb5a7ec093e1",
+        "crw-depth-xp-results/embed/r50-dino/c10up/DONE": "3c6196116b1251f824ef52f8302e148f406279a2abcc9e0264722e76a7161b26",
+        "crw-depth-xp-results/pre_manifest.json": "b81e4cdf065c9a314ed3cb56e5c1c16df7cfffdeb0118e4aaf78d43fb3446b32",
+        "crw-depth-xp-results/pre/probes/probes.json": "55f39730205480939a5b303f030c3383f290c84925adbb99ea310604dc59f988",
+        "crw-depth-xp-results/compare_pre/c10up.npz": "356f1817fd46b057a772ac888797ae817043786617de1b430759c8586c704aa2",
+        "crw-depth-xp-results/compare_pre/inval.npz": "66ddd31cd325aeb9e0b1e0ec2fae9cc0eec4ee5d92e22ebaf772dd62d499c83f"
+      }
+    },
+    "pre-r50-swav-free": {
+      "file": "crw-depth-xp-results/embed/r50-swav/c10up/op_knn15_free.npz",
+      "volume": "crw-depth-xp-results:embed/r50-swav/c10up/op_knn15_free.npz",
+      "producer": "xp/pretrained.py:embed",
+      "net": "r50-swav",
+      "kernel": {
+        "rule": "knn",
+        "param": 15,
+        "label": "k-NN 15"
+      },
+      "chain": "free",
+      "sites": [
+        "stem",
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6",
+        "b7",
+        "b8",
+        "b9",
+        "b10",
+        "b11",
+        "b12",
+        "b13",
+        "b14",
+        "b15",
+        "b16",
+        "pool"
+      ],
+      "K": 16,
+      "probe": {
+        "id": "c10up",
+        "dataset": "cifar10-test upsampled to 224 px",
+        "ids_from": "crw-depth-xp-results/embed/r50-swav/c10up/meta.npz:ids",
+        "labels_from": "crw-depth-xp-results/embed/r50-swav/c10up/meta.npz:labels",
+        "viewer": "local/data/r20s0b/probe.npz"
+      },
+      "checks": {
+        "done": "crw-depth-xp-results/embed/r50-swav/c10up/DONE",
+        "loader_manifest": "crw-depth-xp-results/pre_manifest.json"
+      },
+      "bundle": {
+        "crw-depth-xp-results/embed/r50-swav/c10up/op_knn15_free.npz": "76bcd938bd22dff630e554943604dd4cf9cfb2d99cdc9fc3b68ca4809760db07",
+        "local/data/r20s0b/probe.npz": "4819448905f04a5e02dcecb709b7e479007bcb0941085935652735674b7d18a0",
+        "crw-depth-xp-results/embed/r50-swav/c10up/meta.npz": "4c5769c0f7f05f4a3a6395082dd73e132c81438523840d0305f7a16e81f54a80",
+        "crw-depth-xp-results/embed/r50-swav/c10up/DONE": "7f94de41d0249e074a51be0aeb3dc87cb52dd43675afdd1e386f3c55199cc941",
+        "crw-depth-xp-results/pre_manifest.json": "b81e4cdf065c9a314ed3cb56e5c1c16df7cfffdeb0118e4aaf78d43fb3446b32",
+        "crw-depth-xp-results/pre/probes/probes.json": "55f39730205480939a5b303f030c3383f290c84925adbb99ea310604dc59f988",
+        "crw-depth-xp-results/compare_pre/c10up.npz": "356f1817fd46b057a772ac888797ae817043786617de1b430759c8586c704aa2",
+        "crw-depth-xp-results/compare_pre/inval.npz": "66ddd31cd325aeb9e0b1e0ec2fae9cc0eec4ee5d92e22ebaf772dd62d499c83f"
+      }
+    },
+    "pre-r50-vicreg-free": {
+      "file": "crw-depth-xp-results/embed/r50-vicreg/c10up/op_knn15_free.npz",
+      "volume": "crw-depth-xp-results:embed/r50-vicreg/c10up/op_knn15_free.npz",
+      "producer": "xp/pretrained.py:embed",
+      "net": "r50-vicreg",
+      "kernel": {
+        "rule": "knn",
+        "param": 15,
+        "label": "k-NN 15"
+      },
+      "chain": "free",
+      "sites": [
+        "stem",
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6",
+        "b7",
+        "b8",
+        "b9",
+        "b10",
+        "b11",
+        "b12",
+        "b13",
+        "b14",
+        "b15",
+        "b16",
+        "pool"
+      ],
+      "K": 16,
+      "probe": {
+        "id": "c10up",
+        "dataset": "cifar10-test upsampled to 224 px",
+        "ids_from": "crw-depth-xp-results/embed/r50-vicreg/c10up/meta.npz:ids",
+        "labels_from": "crw-depth-xp-results/embed/r50-vicreg/c10up/meta.npz:labels",
+        "viewer": "local/data/r20s0b/probe.npz"
+      },
+      "checks": {
+        "done": "crw-depth-xp-results/embed/r50-vicreg/c10up/DONE",
+        "loader_manifest": "crw-depth-xp-results/pre_manifest.json"
+      },
+      "bundle": {
+        "crw-depth-xp-results/embed/r50-vicreg/c10up/op_knn15_free.npz": "c12dfb2275c6a5919ce8152c06e132248a4bae05a50db6efd34bf9f36cabbcac",
+        "local/data/r20s0b/probe.npz": "4819448905f04a5e02dcecb709b7e479007bcb0941085935652735674b7d18a0",
+        "crw-depth-xp-results/embed/r50-vicreg/c10up/meta.npz": "f0ae64ad2a1c2ffc2487ba34aa3330212a384583e52c7f827f0186b8c19f46a9",
+        "crw-depth-xp-results/embed/r50-vicreg/c10up/DONE": "7d068f9855ff562179d13418455c3c00e8988e1034ec2b140bb34a9da0d7ce05",
+        "crw-depth-xp-results/pre_manifest.json": "b81e4cdf065c9a314ed3cb56e5c1c16df7cfffdeb0118e4aaf78d43fb3446b32",
+        "crw-depth-xp-results/pre/probes/probes.json": "55f39730205480939a5b303f030c3383f290c84925adbb99ea310604dc59f988",
+        "crw-depth-xp-results/compare_pre/c10up.npz": "356f1817fd46b057a772ac888797ae817043786617de1b430759c8586c704aa2",
+        "crw-depth-xp-results/compare_pre/inval.npz": "66ddd31cd325aeb9e0b1e0ec2fae9cc0eec4ee5d92e22ebaf772dd62d499c83f"
+      }
+    },
+    "pre-r50-init-free": {
+      "file": "crw-depth-xp-results/embed/r50-init/c10up/op_knn15_free.npz",
+      "volume": "crw-depth-xp-results:embed/r50-init/c10up/op_knn15_free.npz",
+      "producer": "xp/pretrained.py:embed",
+      "net": "r50-init",
+      "kernel": {
+        "rule": "knn",
+        "param": 15,
+        "label": "k-NN 15"
+      },
+      "chain": "free",
+      "sites": [
+        "stem",
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6",
+        "b7",
+        "b8",
+        "b9",
+        "b10",
+        "b11",
+        "b12",
+        "b13",
+        "b14",
+        "b15",
+        "b16",
+        "pool"
+      ],
+      "K": 16,
+      "probe": {
+        "id": "c10up",
+        "dataset": "cifar10-test upsampled to 224 px",
+        "ids_from": "crw-depth-xp-results/embed/r50-init/c10up/meta.npz:ids",
+        "labels_from": "crw-depth-xp-results/embed/r50-init/c10up/meta.npz:labels",
+        "viewer": "local/data/r20s0b/probe.npz"
+      },
+      "checks": {
+        "done": "crw-depth-xp-results/embed/r50-init/c10up/DONE",
+        "loader_manifest": "crw-depth-xp-results/pre_manifest.json"
+      },
+      "bundle": {
+        "crw-depth-xp-results/embed/r50-init/c10up/op_knn15_free.npz": "59fde7a09923b575de490d81c3b5319e91a65f4c07223427698d8e82430c8f19",
+        "local/data/r20s0b/probe.npz": "4819448905f04a5e02dcecb709b7e479007bcb0941085935652735674b7d18a0",
+        "crw-depth-xp-results/embed/r50-init/c10up/meta.npz": "1f606295340bd27cec68df737f709e1cbdefa8b03118bb0b042cb086fb25ba42",
+        "crw-depth-xp-results/embed/r50-init/c10up/DONE": "adbe4e708f6ad8dd9558c42c970dced6208fc21f095e4f6fef8cd6a0ad18666d",
+        "crw-depth-xp-results/pre_manifest.json": "b81e4cdf065c9a314ed3cb56e5c1c16df7cfffdeb0118e4aaf78d43fb3446b32",
+        "crw-depth-xp-results/pre/probes/probes.json": "55f39730205480939a5b303f030c3383f290c84925adbb99ea310604dc59f988",
+        "crw-depth-xp-results/compare_pre/c10up.npz": "356f1817fd46b057a772ac888797ae817043786617de1b430759c8586c704aa2",
+        "crw-depth-xp-results/compare_pre/inval.npz": "66ddd31cd325aeb9e0b1e0ec2fae9cc0eec4ee5d92e22ebaf772dd62d499c83f"
+      }
+    },
+    "pre-vitb-sup-deit-free": {
+      "file": "crw-depth-xp-results/embed/vitb-sup-deit/c10up/op_knn15_free.npz",
+      "volume": "crw-depth-xp-results:embed/vitb-sup-deit/c10up/op_knn15_free.npz",
+      "producer": "xp/pretrained.py:embed",
+      "net": "vitb-sup-deit",
+      "kernel": {
+        "rule": "knn",
+        "param": 15,
+        "label": "k-NN 15"
+      },
+      "chain": "free",
+      "sites": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6",
+        "b7",
+        "b8",
+        "b9",
+        "b10",
+        "b11",
+        "b12",
+        "out"
+      ],
+      "K": 16,
+      "probe": {
+        "id": "c10up",
+        "dataset": "cifar10-test upsampled to 224 px",
+        "ids_from": "crw-depth-xp-results/embed/vitb-sup-deit/c10up/meta.npz:ids",
+        "labels_from": "crw-depth-xp-results/embed/vitb-sup-deit/c10up/meta.npz:labels",
+        "viewer": "local/data/r20s0b/probe.npz"
+      },
+      "checks": {
+        "done": "crw-depth-xp-results/embed/vitb-sup-deit/c10up/DONE",
+        "loader_manifest": "crw-depth-xp-results/pre_manifest.json"
+      },
+      "bundle": {
+        "crw-depth-xp-results/embed/vitb-sup-deit/c10up/op_knn15_free.npz": "e6c27d86cb1c8f56fb3ce042a18178acdfba52a7b2ef0d792bafd457edb89ff7",
+        "local/data/r20s0b/probe.npz": "4819448905f04a5e02dcecb709b7e479007bcb0941085935652735674b7d18a0",
+        "crw-depth-xp-results/embed/vitb-sup-deit/c10up/meta.npz": "62a132e63a6904d3c16301a3cf528955c8cb059dc9706d33f3bb4fa30083edd6",
+        "crw-depth-xp-results/embed/vitb-sup-deit/c10up/DONE": "a6551ceb5073b06195ae9c17cdeb5919e863f113178609861f12d1446b7b486d",
+        "crw-depth-xp-results/pre_manifest.json": "b81e4cdf065c9a314ed3cb56e5c1c16df7cfffdeb0118e4aaf78d43fb3446b32",
+        "crw-depth-xp-results/pre/probes/probes.json": "55f39730205480939a5b303f030c3383f290c84925adbb99ea310604dc59f988",
+        "crw-depth-xp-results/compare_pre/c10up.npz": "356f1817fd46b057a772ac888797ae817043786617de1b430759c8586c704aa2",
+        "crw-depth-xp-results/compare_pre/inval.npz": "66ddd31cd325aeb9e0b1e0ec2fae9cc0eec4ee5d92e22ebaf772dd62d499c83f"
+      }
+    },
+    "pre-vitb-sup-augreg-free": {
+      "file": "crw-depth-xp-results/embed/vitb-sup-augreg/c10up/op_knn15_free.npz",
+      "volume": "crw-depth-xp-results:embed/vitb-sup-augreg/c10up/op_knn15_free.npz",
+      "producer": "xp/pretrained.py:embed",
+      "net": "vitb-sup-augreg",
+      "kernel": {
+        "rule": "knn",
+        "param": 15,
+        "label": "k-NN 15"
+      },
+      "chain": "free",
+      "sites": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6",
+        "b7",
+        "b8",
+        "b9",
+        "b10",
+        "b11",
+        "b12",
+        "out"
+      ],
+      "K": 16,
+      "probe": {
+        "id": "c10up",
+        "dataset": "cifar10-test upsampled to 224 px",
+        "ids_from": "crw-depth-xp-results/embed/vitb-sup-augreg/c10up/meta.npz:ids",
+        "labels_from": "crw-depth-xp-results/embed/vitb-sup-augreg/c10up/meta.npz:labels",
+        "viewer": "local/data/r20s0b/probe.npz"
+      },
+      "checks": {
+        "done": "crw-depth-xp-results/embed/vitb-sup-augreg/c10up/DONE",
+        "loader_manifest": "crw-depth-xp-results/pre_manifest.json"
+      },
+      "bundle": {
+        "crw-depth-xp-results/embed/vitb-sup-augreg/c10up/op_knn15_free.npz": "e8b2f4290e8c21fb72e08e7dcd1bfe1fea4a62ac6e84b1f68519369a3b8166f1",
+        "local/data/r20s0b/probe.npz": "4819448905f04a5e02dcecb709b7e479007bcb0941085935652735674b7d18a0",
+        "crw-depth-xp-results/embed/vitb-sup-augreg/c10up/meta.npz": "d0b016471bd954763b69dbdc6026c12d7dd4b87f4e7e9fb5a654b2373f27e837",
+        "crw-depth-xp-results/embed/vitb-sup-augreg/c10up/DONE": "154ca2d9266248b452446495aac0bb0049cf1d76cfb1f66c9372a54ef3891f43",
+        "crw-depth-xp-results/pre_manifest.json": "b81e4cdf065c9a314ed3cb56e5c1c16df7cfffdeb0118e4aaf78d43fb3446b32",
+        "crw-depth-xp-results/pre/probes/probes.json": "55f39730205480939a5b303f030c3383f290c84925adbb99ea310604dc59f988",
+        "crw-depth-xp-results/compare_pre/c10up.npz": "356f1817fd46b057a772ac888797ae817043786617de1b430759c8586c704aa2",
+        "crw-depth-xp-results/compare_pre/inval.npz": "66ddd31cd325aeb9e0b1e0ec2fae9cc0eec4ee5d92e22ebaf772dd62d499c83f"
+      }
+    },
+    "pre-vitb-dino-free": {
+      "file": "crw-depth-xp-results/embed/vitb-dino/c10up/op_knn15_free.npz",
+      "volume": "crw-depth-xp-results:embed/vitb-dino/c10up/op_knn15_free.npz",
+      "producer": "xp/pretrained.py:embed",
+      "net": "vitb-dino",
+      "kernel": {
+        "rule": "knn",
+        "param": 15,
+        "label": "k-NN 15"
+      },
+      "chain": "free",
+      "sites": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6",
+        "b7",
+        "b8",
+        "b9",
+        "b10",
+        "b11",
+        "b12",
+        "out"
+      ],
+      "K": 16,
+      "probe": {
+        "id": "c10up",
+        "dataset": "cifar10-test upsampled to 224 px",
+        "ids_from": "crw-depth-xp-results/embed/vitb-dino/c10up/meta.npz:ids",
+        "labels_from": "crw-depth-xp-results/embed/vitb-dino/c10up/meta.npz:labels",
+        "viewer": "local/data/r20s0b/probe.npz"
+      },
+      "checks": {
+        "done": "crw-depth-xp-results/embed/vitb-dino/c10up/DONE",
+        "loader_manifest": "crw-depth-xp-results/pre_manifest.json"
+      },
+      "bundle": {
+        "crw-depth-xp-results/embed/vitb-dino/c10up/op_knn15_free.npz": "6a66d29c03b088cd3a2b88ab2e57e429335edc84af7db5194326228661ff7ca5",
+        "local/data/r20s0b/probe.npz": "4819448905f04a5e02dcecb709b7e479007bcb0941085935652735674b7d18a0",
+        "crw-depth-xp-results/embed/vitb-dino/c10up/meta.npz": "2d9694622b85b90d2b285b8f475de9f397041fd450b94e19426f7c465cd74caf",
+        "crw-depth-xp-results/embed/vitb-dino/c10up/DONE": "b96270f8950d3fb5f4517c0d2330a7413edfd96062ee7136667255a14bc4ddef",
+        "crw-depth-xp-results/pre_manifest.json": "b81e4cdf065c9a314ed3cb56e5c1c16df7cfffdeb0118e4aaf78d43fb3446b32",
+        "crw-depth-xp-results/pre/probes/probes.json": "55f39730205480939a5b303f030c3383f290c84925adbb99ea310604dc59f988",
+        "crw-depth-xp-results/compare_pre/c10up.npz": "356f1817fd46b057a772ac888797ae817043786617de1b430759c8586c704aa2",
+        "crw-depth-xp-results/compare_pre/inval.npz": "66ddd31cd325aeb9e0b1e0ec2fae9cc0eec4ee5d92e22ebaf772dd62d499c83f"
+      }
+    },
+    "pre-vitb-mae-free": {
+      "file": "crw-depth-xp-results/embed/vitb-mae/c10up/op_knn15_free.npz",
+      "volume": "crw-depth-xp-results:embed/vitb-mae/c10up/op_knn15_free.npz",
+      "producer": "xp/pretrained.py:embed",
+      "net": "vitb-mae",
+      "kernel": {
+        "rule": "knn",
+        "param": 15,
+        "label": "k-NN 15"
+      },
+      "chain": "free",
+      "sites": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6",
+        "b7",
+        "b8",
+        "b9",
+        "b10",
+        "b11",
+        "b12",
+        "out"
+      ],
+      "K": 16,
+      "probe": {
+        "id": "c10up",
+        "dataset": "cifar10-test upsampled to 224 px",
+        "ids_from": "crw-depth-xp-results/embed/vitb-mae/c10up/meta.npz:ids",
+        "labels_from": "crw-depth-xp-results/embed/vitb-mae/c10up/meta.npz:labels",
+        "viewer": "local/data/r20s0b/probe.npz"
+      },
+      "checks": {
+        "done": "crw-depth-xp-results/embed/vitb-mae/c10up/DONE",
+        "loader_manifest": "crw-depth-xp-results/pre_manifest.json"
+      },
+      "bundle": {
+        "crw-depth-xp-results/embed/vitb-mae/c10up/op_knn15_free.npz": "05475e25b0bccb770e59670926d6b9e1a8839886315648a2ff386b4e672e7a28",
+        "local/data/r20s0b/probe.npz": "4819448905f04a5e02dcecb709b7e479007bcb0941085935652735674b7d18a0",
+        "crw-depth-xp-results/embed/vitb-mae/c10up/meta.npz": "80828aa0f5bb4fd70c50d755e511dfd7afe83fde7462f7ee32c02ef3dd55add9",
+        "crw-depth-xp-results/embed/vitb-mae/c10up/DONE": "b0576eb0f0be358dcf3a231e2a3ca58e2f87eac47c567ef54eabb6d9f428230f",
+        "crw-depth-xp-results/pre_manifest.json": "b81e4cdf065c9a314ed3cb56e5c1c16df7cfffdeb0118e4aaf78d43fb3446b32",
+        "crw-depth-xp-results/pre/probes/probes.json": "55f39730205480939a5b303f030c3383f290c84925adbb99ea310604dc59f988",
+        "crw-depth-xp-results/compare_pre/c10up.npz": "356f1817fd46b057a772ac888797ae817043786617de1b430759c8586c704aa2",
+        "crw-depth-xp-results/compare_pre/inval.npz": "66ddd31cd325aeb9e0b1e0ec2fae9cc0eec4ee5d92e22ebaf772dd62d499c83f"
+      }
+    },
+    "pre-vitb-init-free": {
+      "file": "crw-depth-xp-results/embed/vitb-init/c10up/op_knn15_free.npz",
+      "volume": "crw-depth-xp-results:embed/vitb-init/c10up/op_knn15_free.npz",
+      "producer": "xp/pretrained.py:embed",
+      "net": "vitb-init",
+      "kernel": {
+        "rule": "knn",
+        "param": 15,
+        "label": "k-NN 15"
+      },
+      "chain": "free",
+      "sites": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6",
+        "b7",
+        "b8",
+        "b9",
+        "b10",
+        "b11",
+        "b12",
+        "out"
+      ],
+      "K": 16,
+      "probe": {
+        "id": "c10up",
+        "dataset": "cifar10-test upsampled to 224 px",
+        "ids_from": "crw-depth-xp-results/embed/vitb-init/c10up/meta.npz:ids",
+        "labels_from": "crw-depth-xp-results/embed/vitb-init/c10up/meta.npz:labels",
+        "viewer": "local/data/r20s0b/probe.npz"
+      },
+      "checks": {
+        "done": "crw-depth-xp-results/embed/vitb-init/c10up/DONE",
+        "loader_manifest": "crw-depth-xp-results/pre_manifest.json"
+      },
+      "bundle": {
+        "crw-depth-xp-results/embed/vitb-init/c10up/op_knn15_free.npz": "d18363ee94648dedf13511a51a99679ecb947291fe5a6ddde1c2cc4e794d8218",
+        "local/data/r20s0b/probe.npz": "4819448905f04a5e02dcecb709b7e479007bcb0941085935652735674b7d18a0",
+        "crw-depth-xp-results/embed/vitb-init/c10up/meta.npz": "36d9fcd9ee77cb5f773e30bde8d99903a87a096aa1b307771aa2925327b6162b",
+        "crw-depth-xp-results/embed/vitb-init/c10up/DONE": "7806aff8b520101461bea14205c0414fbb2ac6a8debec03dfd82bb3d9605c5c5",
+        "crw-depth-xp-results/pre_manifest.json": "b81e4cdf065c9a314ed3cb56e5c1c16df7cfffdeb0118e4aaf78d43fb3446b32",
+        "crw-depth-xp-results/pre/probes/probes.json": "55f39730205480939a5b303f030c3383f290c84925adbb99ea310604dc59f988",
+        "crw-depth-xp-results/compare_pre/c10up.npz": "356f1817fd46b057a772ac888797ae817043786617de1b430759c8586c704aa2",
+        "crw-depth-xp-results/compare_pre/inval.npz": "66ddd31cd325aeb9e0b1e0ec2fae9cc0eec4ee5d92e22ebaf772dd62d499c83f"
+      }
+    },
+    "pre-vitb-dinov2-free": {
+      "file": "crw-depth-xp-results/embed/vitb-dinov2/c10up/op_knn15_free.npz",
+      "volume": "crw-depth-xp-results:embed/vitb-dinov2/c10up/op_knn15_free.npz",
+      "producer": "xp/pretrained.py:embed",
+      "net": "vitb-dinov2",
+      "kernel": {
+        "rule": "knn",
+        "param": 15,
+        "label": "k-NN 15"
+      },
+      "chain": "free",
+      "sites": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6",
+        "b7",
+        "b8",
+        "b9",
+        "b10",
+        "b11",
+        "b12",
+        "out"
+      ],
+      "K": 16,
+      "probe": {
+        "id": "c10up",
+        "dataset": "cifar10-test upsampled to 224 px",
+        "ids_from": "crw-depth-xp-results/embed/vitb-dinov2/c10up/meta.npz:ids",
+        "labels_from": "crw-depth-xp-results/embed/vitb-dinov2/c10up/meta.npz:labels",
+        "viewer": "local/data/r20s0b/probe.npz"
+      },
+      "checks": {
+        "done": "crw-depth-xp-results/embed/vitb-dinov2/c10up/DONE",
+        "loader_manifest": "crw-depth-xp-results/pre_manifest.json"
+      },
+      "bundle": {
+        "crw-depth-xp-results/embed/vitb-dinov2/c10up/op_knn15_free.npz": "9fb5b449a2598802a13e123cf1b95176c649309e107acee3c5085b4019fa0b5e",
+        "local/data/r20s0b/probe.npz": "4819448905f04a5e02dcecb709b7e479007bcb0941085935652735674b7d18a0",
+        "crw-depth-xp-results/embed/vitb-dinov2/c10up/meta.npz": "31b7035df4bd3ce848892617d4b7bc3e9900f11587a867495da00e6160db5d40",
+        "crw-depth-xp-results/embed/vitb-dinov2/c10up/DONE": "a8897b6163df6820ec2cda2d86ac2f0eb6fe368c272b41e4bd90611173547de2",
+        "crw-depth-xp-results/pre_manifest.json": "b81e4cdf065c9a314ed3cb56e5c1c16df7cfffdeb0118e4aaf78d43fb3446b32",
+        "crw-depth-xp-results/pre/probes/probes.json": "55f39730205480939a5b303f030c3383f290c84925adbb99ea310604dc59f988",
+        "crw-depth-xp-results/compare_pre/c10up.npz": "356f1817fd46b057a772ac888797ae817043786617de1b430759c8586c704aa2",
+        "crw-depth-xp-results/compare_pre/inval.npz": "66ddd31cd325aeb9e0b1e0ec2fae9cc0eec4ee5d92e22ebaf772dd62d499c83f"
+      }
+    },
+    "pre-vitb-dinov3-free": {
+      "file": "crw-depth-xp-results/embed/vitb-dinov3/c10up/op_knn15_free.npz",
+      "volume": "crw-depth-xp-results:embed/vitb-dinov3/c10up/op_knn15_free.npz",
+      "producer": "xp/pretrained.py:embed",
+      "net": "vitb-dinov3",
+      "kernel": {
+        "rule": "knn",
+        "param": 15,
+        "label": "k-NN 15"
+      },
+      "chain": "free",
+      "sites": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6",
+        "b7",
+        "b8",
+        "b9",
+        "b10",
+        "b11",
+        "b12",
+        "out"
+      ],
+      "K": 16,
+      "probe": {
+        "id": "c10up",
+        "dataset": "cifar10-test upsampled to 224 px",
+        "ids_from": "crw-depth-xp-results/embed/vitb-dinov3/c10up/meta.npz:ids",
+        "labels_from": "crw-depth-xp-results/embed/vitb-dinov3/c10up/meta.npz:labels",
+        "viewer": "local/data/r20s0b/probe.npz"
+      },
+      "checks": {
+        "done": "crw-depth-xp-results/embed/vitb-dinov3/c10up/DONE",
+        "loader_manifest": "crw-depth-xp-results/pre_manifest.json"
+      },
+      "bundle": {
+        "crw-depth-xp-results/embed/vitb-dinov3/c10up/op_knn15_free.npz": "975bcff997c51f4c7d6d5dde0feabe7cb47c9817605bde45ea6cc951ce3d49f3",
+        "local/data/r20s0b/probe.npz": "4819448905f04a5e02dcecb709b7e479007bcb0941085935652735674b7d18a0",
+        "crw-depth-xp-results/embed/vitb-dinov3/c10up/meta.npz": "f355cb5747c725a02ff564aee897eea0cdc02d89892cee1059775cda2a7bfe58",
+        "crw-depth-xp-results/embed/vitb-dinov3/c10up/DONE": "968c1fe4b6190d9c966b16f003ee475832a227042f6707e1e153149f6b4b5ec9",
+        "crw-depth-xp-results/pre_manifest.json": "b81e4cdf065c9a314ed3cb56e5c1c16df7cfffdeb0118e4aaf78d43fb3446b32",
+        "crw-depth-xp-results/pre/probes/probes.json": "55f39730205480939a5b303f030c3383f290c84925adbb99ea310604dc59f988",
+        "crw-depth-xp-results/compare_pre/c10up.npz": "356f1817fd46b057a772ac888797ae817043786617de1b430759c8586c704aa2",
+        "crw-depth-xp-results/compare_pre/inval.npz": "66ddd31cd325aeb9e0b1e0ec2fae9cc0eec4ee5d92e22ebaf772dd62d499c83f"
+      }
+    },
+    "pre-vitb-clip-free": {
+      "file": "crw-depth-xp-results/embed/vitb-clip/c10up/op_knn15_free.npz",
+      "volume": "crw-depth-xp-results:embed/vitb-clip/c10up/op_knn15_free.npz",
+      "producer": "xp/pretrained.py:embed",
+      "net": "vitb-clip",
+      "kernel": {
+        "rule": "knn",
+        "param": 15,
+        "label": "k-NN 15"
+      },
+      "chain": "free",
+      "sites": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6",
+        "b7",
+        "b8",
+        "b9",
+        "b10",
+        "b11",
+        "b12",
+        "out"
+      ],
+      "K": 16,
+      "probe": {
+        "id": "c10up",
+        "dataset": "cifar10-test upsampled to 224 px",
+        "ids_from": "crw-depth-xp-results/embed/vitb-clip/c10up/meta.npz:ids",
+        "labels_from": "crw-depth-xp-results/embed/vitb-clip/c10up/meta.npz:labels",
+        "viewer": "local/data/r20s0b/probe.npz"
+      },
+      "checks": {
+        "done": "crw-depth-xp-results/embed/vitb-clip/c10up/DONE",
+        "loader_manifest": "crw-depth-xp-results/pre_manifest.json"
+      },
+      "bundle": {
+        "crw-depth-xp-results/embed/vitb-clip/c10up/op_knn15_free.npz": "0bc3c6570c10c21b46b38c90af39655e0e810e0bab1d352a2a7c84ff8e35c7a9",
+        "local/data/r20s0b/probe.npz": "4819448905f04a5e02dcecb709b7e479007bcb0941085935652735674b7d18a0",
+        "crw-depth-xp-results/embed/vitb-clip/c10up/meta.npz": "4369f4f343cdf4eea30d54ba1cb8e88a827e2d4dc395c766cea8513e5055a550",
+        "crw-depth-xp-results/embed/vitb-clip/c10up/DONE": "6b5c20161bebf2d4f4e9e2a6c1ec7fd21af849371e9a7e8d0626165a64603be6",
+        "crw-depth-xp-results/pre_manifest.json": "b81e4cdf065c9a314ed3cb56e5c1c16df7cfffdeb0118e4aaf78d43fb3446b32",
+        "crw-depth-xp-results/pre/probes/probes.json": "55f39730205480939a5b303f030c3383f290c84925adbb99ea310604dc59f988",
+        "crw-depth-xp-results/compare_pre/c10up.npz": "356f1817fd46b057a772ac888797ae817043786617de1b430759c8586c704aa2",
+        "crw-depth-xp-results/compare_pre/inval.npz": "66ddd31cd325aeb9e0b1e0ec2fae9cc0eec4ee5d92e22ebaf772dd62d499c83f"
+      }
     }
   },
   "overlays": {

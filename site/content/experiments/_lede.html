@@ -1,6 +1,7 @@
 <div class="xp-lede">
-<p><strong>Exploratory results from one overnight session (21–22 November 2026) and one later run (the autoencoders,
-26 November): one architecture (ResNet-20), one or two seeds.</strong> Each entry asks one question, answers it in a sentence or two, and leads with the diffusion
+<p><strong>Exploratory results from one overnight session (21–22 November 2026) and two later runs (the autoencoders,
+26 November; published pretrained networks, 3 December). All but the last use one architecture (ResNet-20) and one or two
+seeds; the last compares downloaded ResNet-50 and ViT-B checkpoints, one per training pipeline.</strong> Each entry asks one question, answers it in a sentence or two, and most lead with the diffusion
 embedding, with the experiment's own images drawn into it.</p>
 <p><strong>Every number is read from the stored outputs when the site is built.</strong> A second model audited the
 findings and definitions against the code; corrections that changed a claim are marked <span class="x-tag">audit</span>.</p>
@@ -23,6 +24,11 @@ similarly to CIFAR-10 ones (b9 agreement {{fact:x.x1-data.pair.c10_in32.b9}} for
 autoencoder shares {{fact:x.ae-objective.nn.ae10_clf_diff.stem}} of a classifier's 15 nearest neighbours at the stem and
 {{fact:x.ae-objective.nn.ae10_clf_diff.b9}} at b9; two classifiers share {{fact:x.ae-objective.nn.clf_seeds.stem}} and
 {{fact:x.ae-objective.nn.clf_seeds.b9}}. <a href="#experiments/x-ae-objective">Autoencoders</a></li>
+<li><strong>Label-free published ResNet-50s converge late.</strong> At pool, two label-free published ResNet-50s share
+on average {{fact:x.pre-pipelines.grp.nn.inval.lf_lf.pool.lo}}–{{fact:x.pre-pipelines.grp.nn.inval.lf_lf.pool.hi}} of an image's 15
+neighbours on ImageNet images, a supervised and a label-free one {{fact:x.pre-pipelines.grp.nn.inval.sup_lf.pool.lo}}–{{fact:x.pre-pipelines.grp.nn.inval.sup_lf.pool.hi}};
+a DINO ViT-B stays about as close to a supervised one as another supervised recipe, while MAE's class token ends near an
+untrained network ({{fact:x.pre-pipelines.nn.inval.deit.mae.out}} shared with DeiT). <a href="#experiments/x-pre-pipelines">Published networks</a></li>
 <li><strong>Decoding works at pool, not b4.</strong> Given the clean trajectory, kernel ridge recovers activation
 direction with cosine {{fact:x.inv-decode.large.pool}} at pool and {{fact:x.inv-decode.large.b4}} at the much larger
 b4, ahead of latent harmonics on mean cosine. <a href="#experiments/x-inv-decode">Decoding</a></li>

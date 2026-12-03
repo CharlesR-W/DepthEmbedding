@@ -2,7 +2,8 @@
 
 An interactive viewer of how a fixed set of 2,000 CIFAR-10 probe images moves through the layers of a trained
 network, for seven networks (ResNet-20/32/56, two seeds each, and one VGG-16-BN), plus ResNet-20s trained on other
-data (X1) and four trained as autoencoders (`ae/`).
+data (X1), four trained as autoencoders (`ae/`), and 13 published ImageNet-scale networks at 224 px (ResNet-50 and ViT-B checkpoints trained
+with labels, DINO, SwAV, VICReg, MAE and others) with two untrained controls (`pre/`), shown on the same images upsampled.
 
 **Site:** <https://charlesr-w.github.io/DepthEmbedding/>
 
@@ -33,6 +34,7 @@ one probe set, a handful of networks, no claims beyond what the viewer shows.
 | `site/` | The site's sources and `site/build_site.py`. `site/xsite/` holds the Experiments tab's data layer: input pins, operator-dataset packagers, per-entry generators and checks (`AUTHORING.md`, `SCHEMA.md`). |
 | `invert/`, `xp/`, `opt/` | The overnight experiments of 2026-11-21/22 (inverting the embedding; X1 training data, X3 adversarial images, X4 interpolation; solver study): specs, code and notes. Their outputs are not in git. |
 | `ae/` | Autoencoders of 2026-11-26: the classifiers' ResNet-20 trained to reconstruct (`ae/SPEC.md`, `ae/README.md`). The code is the X1 pipeline in `xp/` with an `objective='ae'` branch. |
+| `pre/` | Published pretrained networks at 224 px, 2026-12-03 (`pre/SPEC.md`, `pre/README.md`): 21 downloaded checkpoints and two untrained controls compared by neighbour overlap on upsampled CIFAR-10 and ImageNet probes. Code: `xp/pretrained.py`, `xp/modal_pre.py`, `xp/stage_compare_pre.py`; site: `site/xsite/gen_pre.py`, `pin_pre.py`, `export_pre` in `site/build_site.py`. |
 | `data/`, `build/` | Not in git: the runners' outputs (about 1.1 GB) and the built site (about 100 MB). |
 
 ## Build the site
@@ -48,7 +50,7 @@ datasets in `data/sitex/`. To regenerate those from the staged raw outputs in `d
 
 ```bash
 uv run --with numpy --with scipy --with pillow python site/xsite/ops.py                 # package data/sitex (--entry <name> for one)
-for g in x1 x3 x4 solver inv_a inv_b ae; do uv run --with numpy --with scipy --with pillow python site/xsite/gen_$g.py; done
+for g in x1 x3 x4 solver inv_a inv_b ae pre; do uv run --with numpy --with scipy --with pillow --with matplotlib --with fonttools --with brotli python site/xsite/gen_$g.py; done
 uv run --with numpy --with scipy --with pytest python -m pytest -q site/xsite/test_opdata.py
 uv run --with numpy --with scipy python site/xsite/check_numbers.py    # independent recomputation of headline facts
 uv run --with pillow python site/check_browser.py http://127.0.0.1:8765/ data/shots/check

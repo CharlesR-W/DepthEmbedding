@@ -224,8 +224,16 @@ const loadSummary = (net, step) => once(`s:${net.root}/${step}`, async () => JSO
 const GROUPS = {
   x1: { title: "Trained on other data (X1) · final checkpoint only", score: "Test accuracy on its own task" },
   ae: { title: "Trained to reconstruct (autoencoders) · final checkpoint only", score: "Test reconstruction PSNR (pixels in 0 to 1)" },
+  pre: { title: "Pretrained at 224 px · published weights (and two untrained controls)", score: "ImageNet-1k top-1, not accuracy on these images",
+         note: "Published ImageNet-scale networks (pre/SPEC.md). They saw these 32 px probe images upsampled to 224 px; the dots and thumbnails show the 32 px originals. The score in brackets is ImageNet-1k top-1: measured here on a 256 px mirror of the validation set where a classifier or the authors' linear head was loaded, otherwise the published linear-probe figure. It is not accuracy on these images." },
 };
-const scoreTxt = n => n.acc != null ? `${(100 * n.acc).toFixed(1)}%` : n.psnr != null ? `${n.psnr.toFixed(1)} dB` : "";
+const scoreTxt = n => n.score ? `${n.score.value.toFixed(1)}%` : n.acc != null ? `${(100 * n.acc).toFixed(1)}%` : n.psnr != null ? `${n.psnr.toFixed(1)} dB` : "";
+// the full label of a published network's ImageNet score: kind and source (pre/SPEC.md "Site and viewer")
+const scoreLong = n => !n.score ? "no ImageNet score" : `ImageNet-1k top-1 ${n.score.value.toFixed(1)}%, ${n.score.kind}, ${n.score.source}` +
+  (n.score.source !== "published" && n.score.published != null ? ` (published: ${(+n.score.published).toFixed(1)}%)` : "");
+// the same, short enough for a panel caption (the full label is in its tooltip and above the plots)
+const scoreShort = n => !n.score ? "no ImageNet score" : `ImageNet-1k top-1 ${n.score.value.toFixed(1)}% · ${n.score.kind === "authors' linear head" ? "linear head" : n.score.kind} · ${n.score.source === "published" ? "published" : "256 px mirror"}`;
+const ckptTxt = (n, step) => n.ckpt || `training step ${step.toLocaleString("en")}`;
 
 // the networks this build ships: ResNet-20 seed 0 from meta.spacetime, the rest from meta.stnets.nets
 export function netList(m) {
@@ -265,7 +273,7 @@ export class DepthEmbedding {
 
   // ------------------------------------------------ controls
   buildControls() {
-    const accTxt = n => scoreTxt(n) ? ` (${scoreTxt(n)})` : "";
+    const accTxt = n => !scoreTxt(n) ? "" : n.score ? ` (${scoreTxt(n)}, ${n.score.source === "published" ? "published" : "mirror"})` : ` (${scoreTxt(n)})`;
     const box = $("emb-nets"), ref = $("emb-ref"), extra = {};
     box.replaceChildren(); ref.replaceChildren();
     for (const n of this.nets) {
@@ -274,17 +282,20 @@ export class DepthEmbedding {
         const details = document.createElement("details"), group = document.createElement("optgroup");
         const list = document.createElement("div"); list.className = "emb-nets";
         const summary = document.createElement("summary"); summary.textContent = G.title; summary.className = "emb-hint";
-        details.append(summary, list); group.label = G.title;
+        details.append(summary);
+        if (G.note) details.append(Object.assign(document.createElement("p"), { className: "emb-hint emb-groupnote", textContent: G.note }));
+        details.append(list); group.label = G.title;
         extra[n.group] = { details, list, group };
       }
       const l = document.createElement("label"); l.className = "emb-check"; l.dataset.net = n.id;
       const c = document.createElement("input"); c.type = "checkbox"; c.value = n.id; c.dataset.net = n.id;
       const acc = Object.assign(document.createElement("span"), { className: "emb-hint", textContent: accTxt(n) });
-      if (G) { l.title = n.training; acc.title = G.score; }
+      if (G) { l.title = n.score !== undefined ? `${n.training} ${scoreLong(n)}.` : n.training; acc.title = G.score; }
       l.append(c, ` ${n.label}`, acc);
+      if (n.note) l.append(Object.assign(document.createElement("span"), { className: "emb-hint emb-netnote", textContent: " · class token: no direct loss in pretraining" }));
       (G ? extra[n.group].list : box).append(l);
       const opt = new Option(`${n.label}${accTxt(n)}`, n.id);
-      if (G) opt.title = `${n.training} ${G.score} in brackets.`;
+      if (G) opt.title = n.score !== undefined ? `${n.training} ${scoreLong(n)}.${n.note ? " " + n.note : ""}` : `${n.training} ${G.score} in brackets.`;
       (G ? extra[n.group].group : ref).append(opt);
     }
     for (const e of Object.values(extra)) { box.append(e.details); ref.append(e.group); }
@@ -292,8 +303,12 @@ export class DepthEmbedding {
   }
   ref() { return this.byId[this.st.ref]; }
   stepFor(n) {
-    const { step } = this.st;
-    return n.steps.includes(step) ? step : step === this.ref().steps.at(-1) ? n.steps.at(-1) : null;
+    const { step } = this.st, ref = this.ref();
+    // a network with one fixed set of weights (no training steps) pairs only with another such network or with a
+    // reference at its final checkpoint; under such a reference every other network is shown at its final checkpoint
+    if (ref.fixed) return n.steps.at(-1);
+    if (n.fixed) return step === ref.steps.at(-1) ? n.steps.at(-1) : null;
+    return n.steps.includes(step) ? step : step === ref.steps.at(-1) ? n.steps.at(-1) : null;
   }
   noSetPlanes() {
     return this.st.method === "modes" && this.shown().some(n => n.nsets === 0 && this.stepFor(n) !== null && n.variants.some(v => v.id === this.st.variant));
@@ -311,7 +326,7 @@ export class DepthEmbedding {
     document.querySelectorAll("#emb-nets label").forEach(l => { l.hidden = l.dataset.net === st.ref; });
     document.querySelectorAll("#emb-nets input").forEach(c => { c.checked = st.nets.includes(c.value) && c.value !== st.ref; });
     $("emb-ref").value = st.ref;
-    $("emb-step").replaceChildren(...ref.steps.map(s => new Option(s.toLocaleString("en"), s))); $("emb-step").value = st.step;
+    $("emb-step").replaceChildren(...ref.steps.map(s => new Option(ref.ckpt || s.toLocaleString("en"), s))); $("emb-step").value = st.step;
     $("emb-variant").replaceChildren(...ref.variants.map(v => new Option(v.label + (v.id === ref.variants[0].id ? " (default)" : ""), v.id))); $("emb-variant").value = st.variant;
     const V = ref.variants.find(v => v.id === st.variant);
     const nf = this.m.spacetime.factors.length;
@@ -576,7 +591,7 @@ export class DepthEmbedding {
   async load() {
     const st = this.st, nets = this.shown(), token = this.loadToken = (this.loadToken || 0) + 1;
     this.loading = true;
-    $("emb-status").textContent = `loading step ${st.step.toLocaleString("en")}…`;
+    $("emb-status").textContent = `loading ${this.ref().ckpt || `step ${st.step.toLocaleString("en")}`}…`;
     const got = await Promise.all(nets.map(async n => {
       const step = this.stepFor(n);
       if (step === null) return { net: n, missing: true, reason: n.group ? "only its final checkpoint is available; choose the reference's final step" : null };
@@ -1069,8 +1084,10 @@ export class DepthEmbedding {
     const extra = d === this.refD ? (this.panels.length > 1 ? " · reference" : "") : d.resid != null ? ` · residual vs reference ${d.resid.toFixed(2)}${st.align ? "" : " (no rotation)"}${d.svMin != null && d.svMin < 0.05 ? " (weak fit)" : ""}` : "";
     const coup = d.unit && st.variant !== "paper" && d.net.fidx ? ` · t/t* = ${fmtFactor(this.m.spacetime.factors[d.net.fidx[this.cIdx(d)]])}` : "";
     const acc = this.accuracy(d.net), step = this.panelStep(d);
-    const cap = `<b>${d.net.label}</b> · ${site}${step}<br><span class="emb-hint">${acc}${coup}${extra}</span>`;
-    d.cap.title = `${d.net.label} · ${site}${step} · ${acc}${coup}${extra}${d.net.training ? ` · ${d.net.training}` : ""}`;
+    const note = d.net.note ? `<br><span class="emb-hint emb-netnote">class token: no direct loss in pretraining</span>` : "";
+    const capAcc = d.net.score !== undefined ? scoreShort(d.net) : acc;
+    const cap = `<b>${d.net.label}</b> · ${site}${step}<br><span class="emb-hint">${capAcc}${coup}${extra}</span>${note}`;
+    d.cap.title = `${d.net.label} · ${site}${step} · ${acc}${coup}${extra}${d.net.training ? ` · ${d.net.training}` : ""}${d.net.note ? ` · ${d.net.note}` : ""}`;
     if (d.capHtml !== cap) { d.cap.innerHTML = cap; d.capHtml = cap; }
   }
   drawBox(g, d) { if (d.box) { g.strokeStyle = css("--accent"); g.setLineDash([4, 3]); g.strokeRect(Math.min(d.box.x0, d.box.x1), Math.min(d.box.y0, d.box.y1), Math.abs(d.box.x1 - d.box.x0), Math.abs(d.box.y1 - d.box.y0)); g.setLineDash([]); } }
@@ -1321,7 +1338,7 @@ export class DepthEmbedding {
     const dmm = this.dm(), base = dmm === "pca" || dmm === "umap", bname = dmm === "pca" ? "PCA" : "UMAP";
     const mixedSteps = others.some(x => x.step !== d.step);
     const stepNote = mixedSteps ? " (reference); other networks at their final checkpoints" : "";
-    const checkpoint = `training step ${d.step.toLocaleString("en")}${stepNote}`;
+    const checkpoint = `${ckptTxt(d.net, d.step)}${stepNote}`;
     const W = d.dw ? d.dwRec.levels.find(x => x.j === d.dw.j) : null, Wk = W ? d.net.dw.levels.findIndex(x => x.j === W.j) + 1 : 0;
     const kind = W ? this.dwCaption(d, W, Wk, false) + "."
       : base ? `${bname} baseline: each site separately, chained along depth by Procrustes (a fit)` : `Through-depth modes (the construction), first ${this.kD()}`;
@@ -1339,7 +1356,8 @@ export class DepthEmbedding {
         : "Depths are matched (a post-hoc fit). Rotation is off, so each network keeps its own coordinates and their positions cannot be compared directly.") +
       (base ? ` The ${bname} baseline is also chained along depth by Procrustes within each network (a fit).` : "") +
       (this.panels.some(x => x.net.group === "x1") ? " X1 compares training pipelines: images, labels, class counts, normalisation and augmentation can differ. The viewer's Procrustes rotation and residual are post-hoc comparisons, not X1's joint agreement statistic." : "") +
-      (this.panels.some(x => x.net.group === "ae") ? " The autoencoders share the classifiers' ResNet-20 up to the last site, which is their code rather than logits; a decoder after it is not shown." : "");
+      (this.panels.some(x => x.net.group === "ae") ? " The autoencoders share the classifiers' ResNet-20 up to the last site, which is their code rather than logits; a decoder after it is not shown." : "") +
+      (this.panels.some(x => x.net.group === "pre") ? " The pretrained networks differ in depth (ResNet-50: 18 sites; ViT-B: 13), so depths are matched as for any two networks; they were trained by different published pipelines (loss, augmentation, schedule and, for the other-data ViTs, training images all differ)." : "");
     const ov = this.overlayOn(), sets = st.color.match(/^set(5|10)([as])$/);
     let colour = ov && st.show === "centroids" ? "class centroids and their paths; colour = CIFAR class (labels used for display only); shape = network"
       : ov && st.ocol === "net" ? "network (one colour and shape each)"
@@ -1354,15 +1372,24 @@ export class DepthEmbedding {
     return { kind, fits, noFit, checkpoint, mixedSteps, fitsBadge: st.align ? "Post-hoc fits" : "Post-hoc fit", overlayTitle, overlaySub, help, colour };
   }
   panelStep(d) {
+    if (d.net.fixed) return ` · ${d.net.ckpt}`;
     return d.step !== this.st.step || this.panels.some(p => !p.missing && p.net.group) ? ` · step ${d.step.toLocaleString("en")}` : "";
   }
-  accuracy(n) { return !scoreTxt(n) ? "" : `${GROUPS[n.group] ? GROUPS[n.group].score + ":" : "final acc"} ${scoreTxt(n)}`; }
+  accuracy(n) { return n.score !== undefined ? scoreLong(n) : !scoreTxt(n) ? "" : `${GROUPS[n.group] ? GROUPS[n.group].score + ":" : "final acc"} ${scoreTxt(n)}`; }
+  // visible under "what is plotted" whenever a published 224 px network is drawn
+  preNote() {
+    const pre = this.panels.filter(x => x.net.group === "pre");
+    if (!pre.length) return "";
+    const scores = pre.map(x => `${x.net.short}: ${scoreLong(x.net)}`).join("; ");
+    const notes = pre.filter(x => x.net.note).map(x => `<div class="emb-whatfit"><span class="emb-badge">Note</span> ${x.net.label}: ${x.net.note}</div>`).join("");
+    return `<div class="emb-whatfit"><span class="emb-badge">224 px</span> The pretrained networks saw these probe images upsampled from 32 to 224 px (bicubic); dots and thumbnails show the 32 px originals. Scores are ImageNet-1k top-1, not accuracy on these images: ${scores}.</div>${notes}`;
+  }
   otherLoaded() { return this.refD ? this.panels.filter(x => !x.missing && x !== this.refD) : []; }
   // what is plotted (prominent, above the plots; names every post-hoc fit in use) and the details line under them
   status() {
     if (!this.refD) return;
     const st = this.st, d = this.refD, multi = this.panels.length > 1, ref = d.net.label;
-    const who = multi ? `reference ${ref}` : `${ref}${d.net.acc != null ? ` (${this.accuracy(d.net)})` : ""}`;
+    const who = multi ? `reference ${ref}` : `${ref}${d.net.acc != null || d.net.score ? ` (${this.accuracy(d.net)})` : ""}`;
     const D = this.describe();
     const fits = D.fits ? `<div class="emb-whatfit"><span class="emb-badge fit">${D.fitsBadge}</span> ${D.fits}</div>`
       : D.noFit ? `<div class="emb-whatfit"><span class="emb-badge">No comparison fit</span> ${D.noFit}</div>` : "";
@@ -1379,7 +1406,7 @@ export class DepthEmbedding {
     }
     if (d.base) {
       $("emb-tlabel").textContent = "(not used by the baselines)";
-      $("emb-what").innerHTML = `<div><span class="emb-badge base">Baseline</span> <b>${d.kind === "pca" ? "PCA" : "UMAP"} at each site separately</b>, chained along depth by Procrustes (a fit) · ${who} · ${D.checkpoint}</div>${fits}`;
+      $("emb-what").innerHTML = `<div><span class="emb-badge base">Baseline</span> <b>${d.kind === "pca" ? "PCA" : "UMAP"} at each site separately</b>, chained along depth by Procrustes (a fit) · ${who} · ${D.checkpoint}</div>${fits}${this.preNote()}`;
       $("emb-status").textContent = d.kind === "pca" ? `PCA: first ${this.kD()} principal coordinates of the centred cosine activations, at each site independently.` : "UMAP (15 neighbours, min_dist 0.1) on the cosine distance, at each site independently.";
       if (D.mixedSteps) $("emb-status").textContent += ` · ${D.checkpoint}`;
       return;
@@ -1390,8 +1417,9 @@ export class DepthEmbedding {
     const off = this.panels.filter(x => !x.missing && x.unit && x.net.fidx && x.net.fidx[this.cIdx(x)] !== st.c && st.variant !== "paper").map(x => x.net.short || x.net.label);
     $("emb-tlabel").textContent = paper ? "(not used by this variant)" : `t/t* = ${fmtFactor(S.factors[fi])} (${d.net.short || d.net.label}: t = ${fmt(t)})`;
     const vals = rec.vals[c].slice(0, this.kD()).map(x => fmt(x)).join(", ");
-    $("emb-what").innerHTML = `<div><span class="emb-badge">The construction</span> <b>Through-depth modes</b>, first ${this.kD()} · ${who} · ${D.checkpoint}</div>${fits}`;
+    $("emb-what").innerHTML = `<div><span class="emb-badge">The construction</span> <b>Through-depth modes</b>, first ${this.kD()} · ${who} · ${D.checkpoint}</div>${fits}${this.preNote()}`;
     $("emb-status").textContent = `${V.label} · ${coup} · ${d.net.label} eigenvalues 1–${this.kD()}: ${vals}` +
+      (d.net.group === "pre" ? " · head-free sites only (no classifier head), probe images upsampled to 224 px" : "") +
       (D.mixedSteps ? ` · ${D.checkpoint}` : "") +
       (off.length ? ` · ${off.join(", ")}: only t/t* = 1 is shipped, shown instead` : "") +
       (this.flatPooled ? " · raw scale: the pooled spectrum is flat, so the axes are the raw modes" : "");
@@ -1438,7 +1466,7 @@ export class DepthEmbedding {
       const out = document.createElement("canvas"), g = out.getContext("2d", { willReadFrequently: true });
       const small = "11px system-ui, sans-serif", tw = W - 2 * gap;
       const notes = [...wrap(small, D.kind + ".", tw),
-        ...(D.mixedSteps ? wrap(small, `${D.checkpoint}. ${this.otherLoaded().map(d => `${d.net.short || d.net.label}: ${d.step.toLocaleString("en")}`).join("; ")}.`, tw) : []),
+        ...(D.mixedSteps ? wrap(small, `${D.checkpoint}. ${this.otherLoaded().map(d => `${d.net.short || d.net.label}: ${d.net.ckpt || d.step.toLocaleString("en")}`).join("; ")}.`, tw) : []),
         ...(D.fits ? wrap(small, `${D.fitsBadge}: ${D.fits}.`, tw) : []),
         ...(D.noFit ? wrap(small, `No comparison fit: ${D.noFit}.`, tw) : []),
         ...wrap(small, `Colour: ${D.colour}.`, tw)];
@@ -1456,7 +1484,7 @@ export class DepthEmbedding {
         // header: reference site and a depth track
         const ref = this.refD.net, lc = Math.round(st.depth);
         g.fillStyle = "#16161a"; g.font = "600 15px system-ui, sans-serif"; g.textAlign = "left";
-        g.fillText(`${this.refD.dw ? `Diffusion wavelets, rank ${this.refD.dw.lv.rank}` : this.dm() === "modes" ? "Through-depth modes" : (this.dm() === "pca" ? "PCA" : "UMAP") + " baseline"} · ${multi ? "reference " : ""}step ${this.refD.step.toLocaleString("en")} · ${ref.label}: ${ref.sites[lc]}`, gap, 18, tw);
+        g.fillText(`${this.refD.dw ? `Diffusion wavelets, rank ${this.refD.dw.lv.rank}` : this.dm() === "modes" ? "Through-depth modes" : (this.dm() === "pca" ? "PCA" : "UMAP") + " baseline"} · ${multi ? "reference " : ""}${this.refD.net.ckpt || `step ${this.refD.step.toLocaleString("en")}`} · ${ref.label}: ${ref.sites[lc]}`, gap, 18, tw);
         g.font = small; g.fillStyle = "#4a4a50"; notes.forEach((t, k) => g.fillText(t, gap, 18 + 6 + 14 * (k + 1) - 3));
         const x0 = gap + 4, x1 = W - gap - 4, y = trackY; g.strokeStyle = "#d4d4d4"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
         g.font = "10px system-ui, sans-serif"; g.textAlign = "center";

@@ -139,6 +139,52 @@ def st_export_step(z, step, root, variants, sizes, rule=None, fsel=None):
     return n_files + 1
 
 
+PRE_NAMES = {       # pre/SPEC.md networks: (viewer label, short label)
+    "r50-sup-tv1": ("ResNet-50 · labels, torchvision V1", "R50 labels V1"),
+    "r50-sup-tv2": ("ResNet-50 · labels, torchvision V2", "R50 labels V2"),
+    "r50-sup-a1": ("ResNet-50 · labels, timm A1", "R50 labels A1"),
+    "r50-dino": ("ResNet-50 · DINO", "R50 DINO"), "r50-swav": ("ResNet-50 · SwAV", "R50 SwAV"),
+    "r50-vicreg": ("ResNet-50 · VICReg", "R50 VICReg"), "r50-init": ("ResNet-50 · untrained", "R50 untrained"),
+    "vitb-sup-deit": ("ViT-B/16 · labels, DeiT", "ViT labels DeiT"),
+    "vitb-sup-augreg": ("ViT-B/16 · labels, AugReg", "ViT labels AugReg"),
+    "vitb-dino": ("ViT-B/16 · DINO", "ViT DINO"), "vitb-mae": ("ViT-B/16 · MAE", "ViT MAE"),
+    "vitb-init": ("ViT-B/16 · untrained", "ViT untrained"),
+    "vitb-dinov2": ("ViT-B/14 · DINOv2 (LVD-142M images)", "ViT DINOv2"),
+    "vitb-dinov3": ("ViT-B/16 · DINOv3 (LVD-1689M images)", "ViT DINOv3"),
+    "vitb-clip": ("ViT-B/16 · CLIP (400M image-text pairs)", "ViT CLIP"),
+}
+
+
+def pre_describe(net: str, row: dict) -> dict:
+    """Viewer label, training note and ImageNet score of a pre/SPEC.md network, from its loader-manifest row.  The
+    score is the mirror measurement when there is one (own classifier or the authors' linear head), else the
+    published linear-probe figure, else none; it is never accuracy on the probe images the viewer shows."""
+    label, short = PRE_NAMES[net]
+    data = {"ImageNet-1k": "ImageNet-1k images", "none": "nothing"}.get(row["data"], row["data"])
+    sites = ("stem, the 16 bottleneck blocks and pool (flattened activations)" if row["arch"] == "resnet"
+             else "the class token after each of the 12 blocks and after the final norm (out)")
+    trained = "untrained (" + row["pipeline"] + ")" if row["trained"] == "nothing" else f"{row['pipeline']}, trained on {data}"
+    training = f"Published weights: {trained}. Input: the probe images upsampled to 224 px. Sites: {sites}."
+    meas, pub = row.get("score_measured"), row.get("score_published") or {}
+    kinds = {"own": "own classifier", "linear": "authors' linear head"}
+    score = None
+    if meas:
+        score = {"value": round(meas["top1"], 4), "kind": kinds[meas["kind"]], "source": meas["label"],
+                 "published": pub.get("value")}
+        if meas["label"] != "ImageNet-1k validation, 256 px mirror":
+            raise ValueError(f"{net}: unexpected score label {meas['label']!r}")
+    elif pub.get("value") is not None:
+        score = {"value": pub["value"], "kind": "linear probe", "source": "published", "published": pub["value"]}
+    untrained = row["trained"] == "nothing"
+    out = {"label": label, "short": short, "training": training, "score": score, "family": row["family"],
+           # fixed: one set of weights, no training steps; ckpt: what the captions call it
+           "fixed": True, "published": not untrained, "ckpt": "untrained, seed 0" if untrained else "published weights"}
+    if row.get("note"):
+        out["note"] = ("Its class token receives no direct loss in pretraining (gradients still reach it; "
+                       "MAE's published linear probe reads it).")
+    return out
+
+
 class Builder:
     def __init__(self, tag: str, out: Path = OUT, viewer_from: Path | None = None, strict: bool = False):
         requested_out = out.absolute()
@@ -314,6 +360,7 @@ class Builder:
                 base[d.name] = {"root": f"d/stb/{d.name}", "steps": steps, "K": STB_K}
         self.export_ae(probe_idx, out_n, nets, sizes)
         self.export_x1(probe_idx, out_n, nets, sizes)
+        self.export_pre(probe_idx, out_n, nets, sizes)
         if not nets and not base:
             return
         self.stn_meta = {"nets": nets, "base": base, "gz_bytes": sum(sizes.values()),
@@ -417,6 +464,47 @@ class Builder:
                              "training": f"Trained on {train}: {detail}{aug}. Normalised by its own training-set channel statistics.",
                              "variants": [{"id": "own", "label": "relative site units", "C": 1}], "fidx": list(STN_FSEL)})
 
+    def export_pre(self, probe_idx, out_n, nets, sizes):
+        """Ship the published 224 px networks of pre/SPEC.md (core and other-data; head-free chains on `c10up`, the
+        viewer's probe images upsampled to 224 px, in the viewer's order) like the X1 networks.  Final weights only:
+        the unit slices are written as step 0 and flagged `published`."""
+        from xsite.validate import Inputs, check_probe, validate_operator
+        from xsite.fetch import PRE_VIEWER
+
+        fetch = DATA / "fetch"
+        if not (fetch / "READY.json").exists() and not self.strict:
+            log("pretrained networks not built: no staged data/fetch/READY.json")
+            return
+        inputs = Inputs(fetch)
+        ids = [f"pre-{n}-free" for n in PRE_VIEWER if f"pre-{n}-free" in inputs.manifest["ops"]]
+        if len(ids) != len(PRE_VIEWER):
+            if self.strict:
+                raise ValueError("pretrained networks: missing pre-*-free operators in site/xsite/inputs.json")
+            log("pretrained networks not built: pre-*-free operators not pinned (site/xsite/pin_pre.py)")
+            return
+        labels = np.fromfile(self.d / "labels.bin", dtype=np.int8)
+        loader = None
+        for op_id in ids:
+            net = op_id[4:-5]
+            rec = inputs.manifest["ops"][op_id]
+            op = validate_operator(inputs, op_id)
+            check_probe(op["ids"], op["labels"], probe_idx, labels)
+            done = json.loads(inputs.file(rec["checks"]["done"], pin=rec["bundle"][rec["checks"]["done"]]).read_text())
+            if (done["net"] != net or done["probe"] != "c10up" or abs(done["op"]["t"] - op["t"]) > 1e-12
+                    or not 0 <= done["op"]["resid"] < 1e-6 or not np.allclose(done["op"]["vals"], op["vals"][:8], rtol=0, atol=1e-12)):
+                raise ValueError(f"{op_id}: operator disagrees with its producer DONE record")
+            if loader is None:
+                key = rec["checks"]["loader_manifest"]
+                loader = json.loads(inputs.file(key, pin=rec["bundle"][key]).read_text())["networks"]
+            row = loader[net]
+            if row["sites"] != op["chain"]:
+                raise ValueError(f"{op_id}: chain differs from the loader manifest's head-free sites")
+            K = self.ship_modes(op, out_n / net, 0, sizes, "pre")
+            nets.append({"id": net, "group": "pre", **pre_describe(net, row),
+                         "root": f"d/stn/{net}", "sites": op["chain"], "steps": [0], "K": K, "acc": None,
+                         "nsets": 0, "sets": [], "variants": [{"id": "own", "label": "relative site units", "C": 1}],
+                         "fidx": list(STN_FSEL)})
+
     def wavelets(self):
         """Diffusion-wavelet scaling functions of the reference network's own operator (L_t, scale own, t = t*, rule 0) at
         step DW_STEP, from data/wavelets/joint_dw_<step>.{npz,json} (wavelets/stage_joint_dw.py) -> d/stw/r20s0/:
@@ -519,6 +607,17 @@ class Builder:
         self.copy_static()
         if self.viewer_from is not None:
             shutil.copytree(self.viewer_from, self.d)
+            # an entry that links to a viewer group must not ship with viewer data that lacks it
+            # the copied viewer data must hold the complete group with the metadata this JS expects (fixed, ckpt)
+            from xsite.fetch import PRE_VIEWER
+            pre = {n["id"]: n for n in json.loads((self.d / "meta.json").read_text()).get("stnets", {}).get("nets", [])
+                   if n.get("group") == "pre"}
+            ok = set(pre) == set(PRE_VIEWER) and all(n.get("fixed") is True and n.get("ckpt") in ("published weights", "untrained, seed 0")
+                                                     and "score" in n for n in pre.values())
+            if (HERE / "content" / "experiments" / "pre-pipelines.html").exists() and not ok:
+                sys.exit("--viewer-from: that build's 'Pretrained at 224 px' viewer group is missing or out of date (it "
+                         "needs all 15 networks with fixed/ckpt/score metadata), and the pre-pipelines entry links to it; "
+                         "build the viewer data in full (omit --viewer-from)")
         else:
             self.probe()
             self.spacetime()

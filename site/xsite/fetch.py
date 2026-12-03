@@ -22,6 +22,15 @@ AE_COMPARED = ('c10-s0', 'c10-s1', 'c10x-s0', 'c10x-s1', 'init-s0', 'init-s1', *
 X3_SETS = ('clean', 'u1', 'u2', 'u4', 'u8', 't8', 'n1', 'n2', 'n4', 'n8', 'natA', 'natB')
 X4_STARTS = ('pixels', 'b3', 'b6', 'b9')
 INV_SETS = ('H', 'c100', 'svhn', 'noise20', 'pgd2', 'pgd8')
+# pre/SPEC.md: published networks at 224 px (xp/pretrained.py NETS, in its order)
+PRE_CORE = ('r50-sup-tv1', 'r50-sup-tv2', 'r50-sup-a1', 'r50-dino', 'r50-swav', 'r50-vicreg', 'r50-init',
+            'vitb-sup-deit', 'vitb-sup-augreg', 'vitb-dino', 'vitb-mae', 'vitb-init')
+PRE_OTHER = ('vitb-dinov2', 'vitb-dinov3', 'vitb-clip')
+PRE_EXTRA = ('r18-sup-tv1', 'r101-sup-tv1', 'cnxt-t-sup', 'cnxt-b-sup', 'vits-sup-deit', 'vits-dino', 'vits-dinov2',
+             'vitl-dinov2')
+PRE_VIEWER = PRE_CORE + PRE_OTHER            # the viewer group: head-free operators on the upsampled CIFAR probe
+PRE_PROBES = ('c10up', 'inval')
+PRE_CHECK_RULE = {n: ('knn_chanmean.npy' if n.startswith('r50') else 'knn_meanpatch.npy') for n in PRE_CORE}
 
 REMOTE = {
     XP: ['probes.npz', 'x3/DONE', 'x3/sets.npz', 'x3/check_logits_only.npz',
@@ -35,7 +44,14 @@ REMOTE = {
          *(f'nets/{n}/{f}' for n in AE_NETS for f in ('info.json', 'recon.npz')), 'nets/c10x-s1/info.json',
          'compare_ae/c10.npz', 'compare_ae/c10.json',
          'compare/c10.npz', 'x4/pairs.npz', 'x4/probe_gain.npz', 'x4/checks.json',
-         *(f'x4/paths_{s}.npz' for s in X4_STARTS)],
+         *(f'x4/paths_{s}.npz' for s in X4_STARTS),
+         # pre: operators and neighbour lists only (never the Grams), the compare outputs and the loader records
+         *(f'embed/{n}/c10up/{f}' for n in PRE_VIEWER for f in ('op_knn15_free.npz', 'DONE')),
+         *(f'embed/{n}/{p}/{f}' for n in PRE_CORE + PRE_OTHER + PRE_EXTRA for p in PRE_PROBES
+           for f in ('meta.npz', 'knn.npy')),
+         *(f'embed/{n}/{p}/{f}' for n, f in PRE_CHECK_RULE.items() for p in PRE_PROBES),
+         *(f'compare_pre/{p}.{x}' for p in PRE_PROBES for x in ('npz', 'json')),
+         'pre_manifest.json', 'pre/probes/probes.json'],
     INV: ['splits.npz', *(f'joint/P2__{k}__L12/modes.npz' for k in ('pr300', 'ea300')),
           *(f'joint/P2__pr300__L12/coords_{s}.npz' for s in INV_SETS),
           *(f'decode/P2__pr300__L12/{s}__{s}.npz' for s in SITES),

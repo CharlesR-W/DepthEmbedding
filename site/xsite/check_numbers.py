@@ -39,7 +39,7 @@ X3 = 'xp/out/x3'
 X4 = 'xp/out/x4'
 SITES = ('stem', *(f'b{i}' for i in range(1, 10)), 'pool', 'logits')
 ENTRIES = ('inv-kernel', 'inv-sources', 'inv-decode', 'inv-wavelets', 'inv-ood', 'inv-edits',
-           'x1-data', 'x3-adversarial', 'x4-paths', 'solver', 'ae-objective')
+           'x1-data', 'x3-adversarial', 'x4-paths', 'solver', 'ae-objective', 'pre-pipelines')
 TOKEN = re.compile(r'\{\{\s*fact:([^}]+?)\s*\}\}')
 
 
@@ -1027,7 +1027,258 @@ def solver(add, note):
          'derived from the Gram/top-15 union and the CSR plus rank-one layout in opt/sparse_core.py.')
 
 
-CHECKS = (kernel, sources, decode, wavelets, ood, edits, x1, x3, x4, solver, ae)
+# pre-pipelines: re-declared here from pre/SPEC.md, not imported from the generator
+PRE_NETS = {'tv1': 'r50-sup-tv1', 'tv2': 'r50-sup-tv2', 'a1': 'r50-sup-a1', 'rdino': 'r50-dino', 'swav': 'r50-swav',
+            'vicreg': 'r50-vicreg', 'rinit': 'r50-init', 'deit': 'vitb-sup-deit', 'augreg': 'vitb-sup-augreg',
+            'vdino': 'vitb-dino', 'mae': 'vitb-mae', 'vinit': 'vitb-init', 'dinov2': 'vitb-dinov2',
+            'dinov3': 'vitb-dinov3', 'clip': 'vitb-clip'}
+PRE_GROUPS = {
+    'sup_sup': [('tv1', 'tv2'), ('tv1', 'a1'), ('tv2', 'a1')],
+    'sup_lf': [(a, b) for a in ('tv1', 'tv2', 'a1') for b in ('rdino', 'swav', 'vicreg')],
+    'lf_lf': [('rdino', 'swav'), ('rdino', 'vicreg'), ('swav', 'vicreg')],
+    'mae_vit': [('deit', 'mae'), ('augreg', 'mae'), ('vdino', 'mae')],
+    'sup_init': [(a, 'rinit') for a in ('tv1', 'tv2', 'a1', 'rdino', 'swav', 'vicreg')],
+    'vit_init': [(a, 'vinit') for a in ('deit', 'augreg', 'vdino', 'mae')],
+    'r50_all': list(combinations(('tv1', 'tv2', 'a1', 'rdino', 'swav', 'vicreg'), 2)),
+    'vit_all': list(combinations(('deit', 'augreg', 'vdino', 'mae'), 2)),
+}
+PRE_READGRP = {'r50sup': ('tv1', 'tv2', 'a1'), 'r50lf': ('rdino', 'swav', 'vicreg'), 'vitsup': ('deit', 'augreg')}
+
+
+def pre(add, note):
+    """pre-pipelines: recompute every overlap, class-only expectation, label readout, rank correlation and neighbour
+    example from the staged neighbour lists (knn*.npy) and labels; transcription-check scores, counts and CKA."""
+    facts = read_json(f'{ASSETS}/pre-pipelines.facts.json')
+    E = f'{XV}/embed'
+    cache_knn, cache_keys = {}, {}
+
+    def meta(net, probe):
+        path = staged(f'{E}/{net}/{probe}/meta.npz')
+        sites, labels, ids = arrays(path, 'sites', 'labels', 'ids')
+        return path, [str(x) for x in sites], labels, ids
+
+    def knn(net, probe, rule='primary'):
+        key = (net, probe, rule)
+        if key not in cache_knn:
+            f = 'knn.npy' if rule == 'primary' else f'knn_{rule}.npy'
+            path = staged(f'{E}/{net}/{probe}/{f}')
+            cache_knn[key] = (path, np.load(ROOT / path).astype(np.int64))
+        return cache_knn[key]
+
+    def links(net, probe, site, rule='primary'):
+        key = (net, probe, site, rule)
+        if key not in cache_keys:
+            path, k = knn(net, probe, rule)
+            l = meta(net, probe)[1].index(site)
+            n = k.shape[1]
+            cache_keys[key] = (path, set((np.arange(n)[:, None] * n + k[l]).ravel().tolist()), k[l])
+        return cache_keys[key]
+
+    labels = {}
+    for probe in ('c10up', 'inval'):
+        ref = meta('vitb-sup-deit', probe)
+        for net in PRE_NETS.values():
+            m = meta(net, probe)
+            np.testing.assert_array_equal(m[2], ref[2])
+            np.testing.assert_array_equal(m[3], ref[3])
+        labels[probe] = ref[2]
+    probes = staged(f'{XV}/probes.npz')
+    np.testing.assert_array_equal(array(probes, 'c10_idx'), meta('vitb-sup-deit', 'c10up')[3])
+    n = len(labels['c10up'])
+
+    def overlap(a, b, probe, site, rule='primary'):
+        pa, sa, _ = links(PRE_NETS[a], probe, site, rule)
+        pb, sb, _ = links(PRE_NETS[b], probe, site, rule)
+        return len(sa & sb) / (15 * n), (pa, pb)
+
+    def expectation(a, b, probe, site):
+        lab = labels[probe]
+        cls = np.unique(lab)
+        C = len(cls)
+        idx = np.searchsorted(cls, lab)
+        size = np.bincount(idx, minlength=C).astype(float)
+        P = np.outer(size, size) - np.diag(size)
+        counts = []
+        for net in (a, b):
+            _, _, k = links(PRE_NETS[net], probe, site)
+            e = np.zeros((C, C))
+            np.add.at(e, (np.repeat(idx, 15), idx[k.ravel()]), 1)
+            counts.append(e)
+        return float((counts[0] * counts[1] / P).sum() / (15 * n))
+
+    def readout(net, probe, site, rule='primary'):
+        path, _, k = links(PRE_NETS[net], probe, site, rule)
+        lab = labels[probe]
+        return float((lab[k] == lab[:, None]).mean()), path
+
+    def put(key, value, tier, *paths, **kw):
+        if key in facts:
+            add(key, value, tier, *paths, **kw)
+
+    for key in facts:
+        parts = key.split('.')
+        head = parts[0]
+        if head in ('nn', 'ex', 'e') and len(parts) == 5:
+            probe, a, b, site = parts[1:]
+            v, paths = overlap(a, b, probe, site)
+            if head != 'nn':
+                ex = expectation(a, b, probe, site)
+                v = v - ex if head == 'ex' else ex
+            add(key, v, 'R', *paths)
+        elif head == 'nnmp':
+            probe, a, b, site = parts[1:]
+            v, paths = overlap(a, b, probe, site, 'meanpatch')
+            add(key, v, 'R', *paths)
+        elif head == 'rule':
+            probe, rule, a, b, site = parts[1:]
+            v, paths = overlap(a, b, probe, site, rule)
+            add(key, v, 'R', *paths)
+        elif head == 'grp':
+            kind, probe, g, site, red = parts[1:]
+            vals = []
+            for a, b in PRE_GROUPS[g]:
+                v, _ = overlap(a, b, probe, site)
+                vals.append(v - expectation(a, b, probe, site) if kind == 'ex' else v)
+            add(key, (min if red == 'lo' else max)(vals), 'R', *(f'{E}/{PRE_NETS[x]}/{probe}/knn.npy' for pr in PRE_GROUPS[g] for x in pr))
+        elif head == 'read':
+            probe, net, site = parts[1:]
+            v, path = readout('mae', probe, site, 'meanpatch') if net == 'mae_mp' else readout(net, probe, site)
+            add(key, v, 'R', path)
+        elif head == 'readgrp':
+            probe, g, site, red = parts[1:]
+            vals = [readout(x, probe, site)[0] for x in PRE_READGRP[g]]
+            add(key, (min if red == 'lo' else max)(vals), 'R', *(f'{E}/{PRE_NETS[x]}/{probe}/knn.npy' for x in PRE_READGRP[g]))
+        elif head in ('atlas', 'atlasx'):
+            probe, a, b = parts[1:]
+            site = lambda x: 'pool' if PRE_NETS[x].startswith('r50') else 'out'
+            pa, sa, ka = links(PRE_NETS[a], probe, site(a))
+            pb, sb, kb = links(PRE_NETS[b], probe, site(b))
+            v = len(sa & sb) / (15 * n)
+            if head == 'atlasx':      # expectation between different-named endpoints, computed as above
+                lab = labels[probe]
+                cls = np.unique(lab)
+                idx = np.searchsorted(cls, lab)
+                size = np.bincount(idx).astype(float)
+                P = np.outer(size, size) - np.diag(size)
+                es = []
+                for k in (ka, kb):
+                    e = np.zeros((len(cls), len(cls)))
+                    np.add.at(e, (np.repeat(idx, 15), idx[k.ravel()]), 1)
+                    es.append(e)
+                v -= float((es[0] * es[1] / P).sum() / (15 * n))
+            add(key, v, 'R', pa, pb)
+        elif head == 'vitdiff':
+            probe = parts[1]
+            sites = ('b1', 'b3', 'b6', 'b9', 'b12', 'out')
+            d = [abs(overlap('deit', 'vdino', probe, s)[0] - overlap('deit', 'augreg', probe, s)[0]) for s in sites]
+            add(key, 100 * max(d), 'R', f'{E}/vitb-sup-deit/{probe}/knn.npy', raw_atol=1e-5,
+                raw_reason='producer read a float32 overlap matrix; a difference of two entries, in points')
+        elif head == 'spread':
+            probe = parts[1]
+            v = np.array([[overlap('tv1', o, probe, s_)[0] for s_ in ('b13', 'b16', 'pool')]
+                          for o in ('tv2', 'a1', 'rdino', 'swav', 'vicreg')])
+            add(key, 100 * float((v.max(0) - v.min(0)).max()), 'R', f'{E}/r50-sup-tv1/{probe}/knn.npy', raw_atol=1e-5,
+                raw_reason='producer read a float32 overlap matrix; differences in points')
+        elif head == 'stab':
+            vits = ('vitb-sup-deit', 'vitb-sup-augreg', 'vitb-dino', 'vitb-mae', 'vitb-init')
+            rows = {(net, p_): arrays(meta(net, p_)[0], 'gap15_median', 'gap15_p5', 'cnorm_median', 'ties15')
+                    for net in vits for p_ in ('c10up', 'inval')}
+            what = '.'.join(parts[1:])
+            if what == 'ties':
+                v = sum(int(arrays(meta(net, p_)[0], 'ties15')[0].sum()) for net in PRE_NETS.values() for p_ in ('c10up', 'inval'))
+            elif what in ('gap.lo', 'gap.hi'):
+                v = (min if what.endswith('lo') else max)(float(r[0][0]) for r in rows.values())
+            elif what == 'p5.min':
+                v = min(float(r[1][0]) for r in rows.values())
+            elif what == 'cnorm.init':
+                v = min(float(r[2][0]) for (net, _), r in rows.items() if net == 'vitb-init')
+            else:
+                v = (min if what.endswith('lo') else max)(float(r[2][0]) for (net, _), r in rows.items() if net != 'vitb-init')
+            add(key, v, 'S', f'{E}/<vit>/<probe>/meta.npz')
+        elif head == 'ex5':
+            cls_name, rest = parts[1], parts[2:]
+            c = ('airplane', 'automobile', 'bird', 'cat', 'deer', 'dog', 'frog', 'horse', 'ship', 'truck').index(cls_name)
+            lab = labels['c10up']
+            i = int(np.flatnonzero(lab == c)[0])
+            if rest == ['pos']:
+                add(key, i, 'R', probes)
+                continue
+            net, what = rest
+            path, _, k = links(PRE_NETS[net], 'c10up', 'out')
+            if what == 'same':
+                add(key, int((lab[k[i]] == c).sum()), 'R', path)
+            else:
+                ref = set(links('vitb-sup-deit', 'c10up', 'out')[2][i].tolist())
+                add(key, len(ref & set(k[i].tolist())), 'R', path)
+        elif head == 'rho':
+            fam_, what = parts[1:]
+            members = ('tv1', 'tv2', 'a1', 'rdino', 'swav', 'vicreg') if fam_ == 'r50' else ('deit', 'augreg', 'vdino', 'mae')
+            pairs = list(combinations(members, 2))
+            sites = ('stem', 'b3', 'b7', 'b13', 'b16', 'pool') if fam_ == 'r50' else ('b1', 'b3', 'b6', 'b9', 'b12', 'out')
+
+            def r(site):
+                x = [overlap(a, b, 'c10up', site)[0] for a, b in pairs]
+                y = [overlap(a, b, 'inval', site)[0] for a, b in pairs]
+                return float(spearmanr(x, y).statistic)
+            files = [f'{E}/{PRE_NETS[m]}/{p_}/knn.npy' for m in members for p_ in ('c10up', 'inval')]
+            if what == 'pairs':
+                add(key, len(pairs), 'R', *files)
+            elif what in ('min', 'max'):
+                add(key, (min if what == 'min' else max)(r(s_) for s_ in sites), 'R', *files)
+            else:
+                add(key, r(what), 'R', *files)
+        elif head == 'chance':
+            if parts[1] == 'nn':
+                add(key, 15 / (n - 1), 'R', probes)
+            else:
+                lab = labels[parts[2]]
+                size = np.bincount(np.searchsorted(np.unique(lab), lab))
+                add(key, float(np.mean((size[np.searchsorted(np.unique(lab), lab)] - 1) / (n - 1))), 'R',
+                    f'{E}/vitb-sup-deit/{parts[2]}/meta.npz')
+        elif head == 'probe':
+            lab = labels['inval']
+            v = {'n': n, 'inval.classes': len(np.unique(lab)), 'inval.per_class': int(np.bincount(lab)[np.unique(lab)].min())}
+            add(key, v['.'.join(parts[1:])], 'R', f'{E}/vitb-sup-deit/inval/meta.npz')
+        elif head in ('cka', 'cka_within', 'cka_perm', 'ckamp'):
+            probe, a, b, site = parts[1:]
+            comp = staged(f'{XV}/compare_pre/{probe}.npz')
+            nets = [str(x) for x in array(comp, 'nets')]
+            rule, q = ('meanpatch', 'cka') if head == 'ckamp' else ('primary', head)
+            sn, st, m = arrays(comp, f'{rule}_site_net', f'{rule}_site', f'{rule}_{q}')
+            ia = int(np.flatnonzero((sn == nets.index(PRE_NETS[a])) & (st == site))[0])
+            ib = int(np.flatnonzero((sn == nets.index(PRE_NETS[b])) & (st == site))[0])
+            add(key, float(m[ia, ib]), 'P', comp)
+        elif head == 'score':
+            man = read_json(staged(f'{XV}/pre_manifest.json'))['networks']
+            short = {**{v: k for k, v in PRE_NETS.items()}, 'r18-sup-tv1': 'r18', 'r101-sup-tv1': 'r101',
+                     'cnxt-t-sup': 'cnxtt', 'cnxt-b-sup': 'cnxtb', 'vits-sup-deit': 'deits'}
+            measured = {short.get(k, k): r['score_measured'] for k, r in man.items() if r.get('score_measured')}
+            if parts[1] == 'gap':
+                gaps = [m_['published'] - m_['top1'] for m_ in measured.values()]
+                add(key, (min if parts[2] == 'min' else max)(gaps), 'S', f'{FETCH}/{XV}/pre_manifest.json')
+            elif parts[1] == 'measured':
+                add(key, len(measured), 'S', f'{FETCH}/{XV}/pre_manifest.json')
+            else:
+                net = next(k for k in man if short.get(k, k) == parts[1])
+                v = man[net]['score_measured']['top1'] if parts[2] == 'top1' else man[net]['score_published']['value']
+                add(key, float(v), 'S', f'{FETCH}/{XV}/pre_manifest.json')
+        elif head == 'nets':
+            comp = staged(f'{XV}/compare_pre/inval.npz')
+            nets, group, fam = (list(map(str, x)) for x in arrays(comp, 'nets', 'group', 'family'))
+            v = {'total': len(nets), 'core': group.count('core'), 'other': group.count('other'), 'extra': group.count('extra'),
+                 'r50': sum(g == 'core' and f == 'resnet50' for g, f in zip(group, fam)),
+                 'vit': sum(g == 'core' and f == 'vitb16' for g, f in zip(group, fam))}[parts[1]]
+            add(key, v, 'R', comp)
+        elif key == 'inval.first_names':
+            rec = read_json(staged(f'{XV}/pre/probes/probes.json'))['inval']
+            add(key, '; '.join(x.split(',')[0] for x in rec['names'][:40]), 'S', f'{FETCH}/{XV}/pre/probes/probes.json')
+        elif key == 'k':
+            add(key, int(knn('vitb-sup-deit', 'c10up')[1].shape[-1]), 'R', knn('vitb-sup-deit', 'c10up')[0])
+        else:
+            note(f'no independent check for {key}')
+
+
+CHECKS = (kernel, sources, decode, wavelets, ood, edits, x1, x3, x4, solver, ae, pre)
 # Evidence actually consumed by the producer, independently of our own tier.
 # A literal matching a shipped sample is a passing value but not a recomputation
 # by the generator. Keep that warning distinct from a numerical failure.
@@ -1055,6 +1306,7 @@ RAW_WAIVERS = {
     'inv-edits': {'b4.*': 'No staged per-pair P8/K64 source miss, joint miss or donor probabilities; P2/K16 is a separate run.'},
     'x1-data': {'stem.*': 'The comparison matrix already pools images; per-image neighbour lists and stem features for these pipelines were not staged.'},
     'x3-adversarial': {'depth.replay': 'Original replay discrepancy is recorded in DONE; matching unrounded replay inputs were not archived.'},
+    'pre-pipelines': {'cka*': 'CKA needs the Gram matrices (32 GB on the volume), which were not staged; values are read from compare_pre.'},
     'solver': {'balance.*, k16.sparse_modes': 'Historical timings have no local raw timing log; REPORT.md is the only measurement record.'},
 }
 
