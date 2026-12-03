@@ -16,7 +16,7 @@ Volume layout written here (the part under embed/ is the contract with LayerSpac
                       knn.npy, knn_<rule>.npy, knn_head.npy   (., N, 15) int16, from the float64 Grams
                       meta.npz                       norms (L, N), norms_<rule>, head_norms, labels, ids, sites,
                                                      head_sites, rules, probe_sha256, tap_sha256, stability summary
-                      op_knn15_free.npz              joint modes of the head-free chain (core and other-data nets)
+                      op_knn15_free.npz              joint modes of the head-free chain (extras on c10up only)
                       DONE                           json: timings, memory, bytes written, residual
 """
 from __future__ import annotations
@@ -155,7 +155,7 @@ for _n, _s in NETS.items():
 CORE = [n for n, s in NETS.items() if s['group'] == 'core']
 OTHER = [n for n, s in NETS.items() if s['group'] == 'other']
 EXTRA = [n for n, s in NETS.items() if s['group'] == 'extra']
-WITH_OP = CORE + OTHER                     # networks that get op_knn15_free.npz
+WITH_OP = CORE + OTHER                     # networks that get the operator on both probes
 RULES = {'resnet': ['primary', 'chanmean'], 'convnext': ['primary', 'chanmean'],
          'vit': ['primary', 'meanpatch', 'alltok']}
 BIG_RULE = {'resnet': 'primary', 'convnext': 'primary', 'vit': 'alltok'}     # flattened maps / all tokens
@@ -547,21 +547,27 @@ def knn_and_gap(C, k=K_NN):
 
 # ---------------------------------------------------------------- embed unit
 
-def embed_files(net):
+def has_op(net, probe):
+    return net in WITH_OP or (net in EXTRA and probe == 'c10up')
+
+
+def embed_files(net, with_op):
     """Every file a complete embed/<net>/<probe>/ directory holds besides DONE."""
-    spec, arch = NETS[net], NETS[net]['arch']
+    arch = NETS[net]['arch']
     out = ['meta.npz'] + [f'{k}{"" if r == "primary" else "_" + r}.npy' for r in RULES[arch] for k in ('gram', 'knn')]
-    return out + (['op_knn15_free.npz'] if net in WITH_OP else [])
+    return out + (['op_knn15_free.npz'] if with_op else [])
 
 
-def embed_valid(net, probe, manifest=None):
+def embed_valid(net, probe, manifest=None, *, with_op=None):
     """None if embed/<net>/<probe>/ is a complete generation made from the current probe pixels, tap version and
     pinned weights; otherwise the reason it is not.  Used on cache hits and by the compare stage."""
     import numpy as np
     d = Path(R) / 'embed' / net / probe
     if not (d / 'DONE').exists():
         return 'no DONE marker'
-    lost = [f for f in embed_files(net) if not (d / f).exists()]
+    if with_op is None:
+        with_op = net in WITH_OP  # preserve the comparison stage's original input requirements
+    lost = [f for f in embed_files(net, with_op) if not (d / f).exists()]
     if lost:
         return f'missing files {lost}'
     with np.load(d / 'meta.npz') as z:
@@ -579,16 +585,84 @@ def embed_valid(net, probe, manifest=None):
     return None
 
 
+def write_free_op(d, sites, Cs, K, neighbors=None):
+    """Fit and write the head-free kNN-15 chain in relative site units at t = t*."""
+    import numpy as np
+    import dm
+    import xlib
+    t0 = time.time()
+    kers = (xlib.site_kernels(Cs, 'knn15') if neighbors is None else
+            [dm.knn_kernel(np.asarray(C, dtype=np.float64), K_NN, neighbors=nn) for C, nn in zip(Cs, neighbors, strict=True)])
+    eigs = xlib.site_spectra(kers)
+    op = xlib.fit_op(kers, eigs, list(range(len(sites))), K=K, R=16)
+    resid, err = float(op['resid'].max()), float(max(k['err'] for k in kers))
+    info = dict(t=float(op['t']), resid=resid, resid_ok=bool(0 <= resid < 1e-6),
+                vals=op['vals'][:8].tolist(), sinkhorn_err=err)
+    radii = op['ker_rk']
+    if not (info['resid_ok'] and 0 <= err < 1e-10 and np.isfinite([info['t'], *info['vals']]).all()
+            and np.all((radii >= 0) & (radii <= 2))):
+        raise ValueError(f'{d}: invalid operator: {info}')
+    part = d / 'op_knn15_free.part.npz'
+    np.savez(part, sites=np.array(sites), **op)
+    part.replace(d / 'op_knn15_free.npz')
+    return dict(op=info, op_s=time.time() - t0)
+
+
+def op_pre_unit(net, cfg, manifest):
+    """Backfill an extra network's c10up operator from its completed embedding, without loading the model."""
+    import numpy as np
+    t0 = time.time()
+    if net not in EXTRA:
+        raise ValueError(f'{net}: op_pre only backfills the extra networks')
+    probe = 'c10up'
+    d = Path(R) / 'embed' / net / probe
+    stale = embed_valid(net, probe, manifest, with_op=False)
+    if stale is not None:
+        raise ValueError(f'{net}/{probe}: cannot backfill the operator: {stale}')
+    done_path = d / 'DONE'
+    done = json.loads(done_path.read_text())
+    if done['net'] != net or done['probe'] != probe or not manifest[net]['weights']['sha256']:
+        raise ValueError(f'{net}/{probe}: inconsistent DONE or no loader weight pin')
+    canon = json.loads((P / 'probes' / 'probes.json').read_text())[probe]
+    with np.load(d / 'meta.npz') as z:
+        sites, n = z['sites'].tolist(), len(z['ids'])
+        if (sites != manifest[net]['sites'] or sha256_array(z['ids']) != canon['ids_sha256']
+                or sha256_array(z['labels']) != canon['labels_sha256']):
+            raise ValueError(f'{net}/{probe}: sites or ordered probe ids/labels differ from their pins')
+    op_path = d / 'op_knn15_free.npz'
+    K = int(cfg.get('K', 32))
+    if not cfg.get('force') and op_path.is_file() and done.get('op', {}).get('resid_ok'):
+        with np.load(op_path) as z:
+            prev = done['op']
+            if (z['sites'].tolist() == sites and len(z['vals']) == K and float(z['t']) == prev['t']
+                    and z['vals'][:8].tolist() == prev['vals'] and float(z['resid'].max()) == prev['resid']):
+                return dict(net=net, probe=probe, op=prev, cached=True, seconds=time.time() - t0)
+    Cs = np.load(d / 'gram.npy', mmap_mode='r')
+    nn = np.load(d / 'knn.npy')
+    if (Cs.shape != (len(sites), n, n) or nn.shape != (len(sites), n, K_NN) or nn.dtype.kind not in 'iu'
+            or nn.min() < 0 or nn.max() >= n or np.any(nn == np.arange(n)[None, :, None])
+            or np.any(np.diff(np.sort(nn, axis=-1), axis=-1) == 0)):
+        raise ValueError(f'{net}/{probe}: invalid archived Gram or neighbour indices')
+    info = write_free_op(d, sites, Cs, K, neighbors=nn)
+    info['op_source'] = 'gram.npy (float32 radii), knn.npy (original float64 top-15 graph)'
+    done.update(info, bytes=sum(f.stat().st_size for f in d.iterdir() if f.is_file() and f != done_path))
+    part = d / 'DONE.part'
+    part.write_text(json.dumps(done, default=str))
+    part.replace(done_path)
+    return dict(net=net, probe=probe, **info, seconds=time.time() - t0)
+
+
 def embed_unit(net, probe, cfg, manifest=None):
     """One (network, probe): Grams under every rule, neighbour lists, meta, the joint operator.  Returns info."""
     import resource
     import numpy as np
     import torch
-    import xlib
     t0 = time.time()
     d = Path(R) / 'embed' / net / probe
     stale = embed_valid(net, probe, manifest)
     if stale is None and not cfg.get('force'):
+        if net in EXTRA and probe == 'c10up' and cfg.get('op', True):
+            return op_pre_unit(net, cfg, manifest or read_manifest())
         return 'cached'
     d.mkdir(parents=True, exist_ok=True)
     # A recompute starts from an empty directory (DONE first), so nothing from an earlier generation, such as an old
@@ -705,23 +779,16 @@ def embed_unit(net, probe, cfg, manifest=None):
     np.savez(d / 'meta.npz', **meta)
     info['write_s'] = time.time() - t1
 
-    # the joint operator of the head-free chain (knn15, relative site units, t = t*)
-    if net in WITH_OP and cfg.get('op', True):
-        t1 = time.time()
+    # The joint operator of the head-free chain (knn15, relative site units, t = t*).
+    if has_op(net, probe) and cfg.get('op', True):
         Cs = [res[(s, 'primary')][0] for s in sites]
         del res
-        kers = xlib.site_kernels(Cs, 'knn15')
-        eigs = xlib.site_spectra(kers)
-        op = xlib.fit_op(kers, eigs, list(range(len(sites))), K=int(cfg.get('K', 32)), R=16)
-        np.savez(d / 'op_knn15_free.npz', sites=np.array(sites), **op)
-        info['op'] = dict(t=float(op['t']), resid=float(op['resid'].max()), resid_ok=bool(op['resid'].max() < 1e-6),
-                          vals=op['vals'][:8].tolist(), sinkhorn_err=max(float(k['err']) for k in kers))
-        info['op_s'] = time.time() - t1
-        del kers, eigs, Cs
+        info.update(write_free_op(d, sites, Cs, int(cfg.get('K', 32))))
+        del Cs
     info['bytes'] = sum(f.stat().st_size for f in d.iterdir() if f.is_file())
     info['peak_rss_gb'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 20
     info['seconds'] = time.time() - t0
-    lost = [f for f in embed_files(net) if not (d / f).exists()]
+    lost = [f for f in embed_files(net, has_op(net, probe)) if not (d / f).exists()]
     if lost:                                   # e.g. cfg op=False on a network that should have an operator
         info['incomplete'] = lost
         return info

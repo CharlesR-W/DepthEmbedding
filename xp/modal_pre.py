@@ -11,6 +11,7 @@ Stages (units skip work whose output exists unless cfg['force']):
   check         loader checks 1 and 2, one unit per network (cfg nets); merges pre_manifest.json
   acc           mirror accuracy (check 3), one unit per scored network (cfg nets); merges pre_manifest.json
   embed_pre     one unit per (network, probe) (cfg nets, probes)
+  op_pre        one c10up operator-only backfill per extra network (cfg nets)
   compare_pre   one unit per probe (cfg units, e.g. [{"probe": "inval"}] or [{"legacy": "c10"}]; cfg nets, out)
   controls      the chunked Gram against c10-s0's published Grams (control 1)
 """
@@ -84,6 +85,16 @@ def embed_pre(net: str, probe: str, cfg: dict):
     return out
 
 
+@app.function(image=image, cpu=8, memory=16384, timeout=600, volumes={R: vol}, max_containers=8)
+def op_pre(net: str, cfg: dict):
+    os.environ['OPENBLAS_NUM_THREADS'] = '8'
+    import pretrained
+    vol.reload()
+    out = pretrained.op_pre_unit(net, cfg, manifest=pretrained.read_manifest())
+    vol.commit()
+    return out
+
+
 @app.function(image=image, cpu=16, memory=98304, timeout=6 * 3600, volumes=VOLS, max_containers=4)
 def compare_pre(unit: dict, cfg: dict):
     import stage_compare_pre
@@ -152,6 +163,9 @@ def coordinator(stage: str, cfg: dict):
     elif stage == 'embed_pre':
         units = cfg.get('units') or [(n, p) for n in cfg.get('nets', list(pretrained.NETS)) for p in cfg.get('probes', pretrained.PROBES)]
         out = gather(embed_pre.starmap([(n, p, cfg) for n, p in units], return_exceptions=True)) if units else []
+    elif stage == 'op_pre':
+        nets = list(dict.fromkeys(cfg.get('nets', pretrained.EXTRA)))
+        out = gather(op_pre.starmap([(n, cfg) for n in nets], return_exceptions=True)) if nets else []
     elif stage == 'compare_pre':
         units = cfg['units']
         out = gather(compare_pre.starmap([(u, cfg) for u in units], return_exceptions=True)) if units else []

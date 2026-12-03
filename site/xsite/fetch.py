@@ -28,7 +28,7 @@ PRE_CORE = ('r50-sup-tv1', 'r50-sup-tv2', 'r50-sup-a1', 'r50-dino', 'r50-swav', 
 PRE_OTHER = ('vitb-dinov2', 'vitb-dinov3', 'vitb-clip')
 PRE_EXTRA = ('r18-sup-tv1', 'r101-sup-tv1', 'cnxt-t-sup', 'cnxt-b-sup', 'vits-sup-deit', 'vits-dino', 'vits-dinov2',
              'vitl-dinov2')
-PRE_VIEWER = PRE_CORE + PRE_OTHER            # the viewer group: head-free operators on the upsampled CIFAR probe
+PRE_VIEWER = PRE_CORE + PRE_OTHER + PRE_EXTRA            # the viewer group: head-free operators on the upsampled CIFAR probe
 PRE_PROBES = ('c10up', 'inval')
 PRE_CHECK_RULE = {n: ('knn_chanmean.npy' if n.startswith('r50') else 'knn_meanpatch.npy') for n in PRE_CORE}
 

@@ -2,12 +2,12 @@
 
 Exploratory. Spec with the review revisions and the deviations found in implementation: `SPEC.md`. Results page: the
 Experiments entry `pre-pipelines` (“Do published ImageNet networks trained in different ways agree on which images are
-neighbours?”); the 12 core and 3 other-data networks are in the Viewer under “Pretrained at 224 px”.
+neighbours?”); all 23 networks are in the Viewer under “Pretrained at 224 px”.
 
 | Path | What |
 |---|---|
 | `xp/pretrained.py` | Network table (23 networks: 12 core, 3 other-data, 8 extras), loaders with pinned weights, taps, readout rules, the chunked float64 Gram, and the data / check / acc / embed units. |
-| `xp/modal_pre.py` | Modal app `crw-depth-pre` (new; `crw-depth-xp` is not touched): stages `data`, `check`, `acc`, `embed_pre`, `compare_pre`, `controls`. |
+| `xp/modal_pre.py` | Modal app `crw-depth-pre` (new; `crw-depth-xp` is not touched): stages `data`, `check`, `acc`, `embed_pre`, `op_pre`, `compare_pre`, `controls`. |
 | `xp/stage_compare_pre.py` | Ragged-site comparison: per readout rule, every site of every network in one list; overlap, exact class-only expectation, permutation references, readouts, CKA, endpoint atlas. Also the legacy replay against `compare/c10.npz`. |
 | `xp/runs/*_pre_*.json` | One record per launch (stage, cfg, call id). |
 | `site/xsite/fetch.py` (`PRE_*`), `pin_pre.py`, `inputs.json` | Staged and pinned inputs: operators and neighbour lists only (never the Grams), compare outputs, loader manifest (`pre-<net>-free` operator records). |
@@ -46,6 +46,7 @@ uv run --with modal python xp/modal_pre.py launch compare_pre '{"units":[{"probe
 uv run --with modal python xp/modal_pre.py launch acc                   # the 11 remaining scored networks
 uv run --with modal python xp/modal_pre.py launch embed_pre             # the 41 remaining (network, probe) units
 uv run --with modal python xp/modal_pre.py launch compare_pre '{"units":[{"probe":"c10up"},{"probe":"inval"}]}'   # after embed_pre
+uv run --with modal python xp/modal_pre.py launch op_pre                # CPU backfill of missing c10up operators for the 8 extras
 uv run --with modal python xp/modal_pre.py status <call id>
 uv run --with modal python xp/modal_pre.py fetch embed /data/tmp/<dir> op_knn15_free knn    # only operators and neighbour lists
 ```
@@ -68,6 +69,17 @@ started; container times below exclude it.
 | acc, embed_pre (full) | 11 + 41 | see the launch records | All 23 networks on both probes; the 15 operators (core and other-data, `c10up`) have residuals below 1e-6 (checked again at site build). Mirror accuracies 1.8 to 4.3 points below the published figures for all 13 measured networks (the largest gap, `r50-dino`, 71.04 against 75.3); attributed to the mirror's re-encoding as for the pilot, not proven. |
 | compare (full) | 2 (CPU) | 195 s (`c10up`), 166 s (`inval`) | Call `fc-01M8Y5DVFJNAJH99ANV2DGWA2R`; `compare_pre/{c10up,inval}.{npz,json}`: 23 networks, 399 primary sites, 231 channel-mean, 168 mean-patch and all-token sites, 11 head sites. |
 | site | local | – | Fetched about 600 MB (operators, neighbour lists, compare outputs) to `data/fetch/`; viewer group, generator, fragment, number checks. Private strict build checked with `check_fragment.py --strict`, `check_numbers.py` (0 failures) and `check_browser.py`; not deployed. |
+
+### Viewer backfill: the 8 extras (2026-12-03)
+
+The 8 extras were embedded in the full run, but the viewer only had operators for the 15 core and other-data
+networks. Stage `op_pre` of `crw-depth-pre` backfilled their `c10up` operators on CPU (call
+`fc-01M8Z2SVZS0JBEEN0N74FCJXJ3`, in `xp/runs/20261203-151102_pre_op_pre.json`). Each unit reused the archived
+primary float32 Gram and the original kNN lists computed from the float64 Gram, with no new forward passes.
+The neighbour graph is unchanged; only the out-of-sample kNN radii are limited by float32 cosine precision.
+Each unit wrote `op_knn15_free.npz` and updated its `DONE`. All eight passed the residual check
+(max 6.2e-10, below 1e-6). The workers took 15–111 s each, 377 s in total (about $0.06 estimated).
+The viewer now has all 23 networks; the `pre-pipelines` entry’s figures and numbers did not change.
 
 Spend so far: about $2.0 estimated from container times and Modal's 2026-12 prices (checks ~$1.1 over two runs, embed
 ~$0.5, acc ~$0.2, compares ~$0.2, data and controls ~$0.05); not an invoice.

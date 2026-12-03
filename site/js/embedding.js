@@ -1,14 +1,16 @@
-// "Depth embedding" tab (embedding_tab.html): the probe images' rows in the low space of each network's through-depth
-// operator (SPEC_SPACETIME.md), site by site, for one network or several side by side.
+// "Viewer" tab (embedding_tab.html): the probe images' rows in the low space of each network's through-depth operator
+// (SPEC_SPACETIME.md), site by site, for any set of networks in one shared space (one plot) or side by side.
 // Data: build_site.py spacetime() (d/st, ResNet-20 seed 0) and stnets() (d/stn/<net>, the other networks), same format:
 //   <root>/<step>_<variant>.bin.gz  i8 unit slices (C, K, L, N) scaled to max |u| = 127, then u4 set labels
 //   <root>/<step>.json.gz           per variant: t, vals, weight (C, K, L) = share of each mode's squared norm per site, ...
 // Rows: G_l[i, k] = sqrt(weight[k][l]) * u_kl(i) / |u_kl|, optionally divided by |G_l|_F ("per site").
 // Diffusion wavelets (build_site.py wavelets(), d/stw/<net>; wavelets/SPEC_DW.md "Viewer"): scaling functions of the
 // reference operator at one heat time per scale, raw values (q * scale[l][s]); three chosen functions are the axes.
-// Across networks, nothing is shared by construction; two post-hoc fits put them side by side:
-//   depth matching: fractional (site l of L at l / (L - 1)) or DTW on the subspace distance 1 - |Q_A^T Q_B|_F^2 / K;
-//   coordinates: one orthogonal K x K rotation per network onto the reference (Procrustes over the matched sites).
+// Across networks, nothing is shared by construction; two post-hoc fits put them in one space:
+//   depth matching onto the reference (★): DTW on the subspace distance 1 - |Q_A^T Q_B|_F^2 / K (default; smoothed for
+//   the animation only) or fractional (site l of L at l / (L - 1));
+//   coordinates: one orthogonal K x K rotation per network: generalised Procrustes onto the networks' mean (default),
+//   expressed in the reference's own modes, or Procrustes onto the reference. All K modes rotate together.
 import * as D from "./data.js";
 
 const $ = id => document.getElementById(id);
@@ -179,6 +181,36 @@ function runSebaWorker(V, p, r) {
   });
 }
 
+// DTW costs between a reference and one other network run in Web Workers (one per network, in parallel), so a cold
+// comparison never freezes the page: subspace distance 1 - |Q_A^T Q_B|_F^2 / max(r_A, r_B) between site bases
+export function dtwCost(GA, GB, N, K) {
+  const QA = GA.map(g => colBasis(g, N, K)), QB = GB.map(g => colBasis(g, N, K)), La = QA.length, Lb = QB.length, cost = new Float64Array(La * Lb);
+  const off = [], W = QB.reduce((w, B) => { off.push(w); return w + B.r; }, 0), S = new Float64Array(N * W);
+  QB.forEach((B, b) => { for (let i = 0; i < N; i++) for (let q = 0; q < B.r; q++) S[i * W + off[b] + q] = B.Q[i * B.r + q]; });
+  for (let a = 0; a < La; a++) {
+    const A = QA[a], C = new Float64Array(A.r * W);
+    for (let i = 0; i < N; i++) { const si = i * W; for (let p = 0; p < A.r; p++) { const x = A.Q[i * A.r + p]; if (!x) continue; const cp = p * W; for (let j = 0; j < W; j++) C[cp + j] += x * S[si + j]; } }
+    for (let b = 0; b < Lb; b++) {
+      const B = QB[b];
+      if (!A.r || !B.r) { cost[a * Lb + b] = 1; continue; }
+      let s2 = 0; for (let p = 0; p < A.r; p++) for (let q = 0; q < B.r; q++) s2 += C[p * W + off[b] + q] ** 2;
+      cost[a * Lb + b] = 1 - s2 / Math.max(A.r, B.r);
+    }
+  }
+  return cost;
+}
+let dtwWorkerURL = null;
+function runDtwWorker(GA, GB, N, K) {
+  dtwWorkerURL ??= URL.createObjectURL(new Blob([[eigSym, crossTN, colBasis, dtwCost].map(f => f.toString()).join("\n") +
+    "\nonmessage = e => { const { GA, GB, N, K } = e.data; postMessage(dtwCost(GA, GB, N, K)); };"], { type: "text/javascript" }));
+  return new Promise((res, rej) => {
+    const w = new Worker(dtwWorkerURL);
+    w.onmessage = e => { w.terminate(); res(e.data); };
+    w.onerror = e => { w.terminate(); rej(new Error(e.message || "DTW worker failed")); };
+    w.postMessage({ GA, GB, N, K });
+  });
+}
+
 // ------------------------------------------------------------------ data
 async function gunzip(url) {
   const r = await fetch(url);
@@ -245,14 +277,105 @@ export function netList(m) {
   return out;
 }
 
+
+// ------------------------------------------------------------------ the network catalogue (picker rows and presets)
+// facets of a network for the picker: section (resolution), architecture, training (data or objective), seed
+const ARCH_ORDER = ["ResNet-20", "ResNet-32", "ResNet-56", "VGG-16-BN", "ResNet-18", "ResNet-50", "ResNet-101", "ConvNeXt-T", "ConvNeXt-B", "ViT-S", "ViT-B", "ViT-L"];
+export function facets(n) {
+  const L = n.label || n.id, parts = L.split(" · ");
+  if (n.group === "pre") {
+    const arch = parts[0], m = arch.match(/^(.*)\/(\d+)$/), base = m ? m[1] : arch;
+    let train = parts.slice(1).join(" · ") || L;
+    if (m && base.startsWith("ViT") && m[2] !== "16") train += ` · patch ${m[2]}`;
+    return { sec: "ImageNet-scale · 224 px", arch: base, train, seed: null };
+  }
+  const tail = parts.length > 1 ? parts[1] : parts[0], mm = tail.match(/^(.*) seed (\d+)$/);
+  const arch = mm ? mm[1] : tail, seed = mm ? +mm[2] : null;
+  let train = parts.length > 1 ? parts[0] : "CIFAR-10";
+  if (n.group === "ae") train = train.replace(/^Autoencoder, /, "Reconstruct · ");
+  return { sec: "CIFAR · 32 px", arch, train, seed };
+}
+const SEC_ORDER = ["CIFAR · 32 px", "ImageNet-scale · 224 px"];
+export const PRESETS = [
+  { id: "depth", name: "CIFAR depths", ids: ["r20s0", "r32s0", "r56s0", "v16s0"] },
+  { id: "seeds", name: "ResNet-20 seeds", ids: ["r20s0", "r20s1", "c10x-s0"] },
+  { id: "data", name: "Training data", ids: ["r20s0", "c100-s0", "c100c-s0", "svhn-s0", "in32-s0", "anim-s0", "veh-s0"] },
+  { id: "labels", name: "Real vs shuffled labels", ids: ["c10x-s0", "rand-s0"] },
+  { id: "ae", name: "Classify vs reconstruct", ids: ["c10x-s0", "ae10-s0", "ae64-s0"] },
+  { id: "r50", name: "ResNet-50 objectives", ids: ["r50-sup-tv1", "r50-sup-a1", "r50-dino", "r50-swav", "r50-vicreg"] },
+  { id: "vitb", name: "ViT-B objectives", ids: ["vitb-sup-deit", "vitb-sup-augreg", "vitb-dino", "vitb-mae", "vitb-clip", "vitb-dinov2"] },
+  { id: "init", name: "Trained vs untrained", ids: ["r50-sup-tv1", "r50-init", "vitb-sup-deit", "vitb-init"] },
+  { id: "cnn", name: "Convnet sizes", ids: ["r18-sup-tv1", "r50-sup-tv1", "r101-sup-tv1", "cnxt-t-sup", "cnxt-b-sup"] },
+  { id: "vits", name: "ViT sizes (DINOv2)", ids: ["vits-dinov2", "vitb-dinov2", "vitl-dinov2"] },
+  { id: "res", name: "32 px vs 224 px", ids: ["r20s0", "r56s0", "r50-sup-tv1", "vitb-sup-deit"] },
+];
+const DEFAULT_PRESET = "depth";
+
+// ------------------------------------------------------------------ smooth motion (animation only)
+// monotone cubic Hermite (Fritsch–Carlson, harmonic-mean slopes) between samples y0 -> y1 at t in [0, 1], with the
+// neighbouring samples ym (before y0) and yp (after y1); no overshoot, passes through every sample
+export function herm(ym, y0, y1, yp, t) {
+  const d0 = y1 - y0, dm = ym === undefined ? d0 : y0 - ym, dp = yp === undefined ? d0 : yp - y1;
+  const s0 = dm * d0 <= 0 ? 0 : 2 * dm * d0 / (dm + d0), s1 = d0 * dp <= 0 ? 0 : 2 * d0 * dp / (d0 + dp);
+  const t2 = t * t, t3 = t2 * t;
+  return (2 * t3 - 3 * t2 + 1) * y0 + (t3 - 2 * t2 + t) * s0 + (-2 * t3 + 3 * t2) * y1 + (t3 - t2) * s1;
+}
+// value of samples y (at integer knots) at fractional x, by herm()
+export function hermAt(y, x) {
+  const n = y.length; if (n === 1) return y[0];
+  const l = Math.max(0, Math.min(n - 2, Math.floor(x))), t = Math.max(0, Math.min(1, x - l));
+  return herm(l > 0 ? y[l - 1] : undefined, y[l], y[l + 1], l + 2 < n ? y[l + 2] : undefined, t);
+}
+// the animation-only depth map: two passes of a [1, 2, 1] / 4 filter with both ends fixed (monotone in, monotone out)
+export function smoothMap(m) {
+  let a = m.slice();
+  if (a.length < 3) return a;
+  for (let pass = 0; pass < 2; pass++) { const b = a.slice(); for (let i = 1; i < a.length - 1; i++) b[i] = (a[i - 1] + 2 * a[i] + a[i + 1]) / 4; a = b; }
+  return a;
+}
+// generalised Procrustes on precomputed cross-products M[d][e] = sum_a X_d(a)^T X_e(a) (K x K, row-major; M[e][d] =
+// M[d][e]^T). Each R_d maximises tr(R_d^T sum_{e != d} M[d][e] R_e) in turn (block coordinate ascent of the total
+// agreement, which never decreases); start: R_ref = I, others onto the reference. Gauge: every R_d is then multiplied
+// by R_ref^T, so the reference is exactly in its own coordinates. Returns {R, sv (min/max singular value ratio per d),
+// iters, obj}
+export function gpa(M, n, K, refIdx, maxIter = 200, tol = 1e-10) {
+  const I = new Float64Array(K * K); for (let i = 0; i < K; i++) I[i * K + i] = 1;
+  const mul = (A, B) => { const C = new Float64Array(K * K); for (let i = 0; i < K; i++) for (let k = 0; k < K; k++) { const a = A[i * K + k]; if (!a) continue; for (let j = 0; j < K; j++) C[i * K + j] += a * B[k * K + j]; } return C; };
+  const tr = (A, B) => { let s = 0; for (let i = 0; i < K; i++) for (let j = 0; j < K; j++) s += A[i * K + j] * B[i * K + j]; return s; };   // tr(A^T B)
+  const R = Array.from({ length: n }, (_, d) => d === refIdx ? I.slice() : polar(M[d][refIdx], K).R);
+  const sv = new Array(n).fill(1);
+  const total = () => { let s = 0; for (let d = 0; d < n; d++) for (let e = 0; e < n; e++) if (e !== d) s += tr(R[d], mul(M[d][e], R[e])); return s; };
+  let prev = total(), it = 0;
+  if (n > 2) for (; it < maxIter; it++) {
+    for (let d = 0; d < n; d++) {
+      const A = new Float64Array(K * K);
+      for (let e = 0; e < n; e++) if (e !== d) { const B = mul(M[d][e], R[e]); for (let j = 0; j < A.length; j++) A[j] += B[j]; }
+      R[d] = polar(A, K).R;
+    }
+    const obj = total();
+    if (Math.abs(obj - prev) <= tol * Math.abs(obj)) { prev = obj; it++; break; }
+    prev = obj;
+  }
+  for (let d = 0; d < n; d++) {      // fit strength: singular values of the final cross-covariance with all the others
+    const A = new Float64Array(K * K);
+    for (let e = 0; e < n; e++) if (e !== d) { const B = mul(M[d][e], R[e]); for (let j = 0; j < A.length; j++) A[j] += B[j]; }
+    const s = polar(A, K).sv; sv[d] = s[K - 1] / (s[0] || 1);
+  }
+  const Rt = new Float64Array(K * K), Rr = R[refIdx]; for (let i = 0; i < K; i++) for (let j = 0; j < K; j++) Rt[i * K + j] = Rr[j * K + i];
+  return { R: R.map(x => mul(x, Rt)), sv, iters: it, obj: prev };
+}
+
 // ------------------------------------------------------------------ the view
+const DEFAULTS = { method: "modes", nets: [], ref: null, step: null, variant: "own", c: 3, K: 8, norm: "site", dmode: "dtw", align: "gpa",
+  basis: "modes", ax: [0, 1, 2], wl: 0, wax: [0, 1, 2], three: false, color: "class", r: 6, layout: "overlay", ocol: "net", anchor: 0, fix: true, depth: 0 };
+const ALIGN_TXT = { gpa: "all networks rotated jointly onto their mean (generalised Procrustes), shown in the reference's own modes", ref: "each network rotated onto the reference (Procrustes)", none: "no rotation: each network in its own coordinates, not comparable across networks" };
+
 export class DepthEmbedding {
   constructor(root) {
     this.root = root;
-    this.st = { method: "modes", nets: ["r20s0"], ref: "r20s0", step: null, variant: "own", c: 3, K: 8, norm: "site", dmode: "frac", align: true,
-                basis: "pooled", ax: [0, 1, 2], wl: 0, wax: [0, 1, 2], three: false, color: "class", r: 6, layout: "grid", ocol: "net", show: "all", links: true, anchor: 0, trails: true, fix: true, depth: 0 };
+    this.st = structuredClone(DEFAULTS);
     this.sel = null; this.nSel = 0; this.hidden = new Set(); this.hiddenNets = new Set(); this.rot = { yaw: 0.6, pitch: 0.35 }; this.playing = false;
-    this.panels = []; this.lastHash = null;
+    this.panels = []; this.lastHash = null; this.fitCache = new Map();
     this.ready = this.init();
   }
 
@@ -260,46 +383,66 @@ export class DepthEmbedding {
     this.m = await D.meta();
     this.nets = netList(this.m);
     if (!this.nets.length) { $("emb-status").textContent = "This build has no through-depth data."; return; }
+    for (const n of this.nets) n.f = facets(n);
     this.N = this.m.n; this.sel = new Uint8Array(this.N);
     this.byId = Object.fromEntries(this.nets.map(n => [n.id, n]));
-    this.st.step = this.byId.r20s0 ? this.byId.r20s0.steps.at(-1) : this.nets[0].steps.at(-1);
-    this.st.ref = this.nets[0].id; this.st.nets = [this.nets[0].id];
+    this.presets = PRESETS.map(p => ({ ...p, ids: p.ids.filter(id => this.byId[id]) })).filter(p => p.ids.length >= 2);
+    this.resetState();
     [this.labels] = await Promise.all([D.labels()]);
     D.sprite().then(im => { this.sprite = im; this.syncDw(); });
     this.pal = this.m.palette;
     this.buildControls();
     this.bind();
   }
+  // the state a fresh visit (or a link) starts from
+  resetState() {
+    const st = this.st = structuredClone(DEFAULTS), p = this.presets.find(x => x.id === DEFAULT_PRESET) || this.presets[0];
+    st.nets = p ? p.ids.slice() : [this.nets[0].id]; st.ref = st.nets[0];
+    st.step = this.byId[st.ref].steps.at(-1);
+  }
 
-  // ------------------------------------------------ controls
+  // ------------------------------------------------ the network picker: sections (resolution) > architecture > training > seed
   buildControls() {
-    const accTxt = n => !scoreTxt(n) ? "" : n.score ? ` (${scoreTxt(n)}, ${n.score.source === "published" ? "published" : "mirror"})` : ` (${scoreTxt(n)})`;
-    const box = $("emb-nets"), ref = $("emb-ref"), extra = {};
-    box.replaceChildren(); ref.replaceChildren();
+    const box = $("emb-nets"); box.replaceChildren();
+    const secs = new Map();
     for (const n of this.nets) {
-      const G = GROUPS[n.group];
-      if (G && !extra[n.group]) {
-        const details = document.createElement("details"), group = document.createElement("optgroup");
-        const list = document.createElement("div"); list.className = "emb-nets";
-        const summary = document.createElement("summary"); summary.textContent = G.title; summary.className = "emb-hint";
-        details.append(summary);
-        if (G.note) details.append(Object.assign(document.createElement("p"), { className: "emb-hint emb-groupnote", textContent: G.note }));
-        details.append(list); group.label = G.title;
-        extra[n.group] = { details, list, group };
-      }
-      const l = document.createElement("label"); l.className = "emb-check"; l.dataset.net = n.id;
-      const c = document.createElement("input"); c.type = "checkbox"; c.value = n.id; c.dataset.net = n.id;
-      const acc = Object.assign(document.createElement("span"), { className: "emb-hint", textContent: accTxt(n) });
-      if (G) { l.title = n.score !== undefined ? `${n.training} ${scoreLong(n)}.` : n.training; acc.title = G.score; }
-      l.append(c, ` ${n.label}`, acc);
-      if (n.note) l.append(Object.assign(document.createElement("span"), { className: "emb-hint emb-netnote", textContent: " · class token: no direct loss in pretraining" }));
-      (G ? extra[n.group].list : box).append(l);
-      const opt = new Option(`${n.label}${accTxt(n)}`, n.id);
-      if (G) opt.title = n.score !== undefined ? `${n.training} ${scoreLong(n)}.${n.note ? " " + n.note : ""}` : `${n.training} ${G.score} in brackets.`;
-      (G ? extra[n.group].group : ref).append(opt);
+      const { sec, arch, train } = n.f;
+      if (!secs.has(sec)) secs.set(sec, new Map());
+      const A = secs.get(sec); if (!A.has(arch)) A.set(arch, new Map());
+      const T = A.get(arch); if (!T.has(train)) T.set(train, []);
+      T.get(train).push(n);
     }
-    for (const e of Object.values(extra)) { box.append(e.details); ref.append(e.group); }
-    ref.title = "Original networks: final validation accuracy in brackets." + Object.keys(extra).map(k => ` ${GROUPS[k].title.split(" · ")[0]}: ${GROUPS[k].score.toLowerCase()}.`).join("");
+    const ord = (list, key) => [...list].sort((a, b) => { const i = key.indexOf(a), j = key.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const tip = n => [n.label, n.training, n.score !== undefined ? scoreLong(n) : this.accuracy(n), n.note].filter(Boolean).join(" · ");
+    for (const sec of ord(secs.keys(), SEC_ORDER)) {
+      const s = el("details", "emb-sec"); s.open = true;
+      const sum = el("summary", "emb-sechead", sec); s.append(sum);
+      if (sec.includes("224")) { const p = el("p", "emb-hint emb-groupnote", "They saw the probe images upsampled to 224 px. Scores: ImageNet-1k top-1, not accuracy on these images."); p.title = GROUPS.pre.note; s.append(p); }
+      const A = secs.get(sec);
+      for (const arch of ord(A.keys(), ARCH_ORDER)) {
+        const a = el("div", "emb-arch"); a.append(el("div", "emb-archname", arch));
+        const rows = el("div", "emb-rows");
+        for (const [train, list] of A.get(arch)) {
+          if (list.length === 1 && list[0].f.seed == null) {      // one published checkpoint: the row is the toggle
+            const n = list[0], b = el("button", "emb-netrow emb-single"); b.type = "button"; b.dataset.net = n.id; b.title = tip(n);
+            b.append(el("span", "emb-train", train), el("span", "emb-score", scoreTxt(n)));
+            rows.append(b); continue;
+          }
+          const r = el("div", "emb-netrow"); r.append(el("span", "emb-train", train));
+          const chips = el("span", "emb-chips");
+          for (const n of list) {
+            const b = el("button", "emb-chip", n.f.seed != null ? `s${n.f.seed}` : "●"); b.type = "button"; b.dataset.net = n.id; b.title = tip(n);
+            chips.append(b);
+          }
+          r.append(chips); rows.append(r);
+        }
+        a.append(rows); s.append(a);
+      }
+      box.append(s);
+    }
+    const pr = $("emb-presets"); pr.replaceChildren();
+    for (const p of this.presets) { const b = el("button", "emb-preset", p.name); b.type = "button"; b.dataset.preset = p.id; b.title = p.ids.map(id => this.byId[id].label).join(", "); pr.append(b); }
   }
   ref() { return this.byId[this.st.ref]; }
   stepFor(n) {
@@ -314,29 +457,52 @@ export class DepthEmbedding {
     return this.st.method === "modes" && this.shown().some(n => n.nsets === 0 && this.stepFor(n) !== null && n.variants.some(v => v.id === this.st.variant));
   }
   shown() { const s = this.st.nets.filter(id => this.byId[id]); if (!s.includes(this.st.ref)) s.unshift(this.st.ref); return s.map(id => this.byId[id]); }
-  // the options under "More options", and whether any differs from its default (then the section opens and says so)
+  // the options under "More options", and whether any differs from its default (then the section says so)
   advancedChanged() {
-    const st = this.st, ref = this.ref();
-    if (st.method === "dw") return st.three;
-    return st.method === "modes" && (st.variant !== ref.variants[0].id || st.c !== 3) || (st.method !== "umap" && st.K !== 8) || st.norm !== "site" ||
-      st.basis !== "pooled" || st.ax.some((a, d) => a !== d) || st.three || !st.fix;
+    const st = this.st, ref = this.ref(), D0 = DEFAULTS;
+    if (st.method !== "modes") return true;
+    return st.variant !== ref.variants[0].id || st.c !== D0.c || st.K !== D0.K || st.norm !== D0.norm || st.basis !== D0.basis || st.ax.some((a, d) => a !== d) ||
+      !st.fix || st.align !== D0.align || st.dmode !== D0.dmode || st.color !== "class" || st.step !== ref.steps.at(-1);
+  }
+  colourName() {
+    const c = this.st.color;
+    return c === "class" ? "class" : c === "pos" ? "position" : c === "seba" ? "SEBA sets" : "k-means sets";
   }
   syncControls() {
-    const st = this.st, ref = this.ref(), multi = this.shown().length > 1;
-    document.querySelectorAll("#emb-nets label").forEach(l => { l.hidden = l.dataset.net === st.ref; });
-    document.querySelectorAll("#emb-nets input").forEach(c => { c.checked = st.nets.includes(c.value) && c.value !== st.ref; });
-    $("emb-ref").value = st.ref;
-    $("emb-step").replaceChildren(...ref.steps.map(s => new Option(ref.ckpt || s.toLocaleString("en"), s))); $("emb-step").value = st.step;
+    const st = this.st, ref = this.ref(), shown = this.shown(), multi = shown.length > 1, dw = st.method === "dw";
+    // picker
+    const pos = new Map(shown.map((n, k) => [n.id, k]));
+    this.root.querySelectorAll("#emb-nets [data-net]").forEach(b => {
+      const id = b.dataset.net, on = pos.has(id), k = pos.get(id);
+      b.setAttribute("aria-pressed", String(on)); b.classList.toggle("on", on); b.classList.toggle("ref", id === st.ref);
+      b.style.setProperty("--net", on ? rgba(this.netColour(k), 1) : "");
+      b.disabled = dw && id !== st.ref;
+    });
+    this.root.querySelectorAll("#emb-presets [data-preset]").forEach(b => {
+      const p = this.presets.find(x => x.id === b.dataset.preset), same = p.ids.length === shown.length && p.ids.every(id => pos.has(id));
+      b.classList.toggle("on", same); b.setAttribute("aria-pressed", String(same)); b.disabled = dw;
+    });
+    $("emb-count").textContent = `${shown.length} selected`;
+    $("emb-one").disabled = dw || !multi;
+    $("emb-nets-dw").hidden = !dw;
+    // bar above the plot
+    this.root.querySelectorAll("input[name=emb-layout]").forEach(r => { r.checked = r.value === st.layout; r.disabled = !multi; });
+    this.root.querySelectorAll("input[name=emb-ocol]").forEach(r => { r.checked = r.value === st.ocol; });
+    this.root.querySelector("input[name=emb-ocol][value=plot] + span").textContent = `Colour: ${this.colourName()}`;
+    $("emb-ocol-seg").hidden = !(multi && st.layout === "overlay");
+    const can3 = st.method !== "umap" && !(dw && this.dwShipped() < 3);
+    this.root.querySelectorAll("input[name=emb-dims]").forEach(r => { r.checked = (r.value === "3") === st.three; r.disabled = r.value === "3" && !can3; });
+    // step, variant, coupling, K, scale, axes
+    $("emb-step").replaceChildren(...ref.steps.map(s => new Option(ref.ckpt || s.toLocaleString("en") + (s === ref.steps.at(-1) ? " (final)" : ""), s))); $("emb-step").value = st.step;
+    $("emb-step").disabled = dw || ref.steps.length < 2;
     $("emb-variant").replaceChildren(...ref.variants.map(v => new Option(v.label + (v.id === ref.variants[0].id ? " (default)" : ""), v.id))); $("emb-variant").value = st.variant;
-    const V = ref.variants.find(v => v.id === st.variant);
-    const nf = this.m.spacetime.factors.length;
-    $("emb-coup").max = nf - 1; $("emb-coup").value = st.c; $("emb-coup").disabled = V.C === 1;
-    $("emb-K").value = st.K; $("emb-norm").value = st.norm; $("emb-dmode").value = st.dmode; $("emb-align").checked = st.align;
-    $("emb-basis").value = st.basis; $("emb-three").checked = st.three; $("emb-color").value = st.color;
+    const V = ref.variants.find(v => v.id === st.variant), base = st.method !== "modes";
+    $("emb-coup").max = this.m.spacetime.factors.length - 1; $("emb-coup").value = st.c;
+    $("emb-K").value = st.K; $("emb-norm").value = st.norm; $("emb-dmode").value = st.dmode; $("emb-align").value = st.align;
+    $("emb-basis").value = st.basis; $("emb-color").value = st.color;
     for (const id of ["emb-anchor", "emb-anchor2"]) { $(id).replaceChildren(...ref.sites.map((s, l) => new Option(s, l))); $(id).value = st.anchor; }
-    $("emb-trails").checked = st.trails; $("emb-fix").checked = st.fix;
+    $("emb-fix").checked = st.fix;
     $("emb-depth").max = ref.sites.length - 1; $("emb-depth").value = st.depth;
-    $("emb-cmp").hidden = !multi;
     for (let d = 0; d < 3; d++) {
       const s = $("emb-ax" + d);
       s.replaceChildren(...Array.from({ length: st.K }, (_, k) => new Option(st.basis === "modes" ? `mode ${k + 1}` : `PC${k + 1}`, k)));
@@ -345,43 +511,37 @@ export class DepthEmbedding {
     }
     $("emb-ax2").disabled = !st.three || st.method === "umap";
     document.body.classList.toggle("emb-rot", st.three);
-    $("emb-reset3d").disabled = !st.three; $("emb-3dhint").hidden = !st.three;
-    $("emb-mousehint").textContent = st.three ? "Plot: hover a dot to see its image. Keys: ← → step a site (when the plot is not focused), Space plays."
-      : "Plot: hover a dot to see its image; drag a box to select images and follow them through depth. Keys: ← → step a site, Space plays.";
+    $("emb-reset3d").disabled = !st.three;
+    $("emb-mousehint").textContent = st.three ? "Drag to rotate · hover a dot to see its image · ← → step a site · Space plays."
+      : "Hover a dot to see its image · drag a box to highlight images · ← → step a site · Space plays.";
+    const withBase = shown.some(n => n.base);
     this.root.querySelectorAll("input[name=emb-method]").forEach(r => {
-      r.checked = r.value === st.method; r.disabled = !!ref.group && r.value !== "modes" || r.value === "dw" && !ref.dw;
-      if (r.value === "dw") r.closest("label").title = ref.dw ? "" : "Built for ResNet-20 seed 0 only: choose it under Network";
+      r.checked = r.value === st.method;
+      r.disabled = (r.value === "pca" || r.value === "umap") && !withBase || r.value === "dw" && !this.nets.some(n => n.dw);
+      const lab = r.closest("label");
+      lab.title = r.value === "dw" ? "Built for ResNet-20 seed 0 only; choosing it shows that network alone" : (r.value === "pca" || r.value === "umap") && !withBase ? "Baselines are shipped for the original CIFAR networks only: select one of them" : "";
     });
-    const base = st.method !== "modes", noSets = this.noSetPlanes(), dw = st.method === "dw";
-    $("emb-variant").disabled = base; $("emb-coup").disabled = base || V.C === 1; $("emb-K").disabled = st.method === "umap" || dw; $("emb-three").disabled = st.method === "umap" || dw && this.dwShipped() < 3;
-    // diffusion wavelets: one network at one checkpoint, raw values, the chosen functions as axes (SPEC_DW.md "Viewer")
-    $("emb-dw").hidden = !dw; $("emb-nets-dw").hidden = !dw; $("emb-more-dw").hidden = !dw;
-    // controls that do not apply are hidden (their reason is stated in "More options"), the rest disabled
-    for (const id of ["emb-variant", "emb-coup", "emb-K", "emb-norm", "emb-basis"]) $(id).closest(".emb-field").hidden = dw;
-    $("emb-ax0").closest(".emb-axes").hidden = dw; if (dw) $("emb-anchor2-row").hidden = true;
-    $("emb-intro-what").textContent = dw ? "the values of diffusion-wavelet scaling functions (one per plotted axis) of one operator" : "its coordinates in the first K modes of one operator";
-    for (const id of ["emb-norm", "emb-basis", "emb-anchor2", "emb-ax0", "emb-ax1", "emb-ax2", "emb-fix", "emb-step", "emb-all", "emb-one"]) if (dw) $(id).disabled = true;
-    else if (["emb-norm", "emb-basis", "emb-anchor2", "emb-fix", "emb-step", "emb-all", "emb-one"].includes(id)) $(id).disabled = false;
-    document.querySelectorAll("#emb-nets input").forEach(c => { c.disabled = dw; });
-    $("emb-step").title = dw ? "The diffusion-wavelet view is computed at step 64,000 only" : "";
+    $("emb-variant").disabled = base; $("emb-coup").disabled = base || V.C === 1; $("emb-K").disabled = st.method === "umap" || dw;
+    $("emb-dw").hidden = !dw; $("emb-more-dw").hidden = !dw;
+    for (const id of ["emb-variant", "emb-coup", "emb-K", "emb-norm", "emb-basis", "emb-align", "emb-dmode"]) $(id).closest(".emb-field").hidden = dw;
+    $("emb-ax0").closest(".emb-axes").hidden = dw;
+    for (const id of ["emb-norm", "emb-basis", "emb-anchor2", "emb-fix"]) $(id).disabled = dw;
     if (dw) { $("emb-fix").checked = true; $("emb-norm").value = "raw"; }
     this.syncDw();
+    const noSets = this.noSetPlanes();
     [...$("emb-color").options].forEach(o => { o.disabled = o.value === "seba" ? base : noSets || base ? o.value.startsWith("set") : false; });
     $("emb-r-row").hidden = st.color !== "seba"; $("emb-r").value = st.r;
-    $("emb-anchor-row").hidden = st.color !== "pos"; $("emb-anchor2-row").hidden = dw || st.basis !== "anchor";      // UMAP's 2-d coordinates are rotated by this basis too
+    $("emb-anchor-row").hidden = st.color !== "pos"; $("emb-anchor2-row").hidden = dw || st.basis !== "anchor";
     $("emb-color-hint").textContent = ({
       class: "The class labels colour the dots only; they are not used to build anything.",
       pos: "Hue = direction and depth of colour = distance from the centre in the x/y axes, at the chosen site. Watch which colours stay together.",
       seba: "A post-hoc readout: SEBA run once on the stacked modes. Each network runs its own; colours are matched to the reference by overlap.",
     })[st.color] || (st.color.startsWith("set") ? "A post-hoc readout: k-means sets of the rank-8 readout, computed per network and per site." : "");
-    if (base) $("emb-color-hint").textContent += dw ? " (The set colourings are read out of the through-depth modes, so they are off here.)" : " (The set colourings need the through-depth modes.)";
-    if (noSets) $("emb-color-hint").textContent += " K-means colourings are unavailable here: they were not computed for the autoencoders or the networks trained on other data. SEBA uses the modes and is still available.";
-    this.root.querySelectorAll("input[name=emb-layout]").forEach(r => { r.checked = r.value === st.layout; });
-    $("emb-ocol").value = st.ocol; $("emb-show").value = st.show; $("emb-links").checked = st.links;
-    $("emb-ov-opts").hidden = st.layout !== "overlay";
+    if (base) $("emb-color-hint").textContent += " (The set colourings need the through-depth modes.)";
+    if (noSets) $("emb-color-hint").textContent += " K-means sets were computed for the original CIFAR networks only; SEBA works for every network.";
+    if (multi && st.layout === "overlay" && st.ocol === "net") $("emb-color-hint").textContent += " In one plot this applies when the bar above the plot is set to colour by class.";
     const adv = this.advancedChanged();
-    $("emb-more-note").textContent = adv ? "(some changed from the defaults)" : "";
-    if (adv && !this.moreOpened) { $("emb-more").open = true; this.moreOpened = true; }
+    $("emb-more-note").textContent = adv ? "· changed" : "";
   }
   // the scale's level record from meta (always present) and, once loaded, its function list (ids, seeds, profiles)
   dwLevelMeta() { const r = this.ref(); return r.dw ? r.dw.levels.find(x => x.j === this.st.wl) || r.dw.levels[0] : null; }
@@ -431,44 +591,51 @@ export class DepthEmbedding {
   bind() {
     const st = this.st, on = (id, ev, f) => $(id).addEventListener(ev, f);
     // while a load is pending, controls only change the state: the load recomputes with the latest state when it lands
-    const re = (f, reload = true) => async () => { f(); this.clamp(); this.syncControls(); this.saveHash(); if (reload) await this.load(); else if (!this.loading && this.data) { this.recompute(); await this.refreshSeba(); } };
-    $("emb-nets").addEventListener("change", re(() => { st.nets = [st.ref, ...[...document.querySelectorAll("#emb-nets input:checked")].map(c => c.value).filter(id => id !== st.ref)]; }));
-    on("emb-one", "click", re(() => { st.nets = [st.ref]; }));
-    on("emb-all", "click", re(() => { st.nets = this.nets.map(n => n.id); }));
-    // the main network: alone, it is replaced; when comparing, the new one becomes the reference and the rest stay
-    on("emb-ref", "change", re(() => { const single = this.shown().length < 2; st.ref = $("emb-ref").value; if (single) st.nets = [st.ref]; else if (!st.nets.includes(st.ref)) st.nets.push(st.ref); st.anchor = 0; st.depth = 0; }));
-    on("emb-step", "change", re(() => { st.step = +$("emb-step").value; }));
-    this.root.querySelectorAll("input[name=emb-method]").forEach(r => r.addEventListener("change", re(() => {
-      st.method = r.value; if (st.method !== "modes" && (st.color.startsWith("set") || st.color === "seba")) { st.color = "class"; this.hidden.clear(); }
-    })));
-    on("emb-variant", "change", re(() => { st.variant = $("emb-variant").value; }));
-    on("emb-dwl", "change", re(() => { st.wl = +$("emb-dwl").value; st.wax = [0, 1, 2]; }));      // a new scale: axes reset
+    const re = (f, reload = true) => async () => { f(); this.clamp(); this.syncControls(); this.saveHash(); if (reload) await this.load(); else if (!this.loading && this.data) { await this.refit(); await this.refreshSeba(); } };
+    // picker: a chip toggles its network; the reference (★) can be removed only when another network is selected
+    $("emb-nets").addEventListener("click", e => {
+      const b = e.target.closest("[data-net]"); if (!b || b.disabled) return;
+      re(() => this.toggleNet(b.dataset.net))();
+    });
+    $("emb-presets").addEventListener("click", e => {
+      const b = e.target.closest("[data-preset]"); if (!b) return;
+      const p = this.presets.find(x => x.id === b.dataset.preset);
+      re(() => { this.st.nets = p.ids.slice(); this.st.ref = p.ids[0]; this.hiddenNets.clear(); })();
+    });
+    on("emb-one", "click", re(() => { this.st.nets = [this.st.ref]; this.hiddenNets.clear(); }));
+    on("emb-step", "change", re(() => { this.st.step = +$("emb-step").value; }));
+    this.root.querySelectorAll("input[name=emb-method]").forEach(r => r.addEventListener("change", re(() => this.setMethod(r.value))));
+    on("emb-variant", "change", re(() => { this.st.variant = $("emb-variant").value; }));
+    on("emb-dwl", "change", re(() => { this.st.wl = +$("emb-dwl").value; this.st.wax = [0, 1, 2]; }));      // a new scale: axes reset
     for (let a = 0; a < 3; a++) on("emb-dwax" + a, "change", re(() => {
-      const v = +$("emb-dwax" + a).value, b = st.wax.indexOf(v); if (b >= 0 && b !== a) st.wax[b] = st.wax[a]; st.wax[a] = v;      // no repeated axis: swap
+      const st = this.st, v = +$("emb-dwax" + a).value, b = st.wax.indexOf(v); if (b >= 0 && b !== a) st.wax[b] = st.wax[a]; st.wax[a] = v;      // no repeated axis: swap
     }, false));
-    on("emb-coup", "input", re(() => { st.c = +$("emb-coup").value; }));
-    on("emb-K", "change", re(() => { st.K = +$("emb-K").value; }, false));
-    on("emb-norm", "change", re(() => { st.norm = $("emb-norm").value; }, false));
-    on("emb-dmode", "change", re(() => { st.dmode = $("emb-dmode").value; }, false));
+    on("emb-coup", "input", re(() => { this.st.c = +$("emb-coup").value; }));
+    on("emb-K", "change", re(() => { this.st.K = +$("emb-K").value; }, false));
+    on("emb-norm", "change", re(() => { this.st.norm = $("emb-norm").value; }, false));
+    on("emb-dmode", "change", re(() => { this.st.dmode = $("emb-dmode").value; }, false));
+    on("emb-align", "change", re(() => { this.st.align = $("emb-align").value; }, false));
     const redraw = f => () => { f(); this.syncControls(); this.saveHash(); if (this.refD) { this.renderPanels(); this.legend(); this.drawAll(); } };
-    this.root.querySelectorAll("input[name=emb-layout]").forEach(r => r.addEventListener("change", redraw(() => { st.layout = r.value; })));
-    on("emb-ocol", "change", redraw(() => { st.ocol = $("emb-ocol").value; }));
-    on("emb-show", "change", redraw(() => { st.show = $("emb-show").value; }));
-    on("emb-links", "change", redraw(() => { st.links = $("emb-links").checked; }));
-    on("emb-align", "change", re(() => { st.align = $("emb-align").checked; }, false));
-    on("emb-basis", "change", re(() => { st.basis = $("emb-basis").value; }, false));
-    for (let d = 0; d < 3; d++) on("emb-ax" + d, "change", re(() => { st.ax[d] = +$("emb-ax" + d).value; }, false));
-    on("emb-three", "change", re(() => { st.three = $("emb-three").checked; }, false));
+    this.root.querySelectorAll("input[name=emb-layout]").forEach(r => r.addEventListener("change", redraw(() => { this.st.layout = r.value; })));
+    this.root.querySelectorAll("input[name=emb-ocol]").forEach(r => r.addEventListener("change", redraw(() => { this.st.ocol = r.value; })));
+    this.root.querySelectorAll("input[name=emb-dims]").forEach(r => r.addEventListener("change", re(() => { this.st.three = r.value === "3"; }, false)));
+    on("emb-basis", "change", re(() => { this.st.basis = $("emb-basis").value; }, false));
+    for (let d = 0; d < 3; d++) on("emb-ax" + d, "change", re(() => { this.st.ax[d] = +$("emb-ax" + d).value; }, false));
     on("emb-reset3d", "click", () => this.resetRotation());
-    on("emb-anchor", "change", re(() => { st.anchor = +$("emb-anchor").value; }, false));
-    on("emb-anchor2", "change", re(() => { st.anchor = +$("emb-anchor2").value; }, false));
-    on("emb-color", "change", async () => { st.color = $("emb-color").value; this.hidden.clear(); this.syncControls(); this.saveHash(); if (this.loading || !this.refD) return; this.buildColours(); this.drawAll(); await this.refreshSeba(); });
-    on("emb-r", "change", async () => { st.r = +$("emb-r").value; this.hidden.clear(); this.saveHash(); if (this.loading || !this.refD) return; this.buildColours(); this.drawAll(); await this.refreshSeba(); });
-    on("emb-trails", "change", () => { st.trails = $("emb-trails").checked; this.draw(); });
-    on("emb-fix", "change", () => { st.fix = $("emb-fix").checked; this.syncControls(); this.drawAll(); });
-    on("emb-depth", "input", () => { this.stop(); const prev = Math.round(st.depth); st.depth = +$("emb-depth").value; this.draw(); if (Math.round(st.depth) !== prev) this.legend(); });
+    on("emb-anchor", "change", re(() => { this.st.anchor = +$("emb-anchor").value; }, false));
+    on("emb-anchor2", "change", re(() => { this.st.anchor = +$("emb-anchor2").value; }, false));
+    on("emb-color", "change", async () => { this.st.color = $("emb-color").value; if (this.shown().length > 1) this.st.ocol = "plot"; this.hidden.clear(); this.syncControls(); this.saveHash(); if (this.loading || !this.refD) return; this.buildColours(); this.drawAll(); await this.refreshSeba(); });
+    on("emb-r", "change", async () => { this.st.r = +$("emb-r").value; this.hidden.clear(); this.saveHash(); if (this.loading || !this.refD) return; this.buildColours(); this.drawAll(); await this.refreshSeba(); });
+    on("emb-fix", "change", () => { this.st.fix = $("emb-fix").checked; this.syncControls(); this.saveHash(); this.drawAll(); });
+    on("emb-depth", "input", () => { this.stop(); const prev = Math.round(this.st.depth); this.st.depth = +$("emb-depth").value; this.draw(); if (Math.round(this.st.depth) !== prev) this.legend(); });
     on("emb-depth", "change", () => this.saveHash());
     on("emb-gif", "click", () => { if (this.exporting) this.exportCancel = true; else this.exportGif(); });
+    on("emb-link", "click", async () => {
+      this.saveHash(); const url = location.href.split("#")[0] + this.lastHash;
+      try { await navigator.clipboard.writeText(url); $("emb-gifinfo").textContent = "Link copied."; }
+      catch { $("emb-gifinfo").textContent = url; }
+    });
+    $("emb-dis-card").addEventListener("toggle", () => this.drawDis());
     // while a GIF is being rendered, nothing that changes the drawing may run: the frames must match the header the
     // export wrote at its start. Form controls are disabled (lockForExport); this catches the rest (legend, strip,
     // plots, keys), in the capture phase so no handler below sees the event
@@ -498,6 +665,34 @@ export class DepthEmbedding {
     window.addEventListener("scroll", () => { $("emb-tip").style.display = "none"; }, { passive: true });
     let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => this.layout(), 120); });
   }
+  // add or remove one network; removing the reference hands the star to the first remaining network (picker order)
+  toggleNet(id) {
+    const st = this.st, cur = this.shown().map(n => n.id);
+    if (cur.includes(id)) {
+      if (cur.length === 1) return;
+      st.nets = cur.filter(x => x !== id); this.hiddenNets.delete(id);
+      if (st.ref === id) st.ref = st.nets[0];
+    } else st.nets = [...cur, id];
+  }
+  setRef(id) { const st = this.st; if (!st.nets.includes(id)) st.nets.push(id); st.ref = id; }
+  // a method change keeps the selection, except diffusion wavelets (one network); the reference must have the
+  // method's data, so the first selected network that has it becomes the reference
+  setMethod(m) {
+    const st = this.st;
+    if (m === "dw") { if (st.method !== "dw") this.prevSel = { nets: st.nets.slice(), ref: st.ref }; const n = this.nets.find(x => x.dw); st.nets = [n.id]; st.ref = n.id; }
+    else if (st.method === "dw" && this.prevSel) { st.nets = this.prevSel.nets; st.ref = this.prevSel.ref; this.prevSel = null; }
+    st.method = m;
+    if (m !== "modes" && (st.color.startsWith("set") || st.color === "seba")) { st.color = "class"; this.hidden.clear(); }
+    this.pickRef();
+  }
+  // the reference must be able to carry the view: under PCA/UMAP it needs a baseline (else the first selected network
+  // that has one, else the method falls back to the modes)
+  pickRef() {
+    const st = this.st, shown = this.shown();
+    if (st.method === "pca" || st.method === "umap") {
+      if (!this.ref().base) { const n = shown.find(x => x.base); if (n) { st.ref = n.id; st.step = n.steps.at(-1); } else st.method = "modes"; }
+    }
+  }
   togglePlay() {
     const st = this.st;
     if (this.playing) return this.stop();
@@ -510,9 +705,15 @@ export class DepthEmbedding {
     $("emb-depth").value = this.st.depth; this.legend(); this.draw(); this.saveHash();
   }
   clamp() {
-    const st = this.st, ref = this.ref();
-    if (ref.group) st.method = "modes";
-    if (st.method === "dw" && !ref.dw) st.method = "modes";
+    const st = this.st;
+    st.nets = st.nets.filter((id, k, a) => this.byId[id] && a.indexOf(id) === k);
+    if (!this.byId[st.ref]) st.ref = st.nets[0] || this.nets[0].id;
+    if (!st.nets.includes(st.ref)) st.nets.unshift(st.ref);
+    if (st.method === "dw" && !this.ref().dw) { const n = this.nets.find(x => x.dw); if (n) { st.ref = n.id; st.nets = [n.id]; } else st.method = "modes"; }
+    this.pickRef();
+    const ref = this.ref();
+    if (this.clampedRef !== undefined && this.clampedRef !== st.ref) st.step = ref.steps.at(-1);      // a new reference starts at its final weights
+    this.clampedRef = st.ref;
     if (st.method === "dw") {        // one network at its one solved checkpoint; axes are functions of the chosen scale
       st.nets = [st.ref]; st.step = ref.dw.step;
       if (!ref.dw.levels.some(x => x.j === st.wl)) st.wl = ref.dw.levels[0].j;
@@ -521,19 +722,20 @@ export class DepthEmbedding {
       for (let a = 1; a < Math.min(3, S); a++) if (st.wax.slice(0, a).includes(st.wax[a])) st.wax[a] = [...Array(S).keys()].find(k => !st.wax.slice(0, a).includes(k));   // no repeated axis
       if (S < 3) st.three = false;
     }
-    if (!ref.steps.includes(st.step)) st.step = ref.steps.reduce((a, b) => Math.abs(b - st.step) < Math.abs(a - st.step) ? b : a);
+    if (!ref.steps.includes(st.step)) st.step = ref.steps.at(-1);
     if (!ref.variants.some(v => v.id === st.variant)) st.variant = ref.variants[0].id;
     const base = st.method !== "modes";
-    if (st.color === "seba" ? base : st.color.startsWith("set") && (base || this.noSetPlanes())) {
-      st.color = "class"; this.hidden.clear();
-    }
+    if (st.color === "seba" ? base : st.color.startsWith("set") && (base || this.noSetPlanes())) { st.color = "class"; this.hidden.clear(); }
     st.c = Math.max(0, Math.min(st.c, this.m.spacetime.factors.length - 1));
     if (ref.fidx && !ref.fidx.includes(st.c)) st.c = ref.fidx.reduce((b, x) => Math.abs(x - st.c) < Math.abs(b - st.c) ? x : b, ref.fidx[0]);
     st.anchor = Math.max(0, st.anchor | 0); st.depth = Math.max(0, +st.depth || 0);
-    st.ax = st.ax.map(a => Number.isInteger(a) && a >= 0 ? a : 0);
-    if (!["pooled", "anchor", "modes"].includes(st.basis)) st.basis = "pooled";
-    if (!["site", "raw"].includes(st.norm)) st.norm = "site";
-    if (!["frac", "dtw"].includes(st.dmode)) st.dmode = "frac";
+    st.ax = [0, 1, 2].map(d => Number.isInteger(st.ax[d]) && st.ax[d] >= 0 ? st.ax[d] : d);
+    if (!["pooled", "anchor", "modes"].includes(st.basis)) st.basis = DEFAULTS.basis;
+    if (!["site", "raw"].includes(st.norm)) st.norm = DEFAULTS.norm;
+    if (!["frac", "dtw"].includes(st.dmode)) st.dmode = DEFAULTS.dmode;
+    if (!["gpa", "ref", "none"].includes(st.align)) st.align = DEFAULTS.align;
+    if (!["grid", "overlay"].includes(st.layout)) st.layout = DEFAULTS.layout;
+    if (!["net", "plot"].includes(st.ocol)) st.ocol = DEFAULTS.ocol;
     st.anchor = Math.min(st.anchor, ref.sites.length - 1); st.depth = Math.min(st.depth, ref.sites.length - 1);
     if (st.method !== "dw") st.K = Math.min(st.K, ...this.shown().map(n => st.method === "modes" ? n.K : n.base?.K ?? n.K));
     if (st.method === "umap") { st.K = 2; st.three = false; } else if (st.K < 4) st.K = 8;
@@ -541,18 +743,26 @@ export class DepthEmbedding {
 
   // ------------------------------------------------ hash state (#embedding?...)
   saveHash() {
-    const st = this.st, h = new URLSearchParams({ m: st.method, r: st.r, lay: st.layout, oc: st.ocol, sh: st.show, lk: +st.links, nets: this.shown().map(n => n.id).join("."), ref: st.ref, step: st.step, v: st.variant, c: st.c, K: st.K,
-      norm: st.norm, dm: st.dmode, al: +st.align, basis: st.basis, ax: st.ax.join("."), d3: +st.three, color: st.color, anchor: st.anchor, depth: (+st.depth).toFixed(2) });
-    if (st.method === "dw") { for (const k of ["v", "c", "K", "norm", "basis", "ax", "dm", "al", "lay", "oc", "sh", "lk", "r"]) h.delete(k); h.set("wl", st.wl); h.set("wax", st.wax.join(".")); }
+    const st = this.st, h = new URLSearchParams({ m: st.method, nets: this.shown().map(n => n.id).join("."), ref: st.ref, lay: st.layout, oc: st.ocol, d3: +st.three, color: st.color });
+    if (st.method === "dw") { h.set("wl", st.wl); h.set("wax", st.wax.join(".")); }
+    else {      // the rest only when it differs from the defaults, so links stay short
+      const ref = this.ref(), add = (k, v, d) => { if (v !== d) h.set(k, v); };
+      add("step", st.step, ref.steps.at(-1)); add("v", st.variant, ref.variants[0].id); add("c", st.c, DEFAULTS.c); add("K", st.K, DEFAULTS.K);
+      add("norm", st.norm, DEFAULTS.norm); add("dm", st.dmode, DEFAULTS.dmode); add("al", st.align, DEFAULTS.align); add("basis", st.basis, DEFAULTS.basis);
+      add("ax", st.ax.join("."), "0.1.2"); add("fix", +st.fix, 1); if (st.color === "seba") h.set("r", st.r);
+    }
+    if (st.color === "pos" || (st.method !== "dw" && st.basis === "anchor")) h.set("anchor", st.anchor);
+    h.set("depth", (+st.depth).toFixed(2));
     this.lastHash = "#embedding?" + h.toString();
     if (document.body.dataset.tab === "embedding") history.replaceState(history.state, "", this.lastHash);
   }
+  // a link is applied to a fresh default state, so it shows the same view whether opened cold or mid-session.
+  // Older links still work: al=1 / al=0 mean "onto the reference" / "none"; removed options (paths, links, samples,
+  // centroids) are ignored
   async applyParams(h) {
     await this.ready; if (!this.nets?.length) return;
-    // a link opened mid-export waits for the export to end (finish, cancel or error). Then only the newest waiting
-    // request proceeds, and it applies the hash that is current at that moment, not the one it was called with:
-    // Back/Forward during the export may have moved the address bar since (and if it now shows the state already on
-    // screen, lastHash, there is nothing to apply)
+    // a link opened mid-export waits for the export to end; then only the newest waiting request proceeds, with the
+    // hash current at that moment
     if (this.exporting) {
       const tok = this.queuedTok = (this.queuedTok || 0) + 1;
       await this.exportDone;
@@ -561,40 +771,41 @@ export class DepthEmbedding {
       if (raw.slice(0, qi < 0 ? raw.length : qi) !== "embedding" || qi < 0) return;
       h = new URLSearchParams(raw.slice(qi + 1));
     }
-    const st = this.st, num = (k, d) => h.has(k) && isFinite(+h.get(k)) ? +h.get(k) : d, was = `${st.method}|${st.color}`;
+    if (location.hash === this.lastHash && this.data) return;
+    this.resetState(); this.hidden.clear(); this.hiddenNets.clear(); this.clampedRef = undefined;
+    const st = this.st, num = (k, d) => h.has(k) && isFinite(+h.get(k)) ? +h.get(k) : d;
     if (["modes", "pca", "umap", "dw"].includes(h.get("m"))) st.method = h.get("m");
     if (h.has("wl") && Number.isInteger(+h.get("wl"))) st.wl = +h.get("wl");
     if (h.get("wax")) st.wax = h.get("wax").split(".").map(Number).slice(0, 3);
     if (SEBA_R.includes(+h.get("r"))) st.r = +h.get("r");
-    if (["grid", "overlay"].includes(h.get("lay"))) st.layout = h.get("lay");
-    if (["net", "plot"].includes(h.get("oc"))) st.ocol = h.get("oc");
-    if (["all", "sample", "centroids"].includes(h.get("sh"))) st.show = h.get("sh");
-    if (h.has("lk")) st.links = h.get("lk") === "1";
-    if (h.get("ref") && this.byId[h.get("ref")]) st.ref = h.get("ref");
-    else if (st.method === "dw" && !this.ref().dw) { const n = this.nets.find(x => x.dw); if (n) { st.ref = n.id; st.nets = [n.id]; } }   // the one network with wavelet data
-    if (h.get("nets")) st.nets = h.get("nets").split(".").filter(id => this.byId[id]);
-    st.step = num("step", st.step); st.variant = h.get("v") || st.variant; st.c = num("c", st.c); st.K = num("K", st.K);
-    st.norm = h.get("norm") || st.norm; st.dmode = h.get("dm") || st.dmode; st.align = h.has("al") ? h.get("al") === "1" : st.align;
-    st.basis = h.get("basis") || st.basis; st.three = h.get("d3") === "1";
+    if (h.get("lay")) st.layout = h.get("lay");
+    if (h.get("oc")) st.ocol = h.get("oc");
+    if (h.get("nets")) { const ids = h.get("nets").split(".").filter(id => this.byId[id]); if (ids.length) st.nets = ids; }
+    if (h.get("ref") && this.byId[h.get("ref")]) st.ref = h.get("ref"); else if (h.get("nets")) st.ref = st.nets[0];
+    if (st.method === "dw" && !h.get("ref")) { const n = this.nets.find(x => x.dw); if (n) { st.ref = n.id; st.nets = [n.id]; } }
+    st.step = num("step", this.ref().steps.at(-1)); st.variant = h.get("v") || st.variant; st.c = num("c", st.c); st.K = num("K", st.K);
+    st.norm = h.get("norm") || st.norm; st.dmode = h.get("dm") || st.dmode;
+    if (h.has("al")) st.align = ({ 1: "ref", 0: "none" })[h.get("al")] || h.get("al");
+    st.basis = h.get("basis") || st.basis; st.three = h.get("d3") === "1"; if (h.has("fix")) st.fix = h.get("fix") !== "0";
     if (h.get("ax")) st.ax = h.get("ax").split(".").map(Number).slice(0, 3);
     st.color = h.get("color") || st.color; st.anchor = num("anchor", st.anchor); st.depth = num("depth", st.depth);
-    if (`${st.method}|${st.color}` !== was) this.hidden.clear();      // hidden group ids belong to the old legend
+    if (st.color !== "class" && !h.get("oc") && st.nets.length > 1) st.ocol = "plot";
     this.clamp(); this.syncControls(); await this.load(); this.lastHash = location.hash;
   }
   async layout() {      // called by the router when the tab is shown (canvases have no size while hidden)
     await this.ready; if (!this.nets?.length) return;
     if (!this.data) { this.clamp(); this.syncControls(); await this.load(); this.saveHash(); return; }
-    this.drawAll();
+    this.drawTicks(); this.drawAll();
   }
 
   // ------------------------------------------------ loading and geometry
   async load() {
     const st = this.st, nets = this.shown(), token = this.loadToken = (this.loadToken || 0) + 1;
     this.loading = true;
-    $("emb-status").textContent = `loading ${this.ref().ckpt || `step ${st.step.toLocaleString("en")}`}…`;
+    $("emb-status").textContent = `loading ${nets.length} network${nets.length > 1 ? "s" : ""}…`;
     const got = await Promise.all(nets.map(async n => {
       const step = this.stepFor(n);
-      if (step === null) return { net: n, missing: true, reason: n.group ? "only its final checkpoint is available; choose the reference's final step" : null };
+      if (step === null) return { net: n, missing: true, reason: "only its final checkpoint is available; choose the reference's final step" };
       if (st.method === "dw") {
         const j = st.wl;
         if (!n.dw || n.dw.step !== step) return { net: n, missing: true, reason: "no diffusion-wavelet data" };
@@ -602,12 +813,12 @@ export class DepthEmbedding {
         catch (e) { console.error(e); return { net: n, missing: true, error: e.message }; }
       }
       if (st.method !== "modes") {
-        if (!n.base || !n.base.steps.includes(step)) return { net: n, missing: true, reason: n.group ? "no PCA or UMAP baseline is shipped" : null };
+        if (!n.base || !n.base.steps.includes(step)) return { net: n, missing: true, reason: "no PCA or UMAP baseline is shipped for it" };
         const kind = st.method;
         try { return { net: n, step, kind, base: await loadBase(this.m, n, step, kind) }; }
         catch (e) { console.error(e); return { net: n, missing: true, error: e.message }; }
       }
-      if (!n.variants.some(v => v.id === st.variant)) return { net: n, missing: true, reason: n.group ? "only the relative site units variant is shipped" : null };
+      if (!n.variants.some(v => v.id === st.variant)) return { net: n, missing: true, reason: "only the relative-site-units variant is shipped for it" };
       try { const [unit, summ] = await Promise.all([loadUnit(this.m, n, step, st.variant), loadSummary(n, step)]); return { net: n, step, unit, summ }; }
       catch (e) { console.error(e); return { net: n, missing: true, error: e.message }; }
     }));
@@ -616,10 +827,10 @@ export class DepthEmbedding {
     this.data = got;
     const dwd = got.find(d => d.dw);
     if (dwd) { this.dwRec = dwd.dwRec; this.syncDw(); }
-    this.recompute();
+    await this.refit();
+    if (token !== this.loadToken) return;
     await this.refreshSeba();
   }
-  // index into the couplings shipped for d (other networks ship t/t* = 1 only): nearest to the chosen one
   cIdx(d) {
     if (d.unit.C === 1) return 0;
     const f = d.net.fidx || [...Array(d.unit.C).keys()], i = f.indexOf(this.st.c);
@@ -680,13 +891,55 @@ export class DepthEmbedding {
   kD() { return this.refD ? this.drawnK ?? this.st.K : this.st.K; }      // the K of the drawing
   dm() { const d = this.refD; return d ? (d.dw ? "dw" : d.base ? d.kind : "modes") : this.st.method; }
   fixOn() { return this.st.fix || this.st.method === "dw" || !!this.refD?.dw; }
-  // rows of network d at fractional site b (linear interpolation between neighbouring sites)
+  // rows of network d at fractional site b (linear interpolation between neighbouring sites; used by the fits)
   rowsAt(G, b) {
     const L = G.length, l0 = Math.max(0, Math.min(L - 2, Math.floor(b))), a = Math.max(0, Math.min(1, b - l0));
     if (L === 1) return G[0];
+    if (a === 0) return G[l0];
     const out = new Float64Array(G[0].length), g0 = G[l0], g1 = G[l0 + 1];
     for (let j = 0; j < out.length; j++) out[j] = (1 - a) * g0[j] + a * g1[j];
     return out;
+  }
+  // key of the rows G of loaded network d under the current state (everything buildG reads)
+  gKey(d) { const st = this.st; return `${d.net.id}|${d.step}|${d.kind || "modes"}|${d.dw ? d.dw.j : ""}|${st.variant}|${d.unit ? this.cIdx(d) : ""}|${st.norm}|${d.dw ? "" : st.K}`; }
+  // the per-site column bases of G (for DTW), cached by gKey
+  qOf(d, K) {
+    const k = "Q:" + this.gKey(d);
+    if (!this.fitCache.has(k)) this.fitCache.set(k, d.G.map(g => colBasis(g, this.N, K)));
+    return this.fitCache.get(k);
+  }
+  dtwKey(refD, d) { return `DTW:${this.gKey(refD)}>${this.gKey(d)}`; }
+  dtwOf(refD, d, K) {
+    const k = this.dtwKey(refD, d);
+    if (!this.fitCache.has(k)) this.storeDtw(k, dtwCost(refD.G, d.G, this.N, K), refD.G.length, d.G.length);      // fallback: on the main thread
+    return this.fitCache.get(k);
+  }
+  storeDtw(k, cost, La, Lb) {
+    this.fitCache.set(k, { cost, map: dtwMap(cost, La, Lb) });
+    if (this.fitCache.size > 400) this.fitCache.delete(this.fitCache.keys().next().value);
+  }
+  // compute in workers whatever DTW matches the current state needs, then fit and draw; a newer call supersedes it
+  async refit() {
+    if (!this.data) return;
+    this.fitting = false;
+    const tok = this.refitTok = (this.refitTok || 0) + 1, st = this.st, ok = this.data.filter(d => !d.missing), refD = ok.find(d => d.net.id === st.ref);
+    if (refD && st.dmode === "dtw" && !refD.dw && ok.length > 1) {
+      const K = st.K, todo = [];
+      refD.G = this.buildG(refD);
+      for (const d of ok) { if (d === refD) continue; d.G = this.buildG(d); const k = this.dtwKey(refD, d); if (!this.fitCache.has(k)) todo.push({ d, k }); }
+      if (todo.length) {
+        $("emb-status").textContent = `matching depths for ${todo.length} network${todo.length > 1 ? "s" : ""}…`;
+        this.fitting = true;
+        try {
+          const costs = await Promise.all(todo.map(({ d }) => runDtwWorker(refD.G, d.G, this.N, K)));
+          if (tok !== this.refitTok) return;
+          todo.forEach(({ d, k }, j) => this.storeDtw(k, costs[j], refD.G.length, d.G.length));
+        } catch (e) { console.error(e); if (tok !== this.refitTok) return; }      // the synchronous fallback runs in recompute
+        finally { if (tok === this.refitTok) this.fitting = false; }
+      }
+    }
+    if (tok !== this.refitTok) return;
+    this.recompute();
   }
   recompute() {
     const { st, N } = this, ok = this.data.filter(d => !d.missing), K = ok.some(d => d.dw) ? 3 : st.K;
@@ -694,43 +947,51 @@ export class DepthEmbedding {
     const refD = ok.find(d => d.net.id === st.ref);
     if (!refD) {
       const bad = this.data.find(d => d.net.id === st.ref);
-      $("emb-status").textContent = bad?.error ? `${bad.net.label} failed to load: ${bad.error}` : `The reference network has no data at step ${st.step} for this ${st.method === "dw" ? "view" : "variant"}.`;
-      $("emb-what").textContent = ""; $("emb-occ-cap").textContent = ""; this.occBase = null;
-      const occ = $("emb-occ"); occ.getContext("2d").clearRect(0, 0, occ.width, occ.height);
+      $("emb-status").textContent = bad?.error ? `${bad.net.label} failed to load: ${bad.error}` : `${bad?.net.label || "The reference"}: ${bad?.reason || "no data for this view"}. Make another selected network the reference (★), or choose another view.`;
+      $("emb-what").textContent = "";
       this.refD = null; this.panels = []; this.renderPanels(); this.legend();
-      for (const id of ["emb-seba-card", "emb-dis-card", "emb-strip-card", "emb-cmp"]) $(id).hidden = true;
+      for (const id of ["emb-seba-card", "emb-dis-card", "emb-strip-card"]) $(id).hidden = true;
       this.syncDw(); return;
     }
     for (const d of ok) d.G = this.buildG(d);
     const La = refD.G.length;
-    // depth matching: map[a] = fractional site of d matched to reference site a
+    // depth matching: map[a] = fractional site of d matched to reference site a (the fits use it); mapDisp = the same,
+    // smoothed, for the animation only
     for (const d of ok) {
       const Lb = d.G.length;
       if (d === refD) d.map = Array.from({ length: La }, (_, a) => a);
-      else if (st.dmode === "dtw") {
-        refD.Q ??= refD.G.map(g => colBasis(g, N, K)); d.Q = d.G.map(g => colBasis(g, N, K));
-        const cost = new Float64Array(La * Lb);
-        for (let a = 0; a < La; a++) for (let b = 0; b < Lb; b++) {
-          const A = refD.Q[a], B = d.Q[b];
-          if (!A.r || !B.r) { cost[a * Lb + b] = 1; continue; }
-          const C = new Float64Array(A.r * B.r);
-          for (let i = 0; i < N; i++) for (let p = 0; p < A.r; p++) { const x = A.Q[i * A.r + p]; for (let q = 0; q < B.r; q++) C[p * B.r + q] += x * B.Q[i * B.r + q]; }
-          let s = 0; for (const x of C) s += x * x;
-          cost[a * Lb + b] = 1 - s / Math.max(A.r, B.r);
-        }
-        d.cost = cost; d.map = dtwMap(cost, La, Lb);
-      } else d.map = Array.from({ length: La }, (_, a) => La === 1 ? 0 : a * (Lb - 1) / (La - 1));
+      else if (st.dmode === "dtw" && !refD.dw) { const r = this.dtwOf(refD, d, K); d.cost = r.cost; d.map = r.map; }
+      else d.map = Array.from({ length: La }, (_, a) => La === 1 ? 0 : a * (Lb - 1) / (La - 1));
+      d.mapDisp = st.dmode === "dtw" && d !== refD ? smoothMap(d.map) : d.map;
     }
-    delete refD.Q;
-    // coordinates: Procrustes rotation onto the reference over the matched sites (identity for the reference)
-    for (const d of ok) {
-      let R = null; d.svMin = null;
-      if (d !== refD && st.align) {
-        const M = new Float64Array(K * K);
-        for (let a = 0; a < La; a++) { const C = crossTN(this.rowsAt(d.G, d.map[a]), refD.G[a], N, K); for (let j = 0; j < M.length; j++) M[j] += C[j]; }
-        const p = polar(M, K); R = p.R; d.svMin = p.sv[K - 1] / (p.sv[0] || 1);
+    // coordinates: one K x K rotation per network (identity for the reference), fitted on the matched rows
+    const n = ok.length, ri = ok.indexOf(refD);
+    for (const d of ok) { d.R = null; d.svMin = null; }
+    this.fitInfo = null;
+    const fitKey = `FIT:${st.align}|${st.dmode}|${ok.map(d => this.gKey(d)).join(">")}|ref ${refD.net.id}`;
+    const cached = this.fitCache.get(fitKey);
+    if (cached) { ok.forEach((d, j) => { d.R = cached.R[j]; d.svMin = cached.sv[j]; }); this.fitInfo = cached.info; }
+    else if (n > 1 && st.align !== "none" && !refD.dw) {
+      const X = ok.map(d => d === refD ? d.G : Array.from({ length: La }, (_, a) => this.rowsAt(d.G, d.map[a])));
+      const M = Array.from({ length: n }, () => new Array(n));
+      const need = st.align === "gpa" ? (d, e) => e > d : (d, e) => e === ri && d !== ri;
+      for (let d = 0; d < n; d++) for (let e = 0; e < n; e++) {
+        if (!need(d, e) && !need(e, d)) continue;
+        if (M[d][e]) continue;
+        const S = new Float64Array(K * K);
+        for (let a = 0; a < La; a++) { const C = crossTN(X[d][a], X[e][a], N, K); for (let j = 0; j < S.length; j++) S[j] += C[j]; }
+        const T = new Float64Array(K * K); for (let i = 0; i < K; i++) for (let j = 0; j < K; j++) T[j * K + i] = S[i * K + j];
+        M[d][e] = S; M[e][d] = T;
       }
-      d.R = R;
+      if (st.align === "gpa") {
+        const g = gpa(M, n, K, ri);
+        ok.forEach((d, j) => { d.R = j === ri ? null : g.R[j]; d.svMin = g.sv[j]; });
+        this.fitInfo = { iters: g.iters };
+      } else ok.forEach((d, j) => { if (j === ri) return; const p = polar(M[j][ri], K); d.R = p.R; d.svMin = p.sv[K - 1] / (p.sv[0] || 1); });
+      this.fitCache.set(fitKey, { R: ok.map(d => d.R), sv: ok.map(d => d.svMin), info: this.fitInfo });
+    }
+    for (const d of ok) {
+      const R = d.R;
       d.Y = R ? d.G.map(g => { const y = new Float64Array(N * K); for (let i = 0; i < N; i++) for (let c = 0; c < K; c++) { let s = 0; for (let k = 0; k < K; k++) s += g[i * K + k] * R[k * K + c]; y[i * K + c] = s; } return y; }) : d.G;
     }
     // disagreement with the reference per reference site, and overall
@@ -744,15 +1005,13 @@ export class DepthEmbedding {
       }
       d.resid = den > 0 ? num / den : null;
     }
-    // axes basis from the reference
+    // axes: the reference's own modes (default), or PCA of the shared space (all shown networks, at their matched rows)
     let V; this.evals = null;
-    // raw scale: the modes' columns are orthonormal over all sites, so the pooled spectrum is flat (1, ..., 1) and its
-    // "principal" axes would be set by rounding; use the raw modes instead and say so
-    this.flatPooled = st.method === "modes" && st.norm === "raw" && st.basis === "pooled";
+    this.flatPooled = st.method === "modes" && st.norm === "raw" && st.basis === "pooled" && n === 1;
     if (refD.dw || st.basis === "modes" || this.flatPooled) { V = new Float64Array(K * K); for (let i = 0; i < K; i++) V[i * K + i] = 1; }
     else {
       const R = new Float64Array(K * K), sites = st.basis === "pooled" ? [...Array(La).keys()] : [st.anchor];
-      for (const l of sites) { const C = crossTN(refD.Y[l], refD.Y[l], N, K); for (let j = 0; j < R.length; j++) R[j] += C[j]; }
+      for (const d of ok) for (const a of sites) { const y = d === refD ? d.Y[a] : this.rowsAt(d.Y, d.map[a]), C = crossTN(y, y, N, K); for (let j = 0; j < R.length; j++) R[j] += C[j]; }
       const e = eigSym(R, K); V = e.V; this.evals = e.vals;
     }
     const ax = refD.dw ? [0, 1, 2] : refD.kind === "umap" ? [0, 1, 1] : st.ax.map(a => Math.max(0, Math.min(a, K - 1))), dims = refD.dw ? refD.dwPlot : st.three ? 3 : 2;
@@ -764,6 +1023,7 @@ export class DepthEmbedding {
     }
     this.scaleAll = Math.max(...ok.flatMap(d => d.scaleBySite));
     this.refD = refD; this.drawnK = K; this.drawnAx = ax.slice(); this.drawnBasis = st.basis; this.drawnThree = refD.dw ? refD.dwPlot === 3 : refD.kind !== "umap" && st.three;
+    this.drawnAlign = st.align; this.drawnDmode = st.dmode;
     this.panels = this.data;
     if (refD.dw) this.syncDw();
     this.buildColours();
@@ -880,12 +1140,11 @@ export class DepthEmbedding {
     if (fk) (el.querySelector(`[data-key="${CSS.escape(fk)}"]`) || el.querySelector("button"))?.focus({ preventScroll: true });
   }
   buildLegend() {
-    const el = $("emb-legend"), hint = $("emb-leghint"); el.innerHTML = ""; hint.textContent = ""; if (!this.refD) return;
+    const el = $("emb-legend"); el.innerHTML = ""; if (!this.refD) return;
     const item = (sw, text, pressedOff, title, key) => {
       const b = document.createElement("button"); b.type = "button"; b.className = "emb-leg"; b.title = title; b.dataset.key = key;
       b.append(sw, text); if (pressedOff) b.classList.add("off"); el.append(b); return b;
     };
-    // groups hidden with Alt-click stay hidden in every layout, so say so (and offer to show them) wherever they are in effect
     const showHidden = () => {
       if (!this.hidden.size) return;
       const b = document.createElement("button"); b.type = "button"; b.className = "emb-leg emb-showhidden"; b.dataset.key = "showhidden";
@@ -895,30 +1154,30 @@ export class DepthEmbedding {
     };
     const dot = c => { const i = document.createElement("i"); i.style.background = c; return i; };
     const mute = t => Object.assign(document.createElement("span"), { textContent: t, className: "emb-legnote" });
-    if (this.overlayOn()) {
+    const multi = this.panels.filter(d => !d.missing).length > 1;
+    if (multi) {      // networks: colour (when colouring by network) and shape; click hides or shows, ★ = reference
       const row = document.createElement("div"); row.className = "emb-netleg"; el.append(row);
-      const byNet = this.st.ocol === "net" && this.st.show !== "centroids";
+      const byNet = this.overlayOn() && this.st.ocol === "net";
       this.panels.forEach((d, k) => {
         if (d.missing) return;
-        const cv = document.createElement("canvas"); cv.width = cv.height = 14;
-        const g = cv.getContext("2d");
-        g.fillStyle = byNet ? rgba(this.netColour(k), 1) : "#6b6b70"; mark(g, k, 7, 7, 5); g.fill();
-        const b = item(cv, ` ${d.net.label}${d === this.refD ? " (reference)" : ""}`, this.hiddenNets.has(d.net.id), "click: hide or show this network", `net:${d.net.id}`);
+        const cv = document.createElement("canvas"); cv.width = cv.height = 28; cv.style.width = cv.style.height = "14px";
+        const g = cv.getContext("2d"); g.scale(2, 2);
+        g.fillStyle = byNet || !this.overlayOn() ? rgba(this.netColour(k), 1) : "#6b6b70"; mark(g, k, 7, 7, 5); g.fill();
+        const isRef = d === this.refD;
+        const b = item(cv, ` ${d.net.short || d.net.label}${isRef ? " ★" : ""}`, this.hiddenNets.has(d.net.id),
+          `${d.net.label}${isRef ? " (reference: sets the depth clock and the axes)" : ""}. Click: hide or show it in the plot.`, `net:${d.net.id}`);
         b.setAttribute("aria-pressed", String(!this.hiddenNets.has(d.net.id)));
         b.onclick = () => { this.hiddenNets.has(d.net.id) ? this.hiddenNets.delete(d.net.id) : this.hiddenNets.add(d.net.id); this.legend(); this.draw(); };
-        row.append(b);
-      });
-      hint.textContent = "Shapes mark networks; click a network to hide or show it.";
-      if (byNet) { showHidden(); return; }
-      if (this.st.show === "centroids") {      // centroids are always coloured by class
-        for (const [j, n] of this.m.classes.entries()) {
-          const s = document.createElement("span"); s.className = "emb-leg static"; s.append(dot(this.pal.classes[j]), n);
-          if (this.st.color === "class" && this.hidden.has(j)) s.classList.add("off");
-          el.append(s);
+        const pair = document.createElement("span"); pair.className = "emb-legpair"; pair.append(b);
+        if (!isRef) {
+          const s = document.createElement("button"); s.type = "button"; s.className = "emb-leg emb-mkref"; s.textContent = "☆"; s.dataset.key = `ref:${d.net.id}`;
+          s.title = `Make ${d.net.label} the reference (depth clock and axes)`; s.setAttribute("aria-label", s.title);
+          s.onclick = async () => { this.setRef(d.net.id); this.clamp(); this.syncControls(); this.saveHash(); await this.load(); };
+          pair.append(s);
         }
-        hint.textContent += " Class centroids: colour = CIFAR class (labels used for display only).";
-        showHidden(); return;
-      }
+        row.append(pair);
+      });
+      if (byNet) return;
     }
     const p = this.plane(), refD = this.refD;
     let items = [];
@@ -928,23 +1187,24 @@ export class DepthEmbedding {
       if (!S) { el.append(mute(refD.seba?.error && refD.seba.key === this.sebaKey(refD) ? `SEBA: ${refD.seba.error}` : "computing SEBA sets…")); return; }
       const seen = new Map(); for (let i = 0; i < this.N; i++) { const g = S.lab[l * this.N + i]; seen.set(g, (seen.get(g) || 0) + 1); }
       items = [...seen.keys()].sort((a, b) => a - b).map(j => ({ j, n: j < 0 ? `unassigned (${seen.get(j)})` : `set ${j + 1} (${seen.get(j)})`, c: j < 0 ? this.pal.unassigned : `rgb(${this.setPal(j).join(",")})` }));
-      el.append(mute(`SEBA sets through depth, a post-hoc readout (r = ${S.r}, ${S.iters} iterations${S.converged ? "" : ", NOT converged"}), ${refD.net.short || refD.net.label} at ${refD.net.sites[l]}${this.otherLoaded().length ? "; other networks' sets are matched one-to-one to the reference's by overlap, greedily (a set may get its second choice, or a colour of its own)" : ""}:`));
+      el.append(mute(`SEBA sets (r = ${S.r}, ${S.iters} iterations${S.converged ? "" : ", NOT converged"}) of ${refD.net.short || refD.net.label} at ${refD.net.sites[l]}${this.otherLoaded().length ? "; other networks' sets matched to these by overlap" : ""}:`));
     }
     else if (p >= 0) {
       const l = Math.round(this.st.depth), seen = new Map();
       for (let i = 0; i < this.N; i++) { const g = this.setLabel(refD, p, l, i); seen.set(g, (seen.get(g) || 0) + 1); }
       items = [...seen.keys()].sort((a, b) => a - b).map(j => ({ j, n: j < 0 ? `no label (${seen.get(j)})` : `set ${j + 1} (${seen.get(j)})`, c: j < 0 ? this.pal.unassigned : `rgb(${this.setPal(j).join(",")})` }));
-      el.append(mute(`post-hoc k-means sets of the rank-8 readout (fixed, whatever K is plotted), ${refD.net.short || refD.net.label} at ${refD.net.sites[l]}; set numbers are per network and per site:`));
+      el.append(mute(`post-hoc k-means sets of the rank-8 readout, ${refD.net.short || refD.net.label} at ${refD.net.sites[l]}; set numbers are per network and per site:`));
     } else {
       const sw = document.createElement("i"); sw.className = "emb-wheel";
       const s = document.createElement("span"); s.className = "emb-leg static";
-      s.append(sw, `colour = direction and distance from the centre in ${refD.net.label} at ${refD.net.sites[this.st.anchor]}, in the x/y axes. Watch which colours stay together, in each network.`);
+      s.append(sw, `colour = direction and distance from the centre in ${refD.net.label} at ${refD.net.sites[this.st.anchor]}, in the x/y axes`);
       el.append(s); showHidden(); return;
     }
+    const grpRow = document.createElement("div"); grpRow.className = "emb-grpleg"; el.append(grpRow);
     for (const it of items) {
-      const b = item(dot(it.c), it.n, this.hidden.has(it.j), "click: select this group (shift adds); alt-click: hide or show", `grp:${it.j}`);
+      const b = item(dot(it.c), it.n, this.hidden.has(it.j), "click: highlight these images (Shift adds); Alt-click: hide or show", `grp:${it.j}`);
+      grpRow.append(b);
       const toggleHide = () => { this.hidden.has(it.j) ? this.hidden.delete(it.j) : this.hidden.add(it.j); this.legend(); this.drawAll(); };
-      // keyboard: a click synthesised from Enter carries no modifier keys, so Alt+Enter is handled here
       b.onkeydown = e => { if (e.altKey && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggleHide(); } };
       b.onclick = e => {
         if (e.altKey) { toggleHide(); return; }
@@ -954,45 +1214,60 @@ export class DepthEmbedding {
         this.selChanged();
       };
     }
-    hint.textContent += (hint.textContent ? " " : "") + "Legend: click an entry to select those images (Shift adds); Alt-click (or Alt+Enter) hides or shows it.";
     showHidden();
   }
-
   // ------------------------------------------------ panels
   overlayOn() { return this.st.layout === "overlay" && this.panels.filter(d => !d.missing).length > 1; }
   renderPanels() {
     const wrap = $("emb-plots"), n = this.panels.length;
     wrap.innerHTML = ""; wrap.dataset.n = n; this.ov = null; delete wrap.dataset.ov;
+    const missing = this.panels.filter(d => d.missing);
     if (this.overlayOn()) {
       const fig = document.createElement("figure"); fig.className = "emb-panel";
       const cap = document.createElement("figcaption"), cv = document.createElement("canvas");
       fig.append(cap, cv); wrap.append(fig); wrap.dataset.n = 1; wrap.dataset.ov = 1;
       this.ov = { overlay: true, fig, cap, cv };
       this.bindPlot(this.ov);
-      $("emb-strip-card").hidden = true; $("emb-dis-card").hidden = false; $("emb-cmp").hidden = false;
-      return;
-    }
-    for (const d of this.panels) {
+    } else for (const d of this.panels) {
       const fig = document.createElement("figure"); fig.className = "emb-panel";
       const cap = document.createElement("figcaption"), cv = document.createElement("canvas");
       fig.append(cap, cv); wrap.append(fig); d.fig = fig; d.cap = cap; d.cv = cv; d.capHtml = null;
-      if (d.missing) { cv.hidden = true; cap.textContent = `${d.net.label}: ${d.error ? "failed to load" : d.reason || "no data at this checkpoint or variant"}; no comparison fit was run`; continue; }
+      if (d.missing) { cv.hidden = true; fig.classList.add("emb-missing"); cap.textContent = `${d.net.label}: ${d.error ? "failed to load" : d.reason || "no data for this view"}`; continue; }
       this.bindPlot(d);
     }
+    if (this.ov && missing.length) {
+      const p = document.createElement("p"); p.className = "emb-hint emb-missnote";
+      p.textContent = `Not shown: ${missing.map(d => `${d.net.short || d.net.label} (${d.error ? "failed to load" : d.reason || "no data"})`).join("; ")}.`;
+      wrap.append(p);
+    }
     const single = n === 1;
-    $("emb-strip-card").hidden = !single; $("emb-dis-card").hidden = !this.otherLoaded().length;      // no chart when no comparison fit ran
-    $("emb-cmp").hidden = single;
+    $("emb-strip-card").hidden = !single; $("emb-dis-card").hidden = !this.otherLoaded().length;
     if (single) this.drawStripInit();
+    this.drawTicks();
   }
-  posOf(d) {          // fractional site of d at the current depth
-    const s = this.st.depth, La = this.refD.G.length, a0 = Math.max(0, Math.min(La - 2, Math.floor(s))), t = s - a0;
-    return La === 1 ? d.map[0] : (1 - t) * d.map[a0] + t * d.map[a0 + 1];
+  // site names under the depth slider (the reference's sites), as many as fit
+  drawTicks() {
+    const el = $("emb-ticks"); el.replaceChildren(); if (!this.refD) return;
+    const sites = this.refD.net.sites, L = sites.length, every = Math.ceil(L / Math.max(2, Math.min(14, Math.floor((el.clientWidth || 600) / 46))));
+    sites.forEach((s, l) => {
+      if (l % every && l !== L - 1) return;
+      if (l !== L - 1 && L - 1 - l < every && l) return;
+      const t = document.createElement("span"); t.textContent = s; t.style.left = `${100 * l / Math.max(1, L - 1)}%`; t.dataset.l = l;
+      if (l === 0) t.classList.add("first"); if (l === L - 1) t.classList.add("last");
+      el.append(t);
+    });
   }
+  posOf(d) {          // fractional site of d at the current depth (smoothed map: animation only)
+    return d.mapDisp.length === 1 ? d.mapDisp[0] : Math.max(0, Math.min(d.P.length - 1, hermAt(d.mapDisp, this.st.depth)));
+  }
+  // positions at fractional site b: monotone cubic between neighbouring sites (passes through every site, no overshoot)
   frame(d) {
     const b = this.posOf(d), P = d.P, L = P.length, l0 = Math.max(0, Math.min(L - 2, Math.floor(b))), a = Math.max(0, Math.min(1, b - l0)), N = this.N;
-    const out = new Float32Array(N * 3), p0 = P[l0], p1 = P[Math.min(L - 1, l0 + 1)];
-    for (let j = 0; j < out.length; j++) out[j] = (1 - a) * p0[j] + a * p1[j];
-    return { pts: out, b, scale: this.fixOn() ? this.scaleAll : (1 - a) * d.scaleBySite[l0] + a * d.scaleBySite[Math.min(L - 1, l0 + 1)] };
+    if (L === 1) return { pts: P[0], b, scale: this.fixOn() ? this.scaleAll : d.scaleBySite[0] };
+    const out = new Float32Array(N * 3), pm = l0 > 0 ? P[l0 - 1] : null, p0 = P[l0], p1 = P[l0 + 1], pp = l0 + 2 < L ? P[l0 + 2] : null;
+    if (a < 1e-6) out.set(p0); else if (a > 1 - 1e-6) out.set(p1);
+    else for (let j = 0; j < out.length; j++) out[j] = herm(pm ? pm[j] : undefined, p0[j], p1[j], pp ? pp[j] : undefined, a);
+    return { pts: out, b, scale: this.fixOn() ? this.scaleAll : (1 - a) * d.scaleBySite[l0] + a * d.scaleBySite[l0 + 1] };
   }
   projector(w, h, scale, three = this.th()) {      // as the drawn data were built
     const R = Math.min(w, h) * 0.46 / scale, cx = w / 2, cy = h / 2;
@@ -1012,8 +1287,7 @@ export class DepthEmbedding {
     const axD = this.refD && this.drawnAx ? this.drawnAx : st.ax, basis = this.refD && this.drawnBasis ? this.drawnBasis : st.basis;      // as drawn
     return axD.map(a => basis === "modes" || this.flatPooled ? `mode ${a + 1}` : `PC${a + 1}${this.evals ? ` (${(100 * this.evals[a] / tot).toFixed(0)}%)` : ""}`);
   }
-  drawAll() { this.draw(); if (this.panels.length === 1) this.drawStrip(); else this.drawDis(); this.drawOcc(); this.drawSeba(); this.status(); }
-  // SEBA: each set's share of images at each site of the reference (unassigned dashed grey)
+  drawAll() { this.draw(); if (this.panels.length === 1) this.drawStrip(); else this.drawDis(); this.drawSeba(); this.status(); }
   drawSeba() {
     const card = $("emb-seba-card"), S = this.refD && this.sebaReady(this.refD) ? this.refD.seba : null, on = this.isSeba() && !!S;
     card.hidden = !on; if (!on || document.body.dataset.tab !== "embedding") return;
@@ -1035,41 +1309,33 @@ export class DepthEmbedding {
   }
   draw() {
     if (!this.refD || document.body.dataset.tab !== "embedding") return;
-    if (this.ov) this.drawOverlay(); else for (const d of this.panels) if (!d.missing) this.drawPanel(d);
+    if (this.ov) this.drawOverlay();
+    else for (const d of this.panels) { if (d.fig) d.fig.hidden = this.hiddenNets.has(d.net.id) && this.panels.length > 1; if (!d.missing && !d.fig?.hidden) this.drawPanel(d); }
     const ref = this.refD.net, lc = Math.round(this.st.depth), s = this.st.depth;
     const near = Math.abs(s - lc) < 0.02, L = ref.sites.length;
     $("emb-sitehead").textContent = near ? ref.sites[lc] : `${ref.sites[Math.floor(s)]} → ${ref.sites[Math.min(L - 1, Math.floor(s) + 1)]}`;
-    $("emb-sitesub").textContent = `site ${near ? lc + 1 : (s + 1).toFixed(1)} of ${L}${this.panels.length > 1 ? ` (${ref.short || ref.label})` : ""}`;
+    $("emb-sitesub").textContent = `site ${near ? lc + 1 : (s + 1).toFixed(1)} of ${L}${this.panels.length > 1 ? ` · ${ref.short || ref.label} ★` : ""}`;
     $("emb-depth").setAttribute("aria-valuetext", `${near ? ref.sites[lc] : $("emb-sitehead").textContent}, site ${lc + 1} of ${L}`);
     if (this.panels.length === 1) [...$("emb-strip").children].forEach((f, l) => f.classList.toggle("on", l === lc));
-    this.drawOccCursor(); this.drawDisCursor(); if (this.isSeba()) this.drawSeba();
+    [...$("emb-ticks").children].forEach(t => t.classList.toggle("on", +t.dataset.l === lc && near));
+    this.drawDisCursor(); if (this.isSeba()) this.drawSeba();
+  }
+  axes(g, proj, scale, names, w, small) {
+    g.strokeStyle = css("--line"); g.lineWidth = 1; g.fillStyle = css("--mute"); g.font = "11px system-ui, sans-serif";
+    const ends = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].slice(0, this.refD.dw ? this.refD.dwPlot : this.th() ? 3 : 2);
+    ends.forEach((e, k) => { const a = proj(-e[0] * scale, -e[1] * scale, -e[2] * scale), z = proj(e[0] * scale, e[1] * scale, e[2] * scale); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(z[0], z[1]); g.stroke(); if (!small || k < 2) { const tw = g.measureText(names[k]).width; g.fillText(names[k], Math.min(z[0] + 4, w - tw - 2), Math.max(12, z[1] - 4)); } });
   }
   drawPanel(d) {
-    const { st, N } = this, { g, w, h } = this.fit(d.cv);
+    const { N } = this, { g, w, h } = this.fit(d.cv);
     g.fillStyle = css("--surface"); g.fillRect(0, 0, w, h);
     const { pts, b, scale } = this.frame(d), proj = this.projector(w, h, scale);
-    // axes
-    g.strokeStyle = css("--line"); g.lineWidth = 1; g.fillStyle = css("--mute"); g.font = "11px system-ui, sans-serif";
-    const names = this.axisNames().map(n => d.dw && w < 560 ? n.split(" (")[0] : n), ends = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].slice(0, d.dw ? d.dwPlot : this.th() ? 3 : 2);
-    ends.forEach((e, k) => { const a = proj(-e[0] * scale, -e[1] * scale, -e[2] * scale), z = proj(e[0] * scale, e[1] * scale, e[2] * scale); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(z[0], z[1]); g.stroke(); if (this.panels.length < 4 || k < 2) { const tw = g.measureText(names[k]).width; g.fillText(names[k], Math.min(z[0] + 4, w - tw - 2), Math.max(12, z[1] - 4)); } });
+    this.axes(g, proj, scale, this.axisNames().map(n => d.dw && w < 560 ? n.split(" (")[0] : n), w, this.panels.length >= 4);
     const lc = Math.max(0, Math.min(d.P.length - 1, Math.round(b))), { cols, grp } = d.colCache[lc];
     const sc = new Float32Array(N * 2), zz = new Float32Array(N), order = [...Array(N).keys()];
     for (let i = 0; i < N; i++) { const s = proj(pts[i * 3], pts[i * 3 + 1], pts[i * 3 + 2]); sc[i * 2] = s[0]; sc[i * 2 + 1] = s[1]; zz[i] = s[2]; }
     d.screen = sc;
     const sel = this.sel, nSel = this.nSel;
     if (this.th()) order.sort((x, y) => zz[x] - zz[y]); else order.sort((x, y) => sel[x] - sel[y] || ((x * 7919) % N) - ((y * 7919) % N));
-    if (st.trails && nSel) {
-      let shown = 0;
-      for (let i = 0; i < N && shown < 400; i++) {
-        if (!sel[i] || this.hidden.has(grp[i])) continue; shown++;
-        const c = cols[i];
-        for (let l = 0; l < d.P.length - 1; l++) {
-          const p0 = d.P[l], p1 = d.P[l + 1], a = proj(p0[i * 3], p0[i * 3 + 1], p0[i * 3 + 2]), z = proj(p1[i * 3], p1[i * 3 + 1], p1[i * 3 + 2]);
-          g.strokeStyle = rgba(c, l + 1 <= b ? 0.55 : 0.14); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(z[0], z[1]); g.stroke();
-        }
-        const s0 = proj(d.P[0][i * 3], d.P[0][i * 3 + 1], d.P[0][i * 3 + 2]); g.strokeStyle = rgba(c, 0.6); g.beginPath(); g.arc(s0[0], s0[1], 2.2, 0, 7); g.stroke();
-      }
-    }
     const r = Math.max(1.3, Math.min(3.2, w / 330));
     for (const i of order) {
       if (this.hidden.has(grp[i])) continue;
@@ -1078,16 +1344,14 @@ export class DepthEmbedding {
       if (nSel && sel[i]) { g.strokeStyle = css("--fg"); g.lineWidth = 0.6; g.stroke(); g.lineWidth = 1; }
     }
     this.drawBox(g, d);
-    // caption: network, matched site, accuracy, fit quality
-    const L = d.P.length, near = Math.abs(b - Math.round(b)) < 0.02;
-    const site = near ? d.net.sites[Math.round(b)] : `${d.net.sites[Math.floor(b)]} → ${d.net.sites[Math.min(L - 1, Math.floor(b) + 1)]}`;
-    const extra = d === this.refD ? (this.panels.length > 1 ? " · reference" : "") : d.resid != null ? ` · residual vs reference ${d.resid.toFixed(2)}${st.align ? "" : " (no rotation)"}${d.svMin != null && d.svMin < 0.05 ? " (weak fit)" : ""}` : "";
-    const coup = d.unit && st.variant !== "paper" && d.net.fidx ? ` · t/t* = ${fmtFactor(this.m.spacetime.factors[d.net.fidx[this.cIdx(d)]])}` : "";
-    const acc = this.accuracy(d.net), step = this.panelStep(d);
+    // caption: network, matched site, score, fit quality
+    const site = this.siteName(d), multi = this.panels.length > 1;
+    const extra = d === this.refD ? (multi ? " · reference ★" : "") : d.resid != null ? ` · residual vs reference ${d.resid.toFixed(2)}${this.drawnAlign === "none" ? " (no rotation)" : ""}${d.svMin != null && d.svMin < 0.05 ? " (weak fit)" : ""}` : "";
+    const acc = this.accuracy(d.net), step = this.panelStep(d), capAcc = d.net.score !== undefined ? scoreShort(d.net) : acc;
     const note = d.net.note ? `<br><span class="emb-hint emb-netnote">class token: no direct loss in pretraining</span>` : "";
-    const capAcc = d.net.score !== undefined ? scoreShort(d.net) : acc;
-    const cap = `<b>${d.net.label}</b> · ${site}${step}<br><span class="emb-hint">${capAcc}${coup}${extra}</span>${note}`;
-    d.cap.title = `${d.net.label} · ${site}${step} · ${acc}${coup}${extra}${d.net.training ? ` · ${d.net.training}` : ""}${d.net.note ? ` · ${d.net.note}` : ""}`;
+    const sw = multi ? `<i class="emb-capsw" style="background:${rgba(this.netColour(this.panels.indexOf(d)), 1)}"></i>` : "";
+    const cap = `${sw}<b>${d.net.label}</b> · ${site}${step}<br><span class="emb-hint">${capAcc}${extra}</span>${note}`;
+    d.cap.title = `${d.net.label} · ${site}${step} · ${acc}${extra}${d.net.training ? ` · ${d.net.training}` : ""}${d.net.note ? ` · ${d.net.note}` : ""}`;
     if (d.capHtml !== cap) { d.cap.innerHTML = cap; d.capHtml = cap; }
   }
   drawBox(g, d) { if (d.box) { g.strokeStyle = css("--accent"); g.setLineDash([4, 3]); g.strokeRect(Math.min(d.box.x0, d.box.x1), Math.min(d.box.y0, d.box.y1), Math.abs(d.box.x1 - d.box.x0), Math.abs(d.box.y1 - d.box.y0)); g.setLineDash([]); } }
@@ -1096,72 +1360,39 @@ export class DepthEmbedding {
     return near ? d.net.sites[Math.round(b)] : `${d.net.sites[Math.floor(b)]} → ${d.net.sites[Math.min(L - 1, Math.floor(b) + 1)]}`;
   }
   // ---- all networks in one plot: each network at its matched site, in the reference's (rotated) coordinates
+  // ---- all networks in one plot: each network at its matched site, in the shared (rotated) coordinates
   ovMembers() { return this.panels.map((d, k) => ({ d, k })).filter(({ d }) => !d.missing && !this.hiddenNets.has(d.net.id)); }
   drawOverlay() {
     const { st, N } = this, ov = this.ov, { g, w, h } = this.fit(ov.cv), mem = this.ovMembers();
     g.fillStyle = css("--surface"); g.fillRect(0, 0, w, h);
-    const frames = mem.map(({ d }) => this.frame(d)), dims = this.th() ? 3 : 2, C = this.m.classes.length;
-    const cmean = P => { const c = new Float64Array(C * 3), n = new Float64Array(C); for (let i = 0; i < N; i++) { const y = this.labels[i]; n[y]++; for (let t = 0; t < 3; t++) c[y * 3 + t] += P[i * 3 + t]; } for (let y = 0; y < C; y++) for (let t = 0; t < 3; t++) c[y * 3 + t] /= n[y] || 1; return c; };
-    const cent = st.show === "centroids" ? mem.map(({ d }, j) => ({ path: d.P.map(cmean), cur: cmean(frames[j].pts) })) : null;
-    const crad = c => { let mx = 0; for (let y = 0; y < C; y++) { let r2 = 0; for (let t = 0; t < dims; t++) r2 += c[y * 3 + t] ** 2; mx = Math.max(mx, Math.sqrt(r2)); } return mx; };
-    // centroids sit near the centre: scale to their own extent (over all sites when the axis limits are fixed)
-    const scale = cent ? 1.1 * Math.max(1e-9, ...cent.flatMap(c => st.fix ? c.path.map(crad) : [crad(c.cur)]))
-      : st.fix ? this.scaleAll : Math.max(...frames.map(f => f.scale), 1e-9);
+    const frames = mem.map(({ d }) => this.frame(d));
+    const scale = st.fix ? this.scaleAll : Math.max(...frames.map(f => f.scale), 1e-9);
     const proj = this.projector(w, h, scale);
-    g.strokeStyle = css("--line"); g.lineWidth = 1; g.fillStyle = css("--mute"); g.font = "11px system-ui, sans-serif";
-    const names = this.axisNames(), ends = this.th() ? [[1, 0, 0], [0, 1, 0], [0, 0, 1]] : [[1, 0, 0], [0, 1, 0]];
-    ends.forEach((e, k) => { const a = proj(-e[0] * scale, -e[1] * scale, -e[2] * scale), z = proj(e[0] * scale, e[1] * scale, e[2] * scale); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(z[0], z[1]); g.stroke(); const tw = g.measureText(names[k]).width; g.fillText(names[k], Math.min(z[0] + 4, w - tw - 2), Math.max(12, z[1] - 4)); });
-    const sel = this.sel, nSel = this.nSel, r = Math.max(1.6, Math.min(3.4, w / 300));
+    this.axes(g, proj, scale, this.axisNames(), w, false);
+    const sel = this.sel, nSel = this.nSel, many = mem.length > 6, r = Math.max(1.3, Math.min(3.2, w / 320)) * (many ? 0.8 : 1);
     ov.screens = [];
-    const colOf = (m, i, lc) => st.ocol === "net" ? this.netColour(m.k) : m.d.colCache[lc].cols[i];
+    const byNet = st.ocol === "net";
     const lcs = mem.map(({ d }) => Math.max(0, Math.min(d.P.length - 1, Math.round(this.posOf(d)))));
-    mem.forEach((m, j) => { const sc = new Float32Array(N * 2), p = frames[j].pts; for (let i = 0; i < N; i++) { const q = proj(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]); sc[i * 2] = q[0]; sc[i * 2 + 1] = q[1]; } ov.screens.push({ d: m.d, k: m.k, sc, lc: lcs[j] }); });
+    const netCol = mem.map(m => this.netColour(m.k));
+    mem.forEach((m, j) => { const sc = new Float32Array(N * 2), zz = new Float32Array(N), p = frames[j].pts; for (let i = 0; i < N; i++) { const q = proj(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]); sc[i * 2] = q[0]; sc[i * 2 + 1] = q[1]; zz[i] = q[2]; } ov.screens.push({ d: m.d, k: m.k, sc, zz, lc: lcs[j] }); });
     const visible = (j, i) => !this.hidden.has(mem[j].d.colCache[lcs[j]].grp[i]);
-    if (st.show === "centroids") {
-      // class means (labels used for display only): colour = class, shape = network; path = the mean through depth
-      mem.forEach((m, j) => {
-        const { path, cur } = cent[j], b = this.posOf(m.d);
-        for (let y = 0; y < C; y++) {
-          if (this.st.color === "class" && this.hidden.has(y)) continue;
-          const col = hexRgb(this.pal.classes[y]);
-          if (st.trails) for (let l = 0; l < path.length - 1; l++) { const a = proj(path[l][y * 3], path[l][y * 3 + 1], path[l][y * 3 + 2]), z = proj(path[l + 1][y * 3], path[l + 1][y * 3 + 1], path[l + 1][y * 3 + 2]); g.strokeStyle = rgba(col, l + 1 <= b ? 0.55 : 0.12); g.lineWidth = 1.2; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(z[0], z[1]); g.stroke(); }
-          const q = proj(cur[y * 3], cur[y * 3 + 1], cur[y * 3 + 2]);
-          g.fillStyle = rgba(col, 0.95); g.strokeStyle = css("--fg"); g.lineWidth = 0.8; mark(g, m.k, q[0], q[1], r * 2.2); g.fill(); g.stroke();
-        }
+    // interleave networks image by image (fixed pseudo-random order), so no network is always painted on top
+    const order = [...Array(N).keys()].sort((x, y) => sel[x] - sel[y] || ((x * 7919) % N) - ((y * 7919) % N));
+    const base = nSel ? 0.08 : Math.max(0.35, 0.7 - 0.04 * mem.length);
+    for (const i of order) {
+      ov.screens.forEach((s, j) => {
+        if (!visible(j, i)) return;
+        const a = nSel && sel[i] ? 0.95 : this.th() ? base * (0.6 + 0.4 * Math.max(0, Math.min(1, (s.zz[i] + 1) / 2))) : base;
+        g.fillStyle = rgba(byNet ? netCol[j] : mem[j].d.colCache[lcs[j]].cols[i], a);
+        mark(g, s.k, s.sc[i * 2], s.sc[i * 2 + 1], nSel && sel[i] ? r + 0.8 : r); g.fill();
       });
-    } else {
-      const order = [...Array(N).keys()].sort((x, y) => sel[x] - sel[y] || ((x * 7919) % N) - ((y * 7919) % N));
-      const keep = st.show === "sample" ? (i => (i * 7919) % N < 300) : (() => true);
-      // the same selected image in every network: a grey line through its positions (network order)
-      if (st.links && nSel) {
-        let shown = 0; g.strokeStyle = rgba(hexRgb(this.pal.unassigned), 0.9); g.lineWidth = 0.8;
-        for (let i = 0; i < N && shown < 300; i++) { if (!sel[i]) continue; shown++; g.beginPath(); ov.screens.forEach((s, j) => { j ? g.lineTo(s.sc[i * 2], s.sc[i * 2 + 1]) : g.moveTo(s.sc[i * 2], s.sc[i * 2 + 1]); }); g.stroke(); }
-      }
-      if (st.trails && nSel) mem.forEach((m, j) => {
-        let shown = 0; const d = m.d, b = this.posOf(d);
-        for (let i = 0; i < N && shown < 150; i++) {
-          if (!sel[i] || !visible(j, i)) continue; shown++; const c = colOf(m, i, lcs[j]);
-          for (let l = 0; l < d.P.length - 1; l++) { const p0 = d.P[l], p1 = d.P[l + 1], a = proj(p0[i * 3], p0[i * 3 + 1], p0[i * 3 + 2]), z = proj(p1[i * 3], p1[i * 3 + 1], p1[i * 3 + 2]); g.strokeStyle = rgba(c, l + 1 <= b ? 0.5 : 0.12); g.lineWidth = 1; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(z[0], z[1]); g.stroke(); }
-        }
-      });
-      for (const i of order) {
-        if (!keep(i) && !sel[i]) continue;
-        ov.screens.forEach((s, j) => {
-          if (!visible(j, i)) return;
-          const a = nSel && !sel[i] ? 0.08 : st.show === "sample" || nSel ? 0.9 : 0.55;
-          g.fillStyle = rgba(colOf(mem[j], i, lcs[j]), a); mark(g, s.k, s.sc[i * 2], s.sc[i * 2 + 1], nSel && sel[i] ? r + 0.8 : r); g.fill();
-        });
-      }
     }
     this.drawBox(g, ov);
     const sites = mem.map(({ d }) => `${d.net.short || d.net.label} ${this.siteName(d)}${this.panelStep(d)}`).join(" · ");
-    const missing = this.panels.filter(d => d.missing).map(d => `${d.net.short || d.net.label}${d.reason ? ` (${d.reason})` : ""}`);
-    ov.cap.title = `${this.describe().overlayTitle}: ${sites}`;
-    const D = this.describe();
-    const cap = `<b>${D.overlayTitle}</b> <span class="emb-hint">(${D.overlaySub})</span><br><span class="emb-hint">${sites}${missing.length ? ` · no data: ${missing.join(", ")}` : ""}</span>`;
+    ov.cap.title = sites;
+    const cap = `<span class="emb-hint">${sites}</span>`;
     if (ov.capHtml !== cap) { ov.cap.innerHTML = cap; ov.capHtml = cap; }
   }
-  // 3D view angle, from the keyboard (arrow keys on a focused plot) or the Reset button; dragging sets it too
   rotateBy(dyaw, dpitch) {
     this.rot.yaw += dyaw; this.rot.pitch = Math.max(-1.5, Math.min(1.5, this.rot.pitch + dpitch));
     this.draw(); if (this.panels.length === 1) this.drawStrip();
@@ -1257,56 +1488,19 @@ export class DepthEmbedding {
       }
     });
   }
-  occupancy() {
-    const d = this.refD;
-    if (d.dw) {      // the plotted functions' depth profiles (share of each one's squared mass per site), summed
-      const fs = this.dwFns(d), o = new Float64Array(d.dw.L);
-      for (const s of this.dwShown(d)) fs[s].profile.forEach((v, l) => { o[l] += v; });
-      return o;
-    }
-    if (d.base) {      // PCA: share of the site's variance in the first K principal coordinates; UMAP: none
-      if (d.kind !== "pca") return null;
-      return d.base.rec.evals.map((ev, l) => ev.slice(0, this.kD()).reduce((a, b) => a + b, 0) / (d.base.rec.trace[l] || 1));
-    }
-    const w = d.summ.variants[this.st.variant].weight[this.cIdx(d)], L = d.unit.L, o = new Float64Array(L);
-    for (let k = 0; k < this.kD(); k++) for (let l = 0; l < L; l++) o[l] += w[k][l];
-    return o;
-  }
-  drawOcc() {
-    if (!this.refD || document.body.dataset.tab !== "embedding") return;
-    const cv = $("emb-occ"), { g, w, h } = this.fit(cv), o = this.occupancy() || new Float64Array(this.refD.net.sites.length), L = o.length, mx = Math.max(...o, 1e-9), pad = 8, mute = css("--mute"), sites = this.refD.net.sites;
-    g.fillStyle = css("--surface"); g.fillRect(0, 0, w, h); g.font = "10px system-ui, sans-serif";
-    // site labels: first and last always, the rest wherever they fit without touching a neighbour
-    const bw = Math.max(3, Math.min(12, (w - 2 * pad) / L - 3)), X = l => pad + (w - 2 * pad) * l / Math.max(1, L - 1);
-    const span = l => { const tw = g.measureText(sites[l]).width, x = X(l); return l === 0 ? [Math.max(0, x - bw / 2), Math.max(0, x - bw / 2) + tw] : l === L - 1 ? [Math.min(w, x + bw / 2) - tw, Math.min(w, x + bw / 2)] : [x - tw / 2, x + tw / 2]; };
-    const lastL = span(L - 1)[0]; let right = -Infinity;
-    for (let l = 0; l < L; l++) {
-      const x = X(l), bh = (h - 14) * o[l] / mx;
-      g.fillStyle = mute; g.globalAlpha = 0.45; g.fillRect(x - bw / 2, h - 12 - bh, bw, bh); g.globalAlpha = 1;
-      const [a0, a1] = span(l);
-      if (l === 0 || l === L - 1 || (a0 > right + 6 && a1 < lastL - 6)) { g.textAlign = "left"; g.fillText(sites[l], a0, h - 2); right = a1; }
-    }
-    g.textAlign = "left";
-    const K = this.kD(), net = this.refD.net.short || this.refD.net.label;
-    const dwn = this.refD.dw ? this.dwShown(this.refD).length : 0;
-    $("emb-occ-cap").textContent = this.refD.dw ? `Bars: how much of the ${dwn} plotted scaling function${dwn > 1 ? "s" : ""} lies at each site of ${net} (squared mass; total ${dwn})`
-      : this.dm() === "modes" ? `Bars: how much of the first ${K} modes lies at each site of ${net} (total ${K})`
-      : this.dm() === "pca" ? `Bars: share of each site's variance in its first ${K} principal coordinates (${net}; max ${fmt(mx)})`
-      : `${net}: UMAP per site (no per-site weights)`;
-    this.occBase = g.getImageData(0, 0, cv.width, cv.height); this.drawOccCursor();
-  }
-  drawOccCursor() {
-    if (!this.occBase || !this.refD) return;
-    const cv = $("emb-occ"), g = cv.getContext("2d", { willReadFrequently: true }); g.putImageData(this.occBase, 0, 0);
-    const w = cv.clientWidth, h = cv.clientHeight, pad = 8, L = this.refD.net.sites.length, x = pad + (w - 2 * pad) * this.st.depth / Math.max(1, L - 1);
-    g.strokeStyle = css("--accent"); g.lineWidth = 2; g.beginPath(); g.moveTo(x, 12); g.lineTo(x, h - 12); g.stroke();
-  }
-  netColour(j) { return hexRgb(this.pal.sets[j % this.pal.sets.length]); }
+  netColour(j) { return this.setPal(j); }
   drawDis() {
-    if (!this.otherLoaded().length || document.body.dataset.tab !== "embedding") return;
-    $("emb-dis-what").textContent = this.st.align ? "after the Procrustes rotation (a post-hoc fit)" : "without rotation (each network's own coordinates)";
+    const card = $("emb-dis-card"), others = this.otherLoaded();
+    if (!others.length || document.body.dataset.tab !== "embedding") return;
+    const mean = others.map(d => `${d.net.short || d.net.label} ${fmt(d.resid)}`).join(" · ");
+    $("emb-dis-sum").textContent = `· residual vs ${this.refD.net.short || this.refD.net.label}: ${mean}`;
+    $("emb-dis-what").innerHTML = `Relative residual Σ|Y<sub>B</sub> − Y<sub>ref</sub>|² / Σ|Y<sub>ref</sub>|² at each site of the reference, over all ${this.kD()} dimensions, ` +
+      `after the rotation (${ALIGN_TXT[this.drawnAlign]}). 0 = identical coordinates; 1 = as far apart as the reference is from the origin.` +
+      (this.fitInfo ? ` Generalised Procrustes: ${this.fitInfo.iters} sweeps.` : "") +
+      (others.some(d => d.svMin != null && d.svMin < 0.05) ? " A weak fit (smallest/largest singular value of the cross-covariance under 0.05) means some rotation directions are barely constrained." : "");
+    if (!card.open) { this.disBase = null; return; }
     const cv = $("emb-dis"), { g, w, h } = this.fit(cv), sites = this.refD.net.sites, L = sites.length;
-    const padL = 34, padR = Math.min(150, Math.max(96, w * 0.3)), padT = 8, padB = 18, others = this.panels.filter(d => !d.missing && d !== this.refD);
+    const padL = 34, padR = Math.min(170, Math.max(100, w * 0.3)), padT = 8, padB = 18;
     const ymax = Math.max(0.5, ...others.flatMap(d => d.dis.filter(v => v != null)));
     g.fillStyle = css("--surface"); g.fillRect(0, 0, w, h);
     const X = l => padL + (w - padL - padR) * l / Math.max(1, L - 1), Y = v => padT + (h - padT - padB) * (1 - v / ymax);
@@ -1323,110 +1517,69 @@ export class DepthEmbedding {
     this.disBase = g.getImageData(0, 0, cv.width, cv.height); this.disGeom = { X }; this.drawDisCursor();
   }
   drawDisCursor() {
-    if (!this.disBase || !this.otherLoaded().length) return;
+    if (!this.disBase || !this.otherLoaded().length || !$("emb-dis-card").open) return;
     const cv = $("emb-dis"), g = cv.getContext("2d"); g.putImageData(this.disBase, 0, 0);
     const x = this.disGeom.X(this.st.depth); g.strokeStyle = css("--accent"); g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, 6); g.lineTo(x, cv.clientHeight - 16); g.stroke();
   }
-  // one plain-text description of the view, used by the key above the plots, the one-plot caption, the comparison
-  // help and the GIF header, so that all of them name the same fits (honest labelling: every post-hoc step in use)
+  // one plain-text description of the view, used by the line above the plots and the GIF header, so both name the
+  // same fits (every post-hoc step in use)
   describe() {
-    const st = this.st, d = this.refD, ref = d.net.label, refS = d.net.short || ref;
-    // claims about the comparison fits rest on the networks that loaded: recompute() fits only those
-    const others = this.otherLoaded(), multi = others.length > 0, nm = x => x.net.short || x.net.label;
-    const missing = this.panels.filter(x => x.missing).map(nm), why = st.method !== "modes" ? "this checkpoint" : "this checkpoint and variant";
-    const dm = st.dmode === "dtw" ? "DTW on subspace distance" : "fractional depth";
+    const st = this.st, d = this.refD, refS = d.net.short || d.net.label;
+    const others = this.otherLoaded(), multi = others.length > 0;
+    const missing = this.panels.filter(x => x.missing).map(x => x.net.short || x.net.label);
     const dmm = this.dm(), base = dmm === "pca" || dmm === "umap", bname = dmm === "pca" ? "PCA" : "UMAP";
     const mixedSteps = others.some(x => x.step !== d.step);
-    const stepNote = mixedSteps ? " (reference); other networks at their final checkpoints" : "";
-    const checkpoint = `${ckptTxt(d.net, d.step)}${stepNote}`;
+    const checkpoint = d.net.fixed || d.step === d.net.steps.at(-1) ? "final weights" : `${refS} at step ${d.step.toLocaleString("en")}${mixedSteps ? ", others final" : ""}`;
     const W = d.dw ? d.dwRec.levels.find(x => x.j === d.dw.j) : null, Wk = W ? d.net.dw.levels.findIndex(x => x.j === W.j) + 1 : 0;
     const kind = W ? this.dwCaption(d, W, Wk, false) + "."
-      : base ? `${bname} baseline: each site separately, chained along depth by Procrustes (a fit)` : `Through-depth modes (the construction), first ${this.kD()}`;
-    const noData = missing.length ? `no data at ${why} for ${missing.join(", ")}, so no fit was run for ${missing.length > 1 ? "them" : "it"}` : "";
-    const fits = !multi ? null : (st.align
-      ? `depths matched by ${dm}; ${others.map(nm).join(", ")} rotated onto ${ref} (Procrustes)`
-      : `depths matched by ${dm}. No rotation: each network is shown in its own coordinates, which are not comparable across networks`) + (noData ? `. ${noData[0].toUpperCase()}${noData.slice(1)}` : "");
-    const noFit = !multi && missing.length ? `no data at ${why} for ${missing.join(", ")}, so no depth matching or rotation was run` : null;
-    const overlayTitle = st.align ? "All networks in one space" : "Overlay of separate coordinate systems";
-    const overlaySub = st.align ? `each network rotated onto ${ref} by Procrustes, a post-hoc fit; depths matched by ${dm}, a post-hoc fit`
-      : `no rotation: each network in its own coordinates, so positions are not comparable across networks; depths matched by ${dm}, a post-hoc fit`;
-    const help = "Each network's operator is built on its own; nothing ties two networks together in the construction. " +
-      (!multi && missing.length ? `None of the networks chosen for comparison has data at ${why}, so no depth matching or rotation was run.`
-        : st.align ? "To show them together, depths are matched and each network is rotated onto the one chosen under Network (the reference). Both are post-hoc fits."
-        : "Depths are matched (a post-hoc fit). Rotation is off, so each network keeps its own coordinates and their positions cannot be compared directly.") +
-      (base ? ` The ${bname} baseline is also chained along depth by Procrustes within each network (a fit).` : "") +
-      (this.panels.some(x => x.net.group === "x1") ? " X1 compares training pipelines: images, labels, class counts, normalisation and augmentation can differ. The viewer's Procrustes rotation and residual are post-hoc comparisons, not X1's joint agreement statistic." : "") +
-      (this.panels.some(x => x.net.group === "ae") ? " The autoencoders share the classifiers' ResNet-20 up to the last site, which is their code rather than logits; a decoder after it is not shown." : "") +
-      (this.panels.some(x => x.net.group === "pre") ? " The pretrained networks differ in depth (ResNet-50: 18 sites; ViT-B: 13), so depths are matched as for any two networks; they were trained by different published pipelines (loss, augmentation, schedule and, for the other-data ViTs, training images all differ)." : "");
-    const ov = this.overlayOn(), sets = st.color.match(/^set(5|10)([as])$/);
-    let colour = ov && st.show === "centroids" ? "class centroids and their paths; colour = CIFAR class (labels used for display only); shape = network"
-      : ov && st.ocol === "net" ? "network (one colour and shape each)"
-      : st.color === "class" ? "CIFAR class (labels used for colour only)"
-      : st.color === "pos" ? `position in ${refS} at ${d.net.sites[st.anchor]}, in the x/y axes (hue = direction, depth of colour = distance)`
-      : st.color === "seba" ? `SEBA sets through depth, r = ${st.r} (a post-hoc readout of the modes${multi ? "; other networks' sets matched to the reference's by overlap" : ""})`
-      : sets ? `k-means sets, k = ${sets[1]}, ${sets[2] === "a" ? "shape-aligned" : "shared-coordinates"} readout (a post-hoc readout, per network and per site)` : st.color;
-    if (ov && st.show !== "centroids" && st.ocol !== "net") colour += "; shape = network";
-    if (this.hidden.size) colour += `; ${this.hidden.size} colour group${this.hidden.size > 1 ? "s" : ""} hidden`;
-    const hiddenNets = ov ? this.panels.filter(x => !x.missing && this.hiddenNets.has(x.net.id)).map(x => x.net.short || x.net.label) : [];
-    if (hiddenNets.length) colour += `; hidden: ${hiddenNets.join(", ")}`;
-    return { kind, fits, noFit, checkpoint, mixedSteps, fitsBadge: st.align ? "Post-hoc fits" : "Post-hoc fit", overlayTitle, overlaySub, help, colour };
+      : base ? `${bname} baseline: each site separately, chained along depth by Procrustes` : `Through-depth modes, K = ${this.kD()}`;
+    const axes = W ? "" : this.drawnBasis === "modes" ? `axes: the first modes of ${refS}` : `axes: PCA of the shared space${this.drawnBasis === "anchor" ? ` at ${d.net.sites[st.anchor]}` : ""}`;
+    const dm = this.drawnDmode === "dtw" ? "DTW (smoothed for the animation)" : "fractional depth";
+    const fits = !multi ? null : `depths matched to ${refS} ★ by ${dm}; ${ALIGN_TXT[this.drawnAlign]}`;
+    const colour = this.overlayOn() && st.ocol === "net" ? "network" : st.color === "class" ? "CIFAR class" : st.color === "pos" ? `position in ${refS} at ${d.net.sites[st.anchor]}`
+      : st.color === "seba" ? `SEBA sets, r = ${st.r} (post-hoc)` : "k-means sets (post-hoc, per network and site)";
+    return { kind, axes, fits, checkpoint, mixedSteps, missing, colour };
   }
   panelStep(d) {
-    if (d.net.fixed) return ` · ${d.net.ckpt}`;
-    return d.step !== this.st.step || this.panels.some(p => !p.missing && p.net.group) ? ` · step ${d.step.toLocaleString("en")}` : "";
+    if (d.net.fixed) return "";
+    return d.step !== d.net.steps.at(-1) ? ` · step ${d.step.toLocaleString("en")}` : "";
   }
   accuracy(n) { return n.score !== undefined ? scoreLong(n) : !scoreTxt(n) ? "" : `${GROUPS[n.group] ? GROUPS[n.group].score + ":" : "final acc"} ${scoreTxt(n)}`; }
   // visible under "what is plotted" whenever a published 224 px network is drawn
   preNote() {
     const pre = this.panels.filter(x => x.net.group === "pre");
     if (!pre.length) return "";
-    const scores = pre.map(x => `${x.net.short}: ${scoreLong(x.net)}`).join("; ");
-    const notes = pre.filter(x => x.net.note).map(x => `<div class="emb-whatfit"><span class="emb-badge">Note</span> ${x.net.label}: ${x.net.note}</div>`).join("");
-    return `<div class="emb-whatfit"><span class="emb-badge">224 px</span> The pretrained networks saw these probe images upsampled from 32 to 224 px (bicubic); dots and thumbnails show the 32 px originals. Scores are ImageNet-1k top-1, not accuracy on these images: ${scores}.</div>${notes}`;
+    const notes = pre.filter(x => x.net.note).map(x => `${x.net.short}: class token gets no direct loss in pretraining`).join("; ");
+    return `<div title="${pre.map(x => `${x.net.short}: ${scoreLong(x.net)}`).join("; ")}">${"<span class=\"emb-badge\">224 px</span>"} These networks saw the probe images upsampled from 32 to 224 px; dots show the 32 px originals. Their scores are ImageNet-1k top-1, not accuracy on these images${notes ? `. ${notes}` : ""}.</div>`;
   }
   otherLoaded() { return this.refD ? this.panels.filter(x => !x.missing && x !== this.refD) : []; }
-  // what is plotted (prominent, above the plots; names every post-hoc fit in use) and the details line under them
+  // what is plotted (one line above the plot, every post-hoc fit named) and the details line under it
   status() {
     if (!this.refD) return;
-    const st = this.st, d = this.refD, multi = this.panels.length > 1, ref = d.net.label;
-    const who = multi ? `reference ${ref}` : `${ref}${d.net.acc != null || d.net.score ? ` (${this.accuracy(d.net)})` : ""}`;
-    const D = this.describe();
-    const fits = D.fits ? `<div class="emb-whatfit"><span class="emb-badge fit">${D.fitsBadge}</span> ${D.fits}</div>`
-      : D.noFit ? `<div class="emb-whatfit"><span class="emb-badge">No comparison fit</span> ${D.noFit}</div>` : "";
-    $("emb-cmp-help").textContent = D.help;
-    $("emb-selinfo").textContent = this.nSel ? `${this.nSel} selected` : "";
+    const d = this.refD, D = this.describe(), badge = (t, cls = "") => `<span class="emb-badge ${cls}">${t}</span>`;
+    $("emb-selinfo").textContent = this.nSel ? `${this.nSel} highlighted` : "";
+    const parts = [`${badge(d.dw ? "Diffusion wavelets" : d.base ? "Baseline" : "Modes", d.base ? "base" : "")} ${D.kind}${D.axes ? ` · ${D.axes}` : ""} · ${D.checkpoint}`];
+    if (D.fits) parts.push(`${badge("Post-hoc fits", "fit")} ${D.fits}`);
+    $("emb-what").innerHTML = parts.map(p => `<div>${p}</div>`).join("") + this.preNote();
     if (d.dw) {
-      const W = d.dwRec.levels.find(x => x.j === d.dw.j), k = d.net.dw.levels.findIndex(x => x.j === W.j) + 1, nl = d.net.dw.levels.length, pl = this.dwShown(d).length;
+      const W = d.dwRec.levels.find(x => x.j === d.dw.j), p4 = x => (+x).toPrecision(4);
+      $("emb-status").textContent = `Diffusion wavelets · rank ${W.rank} · shipped ${W.shipped} · plotted ${this.dwShown(d).length} · t_j = ${p4(W.t)} · depth coupling t* = ${fmt(this.m.wavelets.tstar)}`;
       $("emb-tlabel").textContent = `(fixed at t* = ${fmt(this.m.wavelets.tstar)} in the wavelet view)`;
-      $("emb-what").innerHTML = `<div><span class="emb-badge">Diffusion wavelets</span> <b>Scaling functions of the through-depth operator</b>, scale ${k} of ${nl} · ${who} · ${D.checkpoint}</div>` +
-        `<div class="emb-whatfit">${this.dwCaption(d, W, k, true)}.</div>`;
-      const p4 = x => (+x).toPrecision(4);
-      $("emb-status").textContent = `Diffusion wavelets · rank ${W.rank} · shipped ${W.shipped} · plotted ${pl} · heat time t_j = ln 2 / μ_c = ${p4(W.t)} (cut-off μ_c = ${p4(W.mu_c)}, between eigenvalues ${p4(W.mu_last)} and ${p4(W.mu_next)}) · depth coupling t* = ${fmt(this.m.wavelets.tstar)}, relative site units · ${d.net.label}, step ${d.step.toLocaleString("en")}`;
       return;
     }
     if (d.base) {
       $("emb-tlabel").textContent = "(not used by the baselines)";
-      $("emb-what").innerHTML = `<div><span class="emb-badge base">Baseline</span> <b>${d.kind === "pca" ? "PCA" : "UMAP"} at each site separately</b>, chained along depth by Procrustes (a fit) · ${who} · ${D.checkpoint}</div>${fits}${this.preNote()}`;
       $("emb-status").textContent = d.kind === "pca" ? `PCA: first ${this.kD()} principal coordinates of the centred cosine activations, at each site independently.` : "UMAP (15 neighbours, min_dist 0.1) on the cosine distance, at each site independently.";
-      if (D.mixedSteps) $("emb-status").textContent += ` · ${D.checkpoint}`;
       return;
     }
-    const V = d.net.variants.find(v => v.id === st.variant), rec = d.summ.variants[st.variant], c = this.cIdx(d);
-    const S = this.m.spacetime, t = rec.t ? rec.t[c] : null;
-    const paper = st.variant === "paper", fi = d.net.fidx ? d.net.fidx[c] : c, coup = paper ? "no coupling parameter" : `t/t* = ${fmtFactor(S.factors[fi])}`;
-    const off = this.panels.filter(x => !x.missing && x.unit && x.net.fidx && x.net.fidx[this.cIdx(x)] !== st.c && st.variant !== "paper").map(x => x.net.short || x.net.label);
+    const st = this.st, rec = d.summ.variants[st.variant], c = this.cIdx(d), S = this.m.spacetime, t = rec.t ? rec.t[c] : null;
+    const paper = st.variant === "paper", fi = d.net.fidx ? d.net.fidx[c] : c;
     $("emb-tlabel").textContent = paper ? "(not used by this variant)" : `t/t* = ${fmtFactor(S.factors[fi])} (${d.net.short || d.net.label}: t = ${fmt(t)})`;
-    const vals = rec.vals[c].slice(0, this.kD()).map(x => fmt(x)).join(", ");
-    $("emb-what").innerHTML = `<div><span class="emb-badge">The construction</span> <b>Through-depth modes</b>, first ${this.kD()} · ${who} · ${D.checkpoint}</div>${fits}${this.preNote()}`;
-    $("emb-status").textContent = `${V.label} · ${coup} · ${d.net.label} eigenvalues 1–${this.kD()}: ${vals}` +
-      (d.net.group === "pre" ? " · head-free sites only (no classifier head), probe images upsampled to 224 px" : "") +
-      (D.mixedSteps ? ` · ${D.checkpoint}` : "") +
-      (off.length ? ` · ${off.join(", ")}: only t/t* = 1 is shipped, shown instead` : "") +
-      (this.flatPooled ? " · raw scale: the pooled spectrum is flat, so the axes are the raw modes" : "");
+    const off = this.panels.filter(x => !x.missing && x.unit && x.net.fidx && x.net.fidx[this.cIdx(x)] !== st.c && !paper).map(x => x.net.short || x.net.label);
+    $("emb-status").textContent = `${d.net.short || d.net.label}: eigenvalues 1–${this.kD()} ${rec.vals[c].slice(0, this.kD()).map(x => fmt(x)).join(", ")}` +
+      (paper ? "" : ` · coupling t/t* = ${fmtFactor(S.factors[fi])}`) + (st.norm === "site" ? " · every site scaled to equal size" : " · raw site sizes") +
+      (off.length ? ` · ${off.join(", ")}: only t/t* = 1 is shipped, shown instead` : "");
   }
-  // ---- GIF export: the current view (all panels, or the overlay) swept from the first site to the last, with a
-  // header naming the reference site and a legend; encoded in the browser with gifenc (vendor/gifenc, MIT)
-  // disable every control except the GIF button (which becomes Cancel), and show that the viewer is locked
   lockForExport(on) {
     this.root.classList.toggle("exporting", on);
     for (const el of this.root.querySelectorAll("input, select, button")) {
@@ -1437,116 +1590,101 @@ export class DepthEmbedding {
     $("emb-gif").textContent = on ? "Cancel" : "Save GIF";
     $("emb-exportnote").hidden = !on;
   }
+  // ---- GIF export: the current view played from the first site to the last. Fixed width (900 px); a header (title,
+  // the fits in use, colours, a depth track) with the plot below it. Encoded in the browser with gifenc
+  // (vendor/gifenc, MIT), one frame at a time (palette from three sampled frames), so memory stays small.
   async exportGif() {
     if (this.exporting || !this.refD) return;
     const info = $("emb-gifinfo");
-    // the colouring must be final before the header is written: wait out a pending load or SEBA solve
-    if (this.loading || (this.isSeba() && this.data.some(d => !d.missing && d.unit && !this.sebaReady(d)))) {
-      info.textContent = "Still loading or computing; try again in a moment."; return;
-    }
+    if (this.loading || this.fitting || (this.isSeba() && this.data.some(d => !d.missing && d.unit && !this.sebaReady(d)))) { info.textContent = "Still loading or computing; try again in a moment."; return; }
     this.exporting = true; this.exportCancel = false; this.stop();
     let done; this.exportDone = new Promise(r => { done = r; });
     const btn = $("emb-gif"), st = this.st, saved = st.depth;
     this.lockForExport(true);
-    const progress = t => { info.textContent = t; $("emb-exportnote").textContent = `Saving GIF: ${t} Controls are locked until it is saved (Cancel, under Save as GIF, stops it).`; };
+    const progress = t => { info.textContent = t; $("emb-exportnote").textContent = `Saving GIF: ${t} Controls are locked until it is saved (the button above the plot cancels).`; };
+    const check = () => { if (this.exportCancel) throw new Error("cancelled"); if (document.body.dataset.tab !== "embedding") throw new Error("cancelled: the viewer was hidden"); };
     try {
       const { GIFEncoder, quantize, applyPalette } = await import("../vendor/gifenc/gifenc.esm.js");
-      const W = +$("emb-gifw").value, perSite = +$("emb-gifspeed").value, L = this.refD.net.sites.length;
-      const D = this.describe(), multi = this.panels.length > 1;
-      const cvs = this.ov ? [{ cv: this.ov.cv, title: D.overlayTitle }] : this.panels.filter(d => !d.missing).map(d => ({ cv: d.cv, d }));
-      // header text: what is plotted, every post-hoc fit in use, and what the colours are (the GIF travels without the page)
-      const wrap = (font, text, maxW) => {
-        g.font = font; const out = []; let line = "";
-        for (const w of text.split(" ")) { const t = line ? `${line} ${w}` : w; if (line && g.measureText(t).width > maxW) { out.push(line); line = w; } else line = t; }
-        if (line) out.push(line); return out;
-      };
-      const cols = cvs.length === 1 ? 1 : cvs.length <= 4 ? 2 : 3, gap = 8, cellW = Math.floor((W - gap * (cols + 1)) / cols);
-      const ar = cvs[0].cv.height / cvs[0].cv.width, cellH = Math.round(cellW * ar), capH = 18, rows = Math.ceil(cvs.length / cols);
-      const legend = this.gifLegend(), legH = legend.length ? 22 * Math.ceil(legend.length / Math.max(1, Math.floor(W / 120))) + 8 : 0;
+      const W = 900, L = this.refD.net.sites.length, D = this.describe(), gap = 12;
+      const perSite = Math.max(4, Math.min(10, Math.floor(160 / Math.max(1, L - 1)))), delay = Math.round(900 / perSite);
+      const cvs = this.ov ? [{ cv: this.ov.cv }] : this.panels.filter(d => !d.missing && !d.fig?.hidden).map(d => ({ cv: d.cv, d }));
       const out = document.createElement("canvas"), g = out.getContext("2d", { willReadFrequently: true });
-      const small = "11px system-ui, sans-serif", tw = W - 2 * gap;
-      const notes = [...wrap(small, D.kind + ".", tw),
-        ...(D.mixedSteps ? wrap(small, `${D.checkpoint}. ${this.otherLoaded().map(d => `${d.net.short || d.net.label}: ${d.net.ckpt || d.step.toLocaleString("en")}`).join("; ")}.`, tw) : []),
-        ...(D.fits ? wrap(small, `${D.fitsBadge}: ${D.fits}.`, tw) : []),
-        ...(D.noFit ? wrap(small, `No comparison fit: ${D.noFit}.`, tw) : []),
-        ...wrap(small, `Colour: ${D.colour}.`, tw)];
-      const trackY = 18 + 6 + 14 * notes.length + 12, headH = trackY + 20;
-      const H = headH + rows * (cellH + capH + gap) + gap + legH + 16;
+      const wrap = (font, text, maxW) => {
+        g.font = font; const res = []; let line = "";
+        for (const w of text.split(" ")) { const t = line ? `${line} ${w}` : w; if (line && g.measureText(t).width > maxW) { res.push(line); line = w; } else line = t; }
+        if (line) res.push(line); return res;
+      };
+      const small = "12px system-ui, sans-serif", tw = W - 2 * gap;
+      const notes = [...wrap(small, `${D.kind}${D.axes ? `; ${D.axes}` : ""}; ${D.checkpoint}.`, tw), ...(D.fits ? wrap(small, `Post-hoc fits: ${D.fits}.`, tw) : []), ...wrap(small, `Colour: ${D.colour}.`, tw)];
+      const legend = this.gifLegend();
+      g.font = small; let lrows = legend.length ? 1 : 0, lx = gap;
+      for (const it of legend) { const iw = g.measureText(it.n).width + 30; if (lx + iw > W - gap) { lrows++; lx = gap; } lx += iw; }
+      const cols = cvs.length === 1 ? 1 : cvs.length <= 4 ? 2 : 3, cellW = Math.floor((W - gap * (cols + 1)) / cols);
+      const ar = cvs.length === 1 ? Math.min(1, cvs[0].cv.height / cvs[0].cv.width) : 1, cellH = Math.round(cellW * ar), capH = cvs.length > 1 ? 18 : 0, rows = Math.ceil(cvs.length / cols);
+      const titleY = 24, notesY = titleY + 10, legY = notesY + 16 * notes.length + 8, trackY = legY + 22 * lrows + 14, headH = trackY + 26;
+      const H = headH + rows * (cellH + capH + gap) + gap;
       out.width = W; out.height = H;
-      const depths = []; for (let k = 0; k <= (L - 1) * perSite; k++) depths.push(k / perSite);
-      const frames = [];
-      for (let f = 0; f < depths.length; f++) {
-        st.depth = depths[f]; $("emb-depth").value = st.depth; this.draw();
-        if (this.exportCancel) throw new Error("cancelled");
-        if (document.body.dataset.tab !== "embedding") throw new Error("cancelled: the viewer was hidden");
-        progress(`rendering frame ${f + 1} of ${depths.length}…`);
-        g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H);
-        // header: reference site and a depth track
-        const ref = this.refD.net, lc = Math.round(st.depth);
-        g.fillStyle = "#16161a"; g.font = "600 15px system-ui, sans-serif"; g.textAlign = "left";
-        g.fillText(`${this.refD.dw ? `Diffusion wavelets, rank ${this.refD.dw.lv.rank}` : this.dm() === "modes" ? "Through-depth modes" : (this.dm() === "pca" ? "PCA" : "UMAP") + " baseline"} · ${multi ? "reference " : ""}${this.refD.net.ckpt || `step ${this.refD.step.toLocaleString("en")}`} · ${ref.label}: ${ref.sites[lc]}`, gap, 18, tw);
-        g.font = small; g.fillStyle = "#4a4a50"; notes.forEach((t, k) => g.fillText(t, gap, 18 + 6 + 14 * (k + 1) - 3));
-        const x0 = gap + 4, x1 = W - gap - 4, y = trackY; g.strokeStyle = "#d4d4d4"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
-        g.font = "10px system-ui, sans-serif"; g.textAlign = "center";
-        const every = Math.ceil(L / Math.max(1, Math.floor((x1 - x0) / 34)));
-        ref.sites.forEach((s2, l) => { const x = x0 + (x1 - x0) * l / Math.max(1, L - 1); g.fillStyle = Math.abs(l - st.depth) < 0.5 ? "#c2410c" : "#9a9aa0"; g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); if (l % every === 0 || l === L - 1) { g.textAlign = l === 0 ? "left" : l === L - 1 ? "right" : "center"; g.fillText(s2, l === 0 ? x0 - 4 : l === L - 1 ? x1 + 4 : x, y + 11); } });
-        const xc = x0 + (x1 - x0) * st.depth / Math.max(1, L - 1); g.strokeStyle = "#c2410c"; g.beginPath(); g.arc(xc, y, 6, 0, 7); g.stroke();
-        // panels
+      const render = depth => {
+        st.depth = depth; $("emb-depth").value = depth; this.draw();
+        const ref = this.refD.net, lc = Math.round(depth);
+        g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H); g.textAlign = "left";
+        g.fillStyle = "#16161a"; g.font = "600 17px system-ui, sans-serif";
+        g.fillText(`${ref.sites[lc]}  ·  site ${lc + 1} of ${L}${cvs.length > 1 || this.ov ? ` of ${ref.short || ref.label} ★` : ` · ${ref.label}`}`, gap, titleY, tw);
+        g.font = small; g.fillStyle = "#4a4a50"; notes.forEach((t, k) => g.fillText(t, gap, notesY + 16 * (k + 1) - 4));
+        let x = gap, y = legY + 14;
+        for (const it of legend) {
+          const iw = g.measureText(it.n).width + 30; if (x + iw > W - gap) { x = gap; y += 22; }
+          g.fillStyle = it.c; if (it.k != null) { mark(g, it.k, x + 6, y - 4, 5.5); g.fill(); } else { g.beginPath(); g.arc(x + 6, y - 4, 5, 0, 7); g.fill(); }
+          g.fillStyle = "#16161a"; g.fillText(it.n, x + 16, y); x += iw;
+        }
+        const x0 = gap + 4, x1 = W - gap - 4; g.strokeStyle = "#d4d4d4"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, trackY); g.lineTo(x1, trackY); g.stroke();
+        g.font = "10px system-ui, sans-serif";
+        const every = Math.ceil(L / Math.max(1, Math.floor((x1 - x0) / 40)));
+        ref.sites.forEach((s2, l) => { const xx = x0 + (x1 - x0) * l / Math.max(1, L - 1); g.fillStyle = Math.abs(l - depth) < 0.5 ? "#c2410c" : "#9a9aa0"; g.beginPath(); g.arc(xx, trackY, 3, 0, 7); g.fill(); if (l % every === 0 || l === L - 1) { g.textAlign = l === 0 ? "left" : l === L - 1 ? "right" : "center"; g.fillText(s2, l === 0 ? x0 - 4 : l === L - 1 ? x1 + 4 : xx, trackY + 13); } });
+        const xc = x0 + (x1 - x0) * depth / Math.max(1, L - 1); g.strokeStyle = "#c2410c"; g.beginPath(); g.arc(xc, trackY, 6, 0, 7); g.stroke();
         g.textAlign = "left";
         cvs.forEach((c, j) => {
           const cx = gap + (j % cols) * (cellW + gap), cy = headH + Math.floor(j / cols) * (cellH + capH + gap);
-          g.fillStyle = "#16161a"; g.font = "600 12px system-ui, sans-serif";
-          g.fillText(c.d ? `${c.d.net.label}${multi && c.d === this.refD ? " (reference)" : ""} · ${this.siteName(c.d)}${this.panelStep(c.d)}` : c.title, cx, cy + 12, cellW);
-          g.drawImage(c.cv, cx, cy + capH, cellW, cellH);
+          if (capH) { g.fillStyle = "#16161a"; g.font = "600 12px system-ui, sans-serif"; g.fillText(`${c.d.net.short || c.d.net.label}${c.d === this.refD ? " ★" : ""} · ${this.siteName(c.d)}`, cx, cy + 12, cellW); }
+          const sw = c.cv.width, sh = c.cv.height, s = Math.min(cellW / sw, cellH / sh), dw = sw * s, dh = sh * s;
+          g.drawImage(c.cv, cx + (cellW - dw) / 2, cy + capH + (cellH - dh) / 2, dw, dh);
         });
-        // legend
-        let lx = gap, ly = H - legH - 4 + 14; g.font = "11px system-ui, sans-serif";
-        for (const it of legend) {
-          const tw = g.measureText(it.n).width + 26; if (lx + tw > W - gap) { lx = gap; ly += 22; }
-          g.fillStyle = it.c; if (it.k != null) { mark(g, it.k, lx + 6, ly - 4, 5); g.fill(); } else { g.beginPath(); g.arc(lx + 6, ly - 4, 5, 0, 7); g.fill(); }
-          g.fillStyle = "#16161a"; g.fillText(it.n, lx + 15, ly); lx += tw;
-        }
-        frames.push(g.getImageData(0, 0, W, H).data);
-        await new Promise(r => requestAnimationFrame(r));
-      }
-      // encoding is interruptible too: Cancel (and leaving the tab) is checked before it starts and every few frames
-      const check = () => {
-        if (this.exportCancel) throw new Error("cancelled");
-        if (document.body.dataset.tab !== "embedding") throw new Error("cancelled: the viewer was hidden");
+        return g.getImageData(0, 0, W, H).data;
       };
-      progress("encoding…"); await new Promise(r => setTimeout(r, 0)); check();
-      // one palette for all frames (from a sample of them), so colours do not flicker
-      const pick = [0, Math.floor(frames.length / 2), frames.length - 1], step = 4 * 7, sample = [];
-      for (const k of pick) { const f = frames[k]; for (let i = 0; i < f.length; i += step) sample.push(f[i], f[i + 1], f[i + 2], f[i + 3]); }
-      const palette = quantize(new Uint8Array(sample), 256), gif = GIFEncoder(), delay = Math.round(1000 / 12);
-      for (let k = 0; k < frames.length; k++) {
-        if (k % 6 === 0) { progress(`encoding frame ${k + 1} of ${frames.length}…`); await new Promise(r => setTimeout(r, 0)); check(); }
-        const idx = applyPalette(frames[k], palette);
-        gif.writeFrame(idx, W, H, { palette: k ? undefined : palette, delay: k === 0 ? 800 : k === frames.length - 1 ? 2000 : delay });
+      const n = (L - 1) * perSite + 1, depthOf = k => Math.min(L - 1, k / perSite);
+      progress("choosing colours…"); await new Promise(r => setTimeout(r, 0)); check();
+      const sample = [];
+      for (const k of [0, Math.floor(n / 2), n - 1]) { const f = render(depthOf(k)); for (let i = 0; i < f.length; i += 4 * 5) sample.push(f[i], f[i + 1], f[i + 2], f[i + 3]); }
+      const palette = quantize(new Uint8Array(sample), 256), gif = GIFEncoder();
+      for (let k = 0; k < n; k++) {
+        check(); progress(`frame ${k + 1} of ${n}…`);
+        const f = render(depthOf(k));
+        gif.writeFrame(applyPalette(f, palette), W, H, { palette: k ? undefined : palette, delay: k === 0 ? 1000 : k === n - 1 ? 2500 : delay });
+        await new Promise(r => setTimeout(r, 0));
       }
-      check();
-      gif.finish();
+      check(); gif.finish();
       const blob = new Blob([gif.bytes()], { type: "image/gif" }), a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = `depth-embedding_${this.refD.dw ? `dw-rank${this.refD.dw.lv.rank}-${this.refD.dwAx.slice(0, this.refD.dwPlot).map(s => this.refD.dw.lv.functions[s].id).join("-")}` : this.dm()}_${this.refD.net.id}_${this.refD.step}${D.mixedSteps ? "_ref_other-final-checkpoints" : ""}${this.ov ? "_overlay" : ""}.gif`;
+      const who = this.shown().map(x => x.id).slice(0, 6).join("+");
+      a.href = URL.createObjectURL(blob); a.download = `depth-embedding_${this.dm()}_${who}${this.ov ? "" : "_grid"}.gif`;
       document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-      info.textContent = `saved ${a.download} (${(blob.size / 1e6).toFixed(1)} MB, ${frames.length} frames)`;
+      info.textContent = `Saved ${a.download} (${W}×${H}, ${(blob.size / 1e6).toFixed(1)} MB, ${n} frames).`;
     } catch (e) { if (e.message.startsWith("cancelled")) info.textContent = `GIF export ${e.message}.`; else { console.error(e); info.textContent = "GIF export failed: " + e.message; } }
     finally { st.depth = saved; $("emb-depth").value = saved; this.exporting = false; this.lockForExport(false); this.syncControls(); this.draw(); btn.focus({ preventScroll: true }); done(); }
   }
   gifLegend() {
-    const ovl = this.overlayOn(), shapes = ovl && !(this.st.ocol === "net" && this.st.show !== "centroids")
-      ? this.panels.map((d, k) => d.missing || this.hiddenNets.has(d.net.id) ? null : { n: d.net.short || d.net.label, c: "#6b6b70", k }).filter(Boolean) : [];
-    if (ovl && this.st.show === "centroids") return [...shapes, ...this.m.classes.map((n, j) => this.st.color === "class" && this.hidden.has(j) ? null : { n, c: this.pal.classes[j] }).filter(Boolean)];
-    if (ovl && this.st.ocol === "net") return this.panels.map((d, k) => d.missing || this.hiddenNets.has(d.net.id) ? null : { n: d.net.short || d.net.label, c: rgba(this.netColour(k), 1), k }).filter(Boolean);
-    if (this.st.color === "class") return [...shapes, ...this.m.classes.map((n, j) => this.hidden.has(j) ? null : { n, c: this.pal.classes[j] }).filter(Boolean)];
-    return shapes;
+    const multi = this.panels.filter(d => !d.missing).length > 1, byNet = this.overlayOn() && this.st.ocol === "net";
+    const nets = multi ? this.panels.map((d, k) => d.missing || this.hiddenNets.has(d.net.id) ? null : { n: `${d.net.short || d.net.label}${d === this.refD ? " ★" : ""}`, c: byNet || !this.overlayOn() ? rgba(this.netColour(k), 1) : "#6b6b70", k }).filter(Boolean) : [];
+    if (byNet) return nets;
+    if (this.st.color === "class") return [...nets, ...this.m.classes.map((n, j) => this.hidden.has(j) ? null : { n, c: this.pal.classes[j] }).filter(Boolean)];
+    return nets;
   }
   stop() { const was = this.playing; this.playing = false; $("emb-play").textContent = "▶ Play"; $("emb-play").setAttribute("aria-label", "Play through depth"); if (was) this.saveHash(); }
+  // play at a steady pace: 0.75 s per site, at most 14 s for the whole network
   tick(t) {
     if (!this.playing) return;
-    const dt = this.lastT ? (t - this.lastT) / 1000 : 0; this.lastT = t;
-    const L = this.ref().sites.length, prev = Math.round(this.st.depth);
-    this.st.depth = Math.min(L - 1, this.st.depth + dt * Math.max(1.2, L / 8));
+    const dt = this.lastT ? Math.min(0.1, (t - this.lastT) / 1000) : 0; this.lastT = t;
+    const L = this.ref().sites.length, prev = Math.round(this.st.depth), rate = Math.max(1 / 0.75, (L - 1) / 14);
+    this.st.depth = Math.min(L - 1, this.st.depth + dt * rate);
     $("emb-depth").value = this.st.depth; this.draw(); if (Math.round(this.st.depth) !== prev) this.legend();
     if (this.st.depth >= L - 1) { this.stop(); this.saveHash(); return; }
     requestAnimationFrame(t2 => this.tick(t2));

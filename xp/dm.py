@@ -178,16 +178,19 @@ def ea_oos_rows(c_new, ker):
     return w / w.sum(1, keepdims=True)
 
 
-def knn_kernel(C, k=15, floor=1e-6):
-    """The existing rule: union k-NN graph (edge 1, non-edge `floor`), symmetric Sinkhorn."""
+def knn_kernel(C, k=15, floor=1e-6, *, neighbors=None):
+    """Union k-NN graph (edge 1, non-edge `floor`), symmetric Sinkhorn.
+
+    Optionally use validated neighbour indices computed before quantizing the archived Gram.
+    """
     n = len(C)
     D = 1 - C.copy(); np.fill_diagonal(D, np.inf)
-    nn = np.argpartition(D, k, 1)[:, :k]
+    nn = np.argpartition(D, k, 1)[:, :k] if neighbors is None else neighbors
     mask = np.zeros((n, n), bool); mask[np.arange(n)[:, None], nn] = True; mask |= mask.T
     W = np.where(mask, 1.0, floor); np.fill_diagonal(W, 0)
     v, err = sinkhorn_sym(W)
     P = v[:, None] * W * v[None, :]
-    rk = np.partition(D, k - 1, 1)[:, k - 1]         # each probe image's k-th neighbour distance
+    rk = np.take_along_axis(D, nn, axis=1).max(1)    # each probe image's k-th neighbour distance
     return dict(P=(P + P.T) / 2, v=v, k=k, floor=floor, rk=rk, err=float(err), perp=perplexity(P))
 
 

@@ -93,11 +93,18 @@ for colour only. SEBA is a readout of the modes, like the $k$-means sets, not pa
 in the construction. To show them side by side, the viewer makes two post-hoc fits, both labelled and
 switchable.</p>
 <ul>
-<li><b>Depth matching</b>: either <i>fractional depth</i> (site $l$ of $L$ sits at $l/(L-1)$), or <i>DTW</i> on the
+<li><b>Depth matching</b> onto a reference network (★ in the viewer): either <i>DTW</i> (the default) on the
 subspace distance $1 - \lVert Q_A^\top Q_B \rVert_F^2 / K$ between the $K$-column spaces of two sites, which ignores
-rotations.</li>
-<li><b>Coordinates</b>: one orthogonal $K \times K$ rotation per network onto the reference network, fitted by
-Procrustes over the matched sites and the same at every depth, so each network's own motion is unchanged.</li>
+rotations, or <i>fractional depth</i> (site $l$ of $L$ sits at $l/(L-1)$). For the animation only, the DTW match is
+smoothed (two passes of a $[1,2,1]/4$ filter, ends fixed) and interpolated by a monotone cubic, and points move
+between sites along a monotone cubic through their positions at the sites; the fits use the unsmoothed match.</li>
+<li><b>Coordinates</b>: one orthogonal $K \times K$ rotation per network, the same at every depth, so each network's
+own motion is unchanged. By default the rotations are fitted jointly (generalised Procrustes): each network is
+rotated in turn to agree best with all the others over the matched sites, until the total agreement stops
+improving, and the whole set is then turned so that the reference keeps its own modes. All $K$ modes rotate
+together before two or three axes are plotted: where the spectrum has no clear gap, single modes are not well
+defined, but the $K$-dimensional space is (a near-tie across the $K$-th mode is not something a rotation can fix;
+$K$ is selectable). The older fit, each network rotated onto the reference alone, remains an option.</li>
 </ul>
 <p>The relative residual after the rotation, $\sum \lVert Y_B - Y_{\mathrm{ref}} \rVert^2 / \sum \lVert
 Y_{\mathrm{ref}} \rVert^2$, is shown per network and per reference site; 0 means identical coordinates. It measures how far one network's embedding transfers to

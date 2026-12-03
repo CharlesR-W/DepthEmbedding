@@ -9,8 +9,11 @@ with labels, DINO, SwAV, VICReg, MAE and others) with two untrained controls (`p
 
 Each network gets one operator over all (image, site) pairs. Its low modes give every image a row of K numbers at
 every site, all in one K-dimensional space, and the viewer plots those rows site by site. The site's Method page
-defines the operator and says which steps are post-hoc fits (depth matching and one Procrustes rotation per network,
-used only to show networks side by side). Per-site PCA and UMAP embeddings are included as baselines.
+defines the operator and says which steps are post-hoc fits (DTW depth matching and one rotation per network, fitted
+jointly by generalised Procrustes, used only to put networks in one space). The viewer opens on a few networks at
+their final weights in one plot; a picker grouped by architecture, training data and seed (with presets) chooses
+them. Per-site PCA and UMAP baselines, diffusion wavelets, SEBA sets and the training-step slider are under
+"More options".
 
 This repo was split out of [CoherentModes](https://github.com/CharlesR-W/CoherentModes)
 (`explore/cifar_coherent`, the "Depth embedding" tab of its [site](https://charlesr-w.github.io/CoherentModes/)) on

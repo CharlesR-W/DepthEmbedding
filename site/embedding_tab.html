@@ -1,9 +1,9 @@
 <div class="emb" id="emb">
   <header class="emb-head">
-    <h1>Probe images moving through a network, site by site</h1>
-    <p>Each dot is one of 2,000 CIFAR-10 probe images, placed by <span id="emb-intro-what">its coordinates in the first K modes of one operator</span>
-    built over all of a network's sites (stem, blocks, pool, logits), so every site shares one space. Press <b>Play</b>
-    to watch the cloud move from the input to the logits.
+    <h1>Many networks, one space</h1>
+    <p>Each dot is one of 2,000 CIFAR-10 probe images, placed by its coordinates in the first K through-depth modes of a
+    network (one operator over all its sites, so every site shares one space). Pick networks from the list: they are
+    depth-matched and rotated into one shared space, then played from the input to the last layer.
     <a href="#method/through-depth">How it is built</a></p>
   </header>
 
@@ -15,89 +15,110 @@
           <div class="emb-sitehead" id="emb-sitehead" aria-live="polite">–</div>
           <div class="emb-sitesub" id="emb-sitesub"></div>
         </div>
-        <button type="button" class="emb-jump" id="emb-jump">Options ↓</button>
+        <button type="button" class="emb-jump" id="emb-jump">Networks ↓</button>
         <div class="emb-track">
-          <div class="emb-occ-cap" id="emb-occ-cap"></div>
-          <canvas id="emb-occ" aria-hidden="true"></canvas>
-          <input type="range" id="emb-depth" min="0" max="11" step="0.01" value="0" aria-label="Depth (site)">
+          <input type="range" id="emb-depth" min="0" max="11" step="0.001" value="0" aria-label="Depth (site)">
+          <div class="emb-ticks" id="emb-ticks" aria-hidden="true"></div>
         </div>
         <div id="emb-exportnote" class="emb-exportnote" role="status" hidden></div>
       </div>
 
       <div class="emb-card emb-main">
+        <div class="emb-bar">
+          <div class="emb-seg" role="radiogroup" aria-label="Layout">
+            <label><input type="radio" name="emb-layout" value="overlay" checked><span>One plot</span></label>
+            <label><input type="radio" name="emb-layout" value="grid"><span>Side by side</span></label>
+          </div>
+          <div class="emb-seg" role="radiogroup" aria-label="Colour points by" id="emb-ocol-seg">
+            <label><input type="radio" name="emb-ocol" value="net" checked><span>Colour: network</span></label>
+            <label><input type="radio" name="emb-ocol" value="plot"><span>Colour: class</span></label>
+          </div>
+          <div class="emb-seg" role="radiogroup" aria-label="Dimensions">
+            <label><input type="radio" name="emb-dims" value="2" checked><span>2D</span></label>
+            <label><input type="radio" name="emb-dims" value="3"><span>3D</span></label>
+          </div>
+          <span class="emb-barfill"></span>
+          <button type="button" id="emb-gif" title="Save the current view, played from the first site to the last, as an animated GIF">Save GIF</button>
+          <button type="button" id="emb-link" title="Copy a link to exactly this view">Copy link</button>
+        </div>
         <div class="emb-key">
-          <div id="emb-what" class="emb-what"></div>
           <div id="emb-legend" class="emb-legend"></div>
-          <div class="emb-hints"><span id="emb-leghint" class="emb-hint"></span>
-            <span class="emb-hint" id="emb-plothint"><span class="mouse-only" id="emb-mousehint">Plot: hover a dot to see its image; drag a box to select images and follow them through depth. Keys: ← → step a site, Space plays.</span> <span id="emb-3dhint" hidden>3D: drag a plot, or Tab to it and use the arrow keys, to rotate; R resets the view.</span><span class="touch-only">Plot: tap a dot to see its image. To select images with a box (or rotate in 3D), set swipes to <i>Select / rotate</i>.</span></span></div>
-          <div class="emb-touch touch-ui"><span class="emb-hint">Swipe on plot:</span>
-            <div class="emb-seg" role="radiogroup" aria-label="Swipe on plot">
-              <label><input type="radio" name="emb-touch" value="scroll" checked><span>Scroll page</span></label>
-              <label><input type="radio" name="emb-touch" value="select"><span>Select / rotate</span></label>
-            </div></div>
         </div>
         <div class="emb-plots" id="emb-plots"></div>
-        <div id="emb-status" class="emb-status">loading…</div>
+        <div id="emb-what" class="emb-what"></div>
+        <div class="emb-foot">
+          <span id="emb-status" class="emb-status">loading…</span>
+          <span class="emb-hint" id="emb-plothint"><span class="mouse-only" id="emb-mousehint">Hover a dot to see its image · drag a box to highlight images · ← → step a site · Space plays.</span><span class="touch-only">Tap a dot to see its image.</span></span>
+          <span id="emb-gifinfo" class="emb-hint" aria-live="polite"></span>
+        </div>
+        <div class="emb-touch touch-ui"><span class="emb-hint">Swipe on plot:</span>
+          <div class="emb-seg" role="radiogroup" aria-label="Swipe on plot">
+            <label><input type="radio" name="emb-touch" value="scroll" checked><span>Scroll page</span></label>
+            <label><input type="radio" name="emb-touch" value="select"><span>Select / rotate</span></label>
+          </div></div>
       </div>
 
-      <div class="emb-card" id="emb-strip-card">
+      <div class="emb-card" id="emb-strip-card" hidden>
         <div class="emb-cardhead">Every site at a glance <span class="emb-hint">(click one to jump to it)</span></div>
         <div class="emb-strip" id="emb-strip"></div>
       </div>
+      <details class="emb-card emb-fold" id="emb-dis-card" hidden>
+        <summary>How well the networks agree <span class="emb-hint" id="emb-dis-sum"></span></summary>
+        <p class="emb-hint" id="emb-dis-what"></p>
+        <canvas id="emb-dis"></canvas>
+      </details>
       <div class="emb-card" id="emb-seba-card" hidden>
-        <div class="emb-cardhead">SEBA sets through depth (a post-hoc readout of the modes)</div>
-        <p class="emb-hint">Share of the probe images assigned to each set at each site of the reference network. An
-        image at a site goes to the set whose sparse vector is largest there, if positive.</p>
+        <div class="emb-cardhead">SEBA sets through depth <span class="emb-hint">(a post-hoc readout of the modes)</span></div>
+        <p class="emb-hint">Share of the probe images in each set at each site of the reference network. An image at a
+        site goes to the set whose sparse vector is largest there, if positive.</p>
         <canvas id="emb-seba"></canvas>
       </div>
-      <div class="emb-card" id="emb-dis-card" hidden>
-        <div class="emb-cardhead">Distance from the reference network, <span id="emb-dis-what">after the Procrustes rotation (a post-hoc fit)</span></div>
-        <p class="emb-hint">Relative residual Σ|Y<sub>B</sub> − Y<sub>ref</sub>|² / Σ|Y<sub>ref</sub>|² at each reference
-        site, over all K dimensions (0 = identical coordinates). Between sites the other network's rows are interpolated,
-        which can shrink their norm.</p>
-        <canvas id="emb-dis"></canvas>
-      </div>
 
-      <details class="emb-card emb-notes"><summary>How to read this</summary>
-        <p><b>Same space within a network.</b> Mode k is one vector over all (image, site) pairs, so image i's coordinates
+      <details class="emb-card emb-notes emb-fold"><summary>How to read this</summary>
+        <p><b>One space within a network.</b> Mode k is one vector over all (image, site) pairs, so image i's coordinates
         at site l are (f<sub>1</sub>(i,l), …, f<sub>K</sub>(i,l)). Within one network, coordinates at different sites are
-        directly comparable. The coupling sets how much they may differ between neighbouring sites.</p>
-        <p><b>Across networks</b> nothing is shared by construction. Depth matching: <i>fractional</i> puts site l of L at
-        l/(L−1). <i>DTW</i> warps each network's sites onto the reference's. Its cost is the subspace distance
-        1 − |Q<sub>A</sub><sup>T</sup>Q<sub>B</sub>|<sub>F</sub><sup>2</sup>/K between the K-column spaces of two sites,
-        which ignores rotations. <i>Procrustes</i> then fits one orthogonal K×K rotation per network, the same at every
-        depth, so a network's own motion is untouched. The relative residual after the rotation measures how
-        transferable the embeddings are; it is shown per network and per depth.</p>
-        <p><b>Baselines.</b> PCA and UMAP are computed at each site separately (on the centred cosine activations), so
-        nothing ties one site's coordinates to the next. They are chained along depth by Procrustes: each site is rotated
-        onto the previous, already rotated, site. This is the usual way to animate independent embeddings. The
-        through-depth modes need no chaining: one mode is one function over all sites.</p>
-        <p><b>SEBA sets through depth.</b> SEBA (the sparse rotation used for the explorer's sets) is run once on the
-        stacked low space: the constant eigenfunction plus the first r−1 modes, each a vector over all (site, image)
-        pairs. Each of the r sparse vectors is a set of (site, image) pairs, so its support can grow, persist or shrink
-        along depth. The modes enter unrescaled, since only then are they orthonormal. The construction's other
-        slice-constant modes, which carry no image information, are left out. The chart counts hard labels, so a set's
-        count can also fall because another set's vector wins at those images while its own support persists. Other
-        networks run their own SEBA; their colours are matched to the reference by overlap (a display choice).</p>
-        <p><b>Scale.</b> In "raw", sites holding little of the low space collapse to the centre (the bars over the slider show
-        where the space lives). "Equal size at every site" rescales each site by one number, as the post-hoc set readout does.</p>
-        <p><b>In-between frames</b> are linear interpolations between neighbouring sites, for the eye only. Mode signs and tied
-        eigenvalues are arbitrary. With per-site scale, pooled PCA fixes the axes within ties. In raw scale the pooled spectrum is flat (the modes are orthonormal over all sites), so the raw modes are used. Procrustes removes the rest across networks.</p>
+        directly comparable.</p>
+        <p><b>One space across networks</b> is a post-hoc fit, since each network's operator is built on its own. First,
+        depths are matched: <i>DTW</i> (default) warps each network's sites onto the reference's, with cost the subspace
+        distance 1 − |Q<sub>A</sub><sup>T</sup>Q<sub>B</sub>|<sub>F</sub><sup>2</sup>/K between two sites' K-column spaces;
+        the warp is then smoothed so the animation moves evenly. <i>Fractional</i> puts site l of L at l/(L−1). Second,
+        every network gets one orthogonal K×K rotation, the same at every depth, so its own motion is untouched. By
+        default all networks are rotated jointly onto their common mean (generalised Procrustes), and the result is
+        expressed in the reference network's own modes. All K modes are rotated together before the first two or three
+        are plotted: without a clear gap in the spectrum, single modes are not well defined, but the K-dimensional space
+        is. The relative residual after the rotation, per network and per depth, is under <i>How well the networks agree</i>.</p>
+        <p><b>The reference</b> (★ in the network list) sets the depth clock, the axes and the site names in the header.</p>
+        <p><b>Baselines</b> (under More options). PCA and UMAP are computed at each site separately and chained along
+        depth by Procrustes, the usual way to animate independent embeddings. The through-depth modes need no chaining.</p>
+        <p><b>SEBA sets</b> (a colouring under More options) are a sparse rotation of the stacked low modes (Froyland, Rock
+        &amp; Sakellariou 2019); each sparse vector is a set of (site, image) pairs, so a set can grow, persist or
+        shrink along depth. Other networks run their own SEBA; their colours are matched to the reference by overlap.</p>
+        <p><b>In-between frames</b> are smooth (cubic) interpolations between neighbouring sites, for the eye only.</p>
       </details>
       <div id="emb-tip" class="emb-tip" role="status"></div>
     </section>
 
     <aside class="emb-ctl" id="emb-controls" aria-label="Viewer controls" tabindex="-1">
-      <section class="emb-group">
-        <h2>Embedding</h2>
+      <section class="emb-group emb-pick">
+        <div class="emb-pickhead"><h2>Networks</h2><span class="emb-hint" id="emb-count"></span><button type="button" id="emb-one" class="emb-link">Clear</button></div>
+        <div class="emb-presets" id="emb-presets" aria-label="Presets"></div>
+        <p class="emb-hint" id="emb-nets-dw" hidden>Off in the diffusion-wavelet view: it is built for ResNet-20 seed 0 at its final step only.</p>
+        <div id="emb-nets" class="emb-nets"></div>
+        <p class="emb-hint emb-pickhelp">Click a seed (or a row) to add or remove that network. ★ marks the reference, which sets the depth clock and the axes; click ☆ beside another network in the legend above the plot to move it.</p>
+      </section>
+
+      <details class="emb-group emb-more" id="emb-more">
+        <summary>More options <span class="emb-hint" id="emb-more-note"></span></summary>
+
+        <h3>Embedding</h3>
         <div class="emb-radios" role="radiogroup" aria-label="Embedding">
           <label><input type="radio" name="emb-method" value="modes" checked> <span><b>Through-depth modes</b> <span class="emb-hint">the construction</span></span></label>
-          <label><input type="radio" name="emb-method" value="pca"> <span><b>PCA</b> <span class="emb-hint">baseline: each site separately, chained by Procrustes (a fit)</span></span></label>
-          <label><input type="radio" name="emb-method" value="umap"> <span><b>UMAP</b> <span class="emb-hint">baseline: each site separately, chained by Procrustes (a fit), 2-d</span></span></label>
-          <label><input type="radio" name="emb-method" value="dw"> <span><b>Diffusion wavelets</b> <span class="emb-hint">scaling functions of the same through-depth operator, one heat time per scale (ResNet-20 seed 0, step 64,000)</span></span></label>
+          <label><input type="radio" name="emb-method" value="pca"> <span><b>PCA</b> <span class="emb-hint">baseline: each site separately, chained by Procrustes</span></span></label>
+          <label><input type="radio" name="emb-method" value="umap"> <span><b>UMAP</b> <span class="emb-hint">baseline: each site separately, chained by Procrustes, 2-d</span></span></label>
+          <label><input type="radio" name="emb-method" value="dw"> <span><b>Diffusion wavelets</b> <span class="emb-hint">scaling functions of the same operator (ResNet-20 seed 0 only)</span></span></label>
         </div>
         <div id="emb-dw" class="emb-sub emb-dw" hidden>
-          <label class="emb-field">Scale <span class="emb-hint">(heat time t<sub>j</sub> of the wavelets; the depth coupling stays at t*)</span><select id="emb-dwl"></select></label>
+          <label class="emb-field">Scale <span class="emb-hint">(heat time t<sub>j</sub>; the depth coupling stays at t*)</span><select id="emb-dwl"></select></label>
           <div class="emb-dwcount" id="emb-dwcount" aria-live="polite"></div>
           <div class="emb-dwaxes">
             <div class="emb-dwax"><canvas id="emb-dwth0" width="32" height="32" aria-hidden="true"></canvas><label class="emb-field">x axis<select id="emb-dwax0"></select></label></div>
@@ -106,39 +127,34 @@
           </div>
           <p class="emb-hint" id="emb-dwnote"></p>
         </div>
-        <label class="emb-field">Network<select id="emb-ref"></select></label>
-        <label class="emb-field">Training step<select id="emb-step"></select></label>
-      </section>
+        <p class="emb-hint" id="emb-more-dw" hidden>Diffusion wavelets: operator variant, coupling, K, size of each site, axes and the axis limits are fixed here. The plot shows the raw values of the chosen scaling functions, with the same axis limits at every depth.</p>
 
-      <section class="emb-group">
-        <h2>Compare with</h2>
-        <p class="emb-hint" id="emb-nets-dw" hidden>Off in the diffusion-wavelet view: it is built for ResNet-20 seed 0 at step 64,000 only, and a rotation onto another network would change the functions shown.</p>
-        <div id="emb-nets" class="emb-nets"></div>
-        <div class="emb-row"><button type="button" id="emb-all">All</button><button type="button" id="emb-one">None</button></div>
-        <div id="emb-cmp" class="emb-sub" hidden>
-          <p class="emb-hint" id="emb-cmp-help">Each network's operator is built on its own. To show them together, depths are
-          matched and each network is rotated onto the one chosen under <i>Network</i> (the reference). Both are post-hoc fits.</p>
-          <div class="emb-field">Layout
-            <div class="emb-seg" role="radiogroup" aria-label="Layout">
-              <label><input type="radio" name="emb-layout" value="grid" checked><span>Side by side</span></label>
-              <label><input type="radio" name="emb-layout" value="overlay"><span>One plot</span></label>
-            </div>
-          </div>
-          <div id="emb-ov-opts" class="emb-sub" hidden>
-            <label class="emb-field">Colour points by<select id="emb-ocol"><option value="net" selected>network (one colour and shape each)</option><option value="plot">the Colour setting (shape = network)</option></select></label>
-            <label class="emb-field">Show<select id="emb-show"><option value="all" selected>all images</option><option value="sample">300 images (fixed sample)</option><option value="centroids">class centroids and their paths (colour = class)</option></select></label>
-            <label class="emb-check"><input type="checkbox" id="emb-links" checked> Link each selected image across networks</label>
-          </div>
-          <label class="emb-field">Match depths by <span class="emb-tag">post-hoc fit</span>
-            <select id="emb-dmode"><option value="frac" selected>fractional depth (site l of L at l/(L−1))</option><option value="dtw">DTW on subspace distance</option></select></label>
-          <label class="emb-check"><input type="checkbox" id="emb-align" checked> <span>Rotate each network onto the reference <span class="emb-tag">Procrustes, post-hoc fit</span></span></label>
+        <h3>Axes</h3>
+        <label class="emb-field">Axes from
+          <select id="emb-basis">
+            <option value="modes" selected>the modes themselves (of the reference)</option>
+            <option value="pooled">PCA of the shared space, all sites pooled</option>
+            <option value="anchor">PCA of the shared space at one site</option>
+          </select></label>
+        <label class="emb-field" id="emb-anchor2-row" hidden>Site for the axes<select id="emb-anchor2"></select></label>
+        <div class="emb-axes">
+          <label class="emb-field">x<select id="emb-ax0"></select></label>
+          <label class="emb-field">y<select id="emb-ax1"></select></label>
+          <label class="emb-field">z<select id="emb-ax2"></select></label>
         </div>
-      </section>
+        <label class="emb-field">Number of modes K <span class="emb-hint">(rotated together)</span><select id="emb-K"><option value="2" hidden>2 (UMAP)</option><option value="4">4</option><option value="8" selected>8</option><option value="16">16</option></select></label>
+        <div class="emb-row"><button type="button" id="emb-reset3d" disabled>Reset 3D view</button>
+          <label class="emb-check"><input type="checkbox" id="emb-fix" checked> Same axis limits at every depth</label></div>
 
-      <section class="emb-group">
-        <h2><label for="emb-color">Colour</label></h2>
-        <select id="emb-color">
-          <option value="class" selected>CIFAR class (colour only)</option>
+        <h3>Putting networks in one space <span class="emb-tag">post-hoc fits</span></h3>
+        <label class="emb-field">Rotation
+          <select id="emb-align"><option value="gpa" selected>all jointly onto their mean (generalised Procrustes)</option><option value="ref">each onto the reference (Procrustes)</option><option value="none">none (own coordinates; not comparable)</option></select></label>
+        <label class="emb-field">Match depths by
+          <select id="emb-dmode"><option value="dtw" selected>DTW on subspace distance, smoothed</option><option value="frac">fractional depth (site l of L at l/(L−1))</option></select></label>
+
+        <h3>Colour</h3>
+        <select id="emb-color" aria-label="Colour">
+          <option value="class" selected>CIFAR class</option>
           <option value="pos">position at one site of the reference</option>
           <optgroup label="Sets read out from the modes (post-hoc)">
             <option value="seba">SEBA sets through depth (sparse, on the stacked modes)</option>
@@ -151,45 +167,17 @@
         <p class="emb-hint" id="emb-color-hint"></p>
         <label class="emb-field" id="emb-r-row" hidden>Number of SEBA vectors r <span class="emb-hint">(constant + r−1 modes)</span><select id="emb-r"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12">12</option><option value="14">14</option><option value="16">16</option></select></label>
         <label class="emb-field" id="emb-anchor-row" hidden>Site whose positions set the colours<select id="emb-anchor"></select></label>
-      </section>
 
-      <section class="emb-group">
-        <h2>Follow images</h2>
-        <p class="emb-hint">Drag a box on a plot, or click a legend entry. Shift adds. The same images are highlighted in every network.<span class="touch-only"> On a touch screen, first set <i>Swipe on plot</i> (above the plot) to <i>Select / rotate</i>.</span></p>
+        <h3>Highlight images</h3>
+        <p class="emb-hint">Drag a box on a plot, or click a class in the legend (Shift adds). The same images are highlighted in every network.</p>
         <div class="emb-row"><button type="button" id="emb-rand">Pick 60 at random</button><button type="button" id="emb-clear">Clear</button> <span id="emb-selinfo" class="emb-selinfo" aria-live="polite"></span></div>
-        <label class="emb-check"><input type="checkbox" id="emb-trails" checked> Draw their paths through depth</label>
-      </section>
 
-      <section class="emb-group">
-        <h2>Save as GIF</h2>
-        <p class="emb-hint">The current view, swept from the first site to the last.</p>
-        <div class="emb-row"><select id="emb-gifw" aria-label="GIF width"><option value="640">640 px</option><option value="900" selected>900 px</option><option value="1200">1200 px</option></select><select id="emb-gifspeed" aria-label="GIF speed"><option value="3">fast</option><option value="5" selected>normal</option><option value="8">slow</option></select><button type="button" id="emb-gif">Save GIF</button></div>
-        <span id="emb-gifinfo" class="emb-hint" aria-live="polite"></span>
-      </section>
-
-      <details class="emb-group emb-more" id="emb-more">
-        <summary>More options <span class="emb-hint" id="emb-more-note"></span></summary>
-        <p class="emb-hint" id="emb-more-dw" hidden>Diffusion wavelets: operator variant, coupling, K, size of each site, axes from PCA and the axis limits are fixed here. The plot shows the raw values of the scaling functions chosen under <i>Embedding</i>, with the same axis limits at every depth. 3D is available when the scale has at least three functions.</p>
-        <label class="emb-field">Operator variant<select id="emb-variant"></select></label>
-        <label class="emb-field">Coupling between neighbouring sites <span class="emb-hint" id="emb-tlabel"></span><input type="range" id="emb-coup" min="0" max="5" step="1"></label>
-        <label class="emb-field">Number of modes K<select id="emb-K"><option value="2" hidden>2 (UMAP)</option><option value="4">4</option><option value="8" selected>8</option><option value="16">16</option></select></label>
+        <h3>Operator</h3>
         <label class="emb-field">Size of each site
           <select id="emb-norm"><option value="site" selected>equal at every site, |G_l|_F = 1 (shape only)</option><option value="raw">raw (shows where the space lives)</option></select></label>
-        <label class="emb-field">Axes from
-          <select id="emb-basis">
-            <option value="pooled" selected>PCA of the reference, all sites pooled</option>
-            <option value="anchor">PCA of the reference at one site</option>
-            <option value="modes">the modes themselves</option>
-          </select></label>
-        <label class="emb-field" id="emb-anchor2-row" hidden>Site for the axes<select id="emb-anchor2"></select></label>
-        <div class="emb-axes">
-          <label class="emb-field">x<select id="emb-ax0"></select></label>
-          <label class="emb-field">y<select id="emb-ax1"></select></label>
-          <label class="emb-field">z<select id="emb-ax2"></select></label>
-        </div>
-        <div class="emb-row"><label class="emb-check"><input type="checkbox" id="emb-three"> 3D (drag, or arrow keys on a focused plot, to rotate)</label>
-          <button type="button" id="emb-reset3d" disabled>Reset 3D view</button></div>
-        <label class="emb-check"><input type="checkbox" id="emb-fix" checked> Same axis limits at every depth</label>
+        <label class="emb-field">Coupling between neighbouring sites <span class="emb-hint" id="emb-tlabel"></span><input type="range" id="emb-coup" min="0" max="5" step="1"></label>
+        <label class="emb-field">Operator variant<select id="emb-variant"></select></label>
+        <label class="emb-field">Training step <span class="emb-hint">(original CIFAR networks only; the rest are final)</span><select id="emb-step"></select></label>
       </details>
       <button type="button" class="emb-back" id="emb-back">↑ Back to plot</button>
     </aside>

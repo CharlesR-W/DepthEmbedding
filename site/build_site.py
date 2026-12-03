@@ -152,6 +152,14 @@ PRE_NAMES = {       # pre/SPEC.md networks: (viewer label, short label)
     "vitb-dinov2": ("ViT-B/14 · DINOv2 (LVD-142M images)", "ViT DINOv2"),
     "vitb-dinov3": ("ViT-B/16 · DINOv3 (LVD-1689M images)", "ViT DINOv3"),
     "vitb-clip": ("ViT-B/16 · CLIP (400M image-text pairs)", "ViT CLIP"),
+    "r18-sup-tv1": ("ResNet-18 · labels, torchvision V1", "R18 labels V1"),
+    "r101-sup-tv1": ("ResNet-101 · labels, torchvision V1", "R101 labels V1"),
+    "cnxt-t-sup": ("ConvNeXt-T · labels", "ConvNeXt-T labels"),
+    "cnxt-b-sup": ("ConvNeXt-B · labels", "ConvNeXt-B labels"),
+    "vits-sup-deit": ("ViT-S/16 · labels, DeiT", "ViT-S labels DeiT"),
+    "vits-dino": ("ViT-S/16 · DINO", "ViT-S DINO"),
+    "vits-dinov2": ("ViT-S/14 · DINOv2 (LVD-142M images)", "ViT-S DINOv2"),
+    "vitl-dinov2": ("ViT-L/14 · DINOv2 (LVD-142M images)", "ViT-L DINOv2"),
 }
 
 
@@ -161,8 +169,16 @@ def pre_describe(net: str, row: dict) -> dict:
     published linear-probe figure, else none; it is never accuracy on the probe images the viewer shows."""
     label, short = PRE_NAMES[net]
     data = {"ImageNet-1k": "ImageNet-1k images", "none": "nothing"}.get(row["data"], row["data"])
-    sites = ("stem, the 16 bottleneck blocks and pool (flattened activations)" if row["arch"] == "resnet"
-             else "the class token after each of the 12 blocks and after the final norm (out)")
+    blocks = sum(s.startswith("b") for s in row["sites"])
+    if row["arch"] == "resnet":
+        block = "residual" if row["family"] == "resnet18" else "bottleneck"
+        sites = f"stem, the {blocks} {block} blocks and pool (flattened activations)"
+    elif row["arch"] == "convnext":
+        sites = f"stem, the {blocks} blocks, spatial mean (pool) and the head's LayerNorm (out)"
+    elif row["arch"] == "vit":
+        sites = f"the class token after each of the {blocks} blocks and after the final norm (out)"
+    else:
+        raise ValueError(f"{net}: unknown pretrained architecture {row['arch']!r}")
     trained = "untrained (" + row["pipeline"] + ")" if row["trained"] == "nothing" else f"{row['pipeline']}, trained on {data}"
     training = f"Published weights: {trained}. Input: the probe images upsampled to 224 px. Sites: {sites}."
     meas, pub = row.get("score_measured"), row.get("score_published") or {}
@@ -465,7 +481,7 @@ class Builder:
                              "variants": [{"id": "own", "label": "relative site units", "C": 1}], "fidx": list(STN_FSEL)})
 
     def export_pre(self, probe_idx, out_n, nets, sizes):
-        """Ship the published 224 px networks of pre/SPEC.md (core and other-data; head-free chains on `c10up`, the
+        """Ship the 224 px networks of pre/SPEC.md (head-free chains on `c10up`, the
         viewer's probe images upsampled to 224 px, in the viewer's order) like the X1 networks.  Final weights only:
         the unit slices are written as step 0 and flagged `published`."""
         from xsite.validate import Inputs, check_probe, validate_operator
@@ -616,7 +632,7 @@ class Builder:
                                                      and "score" in n for n in pre.values())
             if (HERE / "content" / "experiments" / "pre-pipelines.html").exists() and not ok:
                 sys.exit("--viewer-from: that build's 'Pretrained at 224 px' viewer group is missing or out of date (it "
-                         "needs all 15 networks with fixed/ckpt/score metadata), and the pre-pipelines entry links to it; "
+                         f"needs all {len(PRE_VIEWER)} networks with fixed/ckpt/score metadata), and the pre-pipelines entry links to it; "
                          "build the viewer data in full (omit --viewer-from)")
         else:
             self.probe()
