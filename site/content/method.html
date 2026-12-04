@@ -93,11 +93,16 @@ for colour only. SEBA is a readout of the modes, like the $k$-means sets, not pa
 in the construction. To show them side by side, the viewer makes two post-hoc fits, both labelled and
 switchable.</p>
 <ul>
-<li><b>Depth matching</b> onto a reference network (★ in the viewer): either <i>DTW</i> (the default) on the
-subspace distance $1 - \lVert Q_A^\top Q_B \rVert_F^2 / K$ between the $K$-column spaces of two sites, which ignores
-rotations, or <i>fractional depth</i> (site $l$ of $L$ sits at $l/(L-1)$). For the animation only, the DTW match is
-smoothed (two passes of a $[1,2,1]/4$ filter, ends fixed) and interpolated by a monotone cubic, and points move
-between sites along a monotone cubic through their positions at the sites; the fits use the unsmoothed match.</li>
+<li><b>Depth matching</b> onto a reference network (★ in the viewer). The default is <i>DTW on the aligned
+positions</i>: start from fractional depth, fit the rotations below, then warp each network's sites onto the
+reference's by dynamic time warping with cost the relative residual $\lVert Y_{\mathrm{ref}}(a) - Y_B(b) \rVert^2 /
+\lVert Y_{\mathrm{ref}}(a) \rVert^2$ between the two sites' aligned coordinates, refit the rotations, and repeat once.
+The alternatives are <i>fractional depth</i> (site $l$ of $L$ sits at $l/(L-1)$) and an older DTW on the subspace
+distance $1 - \lVert Q_A^\top Q_B \rVert_F^2 / K$ between the $K$-column spaces of two sites. That one ignores where
+the points sit inside the space and can misplace a whole network: it matched ResNet-20's middle blocks to VGG-16's
+first convolutions. For the animation only, the match is smoothed (two passes of a $[1,2,1]/4$ filter, ends fixed)
+and interpolated by a monotone cubic, and points move between sites along a monotone cubic through their positions
+at the sites; the fits use the unsmoothed match.</li>
 <li><b>Coordinates</b>: one orthogonal $K \times K$ rotation per network, the same at every depth, so each network's
 own motion is unchanged. By default the rotations are fitted jointly (generalised Procrustes): each network is
 rotated in turn to agree best with all the others over the matched sites, until the total agreement stops

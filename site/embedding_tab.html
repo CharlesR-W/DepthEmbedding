@@ -80,9 +80,11 @@
         at site l are (f<sub>1</sub>(i,l), …, f<sub>K</sub>(i,l)). Within one network, coordinates at different sites are
         directly comparable.</p>
         <p><b>One space across networks</b> is a post-hoc fit, since each network's operator is built on its own. First,
-        depths are matched: <i>DTW</i> (default) warps each network's sites onto the reference's, with cost the subspace
-        distance 1 − |Q<sub>A</sub><sup>T</sup>Q<sub>B</sub>|<sub>F</sub><sup>2</sup>/K between two sites' K-column spaces;
-        the warp is then smoothed so the animation moves evenly. <i>Fractional</i> puts site l of L at l/(L−1). Second,
+        depths are matched: <i>DTW</i> (default) warps each network's layers onto the reference's so that matched layers
+        put the images in the same places after the rotation (cost: the relative residual between the two layers'
+        aligned coordinates; matching and rotation are refitted in turn, twice). The warp is then smoothed so the
+        animation moves evenly. An older DTW on subspace distance, which ignores where points sit inside the space and
+        can misplace a whole network (VGG-16 against ResNets, for example), is still under More options. <i>Fractional</i> puts site l of L at l/(L−1). Second,
         every network gets one orthogonal K×K rotation, the same at every depth, so its own motion is untouched. By
         default all networks are rotated jointly onto their common mean (generalised Procrustes), and the result is
         expressed in the reference network's own modes. All K modes are rotated together before the first two or three
@@ -158,7 +160,7 @@
         <label class="emb-field">Rotation
           <select id="emb-align"><option value="gpa" selected>all jointly onto their mean (generalised Procrustes)</option><option value="ref">each onto the reference (Procrustes)</option><option value="none">none (own coordinates; not comparable)</option></select></label>
         <label class="emb-field">Match depths by
-          <select id="emb-dmode"><option value="dtw" selected>DTW on subspace distance, smoothed</option><option value="frac">fractional depth (site l of L at l/(L−1))</option></select></label>
+          <select id="emb-dmode"><option value="dtw" selected>DTW on the aligned positions (default)</option><option value="dtwsub">DTW on subspace distance (older; ignores positions)</option><option value="frac">fractional depth (site l of L at l/(L−1))</option></select></label>
 
         <h3>Colour</h3>
         <select id="emb-color" aria-label="Colour">

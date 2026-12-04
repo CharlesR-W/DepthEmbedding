@@ -742,7 +742,7 @@ export class DepthEmbedding {
     st.ax = [0, 1, 2].map(d => Number.isInteger(st.ax[d]) && st.ax[d] >= 0 ? st.ax[d] : d);
     if (!["pooled", "anchor", "modes"].includes(st.basis)) st.basis = DEFAULTS.basis;
     if (!["site", "raw"].includes(st.norm)) st.norm = DEFAULTS.norm;
-    if (!["frac", "dtw"].includes(st.dmode)) st.dmode = DEFAULTS.dmode;
+    if (!["frac", "dtw", "dtwsub"].includes(st.dmode)) st.dmode = DEFAULTS.dmode;
     if (!["gpa", "ref", "none"].includes(st.align)) st.align = DEFAULTS.align;
     if (!["grid", "overlay"].includes(st.layout)) st.layout = DEFAULTS.layout;
     if (!["net", "plot"].includes(st.ocol)) st.ocol = DEFAULTS.ocol;
@@ -933,7 +933,7 @@ export class DepthEmbedding {
     if (!this.data) return;
     this.fitting = false;
     const tok = this.refitTok = (this.refitTok || 0) + 1, st = this.st, ok = this.data.filter(d => !d.missing), refD = ok.find(d => d.net.id === st.ref);
-    if (refD && st.dmode === "dtw" && !refD.dw && ok.length > 1) {
+    if (refD && (st.dmode === "dtwsub" || (st.dmode === "dtw" && st.align === "none")) && !refD.dw && ok.length > 1) {
       const K = st.K, todo = [];
       refD.G = this.buildG(refD);
       for (const d of ok) { if (d === refD) continue; d.G = this.buildG(d); const k = this.dtwKey(refD, d); if (!this.fitCache.has(k)) todo.push({ d, k }); }
@@ -951,6 +951,28 @@ export class DepthEmbedding {
     if (tok !== this.refitTok) return;
     this.recompute();
   }
+  rotRows(g, R, K) { if (!R) return g; const N = this.N, y = new Float64Array(N * K); for (let i = 0; i < N; i++) for (let c = 0; c < K; c++) { let s = 0; for (let k = 0; k < K; k++) s += g[i * K + k] * R[k * K + c]; y[i * K + c] = s; } return y; }
+  // the rotations for the current maps: generalised Procrustes (default) or each onto the reference; sets d.R, d.svMin
+  fitRot(ok, refD, K, La) {
+    const st = this.st, N = this.N, n = ok.length, ri = ok.indexOf(refD);
+    for (const d of ok) { d.R = null; d.svMin = null; }
+    if (n < 2 || st.align === "none" || refD.dw) return;
+    const X = ok.map(d => d === refD ? d.G : Array.from({ length: La }, (_, a) => this.rowsAt(d.G, d.map[a])));
+    const M = Array.from({ length: n }, () => new Array(n));
+    const need = st.align === "gpa" ? (d, e) => e > d : (d, e) => e === ri && d !== ri;
+    for (let d = 0; d < n; d++) for (let e = 0; e < n; e++) {
+      if (!need(d, e) || M[d][e]) continue;
+      const S = new Float64Array(K * K);
+      for (let a = 0; a < La; a++) { const C = crossTN(X[d][a], X[e][a], N, K); for (let j = 0; j < S.length; j++) S[j] += C[j]; }
+      const T = new Float64Array(K * K); for (let i = 0; i < K; i++) for (let j = 0; j < K; j++) T[j * K + i] = S[i * K + j];
+      M[d][e] = S; M[e][d] = T;
+    }
+    if (st.align === "gpa") {
+      const g = gpa(M, n, K, ri);
+      ok.forEach((d, j) => { d.R = j === ri ? null : g.R[j]; d.svMin = g.sv[j]; });
+      this.fitInfo = { iters: g.iters };
+    } else ok.forEach((d, j) => { if (j === ri) return; const p = polar(M[j][ri], K); d.R = p.R; d.svMin = p.sv[K - 1] / (p.sv[0] || 1); });
+  }
   recompute() {
     const { st, N } = this, ok = this.data.filter(d => !d.missing), K = ok.some(d => d.dw) ? 3 : st.K;
     $("emb-tip").style.display = "none";      // a tooltip describes the drawing it was opened on
@@ -965,44 +987,40 @@ export class DepthEmbedding {
     }
     for (const d of ok) d.G = this.buildG(d);
     const La = refD.G.length;
-    // depth matching: map[a] = fractional site of d matched to reference site a (the fits use it); mapDisp = the same,
-    // smoothed, for the animation only
-    for (const d of ok) {
-      const Lb = d.G.length;
-      if (d === refD) d.map = Array.from({ length: La }, (_, a) => a);
-      else if (st.dmode === "dtw" && !refD.dw) { const r = this.dtwOf(refD, d, K); d.cost = r.cost; d.map = r.map; }
-      else d.map = Array.from({ length: La }, (_, a) => La === 1 ? 0 : a * (Lb - 1) / (La - 1));
-      d.mapDisp = st.dmode === "dtw" && d !== refD ? smoothMap(d.map) : d.map;
-    }
-    // coordinates: one K x K rotation per network (identity for the reference), fitted on the matched rows
+    // depth matching (map[a] = fractional site of d matched to reference site a; the fits use it) and coordinates (one
+    // K x K rotation per network, identity for the reference). Default DTW matches on the aligned positions themselves:
+    // start from fractional depth, fit the rotations, warp each network's sites onto the reference's by DTW on the
+    // relative residual |Y_ref(a) - Y_d(b)|^2 / |Y_ref(a)|^2, refit, and repeat once. "dtwsub" is the older DTW on
+    // subspace distance (which ignores where points sit inside the K-dim space, and can misplace a whole network, e.g.
+    // VGG-16 against ResNets); with no rotation, DTW falls back to it. mapDisp = the map smoothed, for the animation only
     const n = ok.length, ri = ok.indexOf(refD);
-    for (const d of ok) { d.R = null; d.svMin = null; }
+    const fracMap = d => d === refD ? Array.from({ length: La }, (_, a) => a) : Array.from({ length: La }, (_, a) => La === 1 ? 0 : a * (d.G.length - 1) / (La - 1));
+    const aligned = st.dmode === "dtw" && st.align !== "none" && n > 1 && !refD.dw;
+    const subDtw = !refD.dw && (st.dmode === "dtwsub" || (st.dmode === "dtw" && !aligned));
+    for (const d of ok) { d.R = null; d.svMin = null; d.cost = null; }
     this.fitInfo = null;
     const fitKey = `FIT:${st.align}|${st.dmode}|${ok.map(d => this.gKey(d)).join(">")}|ref ${refD.net.id}`;
     const cached = this.fitCache.get(fitKey);
-    if (cached) { ok.forEach((d, j) => { d.R = cached.R[j]; d.svMin = cached.sv[j]; }); this.fitInfo = cached.info; }
-    else if (n > 1 && st.align !== "none" && !refD.dw) {
-      const X = ok.map(d => d === refD ? d.G : Array.from({ length: La }, (_, a) => this.rowsAt(d.G, d.map[a])));
-      const M = Array.from({ length: n }, () => new Array(n));
-      const need = st.align === "gpa" ? (d, e) => e > d : (d, e) => e === ri && d !== ri;
-      for (let d = 0; d < n; d++) for (let e = 0; e < n; e++) {
-        if (!need(d, e) && !need(e, d)) continue;
-        if (M[d][e]) continue;
-        const S = new Float64Array(K * K);
-        for (let a = 0; a < La; a++) { const C = crossTN(X[d][a], X[e][a], N, K); for (let j = 0; j < S.length; j++) S[j] += C[j]; }
-        const T = new Float64Array(K * K); for (let i = 0; i < K; i++) for (let j = 0; j < K; j++) T[j * K + i] = S[i * K + j];
-        M[d][e] = S; M[e][d] = T;
+    if (cached) ok.forEach((d, j) => { d.map = cached.map[j]; d.R = cached.R[j]; d.svMin = cached.sv[j]; this.fitInfo = cached.info; });
+    else {
+      for (const d of ok) { if (subDtw && d !== refD) { const r = this.dtwOf(refD, d, K); d.cost = r.cost; d.map = r.map; } else d.map = fracMap(d); }
+      this.fitRot(ok, refD, K, La);
+      if (aligned) for (let round = 0; round < 2; round++) {
+        let refNorm = refD.G.map(g => { let m = 0; for (const v of g) m += v * v; return m || 1; });
+        for (const d of ok) {
+          if (d === refD) continue;
+          const Lb = d.G.length, Yb = d.G.map(g => this.rotRows(g, d.R, K)), cost = new Float64Array(La * Lb);
+          for (let a0 = 0; a0 < La; a0++) for (let b0 = 0; b0 < Lb; b0++) { const x = refD.G[a0], y = Yb[b0]; let s2 = 0; for (let j = 0; j < x.length; j++) s2 += (x[j] - y[j]) ** 2; cost[a0 * Lb + b0] = s2 / refNorm[a0]; }
+          d.cost = cost; d.map = dtwMap(cost, La, Lb);
+        }
+        this.fitRot(ok, refD, K, La);
       }
-      if (st.align === "gpa") {
-        const g = gpa(M, n, K, ri);
-        ok.forEach((d, j) => { d.R = j === ri ? null : g.R[j]; d.svMin = g.sv[j]; });
-        this.fitInfo = { iters: g.iters };
-      } else ok.forEach((d, j) => { if (j === ri) return; const p = polar(M[j][ri], K); d.R = p.R; d.svMin = p.sv[K - 1] / (p.sv[0] || 1); });
-      this.fitCache.set(fitKey, { R: ok.map(d => d.R), sv: ok.map(d => d.svMin), info: this.fitInfo });
+      this.fitCache.set(fitKey, { map: ok.map(d => d.map), R: ok.map(d => d.R), sv: ok.map(d => d.svMin), info: this.fitInfo });
     }
+    for (const d of ok) d.mapDisp = st.dmode !== "frac" && d !== refD && !refD.dw ? smoothMap(d.map) : d.map;
     for (const d of ok) {
       const R = d.R;
-      d.Y = R ? d.G.map(g => { const y = new Float64Array(N * K); for (let i = 0; i < N; i++) for (let c = 0; c < K; c++) { let s = 0; for (let k = 0; k < K; k++) s += g[i * K + k] * R[k * K + c]; y[i * K + c] = s; } return y; }) : d.G;
+      d.Y = R ? d.G.map(g => this.rotRows(g, R, K)) : d.G;
     }
     // disagreement with the reference per reference site, and overall
     for (const d of ok) {
@@ -1546,7 +1564,7 @@ export class DepthEmbedding {
     const kind = W ? this.dwCaption(d, W, Wk, false) + "."
       : base ? `${bname} baseline: each site separately, chained along depth by Procrustes` : `Through-depth modes, K = ${this.kD()}`;
     const axes = W ? "" : this.drawnBasis === "modes" ? `axes: the first modes of ${refS}` : `axes: PCA of the shared space${this.drawnBasis === "anchor" ? ` at ${d.net.sites[st.anchor]}` : ""}`;
-    const dm = this.drawnDmode === "dtw" ? "DTW (smoothed for the animation)" : "fractional depth";
+    const dm = this.drawnDmode === "dtw" ? (this.drawnAlign === "none" ? "DTW on subspace distance (no rotation to match positions with)" : "DTW on the aligned positions") + " (smoothed for the animation)" : this.drawnDmode === "dtwsub" ? "DTW on subspace distance (smoothed for the animation)" : "fractional depth";
     const fits = !multi ? null : `depths matched to ${refS} ★ by ${dm}; ${ALIGN_TXT[this.drawnAlign]}`;
     const colour = this.overlayOn() && st.ocol === "net" ? "network" : st.color === "class" ? "CIFAR class" : st.color === "pos" ? `position in ${refS} at ${d.net.sites[st.anchor]}`
       : st.color === "seba" ? `SEBA sets, r = ${st.r} (post-hoc)` : "k-means sets (post-hoc, per network and site)";
