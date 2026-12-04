@@ -170,3 +170,16 @@ function init() {
   route();
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+
+// ---------------------------------------------------- light / dark theme (dark by default; the choice is remembered)
+{
+  const btn = document.getElementById("theme-toggle"), root = document.documentElement;
+  const label = () => { const next = root.dataset.theme === "dark" ? "light" : "dark"; btn.setAttribute("aria-label", `Switch to the ${next} theme`); btn.title = `Switch to the ${next} theme`; };
+  label();
+  btn.addEventListener("click", () => {
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("de-theme", root.dataset.theme); } catch (e) { /* private window: the choice lasts this visit */ }
+    label();
+    window.dispatchEvent(new CustomEvent("themechange", { detail: root.dataset.theme }));
+  });
+}

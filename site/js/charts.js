@@ -20,7 +20,7 @@ export function h(tag, attrs = {}, ...kids) {
   return e;
 }
 const css = (v, d) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || d;
-const INK = () => css("--fg", "#16161a"), MUTE = () => css("--mute", "#6b6b70");
+const INK = () => css("--fg", "#16161a"), MUTE = () => css("--mute", "#6b6b70"), GROUND = () => css("--surface", "#fff");      // GROUND: halo around marks
 
 // ---------- scales and ticks
 export function scale(kind, d0, d1, r0, r1) {
@@ -155,12 +155,12 @@ export function lineChart(container, o) {
     const p = el("path", { d, fill: "none", stroke: s.noline ? "none" : s.color, "stroke-width": s.width || 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, gg);
     if (s.dash) p.setAttribute("stroke-dasharray", s.dash === "dot" ? "1.5 3.5" : "5 4");
     const dr = s.dots === true ? 3 : +s.dots || 0;
-    if (dr) xs.forEach((xv, i) => { if (Number.isFinite(s.y[i])) el("circle", { cx: X(xv), cy: Y(s.y[i]), r: dr, fill: s.color, stroke: "#fff", "stroke-width": 1.5 }, gg); });
+    if (dr) xs.forEach((xv, i) => { if (Number.isFinite(s.y[i])) el("circle", { cx: X(xv), cy: Y(s.y[i]), r: dr, fill: s.color, stroke: GROUND(), "stroke-width": 1.5 }, gg); });
     return gg;
   });
   if (o.cursor != null) el("line", { x1: X(o.cursor), x2: X(o.cursor), y1: m.t, y2: H - m.b, class: "cursor" }, svg);
   const cross = el("line", { y1: m.t, y2: H - m.b, stroke: INK(), "stroke-width": 1, opacity: 0 }, svg);
-  const dots = o.series.map(s => el("circle", { r: 4, fill: s.color, stroke: "#fff", "stroke-width": 2, opacity: 0 }, svg));
+  const dots = o.series.map(s => el("circle", { r: 4, fill: s.color, stroke: GROUND(), "stroke-width": 2, opacity: 0 }, svg));
   const hit = el("rect", { x: m.l, y: 0, width: W - m.l - m.r, height: H, fill: "transparent" }, svg);
   const nearest = px => { let bi = 0, bd = Infinity; xs.forEach((xv, i) => { const d = Math.abs(X(xv) - px); if (d < bd) { bd = d; bi = i; } }); return bi; };
   hit.addEventListener("pointermove", ev => {
@@ -315,7 +315,7 @@ export function dotChart(container, o) {
       if (!Number.isFinite(v)) return;
       const cy = rowY[i] + off(si), cx = X(v);
       if (s.lo && Number.isFinite(s.lo[i])) el("line", { x1: X(s.lo[i]), x2: X(s.hi[i]), y1: cy, y2: cy, stroke: s.color, "stroke-width": 1.4, opacity: .7 }, gg);
-      const st = s.hollow ? { fill: css("--surface", "#fff"), stroke: s.color, "stroke-width": 1.6 } : { fill: s.color, stroke: "#fff", "stroke-width": 1.2 };
+      const st = s.hollow ? { fill: GROUND(), stroke: s.color, "stroke-width": 1.6 } : { fill: s.color, stroke: GROUND(), "stroke-width": 1.2 };
       const mk = s.marker || "circle", r = 4.5;
       const shape = mk === "diamond" ? el("path", { d: `M${cx},${cy - r * 1.25}L${cx + r * 1.1},${cy}L${cx},${cy + r * 1.25}L${cx - r * 1.1},${cy}Z`, ...st }, gg)
         : mk === "triangle" ? el("path", { d: `M${cx},${cy - r * 1.2}L${cx + r * 1.1},${cy + r * .8}L${cx - r * 1.1},${cy + r * .8}Z`, ...st }, gg)

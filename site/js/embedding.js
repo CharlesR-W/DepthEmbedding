@@ -393,7 +393,9 @@ export class DepthEmbedding {
     this.resetState();
     [this.labels] = await Promise.all([D.labels()]);
     D.sprite().then(im => { this.sprite = im; this.syncDw(); });
-    this.pal = this.m.palette;
+    this.pal = this.themePal();
+    // a theme switch recolours everything drawn from the palette (dots, legend, charts, the plot surface)
+    window.addEventListener("themechange", () => { this.pal = this.themePal(); if (!this.refD) return; this.buildColours(); this.drawAll(); });
     this.buildControls();
     this.bind();
   }
@@ -448,6 +450,11 @@ export class DepthEmbedding {
     for (const p of this.presets) { const b = el("button", "emb-preset", p.name); b.type = "button"; b.dataset.preset = p.id; b.title = p.ids.map(id => this.byId[id].label).join(", "); pr.append(b); }
   }
   ref() { return this.byId[this.st.ref]; }
+  // the current theme's colours (tokens.css, built from palette.json), falling back to the build's light palette
+  themePal() {
+    const m = this.m.palette, v = (k, d) => css(k) || d;
+    return { ...m, classes: m.classes.map((c, i) => v(`--c-class-${i}`, c)), sets: m.sets.map((c, i) => v(`--c-set-${i}`, c)), unassigned: v("--unassigned", m.unassigned) };
+  }
   stepFor(n) {
     const { step } = this.st, ref = this.ref();
     // a network with one fixed set of weights (no training steps) pairs only with another such network or with a
@@ -1165,7 +1172,7 @@ export class DepthEmbedding {
         if (d.missing) return;
         const cv = document.createElement("canvas"); cv.width = cv.height = 28; cv.style.width = cv.style.height = "14px";
         const g = cv.getContext("2d"); g.scale(2, 2);
-        g.fillStyle = byNet || !this.overlayOn() ? rgba(this.netColour(k), 1) : "#6b6b70"; mark(g, k, 7, 7, 5); g.fill();
+        g.fillStyle = byNet || !this.overlayOn() ? rgba(this.netColour(k), 1) : css("--mute"); mark(g, k, 7, 7, 5); g.fill();
         const isRef = d === this.refD;
         const b = item(cv, ` ${d.net.short || d.net.label}${isRef ? " ★" : ""}`, this.hiddenNets.has(d.net.id),
           `${d.net.label}${isRef ? " (reference: sets the depth clock and the axes)" : ""}. Click: hide or show it in the plot.`, `net:${d.net.id}`);
@@ -1627,28 +1634,29 @@ export class DepthEmbedding {
       const titleY = 24, notesY = titleY + 10, legY = notesY + 16 * notes.length + 8, trackY = legY + 22 * lrows + 14, headH = trackY + 26;
       const H = headH + rows * (cellH + capH + gap) + gap;
       out.width = W; out.height = H;
+      const C = { bg: css("--surface"), fg: css("--fg"), mute: css("--mute"), line: css("--line"), accent: css("--accent") };
       const render = depth => {
         st.depth = depth; $("emb-depth").value = depth; this.draw();
         const ref = this.refD.net, lc = Math.round(depth);
-        g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H); g.textAlign = "left";
-        g.fillStyle = "#16161a"; g.font = "600 17px system-ui, sans-serif";
+        g.fillStyle = C.bg; g.fillRect(0, 0, W, H); g.textAlign = "left";
+        g.fillStyle = C.fg; g.font = "600 17px system-ui, sans-serif";
         g.fillText(`${ref.sites[lc]}  ·  layer ${lc + 1} of ${L}${cvs.length > 1 || this.ov ? ` of ${ref.short || ref.label} ★` : ` · ${ref.label}`}`, gap, titleY, tw);
-        g.font = small; g.fillStyle = "#4a4a50"; notes.forEach((t, k) => g.fillText(t, gap, notesY + 16 * (k + 1) - 4));
+        g.font = small; g.fillStyle = C.mute; notes.forEach((t, k) => g.fillText(t, gap, notesY + 16 * (k + 1) - 4));
         let x = gap, y = legY + 14;
         for (const it of legend) {
           const iw = g.measureText(it.n).width + 30; if (x + iw > W - gap) { x = gap; y += 22; }
           g.fillStyle = it.c; if (it.k != null) { mark(g, it.k, x + 6, y - 4, 5.5); g.fill(); } else { g.beginPath(); g.arc(x + 6, y - 4, 5, 0, 7); g.fill(); }
-          g.fillStyle = "#16161a"; g.fillText(it.n, x + 16, y); x += iw;
+          g.fillStyle = C.fg; g.fillText(it.n, x + 16, y); x += iw;
         }
-        const x0 = gap + 4, x1 = W - gap - 4; g.strokeStyle = "#d4d4d4"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, trackY); g.lineTo(x1, trackY); g.stroke();
+        const x0 = gap + 4, x1 = W - gap - 4; g.strokeStyle = C.line; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, trackY); g.lineTo(x1, trackY); g.stroke();
         g.font = "10px system-ui, sans-serif";
         const every = Math.ceil(L / Math.max(1, Math.floor((x1 - x0) / 40)));
-        ref.sites.forEach((s2, l) => { const xx = x0 + (x1 - x0) * l / Math.max(1, L - 1); g.fillStyle = Math.abs(l - depth) < 0.5 ? "#c2410c" : "#9a9aa0"; g.beginPath(); g.arc(xx, trackY, 3, 0, 7); g.fill(); if (l % every === 0 || l === L - 1) { g.textAlign = l === 0 ? "left" : l === L - 1 ? "right" : "center"; g.fillText(s2, l === 0 ? x0 - 4 : l === L - 1 ? x1 + 4 : xx, trackY + 13); } });
-        const xc = x0 + (x1 - x0) * depth / Math.max(1, L - 1); g.strokeStyle = "#c2410c"; g.beginPath(); g.arc(xc, trackY, 6, 0, 7); g.stroke();
+        ref.sites.forEach((s2, l) => { const xx = x0 + (x1 - x0) * l / Math.max(1, L - 1); g.fillStyle = Math.abs(l - depth) < 0.5 ? C.accent : C.mute; g.beginPath(); g.arc(xx, trackY, 3, 0, 7); g.fill(); if (l % every === 0 || l === L - 1) { g.textAlign = l === 0 ? "left" : l === L - 1 ? "right" : "center"; g.fillText(s2, l === 0 ? x0 - 4 : l === L - 1 ? x1 + 4 : xx, trackY + 13); } });
+        const xc = x0 + (x1 - x0) * depth / Math.max(1, L - 1); g.strokeStyle = C.accent; g.beginPath(); g.arc(xc, trackY, 6, 0, 7); g.stroke();
         g.textAlign = "left";
         cvs.forEach((c, j) => {
           const cx = gap + (j % cols) * (cellW + gap), cy = headH + Math.floor(j / cols) * (cellH + capH + gap);
-          if (capH) { g.fillStyle = "#16161a"; g.font = "600 12px system-ui, sans-serif"; g.fillText(`${c.d.net.short || c.d.net.label}${c.d === this.refD ? " ★" : ""} · ${this.siteName(c.d)}`, cx, cy + 12, cellW); }
+          if (capH) { g.fillStyle = C.fg; g.font = "600 12px system-ui, sans-serif"; g.fillText(`${c.d.net.short || c.d.net.label}${c.d === this.refD ? " ★" : ""} · ${this.siteName(c.d)}`, cx, cy + 12, cellW); }
           const sw = c.cv.width, sh = c.cv.height, s = Math.min(cellW / sw, cellH / sh), dw = sw * s, dh = sh * s;
           g.drawImage(c.cv, cx + (cellW - dw) / 2, cy + capH + (cellH - dh) / 2, dw, dh);
         });
@@ -1676,7 +1684,7 @@ export class DepthEmbedding {
   }
   gifLegend() {
     const multi = this.panels.filter(d => !d.missing).length > 1, byNet = this.overlayOn() && this.st.ocol === "net";
-    const nets = multi ? this.panels.map((d, k) => d.missing || this.hiddenNets.has(d.net.id) ? null : { n: `${d.net.short || d.net.label}${d === this.refD ? " ★" : ""}`, c: byNet || !this.overlayOn() ? rgba(this.netColour(k), 1) : "#6b6b70", k }).filter(Boolean) : [];
+    const nets = multi ? this.panels.map((d, k) => d.missing || this.hiddenNets.has(d.net.id) ? null : { n: `${d.net.short || d.net.label}${d === this.refD ? " ★" : ""}`, c: byNet || !this.overlayOn() ? rgba(this.netColour(k), 1) : css("--mute"), k }).filter(Boolean) : [];
     if (byNet) return nets;
     if (this.st.color === "class") return [...nets, ...this.m.classes.map((n, j) => this.hidden.has(j) ? null : { n, c: this.pal.classes[j] }).filter(Boolean)];
     return nets;

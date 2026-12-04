@@ -29,9 +29,23 @@ async function fromSrc(src) {
   if (obj == null) throw new Error(`${src}: not found`);
   return obj;
 }
+// Chart payloads (site/xsite/gen_*.py) may name a series colour as a hex from the LIGHT palette in palette.json. Such a
+// colour is read back as the token it came from, so it follows the theme (in a "classes" chart the class token is
+// preferred where a hex is both a class and a set colour). Any other colour is used as given.
+const LIGHT = { set: ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"],
+  cls: ["#2a78d6", "#16a39a", "#eda100", "#d6336c", "#7a8b12", "#eb6834", "#008300", "#e87ba4", "#6250d6", "#33508f"],
+  other: { "#c2410c": "--accent", "#6b6b70": "--mute", "#16161a": "--fg" } };
+function themed(c, classesFirst) {
+  if (typeof c !== "string" || c[0] !== "#") return c;
+  const x = c.toLowerCase(), si = LIGHT.set.indexOf(x), ci = LIGHT.cls.indexOf(x);
+  if (LIGHT.other[x]) return css(LIGHT.other[x], c);
+  if (ci >= 0 && (classesFirst || si < 0)) return P.cls(ci);
+  if (si >= 0) return P.set(si);
+  return c;
+}
 function colourSeries(o, list) {
-  const n = list.length;
-  return list.map((s, i) => ({ ...s, color: s.color || (s.control ? P.mute() : o.colors === "ordinal" ? P.ord(n > 1 ? i / (n - 1) : 1) : o.colors === "classes" ? P.cls(i) : P.set(i)) }));
+  const n = list.length, byClass = o.colors === "classes";
+  return list.map((s, i) => ({ ...s, color: s.color ? themed(s.color, byClass) : (s.control ? P.mute() : o.colors === "ordinal" ? P.ord(n > 1 ? i / (n - 1) : 1) : byClass ? P.cls(i) : P.set(i)) }));
 }
 
 // categorical x labels (e.g. sites): the first and last are always labelled; the rest are thinned evenly so that no
@@ -89,11 +103,11 @@ export async function render(fig) {
         o.panels.forEach(p => { if (kind === "dots") p.xrange ??= [lo - pad, hi + pad]; else if (kind !== "heatmap") p.yrange ??= [Math.min(0, lo - pad), hi + pad]; });
       }
       const draw = () => o.panels.forEach((p, i) => fn(boxes[i], { ...p, colors: p.colors || o.colors }, H));
-      draw(); onResize(body, draw);
+      draw(); onResize(body, draw); addEventListener("themechange", draw);
     } else {
       const box = h("div", { class: "chart-box" }); body.append(box);
       const draw = () => fn(box, o, H);
-      draw(); onResize(body, draw);
+      draw(); onResize(body, draw); addEventListener("themechange", draw);
     }
   } catch (e) {
     console.error("live chart:", src, e);

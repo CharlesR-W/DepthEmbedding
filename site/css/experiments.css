@@ -1,6 +1,17 @@
 /* Experiments tab: lede, at-a-glance cards, entries (site/content/experiments/_template.html), embedding figures
    (js/embfig.js), live charts (js/live.js, js/charts.js). Uses the tokens of tokens.css and the type of site.css. */
 
+/* local tokens: chart hairlines and fills, and the "paper" frame put around static figures in the dark theme (see
+   "light islands" below). Light values reproduce the original look; dark values sit on --bg / --surface. */
+:root { --x-axis: #c9c8c1; --x-ref: #9a9993; --x-shade: rgba(22, 22, 26, .05); --x-band: rgba(22, 22, 26, .12); --x-chip: #ecebe6;
+  --x-paper-bg: transparent; --x-paper-pad: 0; --x-paper-mx: 0; --x-paper-w: auto; }
+:root[data-theme="dark"] { --x-axis: #3b4250; --x-ref: #6b7385; --x-shade: rgba(255, 255, 255, .05); --x-band: rgba(255, 255, 255, .16); --x-chip: #262c37;
+  --x-paper-bg: var(--paper); --x-paper-pad: 14px 16px 12px; --x-paper-mx: -16px; --x-paper-w: fit-content; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --x-axis: #3b4250; --x-ref: #6b7385; --x-shade: rgba(255, 255, 255, .05); --x-band: rgba(255, 255, 255, .16); --x-chip: #262c37;
+    --x-paper-bg: var(--paper); --x-paper-pad: 14px 16px 12px; --x-paper-mx: -16px; --x-paper-w: fit-content; }
+}
+
 /* ---------- page frame: one wide column; running text kept to a readable measure inside it */
 #tab-experiments .page-head { max-width: calc(var(--wide-w) + 48px); padding-top: 32px; }
 #tab-experiments .page-head h1 { margin-bottom: 8px; }
@@ -90,7 +101,7 @@ html:has(body[data-tab="experiments"][data-xview="entry"]) { scroll-padding-top:
   overflow: hidden; transition: border-color .15s, box-shadow .15s; }
 .x-card:hover { border-color: var(--mute-2); box-shadow: var(--shadow); }
 .x-card:focus-within { border-color: var(--focus); }
-.x-card img { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; background: #fff; border-bottom: 1px solid var(--line-2); }
+.x-card img { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; background: var(--paper); border-bottom: 1px solid var(--line-2); }
 .x-card.x-was { border-color: var(--fg); box-shadow: 0 0 0 1px var(--fg); }
 .x-card h4 { font: 620 14px/1.38 var(--sans); margin: 12px 14px 6px; text-wrap: pretty; }
 .x-card h4 a { text-decoration: none; color: var(--fg); }
@@ -195,17 +206,17 @@ figure.live:not([data-rendered]) .live-body, .live .live-body:empty { min-height
 .chart-wrap { position: relative; }
 .chart-wrap svg { display: block; overflow: visible; max-width: 100%; }
 .chart-wrap text { font: 11.5px var(--sans); fill: var(--mute); font-variant-numeric: tabular-nums; }
-.chart-wrap .axis line { stroke: #c9c8c1; shape-rendering: crispEdges; }
+.chart-wrap .axis line { stroke: var(--x-axis); shape-rendering: crispEdges; }
 .chart-wrap .grid line { stroke: var(--line-2); shape-rendering: crispEdges; }
-.chart-wrap line.ref { stroke: #9a9993; stroke-width: 1; stroke-dasharray: 2 3; }
+.chart-wrap line.ref { stroke: var(--x-ref); stroke-width: 1; stroke-dasharray: 2 3; }
 .chart-wrap line.row { stroke: var(--line-2); }
 .chart-wrap line.cursor { stroke: var(--accent); stroke-width: 1.4; }
-.chart-wrap rect.shade { fill: rgba(22, 22, 26, .05); }
+.chart-wrap rect.shade { fill: var(--x-shade); }
 .chart-wrap .ttl { fill: var(--ink-2); font-weight: 600; }
 .chart-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 12px/1.4 var(--sans); color: var(--ink-2); margin: 6px 0 2px; }
 .chart-legend .k { display: inline-flex; align-items: center; gap: 6px; cursor: default; }
 .chart-legend .k i { width: 14px; height: 2px; border-radius: 1px; background: var(--sw); display: inline-block; flex: none; }
-.chart-legend .k i.band { height: 8px; background: rgba(22, 22, 26, .12); border-radius: 2px; }
+.chart-legend .k i.band { height: 8px; background: var(--x-band); border-radius: 2px; }
 .chart-legend .mute { color: var(--mute); }
 .chart-controls { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 2px 0 8px; font: 13px var(--sans); }
 .chart-title { font: 600 13px/1.3 var(--sans) !important; color: var(--fg); margin: 0 0 2px !important; }
@@ -216,7 +227,7 @@ figure.live:not([data-rendered]) .live-body, .live .live-body:empty { min-height
 
 /* tooltip (one per page, #tooltip in index.html) */
 .tooltip { position: fixed; z-index: 60; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 7px;
-  box-shadow: 0 4px 18px rgba(20, 20, 18, .13); padding: 7px 10px; font: 12px/1.45 var(--sans); color: var(--fg); max-width: 340px; font-variant-numeric: tabular-nums; }
+  box-shadow: var(--shadow); padding: 7px 10px; font: 12px/1.45 var(--sans); color: var(--fg); max-width: 340px; font-variant-numeric: tabular-nums; }
 .tooltip .tt-head { font-weight: 650; margin-bottom: 2px; }
 .tooltip .tt-row { display: flex; justify-content: space-between; gap: 14px; }
 .tooltip .tt-img .tt-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 12px; }
@@ -258,7 +269,7 @@ figure.emb-fig:not(:has(.ef)) > figcaption { padding: 0 14px 12px; }
 .ef-seg { display: inline-flex; background: var(--wash); border-radius: 7px; padding: 2px; gap: 2px; flex-wrap: wrap; }
 .ef-seg button { border: 0; background: none; padding: 3px 11px; border-radius: 5px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
 .ef-seg button:hover { color: var(--fg); }
-.ef-seg button[aria-checked="true"] { background: var(--surface); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 0 0 1px rgba(0, 0, 0, .04); }
+.ef-seg button[aria-checked="true"] { background: var(--surface); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 0 0 1px color-mix(in srgb, var(--fg) 6%, transparent); }
 .ef-seg button:disabled { opacity: .4; cursor: not-allowed; }
 .ef select { font-size: 12.5px; padding: 3px 24px 3px 8px; max-width: 100%; }
 /* panels and legend */
@@ -455,7 +466,7 @@ figure.emb-fig:not(:has(.ef)) > figcaption { padding: 0 14px 12px; }
 .x-arch-name { font-weight: 620; color: var(--fg); min-width: 84px; }
 .x-arch-box { padding: 3px 7px; border: 1px dashed var(--line); border-radius: 4px; color: var(--mute); }
 .x-arch-stage { display: inline-flex; gap: 2px; padding: 3px; border-radius: 5px; background: var(--surface); border: 1px solid var(--line-2); }
-.x-site { display: inline-block; min-width: 26px; text-align: center; padding: 2px 3px; border-radius: 3px; background: #ecebe6; color: var(--mute); font-size: 11px; font-variant-numeric: tabular-nums; }
+.x-site { display: inline-block; min-width: 26px; text-align: center; padding: 2px 3px; border-radius: 3px; background: var(--x-chip); color: var(--mute); font-size: 11px; font-variant-numeric: tabular-nums; }
 .x-site.k { background: var(--fg); color: var(--bg); font-weight: 600; }
 .x-arch-arrow { color: var(--mute); }
 .x-up { display: flex; align-items: center; gap: 10px; font: 12.5px/1.35 var(--sans); color: var(--ink-2); }
@@ -477,3 +488,27 @@ figure.emb-fig:not(:has(.ef)) > figcaption { padding: 0 14px 12px; }
 .x-sw.p-c8 { background: var(--c-class-8); }
 .x-sw.p-c9 { background: var(--c-class-9); }
 @media (max-width: 560px) { .x-nb { grid-template-columns: 40px minmax(0, 1fr); gap: 6px 8px; } .xp .x-nb > img:first-child { width: 40px; height: 40px; } }
+
+/* ---------- light islands: static figures drawn by matplotlib for a light page (dark ink, transparent or white ground)
+   and the HTML keys beside them. In the dark theme the whole figure sits on a --paper card and keeps the light tokens,
+   so its text reads and every key swatch (.x-sw, which mirrors colours baked into the images by site/xsite/gen_*.py
+   from the LIGHT palette) matches its image. The values below repeat palette.json's light palette on purpose: they
+   describe the images as drawn, not the current theme. In the light theme this block changes nothing. */
+.xp figure.x-static:is(:has(.x-panels), :has(.x-nb), :has(.x-key), :has(.x-arch)), .xp figure:has(> img) {
+  --bg: #fafaf8; --surface: #ffffff; --fg: #16161a; --mute: #6b6b70; --line: #e4e3de; --accent: #c2410c; --unassigned: #d4d4d4;
+  --ink-2: #3f3e3b; --mute-2: #8d8c86; --line-2: #efeee9; --wash: #f2f1ec; --focus: #2a78d6; --x-chip: #ecebe6;
+  --c-class-0: #2a78d6; --c-class-1: #16a39a; --c-class-2: #eda100; --c-class-3: #d6336c; --c-class-4: #7a8b12;
+  --c-class-5: #eb6834; --c-class-6: #008300; --c-class-7: #e87ba4; --c-class-8: #6250d6; --c-class-9: #33508f;
+  --c-set-0: #2a78d6; --c-set-1: #eb6834; --c-set-2: #1baf7a; --c-set-3: #eda100; --c-set-4: #e87ba4; --c-set-5: #008300; --c-set-6: #6250d6; --c-set-7: #e34948;
+  --c-ord-0: #b7d3f6; --c-ord-1: #86b6ef; --c-ord-2: #5598e7; --c-ord-3: #2a78d6; --c-ord-4: #1c5cab; --c-ord-5: #104281; --c-ord-6: #0d366b; --c-ord-7: #081f40;
+  color: var(--fg); color-scheme: light; background: var(--x-paper-bg); padding: var(--x-paper-pad); border-radius: var(--radius);
+  margin-left: var(--x-paper-mx); margin-right: var(--x-paper-mx); }
+.xp figure.x-static.x-we:is(:has(.x-panels), :has(.x-nb), :has(.x-key), :has(.x-arch)) { padding-top: 16px; }      /* .x-we's own top padding, both themes */
+/* a lone image (inv-decode's strips): in the dark theme the card hugs the image and the caption wraps to it */
+.xp figure:has(> img) { width: var(--x-paper-w); max-width: 100%; }
+.xp figure:has(> img) > figcaption { contain: inline-size; }
+.xp details > figure.x-static:is(:has(.x-panels), :has(.x-nb), :has(.x-key), :has(.x-arch)), .xp details > figure:has(> img) { margin-left: 14px; margin-right: 14px; }
+@media (max-width: 640px) {
+  .xp figure.x-static:is(:has(.x-panels), :has(.x-nb), :has(.x-key), :has(.x-arch)), .xp figure:has(> img) { margin-left: calc(var(--x-paper-mx) / 2); margin-right: calc(var(--x-paper-mx) / 2); }
+  :root[data-theme="dark"] .xp figure:is(.x-static:is(:has(.x-panels), :has(.x-nb), :has(.x-key), :has(.x-arch)), :has(> img)) { padding: 10px 8px 10px; }
+}

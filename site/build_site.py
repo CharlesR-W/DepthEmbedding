@@ -231,14 +231,19 @@ class Builder:
         for name in ["css", "js", "vendor"]:
             shutil.copytree(HERE / name, self.out / name, dirs_exist_ok=True)
         pal = self.palette = json.loads((HERE / "palette.json").read_text())
-        lines = [":root {"]
-        for group in ("classes", "sets"):
-            lines += [f"  --c-{group[:-2] if group == 'classes' else 'set'}-{i}: {c};" for i, c in enumerate(pal[group])]
-        lines += [f"  --c-{k}: {pal['diverging'][k]};" for k in ("neg", "mid", "pos")]
-        lines += [f"  --c-seq-{i}: {c};" for i, c in enumerate(pal["sequential"])]
-        lines += [f"  --c-ord-{i}: {c};" for i, c in enumerate(pal["ordinal"])]
-        lines += [f"  --{k}: {pal[k]};" for k in ("unassigned", "accent", "bg", "surface", "fg", "mute", "line")]
-        write(self.out / "css" / "tokens.css", ("\n".join(lines) + "\n}\n").encode())
+        def block(p):
+            out = [f"  --c-{group[:-2] if group == 'classes' else 'set'}-{i}: {c};" for group in ("classes", "sets") for i, c in enumerate(p[group])]
+            out += [f"  --c-{k}: {p['diverging'][k]};" for k in ("neg", "mid", "pos")]
+            out += [f"  --c-seq-{i}: {c};" for i, c in enumerate(p["sequential"])]
+            out += [f"  --c-ord-{i}: {c};" for i, c in enumerate(p["ordinal"])]
+            out += [f"  --{k}: {p[k]};" for k in ("unassigned", "accent", "bg", "surface", "fg", "mute", "line")]
+            return out
+        dark = {**pal, **pal["dark"]}
+        # light tokens on :root; the dark theme (the site's default, set by index.html) on [data-theme="dark"], and for
+        # visitors whose OS prefers dark and who have not chosen light
+        lines = [":root {", *block(pal), "}", ':root[data-theme="dark"] {', *block(dark), "}",
+                 "@media (prefers-color-scheme: dark) {", '  :root:not([data-theme="light"]) {', *("  " + x for x in block(dark)), "  }", "}"]
+        write(self.out / "css" / "tokens.css", ("\n".join(lines) + "\n").encode())
 
     def probe(self):
         with np.load(self.src / "probe.npz") as p:

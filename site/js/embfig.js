@@ -59,6 +59,7 @@ function palette() {
     seq: [...Array(8).keys()].map(i => hexRgb(cssv(`--c-seq-${i}`, "#888888"))),
     accent: hexRgb(cssv("--accent", "#c2410c")), fg: hexRgb(cssv("--fg", "#16161a")), mute: hexRgb(cssv("--mute", "#6b6b70")),
     grey: hexRgb(cssv("--unassigned", "#d4d4d4")), surface: cssv("--surface", "#ffffff"), line: cssv("--line", "#e4e3de"),
+    halo: hexRgb(cssv("--surface", "#ffffff")),          // the ground colour drawn around marks so they separate from the cloud
   };
 }
 // sequential ramp, starting at 22% so that the lightest values stay visible on white
@@ -206,7 +207,10 @@ export class EmbFigure {
     this.setPlayIcon();
     new ResizeObserver(() => { const w = this.el.clientWidth; if (Math.abs(w - (this.lastW || 0)) > 4) { this.lastW = w; this.layout(); } }).observe(this.el);
     new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) this.stop(); }).observe(this.el);
+    addEventListener("themechange", () => this.retheme());
   }
+  // light / dark switch (js/main.js): re-read the palette, rebuild the legend swatches, repaint every canvas
+  retheme() { this.P = palette(); if (!this.panels.length) return; this.describe(); this.redraw(); }
   // thumbnail capture (site/check_browser.py --capture): the plot area only, without labels, rings, hover or notes
   setThumb(on) {
     this.thumb = !!on; this.stop(); this.iso = this.isoPreview = null; this.panels.forEach(p => { p.hot = null; });
@@ -706,8 +710,8 @@ export class EmbFigure {
     Object.assign(p, scr);
     if (p.hot) {
       const { g } = r0, P = this.P, { x, y, from } = p.hot;
-      if (from) { g.lineWidth = 2.4; g.strokeStyle = rgba(P.fg, 0.9); g.beginPath(); g.moveTo(from[0], from[1]); g.lineTo(x, y); g.stroke(); g.fillStyle = "#fff"; g.beginPath(); g.arc(from[0], from[1], 3.2, 0, 7); g.fill(); g.lineWidth = 1.4; g.stroke(); }
-      g.lineWidth = 3; g.strokeStyle = "rgba(255,255,255,.95)"; g.beginPath(); g.arc(x, y, 6, 0, 7); g.stroke();
+      if (from) { g.lineWidth = 2.4; g.strokeStyle = rgba(P.fg, 0.9); g.beginPath(); g.moveTo(from[0], from[1]); g.lineTo(x, y); g.stroke(); g.fillStyle = rgba(P.halo, 1); g.beginPath(); g.arc(from[0], from[1], 3.2, 0, 7); g.fill(); g.lineWidth = 1.4; g.stroke(); }
+      g.lineWidth = 3; g.strokeStyle = rgba(P.halo, .95); g.beginPath(); g.arc(x, y, 6, 0, 7); g.stroke();
       g.lineWidth = 1.5; g.strokeStyle = rgba(P.fg, 1); g.beginPath(); g.arc(x, y, 6, 0, 7); g.stroke();
     }
   }
@@ -764,7 +768,7 @@ export class EmbFigure {
     }
     // rings around chosen probe images
     const hl = p.item.highlight || this.cur().highlight;           // a panel's own highlight replaces the figure's
-    const ring = (x, y, rr) => { g.lineWidth = 3.5; g.strokeStyle = "rgba(255,255,255,.95)"; g.beginPath(); g.arc(x, y, rr, 0, 7); g.stroke(); g.lineWidth = 1.6; g.strokeStyle = rgba(P.fg, 1); g.beginPath(); g.arc(x, y, rr, 0, 7); g.stroke(); };
+    const ring = (x, y, rr) => { g.lineWidth = 3.5; g.strokeStyle = rgba(P.halo, .95); g.beginPath(); g.arc(x, y, rr, 0, 7); g.stroke(); g.lineWidth = 1.6; g.strokeStyle = rgba(P.fg, 1); g.beginPath(); g.arc(x, y, rr, 0, 7); g.stroke(); };
     if (hl && hl.probe && !small && !thumb) for (const i of hl.probe) if (i >= 0 && i < N) ring(screen[i * 2], screen[i * 2 + 1], r + 5);
     // paths: the polyline over s at the current site, coloured by s (light at a, dark at b), with an arrowhead at s = 1/2;
     // a = open circle, b = filled square; different-class solid and wider, same-class dashed and thinner. Hovering a
@@ -787,7 +791,7 @@ export class EmbFigure {
         let out = false; for (let j = 0; j < s.S; j++) if (!inside(sc[(base + j) * 2], sc[(base + j) * 2 + 1])) { out = true; break; }
         if (out) off.paths++;
         g.globalAlpha = faded ? 0.16 : 1;
-        g.setLineDash([]); g.lineWidth = lw + (small ? 1.4 : 2.6); g.strokeStyle = "rgba(255,255,255,.85)"; g.lineJoin = "round"; g.beginPath();
+        g.setLineDash([]); g.lineWidth = lw + (small ? 1.4 : 2.6); g.strokeStyle = rgba(P.halo, .85); g.lineJoin = "round"; g.beginPath();
         for (let j = 0; j < s.S; j++) { const k = (base + j) * 2; j ? g.lineTo(sc[k], sc[k + 1]) : g.moveTo(sc[k], sc[k + 1]); } g.stroke();
         // segments coloured by s; the dash pattern runs on along the whole path (offset = length so far)
         g.lineWidth = lw; g.setLineDash(diff ? [] : small ? [2, 2] : [5, 3.5]); let run = 0;
@@ -805,12 +809,12 @@ export class EmbFigure {
           if (len > 0.5 && inside(sc[km], sc[km + 1])) {
             const ux = dx / len, uy = dy / len, hd = diff ? 7 : 6, x = sc[km] + ux * hd / 2, y = sc[km + 1] + uy * hd / 2;
             g.beginPath(); g.moveTo(x, y); g.lineTo(x - hd * ux + hd * 0.55 * uy, y - hd * uy - hd * 0.55 * ux); g.lineTo(x - hd * ux - hd * 0.55 * uy, y - hd * uy + hd * 0.55 * ux); g.closePath();
-            g.lineWidth = 2; g.strokeStyle = "rgba(255,255,255,.9)"; g.stroke(); g.fillStyle = rgba(pathCol(0.5), 1); g.fill();
+            g.lineWidth = 2; g.strokeStyle = rgba(P.halo, .9); g.stroke(); g.fillStyle = rgba(pathCol(0.5), 1); g.fill();
           }
           for (const [j, shape] of [[0, 0], [s.S - 1, 1]]) {
             const k = (base + j) * 2; if (!inside(sc[k], sc[k + 1])) continue;
-            mark(g, shape, sc[k], sc[k + 1], hot ? 4.2 : 3.4); g.lineWidth = 3; g.strokeStyle = "rgba(255,255,255,.9)"; g.stroke();
-            g.fillStyle = j ? rgba(P.fg, 1) : "#fff"; g.fill(); g.lineWidth = 1.4; g.strokeStyle = rgba(P.fg, 1); g.stroke();
+            mark(g, shape, sc[k], sc[k + 1], hot ? 4.2 : 3.4); g.lineWidth = 3; g.strokeStyle = rgba(P.halo, .9); g.stroke();
+            g.fillStyle = j ? rgba(P.fg, 1) : rgba(P.halo, 1); g.fill(); g.lineWidth = 1.4; g.strokeStyle = rgba(P.fg, 1); g.stroke();
           }
         }
         g.globalAlpha = 1;
@@ -861,7 +865,7 @@ export class EmbFigure {
           if (!isoOK(j)) continue;
           if (!inside(sc[j * 2], sc[j * 2 + 1])) { off.points++; continue; }
           g.fillStyle = rgba(colOf(j), own ? 1 : control ? 0.75 : 0.9);
-          g.strokeStyle = own ? rgba(P.fg, 0.4) : "rgba(255,255,255,.9)"; g.lineWidth = own ? 0.7 : 0.8;
+          g.strokeStyle = own ? rgba(P.fg, 0.4) : rgba(P.halo, .9); g.lineWidth = own ? 0.7 : 0.8;
           g.beginPath(); g.arc(sc[j * 2], sc[j * 2 + 1], small ? r + 0.6 : own ? r + 1.6 : r + 0.9, 0, 7); g.fill(); if (!small) g.stroke();
         }
       }
@@ -876,7 +880,7 @@ export class EmbFigure {
       const t = `${cut.map(([k, one, many]) => `${num(k)} ${k === 1 ? one : many}`).join(", ")} beyond the panel edge (cut, not moved)`;
       g.font = "10.5px Inter, system-ui, sans-serif"; g.textAlign = "left";
       const tw = g.measureText(t).width;
-      g.fillStyle = "rgba(255,255,255,.88)"; g.fillRect(2, hh - 17, tw + 8, 15);
+      g.fillStyle = rgba(P.halo, .88); g.fillRect(2, hh - 17, tw + 8, 15);
       g.fillStyle = rgba(P.mute, 1); g.fillText(t, 6, hh - 6);
     }
     return small ? {} : { screen, ovScreen, pathScreen };

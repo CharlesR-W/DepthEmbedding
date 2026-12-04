@@ -1,14 +1,113 @@
 {
-  "classes": ["#2a78d6", "#16a39a", "#eda100", "#d6336c", "#7a8b12", "#eb6834", "#008300", "#e87ba4", "#6250d6", "#33508f"],
-  "sets": ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"],
-  "diverging": {"neg": "#2166ac", "mid": "#d3d2cc", "pos": "#b2182b"},
-  "sequential": ["#e9f1fc", "#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"],
-  "ordinal": ["#b7d3f6", "#86b6ef", "#5598e7", "#2a78d6", "#1c5cab", "#104281", "#0d366b", "#081f40"],
+  "classes": [
+    "#2a78d6",
+    "#16a39a",
+    "#eda100",
+    "#d6336c",
+    "#7a8b12",
+    "#eb6834",
+    "#008300",
+    "#e87ba4",
+    "#6250d6",
+    "#33508f"
+  ],
+  "sets": [
+    "#2a78d6",
+    "#eb6834",
+    "#1baf7a",
+    "#eda100",
+    "#e87ba4",
+    "#008300",
+    "#6250d6",
+    "#e34948"
+  ],
+  "diverging": {
+    "neg": "#2166ac",
+    "mid": "#d3d2cc",
+    "pos": "#b2182b"
+  },
+  "sequential": [
+    "#e9f1fc",
+    "#cde2fb",
+    "#9ec5f4",
+    "#6da7ec",
+    "#3987e5",
+    "#256abf",
+    "#184f95",
+    "#0d366b"
+  ],
+  "ordinal": [
+    "#b7d3f6",
+    "#86b6ef",
+    "#5598e7",
+    "#2a78d6",
+    "#1c5cab",
+    "#104281",
+    "#0d366b",
+    "#081f40"
+  ],
   "unassigned": "#d4d4d4",
   "accent": "#c2410c",
   "bg": "#fafaf8",
   "surface": "#ffffff",
   "fg": "#16161a",
   "mute": "#6b6b70",
-  "line": "#e4e3de"
+  "line": "#e4e3de",
+  "dark": {
+    "classes": [
+      "#5b9cf0",
+      "#2fb3a3",
+      "#f2c14e",
+      "#ef5b8c",
+      "#8fb339",
+      "#f0883e",
+      "#3d9e5f",
+      "#d68ac6",
+      "#8c7cf2",
+      "#b98d6a"
+    ],
+    "sets": [
+      "#3987e5",
+      "#d95926",
+      "#199e70",
+      "#c98500",
+      "#d55181",
+      "#0ca30c",
+      "#9085e9",
+      "#e66767"
+    ],
+    "diverging": {
+      "neg": "#4d8fe0",
+      "mid": "#3a404c",
+      "pos": "#e05a5a"
+    },
+    "sequential": [
+      "#1b2433",
+      "#1d3352",
+      "#22477a",
+      "#2a5ea3",
+      "#3a78c9",
+      "#5b95e0",
+      "#86b4ef",
+      "#b9d5f7"
+    ],
+    "ordinal": [
+      "#1c5cab",
+      "#2a6fc4",
+      "#3987e5",
+      "#5598e7",
+      "#6da7ec",
+      "#86b6ef",
+      "#a5c9f3",
+      "#c5ddf8"
+    ],
+    "unassigned": "#4b5262",
+    "accent": "#f59e5b",
+    "bg": "#0e1117",
+    "surface": "#161a22",
+    "fg": "#e6e9ef",
+    "mute": "#8b93a5",
+    "line": "#2a303c"
+  },
+  "note_dark": "dark theme (default on the site): same roles; categorical sets = validated dark steps; sequential/ordinal run from the surface (near zero) to light"
 }
