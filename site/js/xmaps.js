@@ -157,11 +157,13 @@ class Maps {
   frames() {
     const fr = frames(this.panels[0].d);
     for (const p of this.panels) p.pos = place(p.d, fr);
-    // one zoom per layer for all panels: wide enough for the widest network, so none is clipped
+    // one zoom per layer for all panels: wide enough for the farthest image of any network, so nothing is clipped
     for (let l = 0; l < this.L; l++) {
-      let m = 0;
-      for (const p of this.panels) { const A = p.pos[l], r = new Float32Array(this.N); for (let i = 0; i < this.N; i++) r[i] = Math.hypot(A[2 * i], A[2 * i + 1]); r.sort(); m = Math.max(m, r[Math.floor(this.N * 0.985)] * 1.18); }
-      if (m > 1) for (const p of this.panels) { const A = p.pos[l]; for (let i = 0; i < A.length; i++) A[i] /= m; }
+      const lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+      for (const p of this.panels) { const A = p.pos[l]; for (let i = 0; i < A.length; i++) { const a = i & 1; if (A[i] < lo[a]) lo[a] = A[i]; if (A[i] > hi[a]) hi[a] = A[i]; } }
+      // the frame is the box around every image of every network, with room for the selection ring
+      const c = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2], m = Math.max(hi[0] - lo[0], hi[1] - lo[1]) / 2 * 1.08;
+      for (const p of this.panels) { const A = p.pos[l]; for (let i = 0; i < A.length; i++) A[i] = (A[i] - c[i & 1]) / m; }
     }
   }
   colours() { Object.assign(this, theme()); }
@@ -177,7 +179,7 @@ class Maps {
     body.append(h("div", { class: "xm-bar" }, play, h("div", { class: "xm-slide" }, slider, ends), this.where));
     // the selected image and ready-made picks
     this.selBox = h("div", { class: "xm-sel" });
-    const picks = h("div", { class: "xm-picks" }, h("button", { class: "xm-btn", type: "button", onclick: () => this.select(Math.floor(Math.random() * this.N)) }, "Another photo"), h("span", { class: "xm-hint", text: spec.pickHint || "Or pick a photo:" }));
+    const picks = h("div", { class: "xm-picks" }, h("button", { class: "xm-btn", type: "button", onclick: () => this.select(Math.floor(Math.random() * this.N)) }, "Another image"), h("span", { class: "xm-hint", text: spec.pickHint || "Or pick an image:" }));
     for (const i of spec.picks || []) picks.append(this.thumb(i, 40, { button: true, onclick: () => this.select(i) }));
     body.append(h("p", { class: "xm-how", html: spec.how || "" }));
     if (spec.view) this.where.after(h("p", { class: "xm-view", text: spec.view }));
@@ -197,13 +199,13 @@ class Maps {
       grid.append(p.el = h("div", { class: "xm-panel" + (pi === 0 ? " xm-ref" : "") },
         h("div", { class: "xm-title" }, h("b", { text: p.title }), p.sub ? h("span", { text: p.sub }) : null),
         p.meter || h("div", { class: "xm-meter xm-meter-ref", text: spec.refLabel || "the others are scored against this map" }),
-        cv, h("div", { class: "xm-striplabel", text: spec.stripLabel || `Closest ${this.k} photos to the selected one, in this network’s full map` }), p.strip, p.note));
+        cv, h("div", { class: "xm-striplabel", text: spec.stripLabel || `Closest ${this.k} images to the selected one, in this network’s full map` }), p.strip, p.note));
     });
     body.append(grid);
     this.compareWith(spec.phoneDefault ?? 1);
     // class key
     if (spec.outline || spec.after) body.append(h("p", { class: "xm-after" }, h("span", { class: "xm-outkey" }), (spec.outline || "") + " " + (spec.after || "")));
-    const key = h("div", { class: "xm-key" }, h("span", { class: "xm-hint", text: "Dot colour = what the photo shows" }));
+    const key = h("div", { class: "xm-key" }, h("span", { class: "xm-hint", text: "Dot colour = what the image shows" }));
     this.classes.forEach((c, i) => key.append(h("span", { class: "xm-chip" }, h("i", { style: `background:var(--c-class-${i})` }), c)));
     body.append(key);
     if (spec.viewerLink) body.append(h("p", { class: "xm-more" }, h("a", { href: spec.viewerLink, text: spec.viewerText || "Explore related networks in the viewer →" })));
@@ -238,10 +240,12 @@ class Maps {
       const r = Math.max(1.1, Math.min(1.9, p.w / 170)) * d, f = this.t - Math.floor(this.t);
       if (f < 1e-4) dots(g, p.pos[Math.floor(this.t)], this.labels, W, r, this);
       else { const A = new Float32Array(this.N * 2); for (let i = 0; i < this.N; i++) { const q = this.xy(p, i); A[2 * i] = q[0]; A[2 * i + 1] = q[1]; } dots(g, A, this.labels, W, r, this); }
-      const ring = (i, rad, lw, fill) => { const [x, y] = this.xy(p, i), [X, Y] = this.px(p, x, y); g.beginPath(); g.arc(X, Y, rad * d, 0, 6.2832); if (fill) { g.fillStyle = this.col[this.labels[i]]; g.fill(); } g.lineWidth = lw * d; g.strokeStyle = this.surface; g.stroke(); g.lineWidth = lw * 0.55 * d; g.strokeStyle = this.fg; g.stroke(); };
-      if (p.nb) for (const j of p.nb) ring(j, 3.4, 2.2, true);
-      ring(this.sel, 5.5, 3, true);
-      if (this.hover != null && this.hover !== this.sel) ring(this.hover, 5, 2.6, true);
+      const ring = (i, rad, lw, stroke) => { const [x, y] = this.xy(p, i), [X, Y] = this.px(p, x, y); g.beginPath(); g.arc(X, Y, rad * d, 0, 6.2832); g.fillStyle = this.col[this.labels[i]]; g.fill(); g.lineWidth = lw * d; g.strokeStyle = this.surface; g.stroke(); g.lineWidth = lw * 0.55 * d; g.strokeStyle = stroke; g.stroke(); };
+      // the selected image: a large dot inside an open ring; its neighbours: small outlined dots
+      if (p.nb) for (const j of p.nb) ring(j, 3.2, 2, this.fg);
+      ring(this.sel, 5, 3, this.fg);
+      { const [x, y] = this.xy(p, this.sel), [X, Y] = this.px(p, x, y); g.beginPath(); g.arc(X, Y, 10 * d, 0, 6.2832); g.lineWidth = 1.6 * d; g.strokeStyle = this.fg; g.stroke(); }
+      if (this.hover != null && this.hover !== this.sel) ring(this.hover, 5, 2.6, this.fg);
     }
   }
   nearest(p, e) {
@@ -283,7 +287,7 @@ class Maps {
       p.note.textContent = "";
     });
     this.selBox.textContent = "";
-    this.selBox.append(this.thumb(this.sel, 64), h("div", {}, h("b", { text: this.classes[this.labels[this.sel]] }), h("span", { text: "selected photo, ringed in every map" })));
+    this.selBox.append(this.thumb(this.sel, 64), h("div", {}, h("b", { text: this.classes[this.labels[this.sel]] }), h("span", { text: "selected image: the large ringed dot in every map. Small outlined dots are its closest images." })));
   }
   setLayer(t, force) {
     this.t = Math.max(0, Math.min(this.L - 1, Math.round(t)));
@@ -329,10 +333,10 @@ export async function mount(fig) {
   return fig.__maps;
 }
 
-// The recap picture (figure.x-recap-pic[data-op]): one network's map at three layers, with a few photos' paths.
+// The recap picture (figure.x-recap-pic[data-op]): one network's map at three layers, with a few images' paths.
 async function recap(fig) {
   const A = await loadPanel(fig.dataset.root || "x/", { op: fig.dataset.op }), pr = await probeOf(A), pos = place(A, frames(A));
-  const at = [0, Math.round((A.L - 1) / 2), A.L - 1], cv = h("canvas", { class: "xr-cv" }); fig.prepend(cv);
+  const at = [0, Math.floor((A.L - 1) / 2), A.L - 1], cv = h("canvas", { class: "xr-cv" }); fig.prepend(cv);
   const follow = [157, 1310].filter(i => i < A.N);
   const draw = () => {
     const T = theme(), dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth, hh = cv.clientHeight; if (!w) return;

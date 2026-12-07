@@ -88,7 +88,7 @@ button.xm-th:hover { box-shadow: 0 0 0 2px var(--accent); }
 .xp details.x-defs th, .xp details.x-defs td { text-align: left; padding: 5px 12px 5px 0; border-bottom: 1px solid var(--line-2); vertical-align: top; }
 .xp details.x-defs th { color: var(--mute); font-weight: 600; }
 
-/* ---------- setup diagram: datasets -> one network design -> the same test photos */
+/* ---------- setup diagram: datasets -> one network design -> the same test images */
 .x-setup { display: grid; grid-template-columns: minmax(0, 1.5fr) auto minmax(0, .8fr) auto minmax(0, 1.05fr); gap: 14px; align-items: center; font: 13px/1.35 var(--sans); color: var(--ink-2);
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
 .x-setup-sets { display: grid; gap: 9px; }
@@ -103,8 +103,8 @@ button.xm-th:hover { box-shadow: 0 0 0 2px var(--accent); }
 .x-setup-net { display: grid; gap: 8px; justify-items: center; text-align: center; }
 .x-setup-net i { display: grid; gap: 3px; }
 .x-setup-net i u { display: block; height: 7px; border-radius: 2px; background: var(--mute); opacity: .7; margin: 0 auto; }
-.x-setup-photos { display: grid; gap: 8px; }
-.x-setup-photos .x-tiles { flex-wrap: wrap; max-width: 258px; }
+.x-setup-images { display: grid; gap: 8px; }
+.x-setup-images .x-tiles { flex-wrap: wrap; max-width: 258px; }
 .x-setup b { color: var(--fg); font-weight: 650; }
 @media (max-width: 900px) {
   .x-setup { grid-template-columns: 1fr; justify-items: start; }
@@ -113,14 +113,18 @@ button.xm-th:hover { box-shadow: 0 0 0 2px var(--accent); }
   .x-recap { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  .x-setup-set { grid-template-columns: 1fr; gap: 3px; }
-  .x-tile { width: 36px; height: 36px; background-size: 216px auto; background-position: calc(var(--c) * -36px) calc(var(--r) * -36px); }
+  .x-setup { gap: 6px; padding: 12px; }
+  .x-setup-set { grid-template-columns: 8.4em 1fr; gap: 8px; }
+  .x-tile { width: 32px; height: 32px; background-size: 192px auto; background-position: calc(var(--c) * -32px) calc(var(--r) * -32px); }
+  .x-setup-set .x-tile:nth-child(n+5), .x-setup-images .x-tile:nth-child(n+9) { display: none; }
+  .x-setup-none { height: 32px; }
+  .x-setup-images .x-tiles { max-width: none; }
   .xp .x-slide { margin-top: 44px; padding-top: 22px; }
   .xp .x-slide > h3 { font-size: 19px; }
   .xp .x-story > h2 { font-size: 25px; }
 }
 
-/* ---------- how two maps are compared: a toy with seven photos (static) */
+/* ---------- how two maps are compared: a toy with seven images (static) */
 .x-toy { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 10px; align-items: end; max-width: 640px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; font: 13px/1.35 var(--sans); }
 .x-toy-panel { display: grid; gap: 6px; min-width: 0; }
 .x-toy-panel b { font-weight: 650; color: var(--fg); }
@@ -153,7 +157,7 @@ figure.x-chart { background: var(--surface); border: 1px solid var(--line); bord
 .xch-thin { fill: none; stroke-width: .8; opacity: .38; }
 .xch-line { fill: none; stroke-linejoin: round; }
 .xch-leader { stroke-width: 1; opacity: .6; }
-.xch-label { font-size: 12.5px; font-weight: 600; }
+.xch-label { font-size: 12.5px; font-weight: 600; fill: var(--fg); }
 .xch-val { font-weight: 700; font-variant-numeric: tabular-nums; }
 .xch-rule { stroke: var(--mute); stroke-width: 1; stroke-dasharray: 2 3; }
 .xch-dot { stroke: var(--surface); stroke-width: 1.5; }
@@ -195,3 +199,7 @@ figure.x-maps:not(:has(.xm)) { min-height: 600px; }
   .xp figure.x-maps { width: min(calc(100vw - 64px), 1480px); margin-left: calc((100% - min(calc(100vw - 64px), 1480px)) / 2); }
   .xm-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
+.xch-vals { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 12.5px var(--sans, system-ui, sans-serif); color: var(--fg); }
+.xch-vals:empty { display: none; }
+.xch-vals span { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+.xch-vals i { width: 9px; height: 9px; border-radius: 50%; flex: none; }

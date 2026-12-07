@@ -50,7 +50,7 @@ PROBES = 'crw-depth-xp-results/probes.npz'
 
 
 def layer_axes(x):
-    """Top two principal directions of one layer's coordinates (rows = photos), as columns."""
+    """Top two principal directions of one layer's coordinates (rows = images), as columns."""
     c = x - x.mean(0)
     _, vec = np.linalg.eigh(c.T @ c)
     return vec[:, :-3:-1]
@@ -66,13 +66,13 @@ def story(out, inputs, comp, nets, chain, rots, raw, null, indices, v, test, fac
     out.chart('maps', dict(
         type='xmaps', root='x/', k=5, start=n_layers - 1, picks=picks, phoneDefault=2, viewerLink=VIEWER,
         viewerText='Explore related networks in the viewer (it uses a different score) →',
-        how='<b>One dot = one test photo</b> · colour = what the photo shows · score = match to the reference map, not accuracy',
-        view='All panels share one view: the two directions in which the reference map spreads most at this layer. '
-             'The view and zoom are re-chosen at each layer.',
-        chooseHint='Compare with:', pickHint='Or pick a photo:',
-        stripLabel='Closest 5 photos in this network’s full map',
-        outline='Outlined: the same photo is also in the reference’s five.',
-        after='Two networks can group the same kinds of photos together without choosing the same five neighbours.',
+        how='<b>One dot = one test image</b> · colour = what the image shows · score = match to the reference map, not accuracy',
+        view='Each network gets one turn for all ten layers. Only the shared view and zoom change from layer to layer: '
+             'the view is the two directions in which the reference map spreads most at that layer.',
+        chooseHint='Compare with:', pickHint='Or pick an image:',
+        stripLabel='Closest 5 images in this network’s full map',
+        outline='Outlined: the same image is also in the reference’s five.',
+        after='Two networks can group the same kinds of images together without choosing the same five neighbours.',
         panels=[dict(op=op_id(net), title=title, set=key, short=short, R=None if net == REF else rots[nets.index(net)],
                      agree=None if net == REF else agree[nets.index(net)]) for net, title, key, short in STORY]))
 
@@ -87,7 +87,7 @@ def story(out, inputs, comp, nets, chain, rots, raw, null, indices, v, test, fac
     x = list(range(1, n_layers + 1))
     out.chart('story_trend', dict(
         type='xchart', x=x, xlabel='Layer', ylabel='Agreement (1 = same map)', yrange=[0, 1], yticks=[0, .25, .5, .75, 1],
-        floor=dict(y=float(null[-1]), label='photos shuffled ≈ 0'), pairsLabel='Show single pairs',
+        floor=dict(y=float(null[-1]), label='images shuffled ≈ 0'), pairsLabel='Show single pairs',
         series=[series('c10', 'c10', 'same training: two CIFAR-10 runs', '2 × CIFAR-10', 'c10', width=2.6),
                 series('c10', 'c100', 'CIFAR-100', 'CIFAR-100', 'c100'),
                 series('c10', 'in32', 'ImageNet at 32 px', 'ImageNet', 'in32'),
@@ -97,7 +97,7 @@ def story(out, inputs, comp, nets, chain, rots, raw, null, indices, v, test, fac
                series('c10', 'veh', 'vehicles only', 'vehicles only', 'veh'),
                series('c10', 'c100c', 'CIFAR-100, 20 labels', 'C-100, 20 labels', 'c100c'),
                series('c10', 'rand', 'shuffled labels', 'shuffled labels', 'rand', dash='dash')],
-        extraLabel='Show 4 more training sets'))
+        extraLabel='Show 4 more conditions'))
     out.chart('story_labels', dict(
         type='xchart', x=x, xlabel='Layer', ylabel='Agreement (axis starts at 0.5)', yrange=[.5, 1], yticks=[.5, .75, 1],
         pairsLabel='Show single pairs',
@@ -126,7 +126,7 @@ def story(out, inputs, comp, nets, chain, rots, raw, null, indices, v, test, fac
              f'pinned X1 trunk modes; {REF} × {net}, b9, scored half, shared fitted Q; projected onto the reference’s top two '
              'principal directions at b9', digits=2)
     fact('layers', n_layers, 'length of the packaged trunk chain (stem, b1..b9)')
-    # sample images: one row per dataset (6 each, fixed seed), then 24 of the CIFAR-10 test photos
+    # sample images: one row per dataset (6 each, fixed seed), then 24 of the CIFAR-10 test images
     with np.load(inputs.file(PROBES), allow_pickle=False) as z:
         rows = [z[f'{k}_x'][np.sort(rng.choice(len(z[f'{k}_x']), 6, replace=False))] for k in ('c10', 'c100', 'in32', 'svhn')]
         rows.append(z['c10_x'][np.sort(rng.choice(len(z['c10_x']), 24, replace=False))])
@@ -325,7 +325,7 @@ def main():
                  tier='S', digits=2)
     story_pairs = story(out, inputs, comp, nets, chain, rots, raw, null, indices, v, test, fact)
     story_facts(fact, story_pairs, summary)
-    card = dict(answer='On CIFAR-10 test photos, networks trained on CIFAR-100 or ImageNet match a CIFAR-10 network’s map much better than '
+    card = dict(answer='On CIFAR-10 test images, networks trained on CIFAR-100 or ImageNet match a CIFAR-10 network’s map much better than '
                        'a network trained on house numbers does; both matches weaken in the last layers.',
                 numbers=[token('pair.c10_c10.b9') + ' two CIFAR-10 runs, last layer', token('pair.c10_c100.b9') + ' CIFAR-10 vs CIFAR-100, last layer',
                          token('pair.c10_in32.b9') + ' CIFAR-10 vs ImageNet, last layer', token('pair.c10_svhn.b9') + ' CIFAR-10 vs SVHN, last layer'])

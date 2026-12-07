@@ -43,9 +43,9 @@ function draw(host, spec, state) {
   for (const { s, y, want } of labs) {
     const x = m.l + pw + 6;
     svg.append(el("line", { x1: x - 3, x2: x + 9, y1: want, y2: y, stroke: colour(s), class: "xch-leader" }));
-    const t = el("text", { x: x + 13, y: y + 4, class: "xch-label", fill: colour(s) });
+    const t = el("text", { x: x + 13, y: y + 4, class: "xch-label" });
     t.append(el("tspan", {}, phone ? s.short || s.label : s.label));
-    if (at != null) t.append(el("tspan", { class: "xch-val", dx: 6 }, s.y[at].toFixed(2)));
+    if (at != null && !phone) t.append(el("tspan", { class: "xch-val", dx: 6 }, s.y[at].toFixed(2)));
     svg.append(t);
   }
   // the layer pointed at
@@ -60,7 +60,10 @@ function draw(host, spec, state) {
   hit.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { state.at = null; draw(host, spec, state); } });
   svg.append(hit);
   host.replaceChildren(svg);
-  state.note.textContent = at != null ? `Values at ${spec.xlabel.toLowerCase()} ${spec.x[at]}` : "Point at a layer to read the values there";
+  state.note.textContent = at != null ? `Values at ${spec.xlabel.toLowerCase()} ${spec.x[at]}` : phone ? "Tap a layer to read the values there" : "Point at a layer to read the values there";
+  // on a phone the values go in a list under the plot: the end labels have no room for them
+  state.vals.textContent = "";
+  if (phone && at != null) for (const s of series) { const c = document.createElement("span"), i = document.createElement("i"); i.style.background = colour(s); c.append(i, `${s.short || s.label} ${s.y[at].toFixed(2)}`); state.vals.append(c); }
 }
 
 export async function mount(fig) {
@@ -69,9 +72,9 @@ export async function mount(fig) {
     const [url, key] = fig.dataset.chart.split("#"), r = await fetch(rel(url, document.baseURI));
     if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
     const spec = key.split(".").reduce((o, k) => (o == null ? o : o[k]), await r.json());
-    const host = document.createElement("div"), bar = document.createElement("div"), note = document.createElement("span");
-    host.className = "xch"; bar.className = "xch-bar"; note.className = "xch-note";
-    const state = { extra: false, pairs: false, at: null, note };
+    const host = document.createElement("div"), bar = document.createElement("div"), note = document.createElement("span"), vals = document.createElement("div");
+    host.className = "xch"; bar.className = "xch-bar"; note.className = "xch-note"; vals.className = "xch-vals";
+    const state = { extra: false, pairs: false, at: null, note, vals };
     const toggle = (key, text) => {
       const lab = document.createElement("label"), cb = document.createElement("input");
       cb.type = "checkbox"; cb.addEventListener("change", () => { state[key] = cb.checked; draw(host, spec, state); });
@@ -81,7 +84,7 @@ export async function mount(fig) {
     if (spec.extra?.length) toggle("extra", spec.extraLabel || "Show more");
     bar.append(note);
     const cap = fig.querySelector(":scope > figcaption");
-    fig.insertBefore(bar, cap); fig.insertBefore(host, cap);
+    fig.insertBefore(bar, cap); fig.insertBefore(host, cap); fig.insertBefore(vals, cap);
     draw(host, spec, state);
     new ResizeObserver(() => draw(host, spec, state)).observe(fig);
   } catch (e) { console.error("x-chart:", e); }

@@ -1,14 +1,14 @@
 <section class="experiment x-story" id="x-x1-data">
   <h2>Does the training data change the map?</h2>
-  <p class="x-answer"><strong>On the same CIFAR-10 test photos, networks trained on CIFAR-100 or ImageNet arrange the photos much more like a CIFAR-10 network does than a network trained on house numbers does.</strong> Even those two matches weaken over the last layers.</p>
+  <p class="x-answer"><strong>We showed every network the same CIFAR-10 test images. Networks trained on CIFAR-100 or ImageNet arranged them much like a CIFAR-10 network did; a network trained on house numbers agreed far less.</strong> Even the two good matches weakened over the last layers.</p>
 
   <aside class="x-recap">
     <div class="x-recap-pic" data-op="x1-c10-s0-trunk"><span><i>layer 1</i><i>layer 5</i><i>layer 10</i></span></div>
-    <p><b>The map in one picture.</b> For one network, every test photo gets a position at every layer, and photos the network treats as alike sit close together. It is built from the network’s activations alone, with no labels. <a href="#primer">How the map is built →</a></p>
+    <p><b>The map in one picture.</b> For one network, every test image gets a position at every layer, and images the network treats as alike sit close together. It is built from the network’s activations alone, with no labels. The rings follow the same two images through three layers. <a href="#primer">How the map is built →</a></p>
   </aside>
 
   <div class="x-slide">
-    <h3>Same network design, different training data, same test photos</h3>
+    <h3>Same network design, different training data, same test images</h3>
     <figure class="x-static">
       <div class="x-setup">
         <div class="x-setup-sets">
@@ -19,46 +19,46 @@
           <div class="x-setup-set" style="--sc:var(--x-set-init)"><div><b>Untrained</b><span>never trained</span></div><div class="x-setup-none">random starting weights</div></div>
         </div>
         <div class="x-setup-arrow" aria-hidden="true">→</div>
-        <div class="x-setup-net"><i aria-hidden="true"><u style="width:54px"></u><u style="width:54px"></u><u style="width:42px"></u><u style="width:42px"></u><u style="width:30px"></u><u style="width:30px"></u></i><div><b>the same small network design</b><br>(ResNet-20), trained separately on each</div></div>
+        <div class="x-setup-net"><i aria-hidden="true"><u style="width:54px"></u><u style="width:54px"></u><u style="width:42px"></u><u style="width:42px"></u><u style="width:30px"></u><u style="width:30px"></u></i><div><b>the same small network design</b><br>(ResNet-20), a separate network for each row</div></div>
         <div class="x-setup-arrow" aria-hidden="true">→</div>
-        <div class="x-setup-photos"><span class="x-tiles"><i class="x-tile" style="--c:0;--r:4"></i><i class="x-tile" style="--c:1;--r:4"></i><i class="x-tile" style="--c:2;--r:4"></i><i class="x-tile" style="--c:3;--r:4"></i><i class="x-tile" style="--c:4;--r:4"></i><i class="x-tile" style="--c:5;--r:4"></i><i class="x-tile" style="--c:0;--r:5"></i><i class="x-tile" style="--c:1;--r:5"></i><i class="x-tile" style="--c:2;--r:5"></i><i class="x-tile" style="--c:3;--r:5"></i><i class="x-tile" style="--c:4;--r:5"></i><i class="x-tile" style="--c:5;--r:5"></i><i class="x-tile" style="--c:0;--r:6"></i><i class="x-tile" style="--c:1;--r:6"></i><i class="x-tile" style="--c:2;--r:6"></i><i class="x-tile" style="--c:3;--r:6"></i><i class="x-tile" style="--c:4;--r:6"></i><i class="x-tile" style="--c:5;--r:6"></i><i class="x-tile" style="--c:0;--r:7"></i><i class="x-tile" style="--c:1;--r:7"></i><i class="x-tile" style="--c:2;--r:7"></i><i class="x-tile" style="--c:3;--r:7"></i><i class="x-tile" style="--c:4;--r:7"></i><i class="x-tile" style="--c:5;--r:7"></i></span><div><b>all shown the same {{fact:x.x1-data.sample.probe}} CIFAR-10 test photos</b><br>one map per network</div></div>
+        <div class="x-setup-images"><span class="x-tiles"><i class="x-tile" style="--c:0;--r:4"></i><i class="x-tile" style="--c:1;--r:4"></i><i class="x-tile" style="--c:2;--r:4"></i><i class="x-tile" style="--c:3;--r:4"></i><i class="x-tile" style="--c:4;--r:4"></i><i class="x-tile" style="--c:5;--r:4"></i><i class="x-tile" style="--c:0;--r:5"></i><i class="x-tile" style="--c:1;--r:5"></i><i class="x-tile" style="--c:2;--r:5"></i><i class="x-tile" style="--c:3;--r:5"></i><i class="x-tile" style="--c:4;--r:5"></i><i class="x-tile" style="--c:5;--r:5"></i><i class="x-tile" style="--c:0;--r:6"></i><i class="x-tile" style="--c:1;--r:6"></i><i class="x-tile" style="--c:2;--r:6"></i><i class="x-tile" style="--c:3;--r:6"></i><i class="x-tile" style="--c:4;--r:6"></i><i class="x-tile" style="--c:5;--r:6"></i><i class="x-tile" style="--c:0;--r:7"></i><i class="x-tile" style="--c:1;--r:7"></i><i class="x-tile" style="--c:2;--r:7"></i><i class="x-tile" style="--c:3;--r:7"></i><i class="x-tile" style="--c:4;--r:7"></i><i class="x-tile" style="--c:5;--r:7"></i></span><div><b>all shown the same {{fact:x.x1-data.sample.probe}} CIFAR-10 test images</b><br>one map per network</div></div>
       </div>
-      <figcaption>Six example images from each dataset. Four more training conditions appear in the chart’s full view: CIFAR-10 animals only, CIFAR-10 vehicles only, CIFAR-100 with 20 broad labels, and CIFAR-10 with shuffled labels.</figcaption>
+      <figcaption>The small pictures are examples of each dataset, not the exact images used in training. Four more training conditions appear in the chart’s full view: CIFAR-10 animals only, CIFAR-10 vehicles only, CIFAR-100 with 20 broad labels, and CIFAR-10 with shuffled labels.</figcaption>
     </figure>
-    <p>Each network was trained from scratch, then shown {{fact:x.x1-data.sample.probe}} CIFAR-10 test photos it had never trained on. The datasets differ in more than images: labels and training details differ too.<sup class="x-n"><a href="#experiments/n-x1-1">1</a></sup></p>
-  </div>
-
-  <div class="x-slide">
-    <h3>To compare two maps, turn one onto the other</h3>
-    <figure class="x-static">
-      <div class="x-toy">
-        <div class="x-toy-panel"><b>Map A</b><div class="x-toy-box"><i class="x-tile" style="--c:0;--r:4;--x:22.0%;--y:24.0%"></i><i class="x-tile" style="--c:1;--r:4;--x:40.0%;--y:16.0%"></i><i class="x-tile" style="--c:2;--r:4;--x:30.0%;--y:44.0%"></i><i class="x-tile" style="--c:3;--r:4;--x:58.0%;--y:38.0%"></i><i class="x-tile" style="--c:4;--r:4;--x:74.0%;--y:22.0%"></i><i class="x-tile" style="--c:5;--r:4;--x:66.0%;--y:66.0%"></i><i class="x-tile" style="--c:0;--r:5;--x:36.0%;--y:76.0%"></i></div><span></span></div>
-        <div class="x-toy-arrow" aria-hidden="true"></div>
-        <div class="x-toy-panel"><b>Map B: same photos, facing another way</b><div class="x-toy-box"><i class="x-tile" style="--c:0;--r:4;--x:87.1%;--y:48.5%"></i><i class="x-tile" style="--c:1;--r:4;--x:80.7%;--y:43.3%"></i><i class="x-tile" style="--c:2;--r:4;--x:55.2%;--y:43.6%"></i><i class="x-tile" style="--c:3;--r:4;--x:69.9%;--y:57.1%"></i><i class="x-tile" style="--c:4;--r:4;--x:51.8%;--y:84.0%"></i><i class="x-tile" style="--c:5;--r:4;--x:28.4%;--y:44.3%"></i><i class="x-tile" style="--c:0;--r:5;--x:37.6%;--y:38.7%"></i></div><span></span></div>
-        <div class="x-toy-arrow" aria-hidden="true">→<small>turn</small></div>
-        <div class="x-toy-panel"><b>B turned to fit A</b><div class="x-toy-box"><i class="x-tile x-ghost" style="--c:0;--r:4;--x:22.0%;--y:24.0%"></i><i class="x-tile x-ghost" style="--c:1;--r:4;--x:40.0%;--y:16.0%"></i><i class="x-tile x-ghost" style="--c:2;--r:4;--x:30.0%;--y:44.0%"></i><i class="x-tile x-ghost" style="--c:3;--r:4;--x:58.0%;--y:38.0%"></i><i class="x-tile x-ghost" style="--c:4;--r:4;--x:74.0%;--y:22.0%"></i><i class="x-tile x-ghost" style="--c:5;--r:4;--x:66.0%;--y:66.0%"></i><i class="x-tile x-ghost" style="--c:0;--r:5;--x:36.0%;--y:76.0%"></i><i class="x-tile" style="--c:0;--r:4;--x:33.0%;--y:17.0%"></i><i class="x-tile" style="--c:1;--r:4;--x:31.0%;--y:25.0%"></i><i class="x-tile" style="--c:2;--r:4;--x:42.0%;--y:48.0%"></i><i class="x-tile" style="--c:3;--r:4;--x:48.0%;--y:29.0%"></i><i class="x-tile" style="--c:4;--r:4;--x:80.0%;--y:34.0%"></i><i class="x-tile" style="--c:5;--r:4;--x:54.0%;--y:72.0%"></i><i class="x-tile" style="--c:0;--r:5;--x:45.0%;--y:66.0%"></i><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="22" y1="24" x2="33" y2="17"/><line x1="40" y1="16" x2="31" y2="25"/><line x1="30" y1="44" x2="42" y2="48"/><line x1="58" y1="38" x2="48" y2="29"/><line x1="74" y1="22" x2="80" y2="34"/><line x1="66" y1="66" x2="54" y2="72"/><line x1="36" y1="76" x2="45" y2="66"/></svg></div><span>dashed: where A has the photo · line: the gap</span></div>
-      </div>
-      <figcaption>This is an illustration with seven photos; real maps have {{fact:x.x1-data.sample.probe}} photos and {{fact:x.x1-data.sample.modes}} dimensions.
-        <div class="x-eq">$$\text{agreement} = 1 - \tfrac12 \sum_{\text{photos}} \lVert a_i - b_i \rVert^2$$
-        <small>a, b are a photo’s positions in the two maps at one layer. Each map is scaled to total size 1. 1 means the maps coincide, and shuffling which photo is which gives about 0.<sup class="x-n"><a href="#experiments/n-x1-2">2</a></sup></small></div>
-      </figcaption>
-    </figure>
-    <p>A map can come out turned or mirrored, so we first turn one map to fit the other as well as possible. Agreement is then high when each photo lands near its own partner.</p>
+    <p>Every network was shown the same {{fact:x.x1-data.sample.probe}} CIFAR-10 test images. None had trained on them. The datasets differ in more than images: labels and training details differ too.<sup class="x-n"><a href="#experiments/n-x1-1">1</a></sup></p>
   </div>
 
   <div class="x-slide">
     <h3>CIFAR-100 and ImageNet maps match the CIFAR-10 map far better than SVHN’s</h3>
     <figure class="x-maps x-wide" data-maps="assets/x/x1-data.json#maps">
-      <figcaption>Each panel is one network’s map of the same {{fact:x.x1-data.sample.probe}} CIFAR-10 test photos at one layer, after one turn onto the reference. Colours are the photos’ true classes and are used only for display. Agreement uses all {{fact:x.x1-data.sample.modes}} dimensions; the two drawn directions can make maps look closer than they are.<sup class="x-n"><a href="#experiments/n-x1-3">3</a></sup></figcaption>
+      <figcaption>Each panel is one network’s map of the same {{fact:x.x1-data.sample.probe}} CIFAR-10 test images at one layer, after one turn onto the reference. Colours are the images’ true classes and are used only for display. Agreement uses all {{fact:x.x1-data.sample.modes}} dimensions; the two drawn directions can make maps look closer than they are.<sup class="x-n"><a href="#experiments/n-x1-2">2</a></sup></figcaption>
     </figure>
-    <p>Step through the layers,<sup class="x-n"><a href="#experiments/n-x1-4">4</a></sup> or pick a photo to see its closest photos in each map.</p>
+    <p>Step through the layers,<sup class="x-n"><a href="#experiments/n-x1-3">3</a></sup> or pick an image to see its closest images in each map. Agreement runs from about 0 (unrelated maps) to 1 (the same map); the next section shows how it is scored.</p>
+  </div>
+
+  <div class="x-slide">
+    <h3>How a match is scored: turn one map onto the other</h3>
+    <figure class="x-static">
+      <div class="x-toy">
+        <div class="x-toy-panel"><b>Map A</b><div class="x-toy-box"><i class="x-tile" style="--c:0;--r:4;--x:22.0%;--y:24.0%"></i><i class="x-tile" style="--c:1;--r:4;--x:40.0%;--y:16.0%"></i><i class="x-tile" style="--c:2;--r:4;--x:30.0%;--y:44.0%"></i><i class="x-tile" style="--c:3;--r:4;--x:58.0%;--y:38.0%"></i><i class="x-tile" style="--c:4;--r:4;--x:74.0%;--y:22.0%"></i><i class="x-tile" style="--c:5;--r:4;--x:66.0%;--y:66.0%"></i><i class="x-tile" style="--c:0;--r:5;--x:36.0%;--y:76.0%"></i></div><span></span></div>
+        <div class="x-toy-arrow" aria-hidden="true"></div>
+        <div class="x-toy-panel"><b>Map B: same images, facing another way</b><div class="x-toy-box"><i class="x-tile" style="--c:0;--r:4;--x:87.1%;--y:48.5%"></i><i class="x-tile" style="--c:1;--r:4;--x:80.7%;--y:43.3%"></i><i class="x-tile" style="--c:2;--r:4;--x:55.2%;--y:43.6%"></i><i class="x-tile" style="--c:3;--r:4;--x:69.9%;--y:57.1%"></i><i class="x-tile" style="--c:4;--r:4;--x:51.8%;--y:84.0%"></i><i class="x-tile" style="--c:5;--r:4;--x:28.4%;--y:44.3%"></i><i class="x-tile" style="--c:0;--r:5;--x:37.6%;--y:38.7%"></i></div><span></span></div>
+        <div class="x-toy-arrow" aria-hidden="true">→<small>turn</small></div>
+        <div class="x-toy-panel"><b>B turned to fit A</b><div class="x-toy-box"><i class="x-tile x-ghost" style="--c:0;--r:4;--x:22.0%;--y:24.0%"></i><i class="x-tile x-ghost" style="--c:1;--r:4;--x:40.0%;--y:16.0%"></i><i class="x-tile x-ghost" style="--c:2;--r:4;--x:30.0%;--y:44.0%"></i><i class="x-tile x-ghost" style="--c:3;--r:4;--x:58.0%;--y:38.0%"></i><i class="x-tile x-ghost" style="--c:4;--r:4;--x:74.0%;--y:22.0%"></i><i class="x-tile x-ghost" style="--c:5;--r:4;--x:66.0%;--y:66.0%"></i><i class="x-tile x-ghost" style="--c:0;--r:5;--x:36.0%;--y:76.0%"></i><i class="x-tile" style="--c:0;--r:4;--x:33.0%;--y:17.0%"></i><i class="x-tile" style="--c:1;--r:4;--x:31.0%;--y:25.0%"></i><i class="x-tile" style="--c:2;--r:4;--x:42.0%;--y:48.0%"></i><i class="x-tile" style="--c:3;--r:4;--x:48.0%;--y:29.0%"></i><i class="x-tile" style="--c:4;--r:4;--x:80.0%;--y:34.0%"></i><i class="x-tile" style="--c:5;--r:4;--x:54.0%;--y:72.0%"></i><i class="x-tile" style="--c:0;--r:5;--x:45.0%;--y:66.0%"></i><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="22" y1="24" x2="33" y2="17"/><line x1="40" y1="16" x2="31" y2="25"/><line x1="30" y1="44" x2="42" y2="48"/><line x1="58" y1="38" x2="48" y2="29"/><line x1="74" y1="22" x2="80" y2="34"/><line x1="66" y1="66" x2="54" y2="72"/><line x1="36" y1="76" x2="45" y2="66"/></svg></div><span>dashed: where A has the image · line: the gap</span></div>
+      </div>
+      <figcaption>This is a hand-drawn illustration with seven images; real maps have {{fact:x.x1-data.sample.probe}} images and {{fact:x.x1-data.sample.modes}} dimensions.
+        <div class="x-eq">$$\text{agreement} = 1 - \tfrac12 \sum_{\text{images}} \lVert a_i - b_i \rVert^2$$
+        <small>a, b are an image’s positions in the two maps at one layer. Each map is scaled to total size 1. 1 means the maps coincide, and shuffling which image is which gives about 0.<sup class="x-n"><a href="#experiments/n-x1-4">4</a></sup></small></div>
+      </figcaption>
+    </figure>
+    <p>A map can come out turned or mirrored, so we first turn one map to fit the other as well as possible. Agreement is then high when each image lands near its own partner.</p>
   </div>
 
   <div class="x-slide">
     <h3>CIFAR-100 and ImageNet sit below a second CIFAR-10 run, more so near the end</h3>
     <figure class="x-chart" data-chart="assets/x/x1-data.json#story_trend">
       <div class="x-figtitle">Match to CIFAR-10 networks, averaged over runs</div>
-      <figcaption>Each line compares a CIFAR-10 network with a network of the named kind, averaged over all such pairs. Single pairs share networks, so they are not independent repeats, and no uncertainty interval was estimated.</figcaption>
+      <figcaption>Each thick line compares a CIFAR-10 network with a network of the named kind, averaged over all such pairs; the optional thin lines are the single pairs. Single pairs share networks, so they are not independent repeats, and no uncertainty interval was estimated.</figcaption>
     </figure>
     <p>The top line compares two CIFAR-10 runs. CIFAR-100 and ImageNet sit below it from the first layer, and the gap widens over the last three layers.<sup class="x-n"><a href="#experiments/n-x1-5">5</a></sup> SVHN sits far lower at every layer.</p>
   </div>
@@ -68,17 +68,17 @@
     <ul class="x-limits">
       <li><strong>Which difference matters.</strong> Images, labels, input scaling and training details all changed together.<sup class="x-n"><a href="#experiments/n-x1-1">1</a></sup></li>
       <li><strong>How general it is.</strong> This is one small network design on 32 × 32 images, with one to three networks of each kind.</li>
-      <li><strong>Other test photos.</strong> When the networks are shown SVHN digits instead, their order changes.<sup class="x-n"><a href="#experiments/n-x1-6">6</a></sup></li>
+      <li><strong>Other test images.</strong> When the networks are shown SVHN digits instead, their order changes.<sup class="x-n"><a href="#experiments/n-x1-6">6</a></sup></li>
     </ul>
   </div>
 
   <details class="x-check">
-    <summary>A check: grouping 100 labels into 20 changed agreement little on these photos</summary>
+    <summary>A check: grouping 100 labels into 20 changed agreement little on these images</summary>
     <figure class="x-chart" data-chart="assets/x/x1-data.json#story_labels">
-      <div class="x-figtitle">Maps of CIFAR-10 test photos: CIFAR-100 networks trained with 100 labels or 20 broad ones</div>
+      <div class="x-figtitle">Maps of CIFAR-10 test images: CIFAR-100 networks trained with 100 labels or 20 broad ones</div>
       <figcaption>Each “two runs” line is a single pair of networks.</figcaption>
     </figure>
-    <p>CIFAR-100 can be trained with its 100 fine labels or with 20 broad groups of them, such as “large carnivores”. Networks trained the two ways agree {{fact:x.x1-data.pair.c100_c100c.b9}} at the last layer, against {{fact:x.x1-data.pair.c100_c100.b9}} for two runs with the same labels. This is one regrouping, tested on one set of photos with two networks per version. It changes what the labels mean and the size of the output, not only the number of classes.</p>
+    <p>CIFAR-100 can be trained with its 100 fine labels or with 20 broad groups of them, such as “large carnivores”. Networks trained the two ways agree {{fact:x.x1-data.pair.c100_c100c.b9}} at the last layer, against {{fact:x.x1-data.pair.c100_c100.b9}} for two runs with the same labels. This is one regrouping, tested on one set of images with two networks per version. It changes what the labels mean and the size of the output, not only the number of classes.</p>
   </details>
 
   <details class="x-notes-wrap">
@@ -89,24 +89,24 @@
           <li>labels and number of classes;</li>
           <li>input scaling;</li>
           <li>augmentation: no mirror flips for SVHN, and none at all for shuffled labels;</li>
-          <li>training length: {{fact:x.x1-data.schedule.in32}} steps for ImageNet, {{fact:x.x1-data.schedule.usual}} for the others.</li>
+          <li>training length: {{fact:x.x1-data.schedule.in32}} steps for ImageNet, {{fact:x.x1-data.schedule.usual}} for the other trained networks.</li>
         </ul>
         Because the shuffled-label network also had no augmentation, its line is not a clean test of labels.</li>
-      <li id="n-x1-2"><b>Fitting the turn.</b> The turn is a rotation, possibly with a mirror flip. It is fitted on a random half of the photos ({{fact:x.x1-data.sample.half}}), and agreement is scored on the other half. One turn serves all ten layers. The scored photos are left out of fitting the turn only: they helped build each map. Agreement equals the cosine between the two maps’ scored coordinates. 0 is what shuffled photos give; it is not a lower bound.</li>
-      <li id="n-x1-3"><b>What the view leaves out.</b> The pictures show two directions out of {{fact:x.x1-data.sample.modes}}. Maps can look closer in this view than they are: at layer 10, CIFAR-100 and the reference look closer in this view ({{fact:x.x1-data.projection.c100_s0.b9.display_layer}}) than they are in all {{fact:x.x1-data.sample.modes}} dimensions ({{fact:x.x1-data.ref.c100_s0.b9}}).</li>
-      <li id="n-x1-4"><b>Layer numbers.</b> Layer 1 is the output after the first convolution, batch normalisation and activation. Layers 2–10 are the outputs of the nine residual blocks; the viewer calls the ten layers stem and b1–b9. Layer 10 is the last residual block, not the classifier output. The pooled features and class outputs are left out for two reasons: the output size differs between datasets, and because the map links all layers, including them would change every layer’s map.</li>
-      <li id="n-x1-5"><b>What late agreement is about.</b> Much of the late agreement survives exchanging photos of the same class. For the two published CIFAR-10 runs, shuffling photos within their class before scoring lowers agreement from {{fact:x.x1-data.zoo.raw.stem}} to {{fact:x.x1-data.zoo.within.stem}} at layer 1, but only from {{fact:x.x1-data.zoo.raw.b9}} to {{fact:x.x1-data.zoo.within.b9}} at layer 10. Nearest neighbours in the raw activations show a similar pattern. Averaged over photos and pairs, two CIFAR-10 runs share {{fact:x.x1-data.nn.c10_c10.stem}} of each photo’s 15 nearest neighbours at layer 1 and {{fact:x.x1-data.nn.c10_c10.b9}} at layer 10; a CIFAR-10 and a CIFAR-100 network share {{fact:x.x1-data.nn.c10_c100.stem}} and {{fact:x.x1-data.nn.c10_c100.b9}}.</li>
-      <li id="n-x1-6"><b>Other test photos.</b> On 2,000 SVHN test digits, two SVHN runs agree {{fact:x.x1-data.probe.svhn.svhn_svhn}} at layer 10, against {{fact:x.x1-data.pair.svhn_svhn.b9}} on CIFAR-10 photos. On those digits a CIFAR-10 network agrees more with the animals-only ({{fact:x.x1-data.probe.svhn.c10_anim}}) and vehicles-only ({{fact:x.x1-data.probe.svhn.c10_veh}}) networks than with ImageNet ({{fact:x.x1-data.probe.svhn.c10_in32}}).</li>
+      <li id="n-x1-2"><b>What the view leaves out.</b> The pictures show two directions out of {{fact:x.x1-data.sample.modes}}. Maps can look closer in this view than they are: at layer 10, CIFAR-100 and the reference look closer in this view ({{fact:x.x1-data.projection.c100_s0.b9.display_layer}}) than they are in all {{fact:x.x1-data.sample.modes}} dimensions ({{fact:x.x1-data.ref.c100_s0.b9}}).</li>
+      <li id="n-x1-3"><b>Layer numbers.</b> Layer 1 is the output after the first convolution, batch normalisation and activation. Layers 2–10 are the outputs of the nine residual blocks; the viewer calls the ten layers stem and b1–b9. Layer 10 is the last residual block, not the classifier output. The pooled features and class outputs are left out for two reasons: the output size differs between datasets, and because the map links all layers, including them would change every layer’s map.</li>
+      <li id="n-x1-4"><b>Fitting the turn.</b> The turn is a rotation, possibly with a mirror flip. It is fitted on a random half of the images ({{fact:x.x1-data.sample.half}}), and agreement is scored on the other half. One turn serves all ten layers. The scored images are left out of fitting the turn only: they helped build each map. Agreement equals the cosine between the two maps’ scored coordinates. Shuffled images give about 0; that is not a lower bound.</li>
+      <li id="n-x1-5"><b>What late agreement is about.</b> Much of the late agreement survives exchanging images of the same class. For the two published CIFAR-10 runs, shuffling images within their class before scoring lowers agreement from {{fact:x.x1-data.zoo.raw.stem}} to {{fact:x.x1-data.zoo.within.stem}} at layer 1, but only from {{fact:x.x1-data.zoo.raw.b9}} to {{fact:x.x1-data.zoo.within.b9}} at layer 10. Nearest neighbours in the raw activations show a similar pattern. Averaged over images and pairs, two CIFAR-10 runs share {{fact:x.x1-data.nn.c10_c10.stem}} of each image’s 15 nearest neighbours at layer 1 and {{fact:x.x1-data.nn.c10_c10.b9}} at layer 10; a CIFAR-10 and a CIFAR-100 network share {{fact:x.x1-data.nn.c10_c100.stem}} and {{fact:x.x1-data.nn.c10_c100.b9}}.</li>
+      <li id="n-x1-6"><b>Other test images.</b> On 2,000 SVHN test digits, two SVHN runs agree {{fact:x.x1-data.probe.svhn.svhn_svhn}} at layer 10, against {{fact:x.x1-data.pair.svhn_svhn.b9}} on CIFAR-10 images. On those digits a CIFAR-10 network agrees more with the animals-only ({{fact:x.x1-data.probe.svhn.c10_anim}}) and vehicles-only ({{fact:x.x1-data.probe.svhn.c10_veh}}) networks than with ImageNet ({{fact:x.x1-data.probe.svhn.c10_in32}}).</li>
     </ol>
   </details>
 
   <details class="x-defs">
     <summary>Exact definitions</summary>
-    <p><b>The map.</b> For each network, at each of the 10 layers: centre the {{fact:x.x1-data.sample.probe}} photos’ activations and scale each to unit length; link each photo to its 15 nearest neighbours by cosine similarity, keeping a link if either photo chose the other; balance the links so that every photo has equal total weight. The ten layers’ link graphs are then joined into one linked sequence, with adjacent layers coupled. The {{fact:x.x1-data.sample.modes}} coordinates are the lowest nontrivial modes of this sequence that vary across photos. So these are not ten separate maps: a photo’s coordinates at one layer depend on all ten layers. Full construction: <a href="#primer">primer</a>.</p>
-    <p><b>Agreement.</b> At layer $l$, let $A_l$ and $B_l$ be the ${{fact:x.x1-data.sample.half}}\times{{fact:x.x1-data.sample.modes}}$ coordinates of the scored photos in maps A and B. Then
+    <p><b>The map.</b> For each network, at each of the 10 layers: centre the {{fact:x.x1-data.sample.probe}} images’ activations and scale each to unit length; link each image to its 15 nearest neighbours by cosine similarity, keeping a link if either image chose the other; balance the links so that every image has equal total weight. The ten layers’ link graphs are then joined into one linked sequence, with adjacent layers coupled. The {{fact:x.x1-data.sample.modes}} coordinates are the lowest nontrivial modes of this sequence that vary across images. So these are not ten separate maps: an image’s coordinates at one layer depend on all ten layers. Full construction: <a href="#primer">primer</a>.</p>
+    <p><b>Agreement.</b> At layer $l$, let $A_l$ and $B_l$ be the ${{fact:x.x1-data.sample.half}}\times{{fact:x.x1-data.sample.modes}}$ coordinates of the scored images in maps A and B. Then
     $$\text{agreement}_l = \frac{\langle A_l,\, B_l Q\rangle}{\lVert A_l\rVert\,\lVert B_l Q\rVert} = 1 - \tfrac12\Big\lVert \tfrac{A_l}{\lVert A_l\rVert} - \tfrac{B_l Q}{\lVert B_l\rVert}\Big\rVert^2$$
     $Q$ is the orthogonal matrix (rotation or reflection) that best maps B’s fit-half coordinates onto A’s, with all ten layers stacked: $Q = UV^\top$ where $B_T^\top A_T = U\Sigma V^\top$. Norms are Frobenius norms. Each map is scaled once per scored layer. Chart lines average over unordered pairs of distinct networks.</p>
-    <p><b>Shuffled-photo reference.</b> Score B with its photos randomly reordered, refitting $Q$. This gives about {{fact:x.x1-data.null.perm.b9}} at layer 10.</p>
+    <p><b>Shuffled-image reference.</b> Score B with its images randomly reordered, refitting $Q$. This gives about {{fact:x.x1-data.null.perm.b9}} at layer 10.</p>
     <p><b>Training.</b> All networks are ResNet-20. Trained networks: SGD with momentum 0.9 and learning rate 0.1, divided by 10 at 50% and 75% of training, weight decay 1e-4 and batch {{fact:x.x1-data.schedule.batch}}. Augmentation was random crops and mirror flips, with no flips for SVHN and no augmentation for shuffled labels. Input scaling: each network uses its own training set’s mean and spread, except the published CIFAR-10 networks, which use fixed CIFAR-10 statistics. Untrained networks: zero training steps, with fixed CIFAR-10 input scaling.</p>
     <table>
       <thead><tr><th>Networks</th><th>Training images</th><th>Labels</th><th>Networks in condition</th><th>Test accuracy on own task</th></tr></thead>
@@ -122,9 +122,9 @@
         <tr><td>Untrained</td><td>none</td><td>none</td><td>2 (zero steps)</td><td>none</td></tr>
       </tbody>
     </table>
-    <p><b>Test photos.</b> {{fact:x.x1-data.sample.probe}} CIFAR-10 test images, 200 per class. None of them is in any training set.</p>
+    <p><b>Test images.</b> {{fact:x.x1-data.sample.probe}} CIFAR-10 test images, 200 per class. None of them is in any training set.</p>
     <p><b>Check on our trainer.</b> Our CIFAR-10 run agrees with the first published one at {{fact:x.x1-data.ref.c10x_s0.stem}} at layer 1, against {{fact:x.x1-data.zoo.raw.stem}} between the two published runs. No equivalence test was run.</p>
-    <p>Further results (other test photos, other map settings): <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/xp/FINDINGS.md#x1-different-training-pipelines-same-probe">audited findings</a>.</p>
+    <p>Further results (other test images, other map settings): <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/xp/FINDINGS.md#x1-different-training-pipelines-same-probe">audited findings</a>.</p>
   </details>
 
   <p class="x-links"><a href="#embedding?m=modes&amp;lay=grid&amp;nets=r20s0.c100-s0.svhn-s0.in32-s0&amp;ref=r20s0&amp;step=64000&amp;v=own&amp;c=3&amp;K=16&amp;norm=site&amp;dm=frac&amp;al=1&amp;basis=pooled&amp;ax=0.1.2&amp;d3=0&amp;color=class&amp;depth=9">Explore related networks in the viewer (it uses a different score)</a> · <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/xp/stage_compare.py">Comparison code</a> · <a href="assets/x/x1-data.json">Page data</a> · <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/xp/FINDINGS.md#x1-different-training-pipelines-same-probe">Findings</a></p>
