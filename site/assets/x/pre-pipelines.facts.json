@@ -1156,5 +1156,319 @@
     "text": "great white shark; robin; kite; loggerhead; common iguana; black and gold garden spider; black grouse; macaw; borzoi; Norwegian elkhound; chow; coyote; sloth bear; meerkat; giant panda; barbell; cash machine; chain mail; chest; digital watch; doormat; electric locomotive; entertainment center; hand-held computer; jinrikisha; lab coat; Loafer; mixing bowl; perfume; ping-pong ball; rain barrel; shoe shop; snorkel; sports car; sunscreen; syringe; throne; vestment; web site; cardoon",
     "tier": "S",
     "source": "crw-depth-xp-results/pre/probes/probes.json:inval.names"
+  },
+  "map.k": {
+    "value": 16,
+    "text": "16",
+    "tier": "R",
+    "source": "First 16 joint modes of the head-free operators"
+  },
+  "sample.half": {
+    "value": 1000,
+    "text": "1,000",
+    "tier": "R",
+    "source": "crw-depth-xp-results/compare_pre/c10up.npz: seed-0 fit half size (same on both probes)"
+  },
+  "inval.n": {
+    "value": 2000,
+    "text": "2,000",
+    "tier": "R",
+    "source": "crw-depth-xp-results/compare_pre/inval.npz:labels length"
+  },
+  "inval.kinds": {
+    "value": 40,
+    "text": "40",
+    "tier": "R",
+    "source": "crw-depth-xp-results/compare_pre/inval.npz:labels, distinct"
+  },
+  "inval.per": {
+    "value": 50,
+    "text": "50",
+    "tier": "R",
+    "source": "crw-depth-xp-results/compare_pre/inval.npz:labels, count per class; all counts equal"
+  },
+  "c10up.augreg.l13": {
+    "value": 0.8089218613247737,
+    "text": "0.81",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; DeiT × augreg, layer 13, seed-0 scored half"
+  },
+  "c10up.augreg.l1": {
+    "value": 0.8900783918322606,
+    "text": "0.89",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; DeiT × augreg, layer 1, seed-0 scored half"
+  },
+  "c10up.dino.l13": {
+    "value": 0.9064493215196534,
+    "text": "0.91",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; DeiT × dino, layer 13, seed-0 scored half"
+  },
+  "c10up.clip.l13": {
+    "value": 0.8595611773528644,
+    "text": "0.86",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; DeiT × clip, layer 13, seed-0 scored half"
+  },
+  "c10up.mae.l13": {
+    "value": 0.27879606306819926,
+    "text": "0.28",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; DeiT × mae, layer 13, seed-0 scored half"
+  },
+  "c10up.mae.l1": {
+    "value": 0.8352506127926774,
+    "text": "0.84",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; DeiT × mae, layer 1, seed-0 scored half"
+  },
+  "c10up.init.l13": {
+    "value": 0.2037648080872561,
+    "text": "0.20",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; DeiT × init, layer 13, seed-0 scored half"
+  },
+  "c10up.within.augreg.l13": {
+    "value": 0.6934881262931644,
+    "text": "0.69",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels, within; DeiT × augreg, layer 13, refit after exchanging within kind"
+  },
+  "c10up.within.dino.l13": {
+    "value": 0.8025698334829292,
+    "text": "0.80",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels, within; DeiT × dino, layer 13, refit after exchanging within kind"
+  },
+  "c10up.within.clip.l13": {
+    "value": 0.765848729839648,
+    "text": "0.77",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels, within; DeiT × clip, layer 13, refit after exchanging within kind"
+  },
+  "inval.augreg.l13": {
+    "value": 0.8485141826728989,
+    "text": "0.85",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels; DeiT × augreg, layer 13, seed-0 scored half"
+  },
+  "inval.dino.l13": {
+    "value": 0.7072237416728767,
+    "text": "0.71",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels; DeiT × dino, layer 13, seed-0 scored half"
+  },
+  "inval.clip.l13": {
+    "value": 0.5995597648959446,
+    "text": "0.60",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels; DeiT × clip, layer 13, seed-0 scored half"
+  },
+  "inval.mae.l13": {
+    "value": 0.4762875246711095,
+    "text": "0.48",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels; DeiT × mae, layer 13, seed-0 scored half"
+  },
+  "inval.init.l13": {
+    "value": 0.11945065058795447,
+    "text": "0.12",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels; DeiT × init, layer 13, seed-0 scored half"
+  },
+  "inval.within.augreg.l13": {
+    "value": 0.8452233665621918,
+    "text": "0.85",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels, within; DeiT × augreg, layer 13, refit after exchanging within kind"
+  },
+  "inval.within.dino.l13": {
+    "value": 0.7090797210092459,
+    "text": "0.71",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels, within; DeiT × dino, layer 13, refit after exchanging within kind"
+  },
+  "inval.within.clip.l13": {
+    "value": 0.600156721748524,
+    "text": "0.60",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels, within; DeiT × clip, layer 13, refit after exchanging within kind"
+  },
+  "inval.within.deit.l13": {
+    "value": 0.9860227065126542,
+    "text": "0.99",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels, within; DeiT × deit, layer 13, refit after exchanging within kind"
+  },
+  "perm.range": {
+    "value": "−0.03–0.02",
+    "text": "−0.03–0.02",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels and crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels, perm; DeiT × each other ViT, layer 13, refit after shuffle",
+    "lo": -0.030719763786581495,
+    "hi": 0.019642255708696273
+  },
+  "splits.dino.l13": {
+    "value": "0.89–0.91",
+    "text": "0.89–0.91",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; DeiT × dino, layer 13, range over seed-0–20 fits and scored halves",
+    "lo": 0.8938493673914887,
+    "hi": 0.9085169933580409
+  },
+  "splits.mae.l13": {
+    "value": "0.26–0.28",
+    "text": "0.26–0.28",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; DeiT × mae, layer 13, range over seed-0–20 fits and scored halves",
+    "lo": 0.2586384533323308,
+    "hi": 0.27914127939196093
+  },
+  "inval.splits.clip.l13": {
+    "value": "0.60–0.65",
+    "text": "0.60–0.65",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels; DeiT × clip, layer 13, range over seed-0–20 fits and scored halves",
+    "lo": 0.5995597648959446,
+    "hi": 0.6527592422017038
+  },
+  "inval.splits.mae.l13": {
+    "value": "0.48–0.52",
+    "text": "0.48–0.52",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels; DeiT × mae, layer 13, range over seed-0–20 fits and scored halves",
+    "lo": 0.4762875246711095,
+    "hi": 0.5238036397945742
+  },
+  "c10up.dinov2.l13": {
+    "value": 0.7889858271602578,
+    "text": "0.79",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; DeiT × vitb-dinov2, layer 13, seed-0 scored half"
+  },
+  "c10up.dinov3.l13": {
+    "value": 0.8337229333590466,
+    "text": "0.83",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; DeiT × vitb-dinov3, layer 13, seed-0 scored half"
+  },
+  "pair.augreg_dino.l13": {
+    "value": 0.7770209240497467,
+    "text": "0.78",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; augreg × dino, layer 13, seed-0 scored half"
+  },
+  "pair.augreg_clip.l13": {
+    "value": 0.7070556334171235,
+    "text": "0.71",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; augreg × clip, layer 13, seed-0 scored half"
+  },
+  "pair.dino_clip.l13": {
+    "value": 0.837600216101639,
+    "text": "0.84",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; dino × clip, layer 13, seed-0 scored half"
+  },
+  "mae_init.l13": {
+    "value": 0.5499246288251118,
+    "text": "0.55",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; MAE × untrained ViT, layer 13, seed-0 scored half"
+  },
+  "same5.range": {
+    "value": "4.2–4.4",
+    "text": "4.2–4.4",
+    "tier": "R",
+    "source": "data/sitex/ops/pre-<net>-free/probe_joint.i16.gz, decoded; 5 nearest at layer 13, mean same-kind count; range over DeiT, AugReg, DINO, CLIP",
+    "lo": 4.1515,
+    "hi": 4.4475
+  },
+  "same5.mae": {
+    "value": 1.1955,
+    "text": "1.2",
+    "tier": "R",
+    "source": "data/sitex/ops/pre-<net>-free/probe_joint.i16.gz, decoded; 5 nearest at layer 13, mean same-kind count; mae"
+  },
+  "same5.init": {
+    "value": 0.931,
+    "text": "0.9",
+    "tier": "R",
+    "source": "data/sitex/ops/pre-<net>-free/probe_joint.i16.gz, decoded; 5 nearest at layer 13, mean same-kind count; init"
+  },
+  "mp.c10up.mae.l13": {
+    "value": 0.28797742644315893,
+    "text": "0.29",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/knn_meanpatch.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/c10up.npz:labels; DeiT × mae, layer 13, seed-0 scored half"
+  },
+  "mp.c10up.init.l13": {
+    "value": 0.19967203818318952,
+    "text": "0.20",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/knn_meanpatch.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/c10up.npz:labels; DeiT × init, layer 13, seed-0 scored half"
+  },
+  "mp.inval.mae.l13": {
+    "value": 0.42480798861153457,
+    "text": "0.42",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/inval/knn_meanpatch.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels; DeiT × mae, layer 13, seed-0 scored half"
+  },
+  "mp.inval.init.l13": {
+    "value": 0.1405900745719247,
+    "text": "0.14",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/inval/knn_meanpatch.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels; DeiT × init, layer 13, seed-0 scored half"
+  },
+  "mp.range": {
+    "value": "0.66–0.91",
+    "text": "0.66–0.91",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/{c10up,inval}/knn_meanpatch.npy; DeiT × AugReg or DINO, layer 13, seed-0 scored halves, range over both probes",
+    "lo": 0.6561496016619437,
+    "hi": 0.9144211781667047
+  },
+  "r50.labels.l18": {
+    "value": 0.9287620532907297,
+    "text": "0.93",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; r50-sup-tv1 × r50-sup-tv2, r50-sup-a1, layer 18, seed-0 scored half; mean across pairs"
+  },
+  "r50.nolabels.l18": {
+    "value": 0.9185802887030078,
+    "text": "0.92",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; r50-sup-tv1 × r50-dino, r50-swav, r50-vicreg, layer 18, seed-0 scored half; mean across pairs"
+  },
+  "r50.init.l18": {
+    "value": 0.15108086222962389,
+    "text": "0.15",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; r50-sup-tv1 × r50-init, layer 18, seed-0 scored half"
+  },
+  "r50.lf_lf.range": {
+    "value": "0.96",
+    "text": "0.96",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; layer 18, seed-0 scored half, all pairs within r50-dino, r50-swav, r50-vicreg",
+    "lo": 0.955531335544339,
+    "hi": 0.9611270775462386
+  },
+  "r50.sup_sup.range": {
+    "value": "0.92–0.94",
+    "text": "0.92–0.94",
+    "tier": "R",
+    "source": "crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; layer 18, seed-0 scored half, all pairs within r50-sup-tv1, r50-sup-tv2, r50-sup-a1",
+    "lo": 0.9206305775476695,
+    "hi": 0.9438614884797739
+  },
+  "yard.r20.range": {
+    "value": "0.94–0.96",
+    "text": "0.94–0.96",
+    "tier": "S",
+    "source": "crw-depth-xp-results/compare_ae/c10.npz:knn15_trunk_cos[c10x-s0,c10x-s1], layers 1–10",
+    "lo": 0.9361906561055758,
+    "hi": 0.9612048586175063
   }
 }

@@ -67,9 +67,10 @@ def story(out, inputs, comp, nets, chain, rots, raw, null, indices, v, test, fac
         type='xmaps', root='x/', k=5, start=n_layers - 1, picks=picks, phoneDefault=2, viewerLink=VIEWER,
         viewerText='Explore related networks in the viewer (it uses a different score) →',
         how='<b>One dot = one test image</b> · colour = what the image shows · score = match to the reference map, not accuracy',
-        view='The same turn aligns each network at all ten layers. At each layer, all panels share the reference map’s '
+        view='One rotation or reflection aligns each network at all ten layers. At each layer, all panels share the reference map’s '
              'two widest directions and the same zoom.',
         chooseHint='Compare with:', pickHint='Or pick an image:',
+        layerNotes=['stem'] + [f'resblock {i}' for i in range(1, 10)],
         stripLabel='Closest 5 images in this network’s full map',
         outline='Outlined: the same image is also in the reference’s five.',
         after='Two networks can group the same kinds of images together without choosing the same five neighbours.',

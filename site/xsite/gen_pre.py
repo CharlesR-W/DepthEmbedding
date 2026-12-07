@@ -13,7 +13,9 @@ rules"); figures are lossless WebP at two image pixels per CSS pixel, text in th
 import io
 import itertools
 import json
+import re
 import tempfile
+from decimal import Decimal, ROUND_HALF_UP, localcontext
 from pathlib import Path
 
 import matplotlib
@@ -22,10 +24,13 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib import font_manager  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
+from scipy.spatial.distance import cdist  # noqa: E402
 from scipy.stats import spearmanr  # noqa: E402
 
 from opdata import require  # noqa: E402
-from validate import Inputs  # noqa: E402
+from ops_pre import op_id, publish  # noqa: E402
+from pre_maps import LAYER_NAMES, MAP_K, STORY_NETS, coordinates, xp_module  # noqa: E402
+from validate import Inputs, x1_align  # noqa: E402
 from xlib import Out, PALETTE  # noqa: E402
 
 ID = 'pre-pipelines'
@@ -90,6 +95,52 @@ STYLE = {
 }
 CHANCE_KW = dict(color=MUTE, lw=1, ls=(0, (4, 3)))
 PANEL = (330, 220)
+
+# The original page's published facts remain available after its HTML is replaced.
+# Values are still regenerated above/below from the staged inputs, never from prior output.
+LEGACY_FACTS = set('''
+    atlas.c10up.deit.vdino atlas.c10up.rdino.vdino atlas.inval.deit.vdino atlas.inval.rdino.deit
+    atlas.inval.rdino.vdino atlas.inval.tv1.deit atlas.inval.tv1.rdino atlas.inval.tv1.vdino
+    atlasx.inval.rdino.vdino atlasx.inval.tv1.deit atlasx.inval.tv1.rdino chance.nn chance.read.c10up
+    chance.read.inval cka.inval.deit.mae.b6 cka.inval.deit.mae.out cka.inval.deit.vinit.out
+    cka.inval.tv1.rdino.pool cka_within.inval.deit.mae.out cka_within.inval.tv1.rdino.pool
+    ckamp.inval.deit.mae.b6 e.inval.tv1.tv2.pool ex.inval.rdino.swav.pool ex.inval.rdino.vicreg.pool
+    ex5.airplane.augreg.same ex5.airplane.augreg.shared ex5.airplane.deit.same ex5.airplane.mae.same
+    ex5.airplane.mae.shared ex5.airplane.vdino.same ex5.airplane.vdino.shared ex5.cat.augreg.same
+    ex5.cat.augreg.shared ex5.cat.deit.same ex5.cat.mae.same ex5.cat.mae.shared ex5.cat.pos ex5.cat.vdino.same
+    ex5.cat.vdino.shared ex5.dog.augreg.same ex5.dog.augreg.shared ex5.dog.deit.same ex5.dog.mae.same
+    ex5.dog.mae.shared ex5.dog.vdino.same ex5.dog.vdino.shared ex5.ship.augreg.same ex5.ship.augreg.shared
+    ex5.ship.deit.same ex5.ship.mae.same ex5.ship.mae.shared ex5.ship.vdino.same ex5.ship.vdino.shared
+    grp.ex.inval.sup_lf.pool.hi grp.nn.inval.lf_lf.pool.hi grp.nn.inval.lf_lf.pool.lo
+    grp.nn.inval.r50_all.stem.hi grp.nn.inval.r50_all.stem.lo grp.nn.inval.sup_lf.pool.hi
+    grp.nn.inval.sup_lf.pool.lo grp.nn.inval.sup_sup.pool.hi grp.nn.inval.sup_sup.pool.lo inval.first_names
+    nets.core nets.extra nets.other nets.r50 nets.total nets.vit nn.c10up.augreg.vdino.out nn.c10up.deit.clip.out
+    nn.c10up.deit.dinov2.out nn.c10up.deit.dinov3.out nn.c10up.deit.mae.b1 nn.c10up.deit.mae.b6
+    nn.c10up.deit.mae.out nn.c10up.deit.vdino.b1 nn.c10up.deit.vdino.b6 nn.c10up.deit.vdino.out
+    nn.c10up.deit.vinit.out nn.c10up.tv1.a1.pool nn.c10up.tv1.rdino.pool nn.c10up.tv1.swav.pool
+    nn.c10up.tv1.tv2.pool nn.c10up.tv1.vicreg.pool nn.c10up.vdino.mae.out nn.inval.a1.rdino.b13
+    nn.inval.a1.rdino.stem nn.inval.augreg.vdino.out nn.inval.deit.augreg.out nn.inval.deit.clip.out
+    nn.inval.deit.dinov2.out nn.inval.deit.dinov3.out nn.inval.deit.mae.out nn.inval.deit.vdino.out
+    nn.inval.deit.vinit.out nn.inval.rdino.swav.b13 nn.inval.rdino.swav.b16 nn.inval.rdino.swav.pool
+    nn.inval.rdino.swav.stem nn.inval.rdino.vicreg.b13 nn.inval.rdino.vicreg.pool nn.inval.tv1.a1.pool
+    nn.inval.tv1.rdino.b13 nn.inval.tv1.rdino.pool nn.inval.tv1.rinit.stem nn.inval.tv1.swav.pool
+    nn.inval.tv1.tv2.b16 nn.inval.tv1.tv2.pool nn.inval.tv1.vicreg.pool nn.inval.tv2.a1.pool
+    nn.inval.tv2.rdino.pool nn.inval.tv2.swav.pool nn.inval.tv2.vicreg.pool nn.inval.vdino.mae.out
+    nnmp.c10up.deit.mae.b6 nnmp.c10up.deit.mae.out probe.inval.classes probe.inval.per_class probe.n
+    read.c10up.augreg.out read.c10up.clip.out read.c10up.deit.out read.c10up.dinov2.out read.c10up.dinov3.out
+    read.c10up.mae.out read.c10up.vdino.out read.inval.augreg.out read.inval.deit.out read.inval.mae.b12
+    read.inval.mae.out read.inval.mae_mp.out read.inval.vdino.out readgrp.c10up.r50lf.pool.hi
+    readgrp.c10up.r50lf.pool.lo readgrp.c10up.r50sup.pool.hi readgrp.c10up.r50sup.pool.lo
+    readgrp.inval.r50lf.pool.hi readgrp.inval.r50lf.pool.lo readgrp.inval.r50sup.pool.hi
+    readgrp.inval.r50sup.pool.lo rho.r50.b13 rho.r50.b16 rho.r50.b3 rho.r50.b7 rho.r50.max rho.r50.min
+    rho.r50.pairs rho.r50.pool rho.r50.stem rho.vit.b1 rho.vit.b12 rho.vit.b3 rho.vit.b6 rho.vit.b9 rho.vit.max
+    rho.vit.min rho.vit.out rho.vit.pairs rule.inval.chanmean.rdino.swav.b16 rule.inval.chanmean.tv1.tv2.b16
+    score.a1.pub score.a1.top1 score.augreg.pub score.augreg.top1 score.deit.pub score.deit.top1 score.gap.max
+    score.gap.min score.mae.pub score.measured.n score.rdino.pub score.rdino.top1 score.swav.pub score.swav.top1
+    score.tv1.pub score.tv1.top1 score.tv2.pub score.tv2.top1 score.vdino.pub score.vdino.top1 score.vicreg.pub
+    spread.c10up.r50late spread.inval.r50late stab.cnorm.hi stab.cnorm.init stab.cnorm.lo stab.gap.hi stab.gap.lo
+    stab.p5.min stab.ties vitdiff.c10up vitdiff.inval
+'''.split())
 
 
 # ---------------------------------------------------------------- figures
@@ -189,6 +240,244 @@ class Compare:
     def readout(self, rule, net, sites):
         i = self.idx(rule, net)
         return np.array([self.z[f'{rule}_readout'][i[s]] for s in sites])
+
+
+def story_fmt(value, digits, *, pct=False):
+    """Round the exact binary input once, to the requested printed precision."""
+    exact = Decimal(int(value)) if isinstance(value, (int, np.integer)) else Decimal(float(value))
+    if pct:
+        # Scale the exact value rather than first rounding a float product to binary64.
+        with localcontext() as ctx:
+            ctx.prec = max(ctx.prec, len(exact.as_tuple().digits) + 2)
+            exact *= 100
+    text = format(exact.quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP), ',f')
+    return text.replace('-', '−') + ('%' if pct else '')
+
+
+def story_fact(out, name, value, source, *, digits=2, tier='R'):
+    if isinstance(value, dict):
+        lo, hi = (story_fmt(value[k], digits) for k in ('lo', 'hi'))
+        text = lo if lo == hi else f'{lo}–{hi}'
+        out.fact(name, text, tier=tier, source=source)
+        out.facts[name].update(value)  # unrounded endpoints, even when the text prints once
+    else:
+        out.fact(name, story_fmt(value, digits), tier=tier, source=source)
+        out.facts[name]['value'] = value
+
+
+def span(values):
+    return dict(lo=float(min(values)), hi=float(max(values)))
+
+
+def story_card(thumb):
+    def t(name):
+        return f'{{{{fact:x.{ID}.{name}}}}}'
+
+    return dict(
+        title='Do big networks trained in different ways end up with the same map?',
+        answer='Not quite. Of four networks trained in different ways, MAE agreed least with DeiT, a label-trained '
+               'network, on both sets of test images.',
+        numbers=[f'Enlarged CIFAR-10, agreement with DeiT at the last layer: DINO {t("c10up.dino.l13")}, '
+                 f'AugReg {t("c10up.augreg.l13")}, MAE {t("c10up.mae.l13")}, untrained {t("c10up.init.l13")}',
+                 f'ImageNet photos, the same: AugReg {t("inval.augreg.l13")}, DINO {t("inval.dino.l13")}, '
+                 f'MAE {t("inval.mae.l13")}, untrained {t("inval.init.l13")}',
+                 f'ResNet-50 agreement with a label-trained one, on average: without labels {t("r50.nolabels.l18")}; '
+                 f'with labels {t("r50.labels.l18")}'],
+        **({'thumb': f'assets/fig/{thumb.name}'} if thumb.is_file() else {}))
+
+
+STORY_PANEL = {
+    'deit': ('DeiT', 'DeiT · the reference', 'labels', 'lab'),
+    'augreg': ('AugReg', 'AugReg · labels', 'labels, another recipe', 'lab'),
+    'dino': ('DINO', 'DINO · matched crops', 'no labels: matched crops', 'ssl'),
+    'clip': ('CLIP', 'CLIP · captions', 'captions · other data', 'clip'),
+    'mae': ('MAE', 'MAE · hidden patches', 'fill in hidden patches', 'mae'),
+    'init': ('untrained', 'untrained', 'random weights', 'init'),
+}
+STORY_PICKS = [1606, 1441, 895, 1634, 51, 1023, 1532, 545]
+PRE_VIEWER = ('#embedding?m=modes&lay=grid&nets=vitb-sup-deit.vitb-dino.vitb-mae&ref=vitb-sup-deit&step=0'
+              '&v=own&K=8&norm=site&dm=frac&al=1&basis=pooled&ax=0.1.2&d3=0&color=class&depth=2')
+
+
+def story(out, inputs, compares):
+    """Rebuilt page: physical agreements, 16-bit display neighbours, chart and map specs."""
+    compare = xp_module('stage_compare')
+    p0, p1 = PROBES
+    nets = tuple(STORY_NETS)[1:]
+    photo = compares[p1]
+    counts = np.unique(photo.z['labels'], return_counts=True)[1]
+    require(len(counts) == 40 and np.all(counts == 50), 'inval: expected exactly 50 photos in each of 40 classes')
+
+    def split(p, seed):
+        labels = compares[p].z['labels']
+        rng = np.random.default_rng(seed)
+        perm = rng.permutation(len(labels))
+        within = compare.within_class_perm(labels, rng)
+        half = rng.permutation(len(labels))
+        if seed == 0:
+            require(np.array_equal(perm, compares[p].z['perm']) and np.array_equal(within, compares[p].z['within']),
+                    f'{p}: seed-0 shuffles do not replay archive')
+        return perm, within, np.sort(half[:len(half)//2]), np.sort(half[len(half)//2:])
+
+    halves = {p: [split(p, seed)[2:] for seed in range(21)] for p in PROBES}
+    def fact(name, value, src, **kw):
+        story_fact(out, name, value, src, **kw)
+
+    for name, value, src in (
+        ('map.k', MAP_K, 'First 16 joint modes of the head-free operators'),
+        ('sample.half', len(halves[p0][0][0]), f'{compares[p0].key}: seed-0 fit half size (same on both probes)'),
+        ('inval.n', photo.N, f'{photo.key}:labels length'),
+        ('inval.kinds', len(counts), f'{photo.key}:labels, distinct'),
+        ('inval.per', int(counts[0]), f'{photo.key}:labels, count per class; all counts equal'),
+    ):
+        fact(name, value, src, digits=0)
+    for name in ('probe.n', 'read.inval.mae.b12', 'read.inval.mae.out', 'read.inval.deit.out'):
+        row = out.facts[name]
+        row['text'] = story_fmt(row['value'], 0, pct=name.startswith('read.'))
+
+    panels = publish(inputs, ROOT / 'data/sitex')
+    cached = coordinates(inputs, compares)
+    c10 = {net: raw for net, (raw, _) in panels.items()}
+    inv = {net: cached[p1, 'cls', net] for net in panels}
+    src = {
+        p0: f'{XP}/embed/<net>/{p0}/op_knn15_free.npz:vecs[:,:,:16]; {compares[p0].key}:labels',
+        p1: f'{XP}/embed/<net>/{p1}/knn.npy (in-sample knn15 maps); {photo.key}:labels',
+    }
+
+    def share(a, b, p=p0, seed=0):
+        return compare.site_share(a, b, *halves[p][seed])[1]
+
+    agrees = {}
+    shuffled = []
+    for p, maps in ((p0, c10), (p1, inv)):
+        for net in nets:
+            a, b = maps['deit'], maps[net]
+            y = agrees[p, net] = share(a, b, p)
+            fact(f'{p}.{net}.l13', float(y[-1]), f'{src[p]}; DeiT × {net}, layer 13, seed-0 scored half')
+            if p == p0 and net in ('augreg', 'mae'):
+                fact(f'{p}.{net}.l1', float(y[0]), f'{src[p]}; DeiT × {net}, layer 1, seed-0 scored half')
+            shuffled.append(share(a, b[:, compares[p].z['perm']], p)[-1])
+        for net in ('augreg', 'dino', 'clip', 'deit') if p == p1 else ('augreg', 'dino', 'clip'):
+            v = share(maps['deit'], maps[net][:, compares[p].z['within']], p)[-1]
+            fact(f'{p}.within.{net}.l13', float(v),
+                 f'{src[p]}, within; DeiT × {net}, layer 13, refit after exchanging within kind')
+    fact('perm.range', span(shuffled),
+         f'{src[p0]} and {src[p1]}, perm; DeiT × each other ViT, layer 13, refit after shuffle')
+    for p, net, prefix in ((p0, 'dino', ''), (p0, 'mae', ''), (p1, 'clip', 'inval.'), (p1, 'mae', 'inval.')):
+        maps = c10 if p == p0 else inv
+        scores = [share(maps['deit'], maps[net], p, seed=s)[-1] for s in range(21)]
+        fact(f'{prefix}splits.{net}.l13', span(scores),
+             f'{src[p]}; DeiT × {net}, layer 13, range over seed-0–20 fits and scored halves')
+
+    def archived(net, chain):
+        key = f'{XP}/embed/{net}/{p0}/op_knn15_free.npz'
+        with np.load(inputs.file(key), allow_pickle=False) as op:
+            require(op['sites'].tolist() == list(chain), f'{key}: unexpected layer order')
+            v = np.asarray(op['vecs'][:, :, :MAP_K], dtype=np.float64)
+        with np.load(inputs.file(f'{XP}/embed/{net}/{p0}/meta.npz'), allow_pickle=False) as m:
+            require(np.array_equal(m['ids'], compares[p0].z['ids']) and np.array_equal(m['labels'], compares[p0].z['labels']),
+                    f'{net}: archived probe ID or label mismatch')
+        require(v.shape == (len(chain), compares[p0].N, MAP_K) and np.isfinite(v).all(), f'{key}: invalid coordinates')
+        return v
+
+    for net in ('dinov2', 'dinov3'):
+        v = share(c10['deit'], archived(f'vitb-{net}', CHAIN['vit']))[-1]
+        fact(f'c10up.{net}.l13', float(v), f'{src[p0]}; DeiT × vitb-{net}, layer 13, seed-0 scored half')
+    for a, b in itertools.combinations(('augreg', 'dino', 'clip'), 2):
+        fact(f'pair.{a}_{b}.l13', float(share(c10[a], c10[b])[-1]),
+             f'{src[p0]}; {a} × {b}, layer 13, seed-0 scored half')
+    fact('mae_init.l13', float(share(c10['mae'], c10['init'])[-1]),
+         f'{src[p0]}; MAE × untrained ViT, layer 13, seed-0 scored half')
+
+    same5 = {}
+    example = []
+    labels = compares[p0].z['labels']
+    for net, (_, shown) in panels.items():
+        dist = cdist(shown[-1], shown[-1], metric='sqeuclidean')
+        np.fill_diagonal(dist, np.inf)
+        nn = np.argsort(dist, axis=1, kind='stable')[:, :5]
+        counts5 = (labels[nn] == labels[:, None]).sum(axis=1)
+        same5[net] = float(counts5.mean())
+        example.append(int(counts5[STORY_PICKS[0]]))
+    print(f'Probe image {STORY_PICKS[0]} same-kind neighbour counts (out of 5): {example}', flush=True)
+    same_src = 'data/sitex/ops/pre-<net>-free/probe_joint.i16.gz, decoded; 5 nearest at layer 13, mean same-kind count'
+    fact('same5.range', span([same5[n] for n in ('deit', 'augreg', 'dino', 'clip')]),
+         same_src + '; range over DeiT, AugReg, DINO, CLIP', digits=1)
+    for net in ('mae', 'init'):
+        fact(f'same5.{net}', same5[net], f'{same_src}; {net}', digits=1)
+
+    patch = []
+    for p in PROBES:
+        ref = cached[p, 'meanpatch', 'deit']
+        patch_src = f'{XP}/embed/<net>/{p}/knn_meanpatch.npy (in-sample knn15 maps); {compares[p].key}:labels'
+        for net in ('augreg', 'dino', 'mae', 'init'):
+            v = float(share(ref, cached[p, 'meanpatch', net], p)[-1])
+            if net in ('mae', 'init'):
+                fact(f'mp.{p}.{net}.l13', v, f'{patch_src}; DeiT × {net}, layer 13, seed-0 scored half')
+            else:
+                patch.append(v)
+    fact('mp.range', span(patch), f'{XP}/embed/<net>/{{c10up,inval}}/knn_meanpatch.npy; DeiT × AugReg or DINO, '
+                                 'layer 13, seed-0 scored halves, range over both probes')
+
+    common = dict(type='xchart', ylabel='Agreement (1 = same map)', yrange=[0, 1], yticks=[0, .25, .5, .75, 1])
+    out.chart('story_sets', dict(
+        **common, x=['enlarged CIFAR-10', 'ImageNet photos'], xShort=['enlarged\nCIFAR', 'ImageNet\nphotos'], xlabel='Test images',
+        ends=[], atText='Values for', idleText='Tap an image set to read its values', valueList=True,
+        floor=dict(y=0, label='images shuffled ≈ 0'),
+        series=[dict(label=STORY_PANEL[n][1], short=STORY_PANEL[n][0], set=STORY_PANEL[n][3],
+                     y=[float(agrees[p, n][-1]) for p in PROBES], **({'width': 3} if n == 'mae' else {})) for n in nets]))
+
+    map_panels = []
+    for net, (short, label, sub, colour) in STORY_PANEL.items():
+        r = agree = None
+        if net != 'deit':
+            agree = agrees[p0, net]
+            r, _ = x1_align(c10['deit'], c10[net], *halves[p0][0], agree)
+        map_panels.append(dict(op=op_id(STORY_NETS[net]), title=label if net == 'deit' else short,
+                               sub=sub, short=short, set=colour, R=r, agree=agree))
+    out.chart('maps', dict(
+        type='xmaps', root='x/', layers=CHAIN['vit'], layerNotes=[f'block {i}' for i in range(1, 13)] + ['after the final normalisation'],
+        k=5, start=12, picks=STORY_PICKS, phoneDefault=4, chipScores=True,
+        panels=map_panels, viewerLink=PRE_VIEWER, viewerText='Explore these networks in the viewer (it uses a different score) →',
+        how='<b>One dot = one test image</b> · colour = what the image shows · score = match to DeiT\'s map, not accuracy',
+        counts='DeiT’s',
+        view='One rotation or reflection aligns each network at all 13 layers. At each layer, all panels share DeiT’s two widest '
+             'directions and the same zoom.',
+        chooseHint='Compare with:', pickHint='Or pick an image:', stripLabel='Closest 5 images in this network’s full map',
+        outline='Outlined: the same image is also in the reference’s five.',
+        after='MAE’s training never scores the token these maps follow.'))
+
+    r50 = {net: archived(net, CHAIN['r50']) for net in R50}
+    ref = r50[R50[0]]
+    r50_series = []
+    for key, title, short, colour, members in (
+        ('labels', 'labels: 2 other recipes', 'labels', 'lab', R50_SUP[1:]),
+        ('nolabels', 'no labels: DINO, SwAV, VICReg', 'no labels', 'ssl', R50_LF),
+        ('init', 'untrained', 'untrained', 'init', R50[-1:]),
+    ):
+        pairs = np.stack([share(ref, r50[n]) for n in members])
+        y = pairs.mean(axis=0)
+        fact(f'r50.{key}.l18', float(y[-1]),
+             f'{src[p0]}; {R50[0]} × {", ".join(members)}, layer 18, seed-0 scored half'
+             + ('; mean across pairs' if len(members) > 1 else ''))
+        series = dict(label=title, short=short, set=colour, y=y)
+        if len(members) > 1:
+            series['pairs'] = pairs
+        r50_series.append(series)
+    for key, members in (('lf_lf', R50_LF), ('sup_sup', R50_SUP)):
+        r = span([share(r50[a], r50[b])[-1] for a, b in itertools.combinations(members, 2)])
+        fact(f'r50.{key}.range', r, f'{src[p0]}; layer 18, seed-0 scored half, all pairs within {", ".join(members)}')
+    floor = share(ref, ref[:, compares[p0].z['perm']])[-1]
+    out.chart('story_r50', dict(
+        **common, x=list(range(1, len(CHAIN['r50']) + 1)), xlabel='Layer',
+        pairsLabel='Show single networks', floor=dict(y=float(floor), label='images shuffled ≈ 0'), series=r50_series))
+
+    yard_key = f'{XP}/compare_ae/c10.npz'
+    with np.load(inputs.file(yard_key), allow_pickle=False) as z:
+        u, v = (z['nets'].tolist().index(n) for n in ('c10x-s0', 'c10x-s1'))
+        yard = span(z['knn15_trunk_cos'][u, v, :10])
+    fact('yard.r20.range', yard, f'{yard_key}:knn15_trunk_cos[c10x-s0,c10x-s1], layers 1–10', tier='S')
+    out.chart('card', story_card(out.fig_path('thumb')))
 
 
 def main():
@@ -420,7 +709,7 @@ def main():
         draw_cka(figs, C)
         draw_embedding(figs, inputs, c10_y)
         draw_upsample(figs, images, examples[1])
-        draw_thumb(figs, C)
+        # the card thumbnail is a capture of the page's main chart (site/assets/fig/x_pre-pipelines_thumb.webp); it is not redrawn here
 
     # ------------------------------------------------ published with the entry: the inval synsets and ordered ids
     inv = probes_rec['inval']
@@ -431,35 +720,19 @@ def main():
     fact('inval.first_names', '; '.join(n.split(',')[0] for n in inv['names'][:40]), tier='S',
          source=f'{XP}/pre/probes/probes.json:inval.names')
 
-    def token(name):
-        return f'{{{{fact:x.{ID}.{name}}}}}'
-
-    card = dict(
-        answer='Late in a ResNet-50, the three published label-free checkpoints share more of each other\'s nearest '
-               'neighbours than any other pairs do. In a ViT-B, DINO stays about as close to a supervised network as '
-               'another supervised recipe; MAE\'s class token does not.',
-        numbers=[f'{token("grp.nn.inval.lf_lf.pool.lo")}–{token("grp.nn.inval.lf_lf.pool.hi")} neighbours shared, on average, by two '
-                 f'label-free ResNet-50s at pool (supervised × label-free: {token("grp.nn.inval.sup_lf.pool.lo")}–'
-                 f'{token("grp.nn.inval.sup_lf.pool.hi")}; ImageNet images)',
-                 f'{token("nn.inval.deit.vdino.out")} DINO × DeiT at the ViT output, against '
-                 f'{token("nn.inval.deit.augreg.out")} for two supervised ViTs',
-                 f'{token("nn.inval.deit.mae.out")} MAE × DeiT at the output (untrained ViT: {token("nn.inval.deit.vinit.out")})',
-                 f'{token("read.inval.vdino.out")} vs {token("read.inval.mae.out")} of neighbours share the class: '
-                 f'ViT DINO vs MAE, last site'])
-    thumb_file = out.fig_path('thumb')
-    if thumb_file.exists():
-        card['thumb'] = f'assets/fig/{thumb_file.name}'
-    out.chart('card', card)
     out.chart('figsizes', {k: list(v) for k, v in figs.sizes.items() if k != 'thumb'})
+    legacy = set(out.facts)
+    story(out, inputs, C)
+    story_facts = out.facts.keys() - legacy
+    used = LEGACY_FACTS | story_facts
     frag = ROOT / f'site/content/experiments/{ID}.html'
     if frag.exists():
-        import re
         text = ' '.join([frag.read_text(), (ROOT / 'site/content/experiments/_lede.html').read_text(),
-                         card['answer'], *card['numbers']])
-        used = set(re.findall(r'\{\{fact:x\.' + re.escape(ID) + r'\.([a-z0-9_.]+)\}\}', text))
-        missing = used - out.facts.keys()
-        require(not missing, f'page uses unknown facts: {sorted(missing)}')
-        out.facts = {k: v for k, v in out.facts.items() if k in used}
+                         out.charts['card']['answer'], *out.charts['card']['numbers']])
+        used |= set(re.findall(r'\{\{fact:x\.' + re.escape(ID) + r'\.([a-z0-9_.]+)\}\}', text))
+    missing = used - out.facts.keys()
+    require(not missing, f'page uses unknown facts: {sorted(missing)}')
+    out.facts = {k: v for k, v in out.facts.items() if k in used}
     out.write()
     print(f'{len(out.facts)} facts, {len(figs.sizes)} figures')
 

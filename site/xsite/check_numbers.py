@@ -26,6 +26,10 @@ from scipy.sparse import csr_matrix
 from scipy.spatial.distance import cdist
 from scipy.stats import spearmanr
 
+import audit_ae
+import audit_pre
+from audit_story import judge_story
+
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = 'site/assets/x'
 FRAG = 'site/content/experiments'
@@ -44,6 +48,24 @@ SITES = ('stem', *(f'b{i}' for i in range(1, 10)), 'pool', 'logits')
 ENTRIES = ('inv-kernel', 'inv-sources', 'inv-decode', 'inv-wavelets', 'inv-ood', 'inv-edits',
            'x1-data', 'x3-adversarial', 'x4-paths', 'solver', 'ae-objective', 'pre-pipelines')
 TOKEN = re.compile(r'\{\{\s*fact:([^}]+?)\s*\}\}')
+STORY_CHECKS = {'ae-objective': audit_ae.story, 'pre-pipelines': audit_pre.story}
+STORY_FIGURES = {'ae-objective': ('maps', 'story_ref', 'story_width'),
+                 'pre-pipelines': ('story_sets', 'maps', 'story_r50')}
+STORY_CARD_NUMBERS = {'ae-objective': 4, 'pre-pipelines': 3}
+# Newly recomputed facts declare their precision at the calculation. These
+# historical rows are still produced by ae() and pre().
+STORY_LEGACY_PLACES = {
+    'ae-objective': {'nn.ae10_init.stem': 2, 'nn.ae10_clf_diff.stem': 2, 'nn.clf_seeds.stem': 2,
+                     'nn.same_minus_diff.all_max': 4, 'readout.clf.b9': 2, 'readout.ae10.b9': 2,
+                     'readout.chance': 2, **dict.fromkeys(('psnr.ae10_s0', 'psnr.ae64_s0', 'psnr.pca10',
+                                                        'psnr.pca64', 'psnr.mean_image'), 1)},
+    'pre-pipelines': {'probe.n': 0, 'read.inval.mae.b12': 0, 'read.inval.mae.out': 0,
+                      'read.inval.deit.out': 0},
+}
+STORY_PERCENTS = frozenset(('acc.c10x_s0', 'acc.c10x_s1', 'read.inval.mae.b12',
+                             'read.inval.mae.out', 'read.inval.deit.out'))
+STORY_GROUPED = frozenset(('probe.n', 'sample.half', 'inval.n', 'train.steps'))
+UNSPECIFIED = object()
 
 
 def text(path):
@@ -1519,7 +1541,7 @@ PRE_GROUPS = {
 PRE_READGRP = {'r50sup': ('tv1', 'tv2', 'a1'), 'r50lf': ('rdino', 'swav', 'vicreg'), 'vitsup': ('deit', 'augreg')}
 
 
-def pre(add, note):
+def pre(add, note, *, story_keys=()):
     """pre-pipelines: recompute every overlap, class-only expectation, label readout, rank correlation and neighbour
     example from the staged neighbour lists (knn*.npy) and labels; transcription-check scores, counts and CKA."""
     facts = read_json(f'{ASSETS}/pre-pipelines.facts.json')
@@ -1748,7 +1770,7 @@ def pre(add, note):
             add(key, '; '.join(x.split(',')[0] for x in rec['names'][:40]), 'S', f'{FETCH}/{XV}/pre/probes/probes.json')
         elif key == 'k':
             add(key, int(knn('vitb-sup-deit', 'c10up')[1].shape[-1]), 'R', knn('vitb-sup-deit', 'c10up')[0])
-        else:
+        elif key not in story_keys:
             note(f'no independent check for {key}')
 
 
@@ -1815,15 +1837,49 @@ def resolved(markup, lookup):
     return TOKEN.sub(sub, markup)
 
 
+def story_asset_problems(entry, doc, build):
+    """Tie the source-asset arithmetic to the files actually served by build."""
+    output = (ROOT / build).parent
+    rel = f'assets/x/{entry}.json'
+    files = [(f'site/{rel}', rel)]
+    maps = doc['maps']
+    if maps['root'] != 'x/':
+        yield f'{build}: unexpected map asset root {maps["root"]!r}'
+    for panel in maps['panels']:
+        op = panel['op']
+        source = f'{PKG}/{op}/op.json'
+        meta = read_json(source)
+        joint = meta['kinds']['joint']['file']
+        files.extend([(source, f'x/ops/{op}/op.json'),
+                      (f'{PKG}/{op}/{joint}', f'x/ops/{op}/{joint}')])
+    for source, rel in files:
+        if not (output / rel).is_file():
+            yield f'{build}: missing built asset {rel}'
+        elif (output / rel).read_bytes() != (ROOT / source).read_bytes():
+            yield f'{build}: built asset {rel} differs from {source}'
+
+    reference = maps['panels'][0]['op']
+    probe = read_json(f'{PKG}/{reference}/op.json')['probe']
+    labels = (output / f'x/ops/{reference}' / probe['labels']).resolve()
+    if not labels.is_relative_to(output.resolve()) or not labels.is_file():
+        yield f'{build}: missing or external browser probe labels {probe["labels"]!r}'
+    elif hashlib.sha256(labels.read_bytes()).hexdigest() != probe['labels_sha256']:
+        yield f'{build}: browser probe labels {labels} disagree with reference package'
+
+
 def coverage(entry, facts, built, build, lede):
     frag = text(f'{FRAG}/{entry}.html')
-    card = read_json(f'{ASSETS}/{entry}.json')['card']
-    early = frag.partition('<h3')[0]
+    doc = read_json(f'{ASSETS}/{entry}.json')
+    card = doc['card']
+    story = entry in STORY_CHECKS
+    # Like the earlier story migrations, the catalogue may retain old keys.
+    # Require rows for tokens in use, not for every catalogue entry.
+    printed = frag if story else frag.partition('<h3')[0]
     card_pieces = [card['answer'], *card['numbers']]
     prefix = f'x.{entry}.'
-    required = {k.removeprefix(prefix) for k in TOKEN.findall(' '.join([early, *card_pieces, lede]))
+    required = {k.removeprefix(prefix) for k in TOKEN.findall(' '.join([printed, *card_pieces, lede]))
                 if k.startswith(prefix)}
-    problems = [f'headline refers to missing fact key {key}' for key in sorted(required - facts.keys())]
+    problems = [f'printed text refers to missing fact key {key}' for key in sorted(required - facts.keys())]
 
     def resolve(markup):
         return resolved(markup, lambda key: facts.get(key.removeprefix(prefix)))
@@ -1831,9 +1887,31 @@ def coverage(entry, facts, built, build, lede):
     section = re.search(rf'<section class="experiment[^"]*" id="x-{re.escape(entry)}">(.*?)</section>', built, re.S)
     cards = re.findall(r'<article class="x-card">(.*?)</article>', built, flags=re.S)
     card_body = next((v for v in cards if f'href="#experiments/x-{entry}"' in v), '')
+    if story:
+        refs = re.findall(r'\bdata-(?:chart|maps)="([^"]+)"', frag)
+        expected_refs = [f'assets/x/{entry}.json#{key}' for key in STORY_FIGURES[entry]]
+        if refs != expected_refs:
+            problems.append(f'figure targets differ: {refs!r}, expected {expected_refs!r}')
+        if len(card['numbers']) != STORY_CARD_NUMBERS[entry]:
+            problems.append(f'card must have {STORY_CARD_NUMBERS[entry]} number strings')
+        try:
+            problems.extend(story_asset_problems(entry, doc, build))
+        except (OSError, KeyError, ValueError, IndexError) as exc:
+            problems.append(f'cannot validate built story assets: {exc}')
     if section is None or not card_body:
         problems.append(f'{build}: missing section or at-a-glance card')
     else:
+        if story:
+            # The builder inserts lazy loading attributes on fragment images.
+            def without_image_loading(markup):
+                return markup.replace('<img loading="lazy" decoding="async"', '<img')
+
+            if without_image_loading(section[0]).strip() != without_image_loading(resolve(frag)).strip():
+                problems.append(f'{build}: story fragment differs from resolved source')
+            h2 = re.search(r'<h2\b[^>]*>(.*?)</h2>', resolve(frag), re.S)
+            link = re.search(r'<h4>\s*<a\b[^>]*>(.*?)</a>\s*</h4>', card_body, re.S)
+            if not (h2 and link and normalize(h2[1]) == card['title'] == normalize(link[1])):
+                problems.append(f'{build}: story heading, source card title and built card title disagree')
         # Match the entire answer and tile group (including literals), not just
         # a substring such as `0` or `b6` which might occur elsewhere.
         for name in ('x-answer', 'x-numbers'):
@@ -1906,22 +1984,39 @@ def main(build=BUILD):
         findings.extend((entry, p) for p in problems)
         checked = set()
 
-        def add(key, actual, tier, *paths, literal=None, raw_atol=None, raw_reason='FP arithmetic'):
-            checked.add(key)
+        legacy_places = STORY_LEGACY_PLACES.get(entry, {})
+
+        def add(key, actual, tier, *paths, literal=None, raw_atol=None, raw_reason='FP arithmetic', places=UNSPECIFIED):
+            if not key.startswith('@') and literal is None:
+                checked.add(key)
             if isinstance(actual, np.generic):
                 actual = actual.item()
             if literal is None and key not in facts:
                 rows.append((entry, key, 'MISSING', actual, 'no fact', tier, 'FAIL', paths))
                 return
             record = facts[key] if literal is None else {'text': literal[0], 'value': literal[1], 'tier': '-'}
-            ok, why = judge(actual, record, raw_atol, raw_reason) if literal is None else (actual == literal[1], 'exact literal')
+            if places is UNSPECIFIED:
+                places = legacy_places.get(key, UNSPECIFIED)
+            if literal is not None:
+                ok, why = actual == literal[1], 'exact literal'
+            elif places is not UNSPECIFIED:
+                ok, why = judge_story(actual, record, places, percent=key in STORY_PERCENTS,
+                                      group=key in STORY_GROUPED, raw_atol=raw_atol)
+            else:
+                ok, why = judge(actual, record, raw_atol, raw_reason)
             rows.append((entry, key, record['text'], actual, why, f'{record["tier"]}/{tier}', 'PASS' if ok else 'FAIL', paths))
 
-        try:
-            check(add, lambda msg: notes.append((entry, msg)))
-        except (OSError, KeyError, ValueError, AssertionError) as exc:
-            findings.append((entry, f'{type(exc).__name__}: {exc}'))
-        findings.extend((entry, f'unchecked headline/lede token {key}') for key in sorted(required - checked))
+        def run(auditor, **kwargs):
+            try:
+                auditor(add, lambda msg: notes.append((entry, msg)), **kwargs)
+            except (OSError, KeyError, ValueError, AssertionError, TypeError, IndexError) as exc:
+                findings.append((entry, f'{auditor.__module__}.{auditor.__name__}: {type(exc).__name__}: {exc}'))
+
+        if story := STORY_CHECKS.get(entry):
+            run(story)
+        run(check, **({'story_keys': checked} if check is pre else {}))
+        scope = 'story fragment/card/lede' if story else 'headline/lede'
+        findings.extend((entry, f'unchecked {scope} token {key}') for key in sorted(required - checked))
     print('entry\tfact key\tdisplay\tindependent value\ttolerance\tproducer/audit tier\tresult\tinput files (repo-relative)')
     for entry, key, shown, actual, why, tier, status, paths in rows:
         val = f'{actual:.12g}' if isinstance(actual, float) else str(actual)

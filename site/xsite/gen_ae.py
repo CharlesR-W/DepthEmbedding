@@ -3,14 +3,21 @@
 Every number on the page is computed here from staged files: neighbour overlap and the label readout are recomputed from
 each network's saved 15-nearest-neighbour lists and required to match compare_ae/c10.npz (xp/stage_compare.py); the
 thumbnail readout is computed from those lists and the probe images; PSNR is read from each autoencoder's info.json.
+The story panels and charts use the ten-layer trunk operators; their nearest-five counts use the shipped coordinates.
 """
 from __future__ import annotations
 
 import json
+import sys
+from decimal import Decimal, ROUND_HALF_UP
+from itertools import combinations, product
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from ops_ae import AUTOENCODERS, CLASSIFIER, op_id
+from ops_ae import (AUTOENCODERS, CLASSIFIER, MAP_K, STORY_PANELS, TRUNK, metadata, op_id, package_trunk,
+                    publish_trunks, trunk_id, trunk_operator)
 from validate import Inputs, require, validate_operator, x1_align, x1_split
 from xlib import ROOT, Out, PALETTE, lines
 
@@ -93,13 +100,230 @@ def save_strip(path, images, scale=4, gap=6):
     return canvas.shape[1], canvas.shape[0]
 
 
+def story_text(value, digits, *, pct=False):
+    """Render an unrounded value once, with binary-float input and halves away from zero."""
+    if digits is None:
+        return f'{int(value):,}'
+    v = Decimal(float(value) * 100 if pct else float(value))
+    text = format(v.quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP), 'f')
+    return text.replace('-', '−') + ('%' if pct else '')
+
+
+def story_split(labels, seed):
+    from xp.stage_compare import within_class_perm
+
+    rng = np.random.default_rng(seed)
+    n = len(labels)
+    perm, within, h = rng.permutation(n), within_class_perm(labels, rng), rng.permutation(n)
+    return perm, within, np.sort(h[:n // 2]), np.sort(h[n // 2:])
+
+
+def nearest5(x):
+    from scipy.spatial.distance import cdist
+
+    d = cdist(x, x, 'sqeuclidean')
+    np.fill_diagonal(d, np.inf)
+    return np.argsort(d, axis=1, kind='stable')[:, :5].copy()
+
+
+def count_overlap(a, b):
+    return (a[..., :, None] == b[..., None, :]).any(-1).sum(-1)
+
+
+def story_setup(out, images, redrawings, labels):
+    from PIL import Image
+
+    picks = [105, 19, 334]
+    require(labels[picks].tolist() == [5, 7, 8], 'setup strip must show the dog, horse, ship in probe order')
+    for side, stack in (('in', images), ('out', redrawings)):
+        require(stack.dtype == np.uint8 and stack.shape == (len(labels), 3, 32, 32), 'unexpected setup tile format')
+        row = np.concatenate(stack[picks].transpose(0, 2, 3, 1), axis=1)
+        Image.fromarray(row).save(out.fig_path(f'setup_{side}', '.png'))
+
+
+def story(out, inputs, comp, images, probe_ids, redrawings):
+    """Rev 3 figures and facts, added alongside the previous fragment's data."""
+    if str(ROOT) not in sys.path:
+        sys.path.append(str(ROOT))
+    from xp.stage_compare import site_share
+
+    labels = comp['labels']
+    require(len(probe_ids) == len(labels) == 2000, 'unexpected CIFAR-10 probe size')
+    require(np.array_equal(np.bincount(labels), np.full(10, len(labels) // 10)), 'expected a balanced CIFAR-10 probe')
+    ix = {net: i for i, net in enumerate(comp['nets'])}
+    ref = STORY_PANELS[0]
+
+    def archive(metric, a, b):
+        return comp[metric][ix[a], ix[b], :len(TRUNK)]
+
+    trunk_cos = 'knn15_trunk_cos'
+    within_cos = trunk_cos + '_within'
+    full_cos = 'knn15_full_cos'
+    raw = {net: trunk_operator(inputs, comp, net, probe_ids, labels) for net in NETS}
+    modes = {net: np.asarray(op['joint'], dtype=np.float64) for net, op in raw.items()}
+    splits = [story_split(labels, seed) for seed in range(21)]
+    perm, within, fit, score = splits[0]
+    require(np.array_equal(perm, comp['perm']) and np.array_equal(within, comp['within']), 'archive permutations differ')
+
+    # Every plotted trunk pair, plus the published classifiers used for the ordering check.
+    error = 0.
+    for a, b in combinations(NETS, 2):
+        measured = site_share(modes[a], modes[b], fit, score)[1]
+        err = np.max(np.abs(measured - archive(trunk_cos, a, b)))
+        require(err < 1e-6, f'{a} × {b}: physical trunk agreement error {err:.3g}')
+        error = max(error, err)
+    for a, b in (*GROUPS['ae10_seeds'], *GROUPS['clf_seeds']):
+        measured = site_share(modes[a], modes[b][:, within], fit, score)[1]
+        err = np.max(np.abs(measured - archive(within_cos, a, b)))
+        require(err < 1e-6, f'{a} × {b}: within-kind agreement error {err:.3g}')
+
+    margin = min(float(np.min(
+        np.min([site_share(modes[a], modes[b], f, s)[1] for b in KINDS['init']], axis=0)
+        - np.max([site_share(modes[a], modes[b], f, s)[1] for b in (*KINDS['clf'], *KINDS['zoo'])], axis=0)))
+        for _, _, f, s in splits for a in KINDS['ae10'])
+    require(margin > 0, 'an untrained-vs-classifier ordering reversed over the 21 scoring halves')
+    for a in KINDS['ae64']:
+        least_init = np.min([archive(trunk_cos, a, b) for b in KINDS['init']], axis=0)
+        best_clf = np.max([archive(trunk_cos, a, b) for b in (*KINDS['clf'], *KINDS['zoo'])], axis=0)
+        require(np.all(least_init > best_clf), f'{a}: expected both untrained networks to lead on the archived half')
+
+    titles = (
+        ('autoencoder · the reference', 'first run; redraws from 10 numbers', None, 'ae'),
+        ('another autoencoder', 'second run: other start, other batches', 'another autoencoder', 'ae'),
+        ('untrained', "the autoencoder's own starting weights", 'untrained', 'init'),
+        ('classifier', 'same start, trained to name the image', 'classifier', 'clf'),
+    )
+    panels, decoded = [], {}
+    with TemporaryDirectory(prefix='ae-trunks-') as temp:
+        staged = Path(temp)
+        for net, (title, sub, short, color) in zip(STORY_PANELS, titles):
+            id_ = trunk_id(net)
+            decoded[net] = package_trunk(staged, id_, raw[net], net=metadata(inputs, net), dtype='i16')
+            if net == ref:
+                turn, agree = np.eye(MAP_K), None
+            else:
+                agree = archive(trunk_cos, ref, net)
+                turn, _ = x1_align(modes[ref], modes[net], fit, score, agree)
+                # The same turn is shipped, not a fresh fit after decoding.
+                a, b = decoded[ref][:, score], decoded[net][:, score] @ turn
+                actual = (a * b).sum((1, 2)) / (np.linalg.norm(a, axis=(1, 2)) * np.linalg.norm(b, axis=(1, 2)))
+                err = np.max(np.abs(actual - agree))
+                require(err < 1e-3, f'{id_}: packaged trunk agreement error {err:.3g}')
+                print(f'{id_}: maximum decoded score error {err:.3g}')
+            panels.append(dict(op=id_, title=title, sub=sub, short=short, set=color, R=turn, agree=agree))
+        publish_trunks(ROOT / 'data/sitex', staged)
+
+    def fact(key, value, source, *, digits=2, tier='R'):
+        require(key not in out.facts, f'{key}: duplicate story fact')
+        plain = int(value) if digits is None else float(value)
+        out.facts[key] = dict(value=plain, text=story_text(plain, digits), tier=tier, source=source)
+
+    picks = [105, 19, 264, 334, 56, 1094, 545, 944]
+    neighbours = {net: np.stack([nearest5(x) for x in decoded[net]]) for net in STORY_PANELS}
+    overlaps = {net: count_overlap(neighbours[ref], neighbours[net]) for net in STORY_PANELS[1:]}
+    means = np.stack([x.mean(axis=1) for x in overlaps.values()], axis=1)
+    require(np.all(means[:, 1] > means[:, 2]), 'expected untrained to share more neighbours than classifier at each layer')
+    fact('probe.n', out.facts['sample.probe']['value'], f'{PROBES}:c10_idx length', digits=None)
+    fact('map.k', modes[ref].shape[-1], 'First 16 trunk coordinates, as in xp/stage_compare.py:run', digits=None)
+    fact('sample.half', len(fit), f'{COMPARE}:len(labels)//2, as in xp/stage_compare.py:run', digits=None)
+    for key, net in zip(('ae2', 'init', 'clf'), STORY_PANELS[1:]):
+        for i, count in enumerate(overlaps[net].mean(axis=1), 1):
+            fact(f'ov5.{key}.l{i}', count, f'data/sitex/ops/{trunk_id(net)} and {trunk_id(ref)}: decoded 16-bit joint modes; '
+                 f'mean of shared closest-five counts at layer {i}', digits=1)
+    out.chart('maps', dict(
+        type='xmaps', root='x/', layers=TRUNK, start=0, picks=picks, k=5, phoneDefault=3, panels=panels,
+        colour='ref', colourToggle=["place in the autoencoder's map", 'kind of image'], chipScores=True,
+        colourKey="colour = where the image sits in the autoencoder's map at this layer",
+        how="<strong>One dot = one test image</strong>, the same colour in every panel · scores compare single networks with the first-run autoencoder's map in all 16 directions; they are not accuracy",
+        counts="the autoencoder's",
+        layerNotes=['stem'] + [f'resblock {i}' for i in range(1, 10)],
+        view="One rotation or reflection aligns each network at all ten layers. At each layer, all panels share the autoencoder's two widest directions and the same zoom.",
+        chooseHint='Compare with:', stripLabel="Closest 5 images in this network's map",
+        outline="Outlined: also one of the autoencoder's five.",
+        afterLive=dict(text='At layer {n}, averaged over all 2,000 images, the second autoencoder shares {a} '
+                            'of these five, the untrained network {b} and the classifier {c}.',
+                       values=[[story_text(v, 1) for v in row] for row in means]),
+        viewerLink=VIEWER, viewerText='Explore these networks in the viewer (it uses a different score) →'))
+
+    thumb = thumbnails(images)
+    thumb -= thumb.mean(axis=0)
+    thumb /= np.linalg.norm(thumb, axis=1, keepdims=True)
+    thumb_nn = nearest5(thumb)
+    for key, net in zip(('ae', 'init', 'clf'), (ref, *STORY_PANELS[2:])):
+        src = f'data/sitex/ops/{trunk_id(net)}: decoded 16-bit joint modes, layer 10'
+        nn = neighbours[net][-1]
+        if key != 'init':
+            fact(f'same5.{key}.l10', (labels[nn] == labels[:, None]).sum(axis=1).mean(),
+                 f'{src}; mean same-label count among the five closest ({PROBES}:c10_y)', digits=1)
+        fact(f'look5.{key}.l10', count_overlap(nn, thumb_nn).mean(),
+             f'{src}; mean shared closest-five count with centred unit-length 4 × 4 thumbnails ({PROBES}:c10_x)', digits=1)
+    fact('same5.chance', 5 * (len(labels) // 10 - 1) / (len(labels) - 1),
+         f'{PROBES}:c10_y; 5 × (images per class − 1) / (N − 1)', digits=1)
+    fact('margin.min', margin, 'embed/<net>/c10/op_knn15_trunk.npz or rebuilt from knn.npy: minimum over seeds '
+         '0–20, ae10-s{0,1} and layers 1–10 of min over init-s{0,1} minus max over c10x-s{0,1}, c10-s{0,1}')
+    print(f'AE physical trunk max score error {error:.3g}; minimum ordering margin {margin:.10f}')
+    for l in (0, len(TRUNK) - 1):
+        print(f'AE pick {picks[0]}, layer {l + 1}: overlaps {[int(v[l, picks[0]]) for v in overlaps.values()]}, '
+              f'same kind {[int((labels[neighbours[net][l, picks[0]]] == labels[picks[0]]).sum()) for net in STORY_PANELS]}')
+    print(f'AE pick 545, layer 10: {int((labels[neighbours[ref][-1, 545]] == labels[545]).sum())} of 5 same kind')
+
+    pair_groups = dict(ae_init=GROUPS['ae10_init'], ae_clf=list(product(KINDS['ae10'], KINDS['clf'])),
+                       ae_ae=GROUPS['ae10_seeds'], clf_init=GROUPS['clf_init'], clf_clf=GROUPS['clf_seeds'],
+                       ae64_init=list(product(KINDS['ae64'], KINDS['init'])),
+                       ae64_clf=list(product(KINDS['ae64'], KINDS['clf'])), ae64_ae=GROUPS['ae64_seeds'])
+
+    def pair_scores(key, metric=trunk_cos):
+        return np.stack([archive(metric, a, b) for a, b in pair_groups[key]])
+
+    def series(key, label, color, **style):
+        p = pair_scores(key)
+        return dict(label=label, short=label, set=color, y=p.mean(axis=0), pairs=p, **style)
+
+    axes = dict(type='xchart', x=list(range(1, len(TRUNK) + 1)), xlabel='Layer', ylabel='Agreement',
+                yrange=[0, 1], yticks=[0, .25, .5, .75, 1])
+    out.chart('story_ref', dict(
+        **axes, title="Agreement with the autoencoders' maps, layer by layer", floor=dict(y=0, label='images shuffled ≈ 0'),
+        series=[series('ae_init', 'untrained', 'init', width=3), series('ae_clf', 'classifier', 'clf', width=3),
+                series('ae_ae', 'another autoencoder', 'ae', width=1.5, dash='dash', thin=False)],
+        extra=[series('clf_init', 'classifier vs untrained', 'init', dash='dot'),
+               series('clf_clf', 'two classifiers', 'clf', dash='dash', thin=False)],
+        pairsLabel='Show single pairs', extraLabel="Show the classifiers' own lines"))
+    out.chart('story_width', dict(
+        **axes, title='64-number autoencoders: agreement, layer by layer',
+        series=[series('ae64_init', 'untrained', 'init', width=3), series('ae64_clf', 'classifier', 'clf', width=3),
+                series('ae64_ae', 'another autoencoder', 'ae', width=1.5, dash='dash', thin=False)]))
+
+    for key, net in zip(('init', 'clf'), STORY_PANELS[2:]):
+        fact(f'ref.{key}.l1', archive(trunk_cos, ref, net)[0], f'{COMPARE}:{trunk_cos}[{ref}, {net}, 0]')
+    for prefix, metric, keys in (('pair', trunk_cos, [k for k in pair_groups if k != 'ae64_ae']),
+                                 ('within', within_cos, ('clf_clf', 'ae_ae')),
+                                 ('full', full_cos, ('ae_init', 'ae_clf'))):
+        for k in keys:
+            pair_names = ', '.join(f'{a}|{b}' for a, b in pair_groups[k])
+            fact(f'{prefix}.{k}.l10', pair_scores(k, metric)[:, -1].mean(),
+                 f'{COMPARE}:{metric}; layer index 9, mean over {pair_names}', tier='S' if prefix == 'full' else 'R')
+
+    # Keep the legacy records (including raw values, source and tier), formatting the ones the story uses once.
+    for key, digits, pct in (
+        ('nn.ae10_init.stem', 2, False), ('nn.ae10_clf_diff.stem', 2, False), ('nn.clf_seeds.stem', 2, False),
+        ('nn.same_minus_diff.all_max', 4, False), ('readout.clf.b9', 2, False), ('readout.ae10.b9', 2, False),
+        ('readout.chance', 2, False), ('psnr.ae10_s0', 1, False), ('psnr.ae64_s0', 1, False), ('psnr.pca10', 1, False),
+        ('psnr.pca64', 1, False), ('psnr.mean_image', 1, False), ('acc.c10x_s0', 1, True), ('acc.c10x_s1', 1, True),
+        ('train.steps', None, False),
+    ):
+        record = out.facts[key]
+        record['text'] = story_text(record['value'], digits, pct=pct)
+    story_setup(out, images, redrawings, labels)
+
+
 def main():
     out, inputs = Out('ae-objective'), Inputs()
     for net in (CLASSIFIER, *AUTOENCODERS):
         inputs.bundle(op_id(net))                  # verifies every pinned file the entry reads
     with np.load(inputs.file(COMPARE), allow_pickle=False) as z:
         comp = {k: z[k] for k in ('nets', 'labels', 'perm', 'within', 'nn', 'nn_perm', 'nn_within', 'cka', 'readout',
-                                  'knn15_trunk_cos', 'knn15_full_cos')}
+                                  'knn15_trunk_cos', 'knn15_full_cos', 'knn15_trunk_cos_within',
+                                  'knn15_trunk_t', 'knn15_trunk_c', 'knn15_trunk_vals')}
     require(comp['nets'].tolist() == list(NETS), 'compare_ae network order differs from ae/SPEC.md')
     ix = {n: i for i, n in enumerate(NETS)}
     labels = comp['labels']
@@ -384,16 +608,17 @@ def main():
         sizes[name] = save_strip(out.fig_path(f'recon_{name}'), stack[first])
     require(len(set(sizes.values())) == 1, 'reconstruction strips differ in size')
 
-    # ---- card
-    card = dict(answer='Reconstruction and classification already disagree at the stem. By b9, '
-                       f'{token("readout.clf.b9")} of a classifier\'s neighbours share the image\'s class against '
-                       f'{token("readout.ae10.b9")} for an autoencoder, near the {token("thumb.purity")} of images that '
-                       'merely look alike as 4 × 4 thumbnails.',
-                numbers=[f'{token("nn.ae10_clf_diff.stem")} vs {token("nn.clf_seeds.stem")} shared neighbours at the '
-                         'stem (autoencoder × classifier vs classifier seeds)',
-                         f'{token("nn.ae10_clf_diff.b9")} vs {token("nn.clf_seeds.b9")} at b9',
-                         f'{token("readout.ae10.b9")} vs {token("readout.clf.b9")} label readout at b9',
-                         f'{token("psnr.ae10_s0")} dB test PSNR, 10-number code ({token("psnr.pca10")} dB for rank-10 PCA)'])
+    story(out, inputs, comp, images, probe_idx, recon['ae10-s0'])
+
+    # ---- card. The index title must change with the fragment h2, so retain the current index entry for now.
+    card = dict(title='Does a network trained to redraw images map them like a classifier?',
+                answer="No. In both runs with a ten-number code, the autoencoder's map was closer to an untrained network's "
+                       "than to a classifier's at every layer.",
+                numbers=[f'Layer 1, first run: untrained {token("ref.init.l1")}, classifier {token("ref.clf.l1")} against the '
+                         "autoencoder's map",
+                         f'Layer 10, average across runs: untrained networks {token("pair.ae_init.l10")}',
+                         f'Layer 10, average across runs: classifiers {token("pair.ae_clf.l10")}',
+                         f'Two autoencoder runs at layer 10: {token("pair.ae_ae.l10")}'])
     thumb_file = out.fig_path('thumb')
     if thumb_file.exists():
         card['thumb'] = f'assets/fig/{thumb_file.name}'

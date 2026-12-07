@@ -291,7 +291,13 @@ async function setup(fig, story, D) {
   const ids = [...D.ids(i, 8, l)], [own, wrong] = D.count(i, 8, l);
   const say = h("p", { class: "xn-say xn-say-phone", "aria-live": "polite", text: "Tap an image to see its class." });
   const strip = h("div", { class: "xn-strip xn-strip-named" }, ...ids.map((j, rank) => h("span", { class: "xn-named" }, refThumb(D, j, 36, i, name => { say.textContent = `Neighbour ${rank + 1} of ${D.K}: ${name}.`; }), h("small", { text: cls[D.labels[j]] }))));
-  const B = h("div", { class: "xn-read" }, h("div", { class: "xn-striptitle", text: `Attacked copy, layer ${l + 1}: its 15 closest clean images` }), strip, say,
+  // the network as a row of slabs, as in the primer; the numbers under it are this page's layers
+  const slabs = ["stem", ...Array.from({ length: 9 }, (_, k) => String(k + 1)), "pool", "out"], block = l ? `resblock ${l}` : "stem";
+  const net = h("div", { class: "x-net xn-net", style: "--n:12", role: "img", "aria-label": `ResNet-20: a stem, nine residual blocks with skip connections, pooling and the output. Layer ${l + 1} on this page is ${block}.` },
+    h("div", { class: "x-net-cap", text: "ResNet-20 (arcs: skip connections) · numbers below the blocks: this page’s layers · the answer is read at “out”" }),
+    ...slabs.map((s, k) => h("i", { class: [k === l ? "on" : "", k > 0 && k < 10 ? "res" : ""].join(" ").trim() || null, text: s })),
+    ...Array.from({ length: 10 }, (_, k) => h("span", { class: k === l ? "on" : null, style: `grid-column:${k + 1}`, text: String(k + 1) })));
+  const B = h("div", { class: "xn-read" }, net, h("div", { class: "xn-striptitle", text: `Attacked copy at layer ${l + 1} (${block}): its 15 closest clean images` }), strip, say,
     h("p", { class: "xn-tally" }, h("i", { class: "xn-sq xn-own" }), `${own} ${cls[nb.label[i]]}`, h("i", { class: "xn-sq xn-wrong" }), `${wrong} ${cls[nb.dest[i]]}`, h("i", { class: "xn-sq xn-other" }), `${D.K - own - wrong} other`));
   fig.insertBefore(h("div", { class: "xn xn-setupwrap" }, A, B), fig.querySelector(":scope > figcaption"));
 }

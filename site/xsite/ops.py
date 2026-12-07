@@ -79,8 +79,9 @@ def net_metadata(inputs, net):
                 acc=info['log'][-1]['test_acc'])
 
 
-def package_operator(inputs, root, op_id, raw, *, probe_pos=None, K=None, source=False, site=False, dtype='i16', **kwargs):
-    """Use canonical arrays from validate_operator, optionally subsetted for a frozen fixture."""
+def package_operator(inputs, root, op_id, raw, *, probe_pos=None, K=None, source=False, site=False, dtype='i16',
+                     net=None, **kwargs):
+    """Use canonical arrays from validate_operator, optionally with entry-specific network metadata."""
     rec = inputs.manifest['ops'][op_id]
     K = raw['joint'].shape[-1] if K is None else K
     idx = slice(None) if probe_pos is None else probe_pos
@@ -89,8 +90,8 @@ def package_operator(inputs, root, op_id, raw, *, probe_pos=None, K=None, source
     return write_operator(root, op_id, joint=joint, ids=raw['ids'][idx], probe_labels=raw['labels'][idx],
                           chain=raw['chain'], c=raw['c'], t=raw['t'], vals=vals, tstar=raw['tstar'],
                           legacy_basis=raw['legacy_basis'], viewer_order=probe_pos is None,
-                          probe_id=rec['probe']['id'], net=net_metadata(inputs, rec['net']), kernel=rec['kernel'],
-                          provenance=inputs.provenance(op_id), dtype=dtype, source=s,
+                          probe_id=rec['probe']['id'], net=net_metadata(inputs, rec['net']) if net is None else net,
+                          kernel=rec['kernel'], provenance=inputs.provenance(op_id), dtype=dtype, source=s,
                           site=raw['site'][:, idx, :K] if site else None, **kwargs)
 
 

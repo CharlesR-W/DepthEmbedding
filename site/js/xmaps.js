@@ -138,6 +138,7 @@ class Maps {
   constructor(fig, spec) {
     this.fig = fig; this.spec = spec; this.k = spec.k || 6;
     this.t = spec.start ?? 0; this.sel = spec.picks?.[0] ?? 0; this.hover = null; this.playing = false;
+    this.cmode = spec.colour === "ref" ? "ref" : "kind"; this.refCol = [];
     this.ready = this.init();
   }
   async init() {
@@ -167,7 +168,28 @@ class Maps {
     }
   }
   colours() { Object.assign(this, theme()); }
-  layerName(l) { return this.spec.layerNames?.[l] ?? this.panels[0].d.chain[l]; }
+  layerName(l) { const s = this.spec.layerNames?.[l]; return s ? s[0].toUpperCase() + s.slice(1) : `Layer ${l + 1}`; }
+  // "ref" colouring: each image takes a colour from its place in the reference map at this layer (angle = hue,
+  // distance from the centre of the reference cloud = strength), and keeps that colour in every panel
+  refColours(l) {
+    if (this.refCol[l]) return this.refCol[l];
+    const A = this.panels[0].pos[l], N = this.N; let mx = 0, my = 0;
+    for (let i = 0; i < N; i++) { mx += A[2 * i]; my += A[2 * i + 1]; } mx /= N; my /= N;
+    const rad = new Float32Array(N); for (let i = 0; i < N; i++) rad[i] = Math.hypot(A[2 * i] - mx, A[2 * i + 1] - my);
+    const r95 = Float32Array.from(rad).sort()[Math.floor(0.95 * (N - 1))] || 1, out = new Array(N);
+    for (let i = 0; i < N; i++) {
+      const hue = (Math.atan2(A[2 * i + 1] - my, A[2 * i] - mx) * 180 / Math.PI + 360) % 360, sat = 25 + 75 * Math.min(1, rad[i] / r95);
+      out[i] = `hsl(${hue.toFixed(0)} ${sat.toFixed(0)}% 50%)`;
+    }
+    return this.refCol[l] = out;
+  }
+  colourOf(i) { return this.cmode === "ref" ? this.refColours(Math.round(this.t))[i] : this.col[this.labels[i]]; }
+  setColour(mode) {
+    this.cmode = mode;
+    this.key.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+    this.key.querySelectorAll("[data-for]").forEach(e => { e.hidden = e.dataset.for !== mode; });
+    this.draw();
+  }
   build() {
     const { spec, body } = this; body.textContent = ""; this.colours();
     // transport: play, slider, where we are
@@ -185,7 +207,7 @@ class Maps {
     if (spec.view) this.where.after(h("p", { class: "xm-view", text: spec.view }));
     body.append(h("div", { class: "xm-selrow" }, this.selBox, picks));
     const choose = this.choose = h("div", { class: "xm-choose" }, h("span", { class: "xm-hint", text: spec.chooseHint || "Compare the reference with:" }));
-    this.panels.forEach((p, pi) => { if (pi) choose.append(h("button", { class: "xm-btn", type: "button", "data-i": pi, onclick: () => this.compareWith(pi) }, p.short || p.title)); });
+    this.panels.forEach((p, pi) => { if (pi) choose.append(p.chip = h("button", { class: "xm-btn", type: "button", "data-i": pi, onclick: () => this.compareWith(pi) }, p.short || p.title)); });
     body.append(choose);
     // panels
     const grid = this.grid = h("div", { class: "xm-grid", style: `--n:${this.panels.length}` });
@@ -204,10 +226,15 @@ class Maps {
     body.append(grid);
     this.compareWith(spec.phoneDefault ?? 1);
     // class key
-    if (spec.outline || spec.after) body.append(h("p", { class: "xm-after" }, h("span", { class: "xm-outkey" }), (spec.outline || "") + " " + (spec.after || "")));
-    const key = h("div", { class: "xm-key" }, h("span", { class: "xm-hint", text: "Dot colour = what the image shows" }));
-    this.classes.forEach((c, i) => key.append(h("span", { class: "xm-chip" }, h("i", { style: `background:var(--c-class-${i})` }), c)));
-    body.append(key);
+    this.live = spec.afterLive ? h("span", { class: "xm-live" }) : null;
+    if (spec.outline || spec.after || this.live) body.append(h("p", { class: "xm-after" }, h("span", { class: "xm-outkey" }), (spec.outline || "") + " " + (spec.after || ""), this.live));
+    // colour key; with a colour toggle it also holds the switch and shows the key of the mode in use
+    const key = this.key = h("div", { class: "xm-key" }), tog = spec.colourToggle;
+    if (tog) key.append(h("span", { class: "xm-hint", text: "Colour by:" }), ...["ref", "kind"].map((m, i) => h("button", { class: "xm-btn", type: "button", "data-mode": m, onclick: () => this.setColour(m) }, tog[i])));
+    if (tog || this.cmode === "ref") key.append(h("span", { class: "xm-chip", "data-for": "ref" }, h("i", { class: "xm-wheel" }), spec.colourKey || "colour = where the image sits in the reference map at this layer"));
+    const kind = h("span", { class: "xm-kinds", "data-for": "kind" }, h("span", { class: "xm-hint", text: tog ? "colour = what the image shows" : "Dot colour = what the image shows" }));
+    this.classes.forEach((c, i) => kind.append(h("span", { class: "xm-chip" }, h("i", { style: `background:var(--c-class-${i})` }), c)));
+    key.append(kind); body.append(key); this.setColour(this.cmode);
     if (spec.viewerLink) body.append(h("p", { class: "xm-more" }, h("a", { href: spec.viewerLink, text: spec.viewerText || "Explore related networks in the viewer →" })));
     this.tip = h("div", { class: "xm-tip", hidden: true }); body.append(this.tip);
     this.resize();
@@ -238,9 +265,11 @@ class Maps {
       const cv = p.cv, g = cv.getContext("2d"), W = cv.width, d = p.dpr || 1; if (!W) continue;
       g.clearRect(0, 0, W, W);
       const r = Math.max(1.1, Math.min(1.9, p.w / 170)) * d, f = this.t - Math.floor(this.t);
-      if (f < 1e-4) dots(g, p.pos[Math.floor(this.t)], this.labels, W, r, this);
-      else { const A = new Float32Array(this.N * 2); for (let i = 0; i < this.N; i++) { const q = this.xy(p, i); A[2 * i] = q[0]; A[2 * i + 1] = q[1]; } dots(g, A, this.labels, W, r, this); }
-      const ring = (i, rad, lw, stroke) => { const [x, y] = this.xy(p, i), [X, Y] = this.px(p, x, y); g.beginPath(); g.arc(X, Y, rad * d, 0, 6.2832); g.fillStyle = this.col[this.labels[i]]; g.fill(); g.lineWidth = lw * d; g.strokeStyle = this.surface; g.stroke(); g.lineWidth = lw * 0.55 * d; g.strokeStyle = stroke; g.stroke(); };
+      let A = p.pos[Math.floor(this.t)];
+      if (f >= 1e-4) { A = new Float32Array(this.N * 2); for (let i = 0; i < this.N; i++) { const q = this.xy(p, i); A[2 * i] = q[0]; A[2 * i + 1] = q[1]; } }
+      if (this.cmode === "ref") { const C = this.refColours(Math.round(this.t)), h2 = W / 2; g.globalAlpha = 0.85; for (let i = 0; i < this.N; i++) { const X = h2 + A[2 * i] * h2 * 0.96, Y = h2 - A[2 * i + 1] * h2 * 0.96; g.fillStyle = C[i]; g.beginPath(); g.arc(X, Y, r, 0, 6.2832); g.fill(); } g.globalAlpha = 1; }
+      else dots(g, A, this.labels, W, r, this);
+      const ring = (i, rad, lw, stroke) => { const [x, y] = this.xy(p, i), [X, Y] = this.px(p, x, y); g.beginPath(); g.arc(X, Y, rad * d, 0, 6.2832); g.fillStyle = this.colourOf(i); g.fill(); g.lineWidth = lw * d; g.strokeStyle = this.surface; g.stroke(); g.lineWidth = lw * 0.55 * d; g.strokeStyle = stroke; g.stroke(); };
       // the selected image: a large dot inside an open ring; its neighbours: small outlined dots
       if (p.nb) for (const j of p.nb) ring(j, 3.2, 2, this.fg);
       ring(this.sel, 5, 3, this.fg);
@@ -284,7 +313,7 @@ class Maps {
       p.strip.textContent = "";
       let shared = 0, same = 0;
       for (const j of p.nb) { const sh = pi > 0 && refSet.has(j); shared += sh; same += this.labels[j] === this.labels[this.sel]; p.strip.append(this.thumb(j, sz, { cls: sh ? "xm-shared" : "" })); }
-      p.note.textContent = "";
+      p.note.textContent = !this.spec.counts ? "" : `${same} of ${this.k} the same kind` + (pi > 0 ? ` · ${shared} of ${this.spec.counts} ${this.k}` : "");
     });
     this.selBox.textContent = "";
     this.selBox.append(this.thumb(this.sel, 64), h("div", {}, h("b", { text: this.classes[this.labels[this.sel]] }), h("span", { text: "selected image: the large ringed dot in every map. Small outlined dots are its closest images." })));
@@ -293,11 +322,15 @@ class Maps {
     this.t = Math.max(0, Math.min(this.L - 1, Math.round(t)));
     if (this.slider && document.activeElement !== this.slider || force) this.slider.value = this.t;
     const l = Math.round(this.t);
-    this.where.innerHTML = `<b>Layer ${l + 1}</b><span>of ${this.L}</span>`;
+    const note = this.spec.layerNotes?.[l];
+    if (this.slider) this.slider.setAttribute("aria-valuetext", [`Layer ${l + 1} of ${this.L}`, note].filter(Boolean).join(", "));
+    this.where.textContent = ""; this.where.append(h("b", { text: this.layerName(l) }), h("span", { text: [this.spec.layerNames?.[l] ? null : `of ${this.L}`, note].filter(Boolean).join(" · ") }));
     for (const p of this.panels) if (p.meter) {
       const l0 = Math.floor(this.t), l1 = Math.min(this.L - 1, l0 + 1), f = this.t - l0, v = p.agree[l0] * (1 - f) + p.agree[l1] * f;
       p.meter.querySelector("i").style.width = Math.max(0, Math.min(1, v)) * 100 + "%"; p.meter.querySelector("b").textContent = v.toFixed(2);
+      if (this.spec.chipScores && p.chip) { p.chip.textContent = ""; p.chip.append(p.short || p.title, h("b", { text: " " + v.toFixed(2) })); }
     }
+    if (this.live) { const a = this.spec.afterLive, v = a.values[l] || []; this.live.textContent = " " + a.text.replace("{n}", l + 1).replace("{a}", v[0]).replace("{b}", v[1]).replace("{c}", v[2]); }
     this.strips(); this.draw();
   }
   // on a phone only the reference and one chosen comparison are shown (CSS hides the rest)
@@ -308,9 +341,9 @@ class Maps {
   }
   select(i) { this.sel = i; this.stripKey = null; this.strips(); this.draw(); }
   toggle() { this.playing ? this.stop() : this.play(); }
-  stop() { this.playing = false; clearTimeout(this.raf); if (this.playBtn) this.playBtn.textContent = "▶ Play"; }
+  stop() { this.playing = false; clearTimeout(this.raf); if (this.playBtn) { this.playBtn.textContent = "▶ Play"; this.playBtn.setAttribute("aria-label", "Play through the layers"); } }
   play() {
-    this.playing = true; this.playBtn.textContent = "❚❚ Pause";
+    this.playing = true; this.playBtn.textContent = "❚❚ Pause"; this.playBtn.setAttribute("aria-label", "Pause");
     if (this.t >= this.L - 1) this.setLayer(0, true);
     const tick = () => { if (!this.playing) return; if (this.t >= this.L - 1) { this.stop(); return; } this.setLayer(this.t + 1, true); this.raf = setTimeout(tick, 950); };
     this.raf = setTimeout(tick, 950);
