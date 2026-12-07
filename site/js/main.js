@@ -135,7 +135,7 @@ function figures() {
   io = new IntersectionObserver(es => {
     for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); renderFigure(e.target); }
   }, { rootMargin: "600px 0px" });
-  document.querySelectorAll("#tab-experiments figure.emb-fig, #tab-experiments figure.live").forEach(f => {
+  document.querySelectorAll("#tab-experiments figure.emb-fig, #tab-experiments figure.live, #tab-experiments figure.x-maps, #tab-experiments figure.x-chart, #tab-experiments .x-recap-pic").forEach(f => {
     const d = f.closest("details");
     if (d && !d.open) d.addEventListener("toggle", () => { if (d.open) renderFigure(f); }, { once: true });
     else io.observe(f);
@@ -144,7 +144,10 @@ function figures() {
 async function renderFigure(f) {
   if (f.dataset.rendered) return; f.dataset.rendered = "1";
   try {
-    if (f.matches(".emb-fig")) await (await import("./embfig.js")).mount(f);
+    if (f.matches(".x-maps")) await (await import("./xmaps.js")).mount(f);
+    else if (f.matches(".x-recap-pic")) await (await import("./xmaps.js")).mountOther(f);
+    else if (f.matches(".x-chart")) await (await import("./xchart.js")).mount(f);
+    else if (f.matches(".emb-fig")) await (await import("./embfig.js")).mount(f);
     else await (await import("./live.js")).render(f);
   } catch (e) { console.error("figure:", e); }
 }

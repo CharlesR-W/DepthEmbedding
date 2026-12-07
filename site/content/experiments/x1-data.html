@@ -1,107 +1,131 @@
-<section class="experiment" id="x-x1-data">
-<h2>Do networks trained on other data embed the same probe alike?</h2>
-<p class="x-scope">X1 · {{fact:x.x1-data.sample.networks}} ResNet-20s, one common probe of {{fact:x.x1-data.sample.probe}} CIFAR-10 test images. Training images, labels, normalisation and augmentation can all differ.</p>
-<p class="x-answer"><strong>Several natural-image pipelines gave similar embeddings on the same CIFAR-10 probe; SVHN agreed less.</strong> It also agreed less in a stem-only check: neighbour overlap was {{fact:x.x1-data.stem.svhn.nn}} versus {{fact:x.x1-data.stem.c100.nn}} for CIFAR-100.</p>
-<figure class="emb-fig" data-emb="assets/x/x1-data.json#emb_lead">
-  <figcaption><b>Plotted:</b> The same CIFAR-10 probe, coloured by its true classes, in each network’s own stem–b9 k-NN 15 joint operator. Each comparison panel uses one rotation onto the fixed left-hand reference and shows its held-out cosine at the selected site. Panels draw the full probe; headers score only the half held out of the rotation fit, using all {{fact:x.x1-data.sample.modes}} modes. The number tiles below average over run pairs. For the default comparisons at b9, full-space → displayed-subspace cosine, before quantisation: {{fact:x.x1-data.projection.c100_s0.b9.full}} → {{fact:x.x1-data.projection.c100_s0.b9.display}} for CIFAR-100 and {{fact:x.x1-data.projection.svhn_s0.b9.full}} → {{fact:x.x1-data.projection.svhn_s0.b9.display}} for SVHN. Both rise. For the zoo pair at the stem it falls: {{fact:x.x1-data.projection.c10_s1.stem.full}} → {{fact:x.x1-data.projection.c10_s1.stem.display}}. The full 12-site viewer includes pool and logits, and its Procrustes residual is not X1’s joint agreement.</figcaption>
-</figure>
-<div class="x-numbers">
-  <div class="x-num"><b>{{fact:x.x1-data.pair.c10_c10.b9}}</b><span>CIFAR-10 run pairs</span><small>b9 · CIFAR-10 probe · trunk joint</small></div>
-  <div class="x-num"><b>{{fact:x.x1-data.pair.c10_c100.b9}}</b><span>CIFAR-10 × CIFAR-100</span><small>b9 · CIFAR-10 probe · trunk joint</small></div>
-  <div class="x-num"><b>{{fact:x.x1-data.pair.c10_in32.b9}}</b><span>CIFAR-10 × ImageNet-32</span><small>b9 · CIFAR-10 probe · trunk joint</small></div>
-  <div class="x-num"><b>{{fact:x.x1-data.pair.c10_svhn.b9}}</b><span>CIFAR-10 × SVHN</span><small>b9 · CIFAR-10 probe · trunk joint</small></div>
-</div>
-<h3>What was computed</h3>
-<div class="x-tablewrap"><table class="x-defs">
-  <thead><tr><th>Quantity</th><th>Definition</th><th>Symbols and choices</th><th>Code</th></tr></thead>
-  <tbody>
-    <tr><th>Site walk</th><td>$C_l=\hat X_l\hat X_l^\top,\quad P_l=D_lW_lD_l$</td><td>Flatten activations, centre on the probe mean, and divide each row by its norm (clamped below). Take the union of directed 15-nearest-neighbour edges by cosine; $W_l=1$ on edges, $10^{-6}$ on off-diagonal non-edges, and zero on the diagonal. Symmetric Sinkhorn gives $D_l$ so $P_l$ is doubly stochastic, to numerical tolerance.</td><td><code>xp/xlib.py:probe_gram</code><br><code>xp/dm.py:knn_kernel</code></td></tr>
-    <tr><th>Joint coordinates</th><td>$\mathcal L_t=\operatorname{blockdiag}((I-M_l)/c_l)+tD_{\rm path}\otimes I$</td><td>$M_l=(I+P_l)/2$; $c_l$ is the mean of the first eight nonconstant gaps of $M_l$. $t=t^*$ at the first crossing of the slice-mean-zero spectrum with the lowest nonconstant depth-only eigenvalue. Use the {{fact:x.x1-data.sample.modes}} lowest modes in the slice-mean-zero subspace; a joint coordinate can depend on every trunk site.</td><td><code>xp/xlib.py:fit_op</code><br><code>spacetime.py:balance_direct, modes</code></td></tr>
-    <tr><th>One fit per pair</th><td>$B_T^\top A_T=U\Sigma V^\top,\quad Q=UV^\top$</td><td>Use the same random half $T$ ({{fact:x.x1-data.sample.half}} image identities) at every site, stacking all trunk sites before fitting. No per-site rotation, centring or rescaling in this fit. $Q$ is orthogonal and may include reflections.</td><td><code>xp/stage_compare.py:site_share</code></td></tr>
-    <tr><th>Joint agreement</th><td>$\cos_l=\langle A_{l,H}, B_{l,H}Q\rangle_F/(\|A_{l,H}\|_F\,\|B_{l,H}Q\|_F)$</td><td>Score on the other {{fact:x.x1-data.sample.half}} images $H$ at each site. They are held out of the fit, not out of the operator: both walks were built on the full probe. This is a cosine, not explained variance. Pipeline curves average unordered network pairs in the archive’s A/B order.</td><td><code>xp/stage_compare.py:site_share, run</code></td></tr>
-    <tr><th>Image-identity nulls</th><td>$B_l(i)\mapsto B_l(p(i))$</td><td>A random generator with seed 0 draws an unrestricted permutation, shuffles separately within each true probe class (in label order), then permutes the image indices again: first half to fit, second half to score, each sorted back into probe order. The same indexing applies at every site. Refit $Q$ on the same nominal fit indices for each null and score on the same nominal held-out indices.</td><td><code>xp/stage_compare.py:within_class_perm, run</code></td></tr>
-    <tr><th>Neighbour overlap</th><td>$\frac1{15N}\sum_i |N_{A,l}(i)\cap N_{B,l}(i)|$</td><td>Directed cosine-nearest neighbours in centred activations (not in joint coordinates), all probe images. For a null, relabel both endpoints of B’s neighbour edges by $p^{-1}$, so B’s image $p(i)$ plays the role of $i$.</td><td><code>xp/modal_xp.py:embed</code><br><code>xp/stage_compare.py:run</code></td></tr>
-  </tbody>
-</table></div>
-<h3>Supporting figures</h3>
-<div class="x-figs">
-  <figure class="live" data-live="lines" data-src="assets/x/x1-data.json#trend" data-height="235"><div class="live-body"></div>
-    <figcaption><b>Plotted:</b> Mean held-out cosine by site. The dashed line averages the distinct CIFAR-10 run pairs. The other pipeline lines pair CIFAR-10 with the named pipeline, including actual untrained and shuffled-label networks. The unrestricted-permutation reference averages all ordered pairs of distinct networks under one common image permutation. At the stem: CIFAR-10 × CIFAR-100 {{fact:x.x1-data.pair.c10_c100.stem}}, CIFAR-10 × SVHN {{fact:x.x1-data.pair.c10_svhn.stem}}, and CIFAR-10 × untrained {{fact:x.x1-data.pair.c10_init.stem}}.</figcaption>
-  </figure>
-  <figure class="live" data-live="lines" data-src="assets/x/x1-data.json#coarse" data-height="235"><div class="live-body"></div>
-    <figcaption><b>Plotted:</b> CIFAR-100 networks trained on the same images with fine versus coarse labels; each pipeline’s seed pair is dashed. At b9 the cross-pair mean is {{fact:x.x1-data.pair.c100_c100c.b9}}, against {{fact:x.x1-data.pair.c100_c100.b9}} (fine) and {{fact:x.x1-data.pair.c100c_c100c.b9}} (coarse). The fine × coarse pair scores range from {{fact:x.x1-data.coarse.b9.min}} to {{fact:x.x1-data.coarse.b9.max}}.</figcaption>
-  </figure>
-  <figure class="live" data-live="lines" data-src="assets/x/x1-data.json#overlap" data-height="230"><div class="live-body"></div>
-    <figcaption><b>Plotted:</b> Exact neighbour overlap versus joint agreement for the two zoo CIFAR-10 seeds. Each dot is a trunk site; the larger dots mark the stem and b9. Within-class shuffling drops cosine from {{fact:x.x1-data.zoo.raw.stem}} to {{fact:x.x1-data.zoo.within.stem}} at the stem, but only from {{fact:x.x1-data.zoo.raw.b9}} to {{fact:x.x1-data.zoo.within.b9}} at b9. Late agreement can survive loss of exact image matches.</figcaption>
-  </figure>
-</div>
-<h3>Caveats</h3>
-<ul class="x-caveats">
-  <li><b>Audit correction:</b> This compares pipelines, not the effect of changing data alone. Class counts, images, test accuracy, augmentation, training exposure and normalisation can change together. The coarse-label control tests one change of labels on fixed images, not all changes.</li>
-  <li><b>Audit correction:</b> Rankings can change with depth and probe. On SVHN at b9, CIFAR-10 agrees more with the animal and vehicle subsets than with ImageNet-32. See the SVHN-probe paragraph under “Checks using other probes and operators” below.</li>
-  <li>One architecture, usually two runs per pipeline. No probe bootstrap or equivalence test was reported; run-pair scores share networks and are references, not independent estimates of seed uncertainty or ceilings.</li>
-  <li>The rotations replay the saved reference-panel cosines to {{fact:x.x1-data.replay.raw}} maximum absolute error on the raw modes. On the shipped int8 coordinates, the same rotations give a maximum error of {{fact:x.x1-data.replay.i8}} before display projection. Headers show the original scores.</li>
-</ul>
-<h3>Method concerns from the audit</h3>
-<ul class="x-caveats">
-  <li><span class="x-tag">audit</span> <b>Interpretation limit:</b> Only the alignment is held out. Scored images enter the centring, graph, scales, coupling and modes. A fresh probe or frozen out-of-sample scoring would test generalisation.</li>
-  <li><b>Possible sensitivity:</b> Stacking unscaled slices gives higher-energy sites more influence. Compare against equal-site-weight fits.</li>
-  <li><b>Interpretation limit:</b> One split and one draw per null give no variability estimate. Within-class shuffling preserves class structure; its cosine is not the fraction explained by class. Repeat the splits and shuffles.</li>
-</ul>
-<details class="x-more"><summary>Decisions made on the owner’s behalf (9)</summary>
-<div class="x-tablewrap"><table class="x-decisions">
-<thead><tr><th>Decision</th><th>Chosen</th><th>Alternative</th><th>Why</th><th>What it could bias</th><th>How to test</th></tr></thead>
-<tbody>
-<tr><th>Unit</th><td>Whole training pipelines</td><td>One factor at a time</td><td>Cover different image distributions in one run</td><td>Cannot isolate which change matters</td><td>Coarse-label control run; swap normalisation and match augmentations next</td></tr>
-<tr><th>Operator</th><td>Trunk only</td><td>Full chain</td><td>The logit walker can affect every site; task heads vary in size</td><td>Excludes pool and logits</td><td>Full-chain scores saved</td></tr>
-<tr><th>Kernel</th><td>k-NN 15</td><td>Shannon perplexity 100</td><td>Match the viewer’s walk rule</td><td>Can change agreement and neighbourhood scale</td><td>Shannon trunk scores saved</td></tr>
-<tr><th>Rotation</th><td>One orthogonal fit on half the images</td><td>Fit a rotation independently at each site</td><td>Test a shared basis without fitting the scored matches</td><td>May understate agreement where bases rotate with depth</td><td>Compare with independently fitted, held-out site rotations</td></tr>
-<tr><th>Normalisation</th><td>Each network’s own input statistics on all probes</td><td>Shared statistics</td><td>Compare the full image-to-activation pipelines</td><td>Changes in input scaling contribute to measured differences</td><td>Swap statistics without retraining</td></tr>
-<tr><th>Seeds</th><td>Usually two runs per pipeline; the CIFAR-10 group includes zoo seed 0 and a separate X1 run also labelled seed 0</td><td>More independent runs</td><td>Run budget</td><td>Equal-numbered fine/coarse runs share seed schedules for initialisation, minibatch order and augmentation</td><td>Increase seeds and sample probes</td></tr>
-<tr><th>ImageNet-32</th><td>X1 trainer: batch {{fact:x.x1-data.schedule.batch}}, usually {{fact:x.x1-data.schedule.usual}} steps, {{fact:x.x1-data.schedule.in32}} for ImageNet-32</td><td>Match steps, exposure or accuracy</td><td>Larger dataset</td><td>More steps on the larger dataset need not mean more passes per image</td><td>Sweep exposure and include later checkpoints</td></tr>
-<tr><th>Shuffled labels</th><td>Shuffle training labels once; no augmentation</td><td>Match augmentation</td><td>Permit memorisation</td><td>Not a clean estimate of the effect of random labels</td><td>Compare trained true- and shuffled-label runs without augmentation</td></tr>
-<tr><th>Uncertainty</th><td>Show run-pair references and controls</td><td>Bootstrap held-out probe images</td><td>No bootstrap in saved outputs</td><td>Small gaps are easy to overread</td><td>Resample probe images and repeat across trained seeds</td></tr>
-</tbody></table></div>
-<p>See the <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/xp/SPEC.md#x1-different-training-sets-same-probe">specification</a> and <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/xp/FINDINGS.md#x1-different-training-pipelines-same-probe">audit-corrected findings</a>.</p>
-</details>
-<details class="x-more"><summary>More figures and training data</summary>
-<figure class="live" data-live="dots" data-src="assets/x/x1-data.json#ladder"><div class="live-body"></div>
-  <figcaption><b>Plotted:</b> Every pipeline pair at the stem and b9. Each row averages its available distinct network pairs. Seed-pair rows and untrained or shuffled-label comparisons are shown alongside unrestricted and within-class permutation scores for each row. Higher is more agreement, not better accuracy. C10 and C100 are CIFAR-10 and CIFAR-100; I32 is ImageNet-32.</figcaption>
-</figure>
-<figure class="live" data-live="lines" data-src="assets/x/x1-data.json#all_pairs" data-height="205"><div class="live-body"></div>
-  <figcaption><b>Plotted:</b> Mean held-out joint agreement by site for all pipeline pairs, grouped by the first named pipeline. Seed pairs are dashed; pipeline controls and the mean permutation reference are dotted.</figcaption>
-</figure>
-<h4>Checks using other probes and operators</h4>
-<p>Using stem activations alone, mean directed-neighbour overlap for CIFAR-10 versus CIFAR-100, ImageNet-32 and SVHN is {{fact:x.x1-data.stem.c100.nn}}, {{fact:x.x1-data.stem.in32.nn}} and {{fact:x.x1-data.stem.svhn.nn}}, respectively; stem-only linear CKA is {{fact:x.x1-data.stem.c100.cka}}, {{fact:x.x1-data.stem.in32.cka}} and {{fact:x.x1-data.stem.svhn.cka}}.</p>
-<p>On the CIFAR-10 probe at b9, CIFAR-100 × ImageNet-32 averages {{fact:x.x1-data.pair.c100_in32.b9}}, slightly below the seed-pair references of {{fact:x.x1-data.pair.c100_c100.b9}} and {{fact:x.x1-data.pair.in32_in32.b9}}. For comparison, the mean unrestricted-permutation score across distinct networks is {{fact:x.x1-data.null.perm.b9}}.</p>
-<p>On the SVHN test probe at b9, CIFAR-10 versus animals, vehicles and ImageNet-32 gives {{fact:x.x1-data.probe.svhn.c10_anim}}, {{fact:x.x1-data.probe.svhn.c10_veh}} and {{fact:x.x1-data.probe.svhn.c10_in32}}. CIFAR-10 versus SVHN, untrained and shuffled labels gives {{fact:x.x1-data.probe.svhn.c10_svhn}}, {{fact:x.x1-data.probe.svhn.c10_init}} and {{fact:x.x1-data.probe.svhn.c10_rand}}. The CIFAR-10 run-pair mean is {{fact:x.x1-data.probe.svhn.c10_c10}} and the SVHN seed pair is {{fact:x.x1-data.probe.svhn.svhn_svhn}}. The SVHN seed pair is {{fact:x.x1-data.pair.svhn_svhn.b9}} on the CIFAR-10 probe.</p>
-<p>On the ImageNet-32 validation probe at b9, CIFAR-100 × ImageNet-32 falls to {{fact:x.x1-data.probe.in32.c100_in32}}, versus {{fact:x.x1-data.pair.c100_in32.b9}} on the CIFAR-10 probe. The fine/coarse CIFAR-100 control gives {{fact:x.x1-data.probe.in32.c100_c100c}}, versus seed references {{fact:x.x1-data.probe.in32.c100_c100}} (fine) and {{fact:x.x1-data.probe.in32.c100c_c100c}} (coarse); the ImageNet-32 seed pair gives {{fact:x.x1-data.probe.in32.in32_in32}}. These probe comparisons use k-NN 15 trunk operators; no images from the additional probes are shown.</p>
-<p class="x-pointer"><b>ImageNet-32 networks:</b> stronger published ImageNet networks are in <a href="#experiments/x-pre-pipelines">Do published ImageNet networks trained in different ways agree on which images are neighbours?</a>; X1 compares training sets at a fixed small architecture.</p>
-<div class="x-tablewrap"><table class="x-decisions">
-<thead><tr><th>CIFAR-10 probe at b9</th><th>k-NN trunk</th><th>k-NN full</th><th>Shannon trunk</th></tr></thead>
-<tbody>
-<tr><th>CIFAR-10 run pairs</th><td>{{fact:x.x1-data.pair.c10_c10.b9}}</td><td>{{fact:x.x1-data.knn15_full.c10_c10.b9}}</td><td>{{fact:x.x1-data.ea100_trunk.c10_c10.b9}}</td></tr>
-<tr><th>CIFAR-10 × CIFAR-100</th><td>{{fact:x.x1-data.pair.c10_c100.b9}}</td><td>{{fact:x.x1-data.knn15_full.c10_c100.b9}}</td><td>{{fact:x.x1-data.ea100_trunk.c10_c100.b9}}</td></tr>
-<tr><th>CIFAR-10 × SVHN</th><td>{{fact:x.x1-data.pair.c10_svhn.b9}}</td><td>{{fact:x.x1-data.knn15_full.c10_svhn.b9}}</td><td>{{fact:x.x1-data.ea100_trunk.c10_svhn.b9}}</td></tr>
-<tr><th>CIFAR-100 fine × coarse</th><td>{{fact:x.x1-data.pair.c100_c100c.b9}}</td><td>{{fact:x.x1-data.knn15_full.c100_c100c.b9}}</td><td>{{fact:x.x1-data.ea100_trunk.c100_c100c.b9}}</td></tr>
-</tbody></table></div>
-<p>The gap between the CIFAR-100 and SVHN comparisons persists with the Shannon trunk and the full k-NN operator. The fine/coarse score is lower with the full chain than with either trunk-only operator.</p>
-<h4>Training pipelines</h4>
-<p>Test accuracy is on the network’s own task, not on the common probe. Shuffled labels are used only for training. “Own” means per-channel mean and standard deviation over the selected training images, in pixel units; the zoo checkpoints use fixed CIFAR-10 statistics. Cropping uses 4 pixels of zero padding in the X1 trainer.</p>
-<div class="x-tablewrap"><table class="x-decisions">
-<thead><tr><th>Networks</th><th>Training images</th><th>Labels</th><th>Normalisation</th><th>Augmentation</th><th>Test accuracy (seed 0; seed 1)</th></tr></thead>
-<tbody>
-<tr><th>c10-s0; c10-s1</th><td>CIFAR-10 (zoo)</td><td>10 true classes</td><td>Fixed CIFAR-10</td><td>Crop + flip (zoo)</td><td>{{fact:x.x1-data.acc.c10_s0}}; {{fact:x.x1-data.acc.c10_s1}} (zoo/viewer evaluation; X3’s separate seed-1 evaluation gives {{fact:x.x1-data.acc.c10_s1_x3}})</td></tr>
-<tr><th>c10x-s0</th><td>CIFAR-10 (X1 trainer)</td><td>10 true classes</td><td>Own</td><td>Crop + flip</td><td>{{fact:x.x1-data.acc.c10x_s0}}; —</td></tr>
-<tr><th>c100-s0; c100-s1</th><td>CIFAR-100</td><td>100 fine classes</td><td>Own</td><td>Crop + flip</td><td>{{fact:x.x1-data.acc.c100_s0}}; {{fact:x.x1-data.acc.c100_s1}}</td></tr>
-<tr><th>c100c-s0; c100c-s1</th><td>CIFAR-100</td><td>20 coarse classes</td><td>Own</td><td>Crop + flip</td><td>{{fact:x.x1-data.acc.c100c_s0}}; {{fact:x.x1-data.acc.c100c_s1}}</td></tr>
-<tr><th>svhn-s0; svhn-s1</th><td>SVHN train</td><td>10 digits</td><td>Own</td><td>Crop, no flip</td><td>{{fact:x.x1-data.acc.svhn_s0}}; {{fact:x.x1-data.acc.svhn_s1}}</td></tr>
-<tr><th>in32-s0; in32-s1</th><td>ImageNet-32 (stronger published ImageNet networks: <a href="#experiments/x-pre-pipelines">published networks at 224 px</a>; X1 compares training sets at a fixed small architecture)</td><td>1,000 classes</td><td>Own</td><td>Crop + flip</td><td>{{fact:x.x1-data.acc.in32_s0}}; {{fact:x.x1-data.acc.in32_s1}}</td></tr>
-<tr><th>anim-s0; anim-s1</th><td>CIFAR-10 animal subset</td><td>6 animal classes</td><td>Own subset</td><td>Crop + flip</td><td>{{fact:x.x1-data.acc.anim_s0}}; {{fact:x.x1-data.acc.anim_s1}}</td></tr>
-<tr><th>veh-s0; veh-s1</th><td>CIFAR-10 vehicle subset</td><td>4 vehicle classes</td><td>Own subset</td><td>Crop + flip</td><td>{{fact:x.x1-data.acc.veh_s0}}; {{fact:x.x1-data.acc.veh_s1}}</td></tr>
-<tr><th>rand-s0</th><td>CIFAR-10</td><td>10 labels shuffled once</td><td>Own</td><td>None</td><td>{{fact:x.x1-data.acc.rand_s0}}; —</td></tr>
-<tr><th>init-s0; init-s1</th><td>None (zoo step 0)</td><td>10 outputs</td><td>Fixed CIFAR-10 at inference</td><td>None</td><td>Not reported</td></tr>
-</tbody></table></div>
-</details>
-<p class="x-links"><a href="reports/xp.html#tab=x1">Full X1 report</a> · <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/xp/stage_compare.py">Comparison code</a> · <a href="#method/new-images-audit">Shared method concerns</a> · <a class="x-top" href="#experiments/x-glance-title">At a glance</a></p>
+<section class="experiment x-story" id="x-x1-data">
+  <h2>Does the training data change the map?</h2>
+  <p class="x-answer"><strong>On the same CIFAR-10 test photos, networks trained on CIFAR-100 or ImageNet arrange the photos much more like a CIFAR-10 network does than a network trained on house numbers does.</strong> Even those two matches weaken over the last layers.</p>
+
+  <aside class="x-recap">
+    <div class="x-recap-pic" data-op="x1-c10-s0-trunk"><span><i>layer 1</i><i>layer 5</i><i>layer 10</i></span></div>
+    <p><b>The map in one picture.</b> For one network, every test photo gets a position at every layer, and photos the network treats as alike sit close together. It is built from the network’s activations alone, with no labels. <a href="#primer">How the map is built →</a></p>
+  </aside>
+
+  <div class="x-slide">
+    <h3>Same network design, different training data, same test photos</h3>
+    <figure class="x-static">
+      <div class="x-setup">
+        <div class="x-setup-sets">
+          <div class="x-setup-set" style="--sc:var(--x-set-c10)"><div><b>CIFAR-10</b><span>10 kinds of object</span></div><span class="x-tiles"><i class="x-tile" style="--c:0;--r:0"></i><i class="x-tile" style="--c:1;--r:0"></i><i class="x-tile" style="--c:2;--r:0"></i><i class="x-tile" style="--c:3;--r:0"></i><i class="x-tile" style="--c:4;--r:0"></i><i class="x-tile" style="--c:5;--r:0"></i></span></div>
+          <div class="x-setup-set" style="--sc:var(--x-set-c100)"><div><b>CIFAR-100</b><span>100 kinds of object</span></div><span class="x-tiles"><i class="x-tile" style="--c:0;--r:1"></i><i class="x-tile" style="--c:1;--r:1"></i><i class="x-tile" style="--c:2;--r:1"></i><i class="x-tile" style="--c:3;--r:1"></i><i class="x-tile" style="--c:4;--r:1"></i><i class="x-tile" style="--c:5;--r:1"></i></span></div>
+          <div class="x-setup-set" style="--sc:var(--x-set-in32)"><div><b>ImageNet, shrunk to 32 px</b><span>1,000 kinds of object</span></div><span class="x-tiles"><i class="x-tile" style="--c:0;--r:2"></i><i class="x-tile" style="--c:1;--r:2"></i><i class="x-tile" style="--c:2;--r:2"></i><i class="x-tile" style="--c:3;--r:2"></i><i class="x-tile" style="--c:4;--r:2"></i><i class="x-tile" style="--c:5;--r:2"></i></span></div>
+          <div class="x-setup-set" style="--sc:var(--x-set-svhn)"><div><b>SVHN</b><span>house-number digits</span></div><span class="x-tiles"><i class="x-tile" style="--c:0;--r:3"></i><i class="x-tile" style="--c:1;--r:3"></i><i class="x-tile" style="--c:2;--r:3"></i><i class="x-tile" style="--c:3;--r:3"></i><i class="x-tile" style="--c:4;--r:3"></i><i class="x-tile" style="--c:5;--r:3"></i></span></div>
+          <div class="x-setup-set" style="--sc:var(--x-set-init)"><div><b>Untrained</b><span>never trained</span></div><div class="x-setup-none">random starting weights</div></div>
+        </div>
+        <div class="x-setup-arrow" aria-hidden="true">→</div>
+        <div class="x-setup-net"><i aria-hidden="true"><u style="width:54px"></u><u style="width:54px"></u><u style="width:42px"></u><u style="width:42px"></u><u style="width:30px"></u><u style="width:30px"></u></i><div><b>the same small network design</b><br>(ResNet-20), trained separately on each</div></div>
+        <div class="x-setup-arrow" aria-hidden="true">→</div>
+        <div class="x-setup-photos"><span class="x-tiles"><i class="x-tile" style="--c:0;--r:4"></i><i class="x-tile" style="--c:1;--r:4"></i><i class="x-tile" style="--c:2;--r:4"></i><i class="x-tile" style="--c:3;--r:4"></i><i class="x-tile" style="--c:4;--r:4"></i><i class="x-tile" style="--c:5;--r:4"></i><i class="x-tile" style="--c:0;--r:5"></i><i class="x-tile" style="--c:1;--r:5"></i><i class="x-tile" style="--c:2;--r:5"></i><i class="x-tile" style="--c:3;--r:5"></i><i class="x-tile" style="--c:4;--r:5"></i><i class="x-tile" style="--c:5;--r:5"></i><i class="x-tile" style="--c:0;--r:6"></i><i class="x-tile" style="--c:1;--r:6"></i><i class="x-tile" style="--c:2;--r:6"></i><i class="x-tile" style="--c:3;--r:6"></i><i class="x-tile" style="--c:4;--r:6"></i><i class="x-tile" style="--c:5;--r:6"></i><i class="x-tile" style="--c:0;--r:7"></i><i class="x-tile" style="--c:1;--r:7"></i><i class="x-tile" style="--c:2;--r:7"></i><i class="x-tile" style="--c:3;--r:7"></i><i class="x-tile" style="--c:4;--r:7"></i><i class="x-tile" style="--c:5;--r:7"></i></span><div><b>all shown the same {{fact:x.x1-data.sample.probe}} CIFAR-10 test photos</b><br>one map per network</div></div>
+      </div>
+      <figcaption>Six example images from each dataset. Four more training conditions appear in the chart’s full view: CIFAR-10 animals only, CIFAR-10 vehicles only, CIFAR-100 with 20 broad labels, and CIFAR-10 with shuffled labels.</figcaption>
+    </figure>
+    <p>Each network was trained from scratch, then shown {{fact:x.x1-data.sample.probe}} CIFAR-10 test photos it had never trained on. The datasets differ in more than images: labels and training details differ too.<sup class="x-n"><a href="#experiments/n-x1-1">1</a></sup></p>
+  </div>
+
+  <div class="x-slide">
+    <h3>To compare two maps, turn one onto the other</h3>
+    <figure class="x-static">
+      <div class="x-toy">
+        <div class="x-toy-panel"><b>Map A</b><div class="x-toy-box"><i class="x-tile" style="--c:0;--r:4;--x:22.0%;--y:24.0%"></i><i class="x-tile" style="--c:1;--r:4;--x:40.0%;--y:16.0%"></i><i class="x-tile" style="--c:2;--r:4;--x:30.0%;--y:44.0%"></i><i class="x-tile" style="--c:3;--r:4;--x:58.0%;--y:38.0%"></i><i class="x-tile" style="--c:4;--r:4;--x:74.0%;--y:22.0%"></i><i class="x-tile" style="--c:5;--r:4;--x:66.0%;--y:66.0%"></i><i class="x-tile" style="--c:0;--r:5;--x:36.0%;--y:76.0%"></i></div><span></span></div>
+        <div class="x-toy-arrow" aria-hidden="true"></div>
+        <div class="x-toy-panel"><b>Map B: same photos, facing another way</b><div class="x-toy-box"><i class="x-tile" style="--c:0;--r:4;--x:87.1%;--y:48.5%"></i><i class="x-tile" style="--c:1;--r:4;--x:80.7%;--y:43.3%"></i><i class="x-tile" style="--c:2;--r:4;--x:55.2%;--y:43.6%"></i><i class="x-tile" style="--c:3;--r:4;--x:69.9%;--y:57.1%"></i><i class="x-tile" style="--c:4;--r:4;--x:51.8%;--y:84.0%"></i><i class="x-tile" style="--c:5;--r:4;--x:28.4%;--y:44.3%"></i><i class="x-tile" style="--c:0;--r:5;--x:37.6%;--y:38.7%"></i></div><span></span></div>
+        <div class="x-toy-arrow" aria-hidden="true">→<small>turn</small></div>
+        <div class="x-toy-panel"><b>B turned to fit A</b><div class="x-toy-box"><i class="x-tile x-ghost" style="--c:0;--r:4;--x:22.0%;--y:24.0%"></i><i class="x-tile x-ghost" style="--c:1;--r:4;--x:40.0%;--y:16.0%"></i><i class="x-tile x-ghost" style="--c:2;--r:4;--x:30.0%;--y:44.0%"></i><i class="x-tile x-ghost" style="--c:3;--r:4;--x:58.0%;--y:38.0%"></i><i class="x-tile x-ghost" style="--c:4;--r:4;--x:74.0%;--y:22.0%"></i><i class="x-tile x-ghost" style="--c:5;--r:4;--x:66.0%;--y:66.0%"></i><i class="x-tile x-ghost" style="--c:0;--r:5;--x:36.0%;--y:76.0%"></i><i class="x-tile" style="--c:0;--r:4;--x:33.0%;--y:17.0%"></i><i class="x-tile" style="--c:1;--r:4;--x:31.0%;--y:25.0%"></i><i class="x-tile" style="--c:2;--r:4;--x:42.0%;--y:48.0%"></i><i class="x-tile" style="--c:3;--r:4;--x:48.0%;--y:29.0%"></i><i class="x-tile" style="--c:4;--r:4;--x:80.0%;--y:34.0%"></i><i class="x-tile" style="--c:5;--r:4;--x:54.0%;--y:72.0%"></i><i class="x-tile" style="--c:0;--r:5;--x:45.0%;--y:66.0%"></i><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="22" y1="24" x2="33" y2="17"/><line x1="40" y1="16" x2="31" y2="25"/><line x1="30" y1="44" x2="42" y2="48"/><line x1="58" y1="38" x2="48" y2="29"/><line x1="74" y1="22" x2="80" y2="34"/><line x1="66" y1="66" x2="54" y2="72"/><line x1="36" y1="76" x2="45" y2="66"/></svg></div><span>dashed: where A has the photo · line: the gap</span></div>
+      </div>
+      <figcaption>This is an illustration with seven photos; real maps have {{fact:x.x1-data.sample.probe}} photos and {{fact:x.x1-data.sample.modes}} dimensions.
+        <div class="x-eq">$$\text{agreement} = 1 - \tfrac12 \sum_{\text{photos}} \lVert a_i - b_i \rVert^2$$
+        <small>a, b are a photo’s positions in the two maps at one layer. Each map is scaled to total size 1. 1 means the maps coincide, and shuffling which photo is which gives about 0.<sup class="x-n"><a href="#experiments/n-x1-2">2</a></sup></small></div>
+      </figcaption>
+    </figure>
+    <p>A map can come out turned or mirrored, so we first turn one map to fit the other as well as possible. Agreement is then high when each photo lands near its own partner.</p>
+  </div>
+
+  <div class="x-slide">
+    <h3>CIFAR-100 and ImageNet maps match the CIFAR-10 map far better than SVHN’s</h3>
+    <figure class="x-maps x-wide" data-maps="assets/x/x1-data.json#maps">
+      <figcaption>Each panel is one network’s map of the same {{fact:x.x1-data.sample.probe}} CIFAR-10 test photos at one layer, after one turn onto the reference. Colours are the photos’ true classes and are used only for display. Agreement uses all {{fact:x.x1-data.sample.modes}} dimensions; the two drawn directions can make maps look closer than they are.<sup class="x-n"><a href="#experiments/n-x1-3">3</a></sup></figcaption>
+    </figure>
+    <p>Step through the layers,<sup class="x-n"><a href="#experiments/n-x1-4">4</a></sup> or pick a photo to see its closest photos in each map.</p>
+  </div>
+
+  <div class="x-slide">
+    <h3>CIFAR-100 and ImageNet sit below a second CIFAR-10 run, more so near the end</h3>
+    <figure class="x-chart" data-chart="assets/x/x1-data.json#story_trend">
+      <div class="x-figtitle">Match to CIFAR-10 networks, averaged over runs</div>
+      <figcaption>Each line compares a CIFAR-10 network with a network of the named kind, averaged over all such pairs. Single pairs share networks, so they are not independent repeats, and no uncertainty interval was estimated.</figcaption>
+    </figure>
+    <p>The top line compares two CIFAR-10 runs. CIFAR-100 and ImageNet sit below it from the first layer, and the gap widens over the last three layers.<sup class="x-n"><a href="#experiments/n-x1-5">5</a></sup> SVHN sits far lower at every layer.</p>
+  </div>
+
+  <div class="x-slide">
+    <h3>What this does not show</h3>
+    <ul class="x-limits">
+      <li><strong>Which difference matters.</strong> Images, labels, input scaling and training details all changed together.<sup class="x-n"><a href="#experiments/n-x1-1">1</a></sup></li>
+      <li><strong>How general it is.</strong> This is one small network design on 32 × 32 images, with one to three networks of each kind.</li>
+      <li><strong>Other test photos.</strong> When the networks are shown SVHN digits instead, their order changes.<sup class="x-n"><a href="#experiments/n-x1-6">6</a></sup></li>
+    </ul>
+  </div>
+
+  <details class="x-check">
+    <summary>A check: grouping 100 labels into 20 changed agreement little on these photos</summary>
+    <figure class="x-chart" data-chart="assets/x/x1-data.json#story_labels">
+      <div class="x-figtitle">Maps of CIFAR-10 test photos: CIFAR-100 networks trained with 100 labels or 20 broad ones</div>
+      <figcaption>Each “two runs” line is a single pair of networks.</figcaption>
+    </figure>
+    <p>CIFAR-100 can be trained with its 100 fine labels or with 20 broad groups of them, such as “large carnivores”. Networks trained the two ways agree {{fact:x.x1-data.pair.c100_c100c.b9}} at the last layer, against {{fact:x.x1-data.pair.c100_c100.b9}} for two runs with the same labels. This is one regrouping, tested on one set of photos with two networks per version. It changes what the labels mean and the size of the output, not only the number of classes.</p>
+  </details>
+
+  <details class="x-notes-wrap">
+    <summary>Notes</summary>
+    <ol class="x-notes">
+      <li id="n-x1-1"><b>The networks.</b> There are {{fact:x.x1-data.sample.networks}} networks in nine conditions: three CIFAR-10 runs (two published, one trained here); two each of CIFAR-100, CIFAR-100 with 20 labels, ImageNet at 32 px, SVHN, CIFAR-10 animals only and CIFAR-10 vehicles only; one trained on CIFAR-10 with shuffled labels; and two that were never trained. Besides their images, the conditions differ in:
+        <ul>
+          <li>labels and number of classes;</li>
+          <li>input scaling;</li>
+          <li>augmentation: no mirror flips for SVHN, and none at all for shuffled labels;</li>
+          <li>training length: {{fact:x.x1-data.schedule.in32}} steps for ImageNet, {{fact:x.x1-data.schedule.usual}} for the others.</li>
+        </ul>
+        Because the shuffled-label network also had no augmentation, its line is not a clean test of labels.</li>
+      <li id="n-x1-2"><b>Fitting the turn.</b> The turn is a rotation, possibly with a mirror flip. It is fitted on a random half of the photos ({{fact:x.x1-data.sample.half}}), and agreement is scored on the other half. One turn serves all ten layers. The scored photos are left out of fitting the turn only: they helped build each map. Agreement equals the cosine between the two maps’ scored coordinates. 0 is what shuffled photos give; it is not a lower bound.</li>
+      <li id="n-x1-3"><b>What the view leaves out.</b> The pictures show two directions out of {{fact:x.x1-data.sample.modes}}. Maps can look closer in this view than they are: at layer 10, CIFAR-100 and the reference look closer in this view ({{fact:x.x1-data.projection.c100_s0.b9.display_layer}}) than they are in all {{fact:x.x1-data.sample.modes}} dimensions ({{fact:x.x1-data.ref.c100_s0.b9}}).</li>
+      <li id="n-x1-4"><b>Layer numbers.</b> Layer 1 is the output after the first convolution, batch normalisation and activation. Layers 2–10 are the outputs of the nine residual blocks; the viewer calls the ten layers stem and b1–b9. Layer 10 is the last residual block, not the classifier output. The pooled features and class outputs are left out for two reasons: the output size differs between datasets, and because the map links all layers, including them would change every layer’s map.</li>
+      <li id="n-x1-5"><b>What late agreement is about.</b> Much of the late agreement survives exchanging photos of the same class. For the two published CIFAR-10 runs, shuffling photos within their class before scoring lowers agreement from {{fact:x.x1-data.zoo.raw.stem}} to {{fact:x.x1-data.zoo.within.stem}} at layer 1, but only from {{fact:x.x1-data.zoo.raw.b9}} to {{fact:x.x1-data.zoo.within.b9}} at layer 10. Nearest neighbours in the raw activations show a similar pattern. Averaged over photos and pairs, two CIFAR-10 runs share {{fact:x.x1-data.nn.c10_c10.stem}} of each photo’s 15 nearest neighbours at layer 1 and {{fact:x.x1-data.nn.c10_c10.b9}} at layer 10; a CIFAR-10 and a CIFAR-100 network share {{fact:x.x1-data.nn.c10_c100.stem}} and {{fact:x.x1-data.nn.c10_c100.b9}}.</li>
+      <li id="n-x1-6"><b>Other test photos.</b> On 2,000 SVHN test digits, two SVHN runs agree {{fact:x.x1-data.probe.svhn.svhn_svhn}} at layer 10, against {{fact:x.x1-data.pair.svhn_svhn.b9}} on CIFAR-10 photos. On those digits a CIFAR-10 network agrees more with the animals-only ({{fact:x.x1-data.probe.svhn.c10_anim}}) and vehicles-only ({{fact:x.x1-data.probe.svhn.c10_veh}}) networks than with ImageNet ({{fact:x.x1-data.probe.svhn.c10_in32}}).</li>
+    </ol>
+  </details>
+
+  <details class="x-defs">
+    <summary>Exact definitions</summary>
+    <p><b>The map.</b> For each network, at each of the 10 layers: centre the {{fact:x.x1-data.sample.probe}} photos’ activations and scale each to unit length; link each photo to its 15 nearest neighbours by cosine similarity, keeping a link if either photo chose the other; balance the links so that every photo has equal total weight. The ten layers’ link graphs are then joined into one linked sequence, with adjacent layers coupled. The {{fact:x.x1-data.sample.modes}} coordinates are the lowest nontrivial modes of this sequence that vary across photos. So these are not ten separate maps: a photo’s coordinates at one layer depend on all ten layers. Full construction: <a href="#primer">primer</a>.</p>
+    <p><b>Agreement.</b> At layer $l$, let $A_l$ and $B_l$ be the ${{fact:x.x1-data.sample.half}}\times{{fact:x.x1-data.sample.modes}}$ coordinates of the scored photos in maps A and B. Then
+    $$\text{agreement}_l = \frac{\langle A_l,\, B_l Q\rangle}{\lVert A_l\rVert\,\lVert B_l Q\rVert} = 1 - \tfrac12\Big\lVert \tfrac{A_l}{\lVert A_l\rVert} - \tfrac{B_l Q}{\lVert B_l\rVert}\Big\rVert^2$$
+    $Q$ is the orthogonal matrix (rotation or reflection) that best maps B’s fit-half coordinates onto A’s, with all ten layers stacked: $Q = UV^\top$ where $B_T^\top A_T = U\Sigma V^\top$. Norms are Frobenius norms. Each map is scaled once per scored layer. Chart lines average over unordered pairs of distinct networks.</p>
+    <p><b>Shuffled-photo reference.</b> Score B with its photos randomly reordered, refitting $Q$. This gives about {{fact:x.x1-data.null.perm.b9}} at layer 10.</p>
+    <p><b>Training.</b> All networks are ResNet-20. Trained networks: SGD with momentum 0.9 and learning rate 0.1, divided by 10 at 50% and 75% of training, weight decay 1e-4 and batch {{fact:x.x1-data.schedule.batch}}. Augmentation was random crops and mirror flips, with no flips for SVHN and no augmentation for shuffled labels. Input scaling: each network uses its own training set’s mean and spread, except the published CIFAR-10 networks, which use fixed CIFAR-10 statistics. Untrained networks: zero training steps, with fixed CIFAR-10 input scaling.</p>
+    <table>
+      <thead><tr><th>Networks</th><th>Training images</th><th>Labels</th><th>Networks in condition</th><th>Test accuracy on own task</th></tr></thead>
+      <tbody>
+        <tr><td>CIFAR-10</td><td>CIFAR-10</td><td>10 classes</td><td>3 (2 published, 1 trained here)</td><td>{{fact:x.x1-data.acc1.c10_s0}}, {{fact:x.x1-data.acc1.c10_s1}}, {{fact:x.x1-data.acc1.c10x_s0}}</td></tr>
+        <tr><td>CIFAR-100</td><td>CIFAR-100</td><td>100 classes</td><td>2</td><td>{{fact:x.x1-data.acc1.c100_s0}}, {{fact:x.x1-data.acc1.c100_s1}}</td></tr>
+        <tr><td>CIFAR-100, 20 labels</td><td>CIFAR-100</td><td>20 broad classes</td><td>2</td><td>{{fact:x.x1-data.acc1.c100c_s0}}, {{fact:x.x1-data.acc1.c100c_s1}}</td></tr>
+        <tr><td>ImageNet at 32 px</td><td>ImageNet, 1.28 M images at 32 × 32</td><td>1,000 classes</td><td>2 ({{fact:x.x1-data.schedule.in32}} steps)</td><td>{{fact:x.x1-data.acc1.in32_s0}}, {{fact:x.x1-data.acc1.in32_s1}}</td></tr>
+        <tr><td>SVHN</td><td>SVHN train</td><td>10 digits</td><td>2 (no mirror flips)</td><td>{{fact:x.x1-data.acc1.svhn_s0}}, {{fact:x.x1-data.acc1.svhn_s1}}</td></tr>
+        <tr><td>Animals only</td><td>CIFAR-10 bird, cat, deer, dog, frog, horse</td><td>6 classes</td><td>2</td><td>{{fact:x.x1-data.acc1.anim_s0}}, {{fact:x.x1-data.acc1.anim_s1}}</td></tr>
+        <tr><td>Vehicles only</td><td>CIFAR-10 airplane, automobile, ship, truck</td><td>4 classes</td><td>2</td><td>{{fact:x.x1-data.acc1.veh_s0}}, {{fact:x.x1-data.acc1.veh_s1}}</td></tr>
+        <tr><td>Shuffled labels</td><td>CIFAR-10</td><td>10 labels shuffled once</td><td>1 (no augmentation)</td><td>{{fact:x.x1-data.acc1.rand_s0}}</td></tr>
+        <tr><td>Untrained</td><td>none</td><td>none</td><td>2 (zero steps)</td><td>none</td></tr>
+      </tbody>
+    </table>
+    <p><b>Test photos.</b> {{fact:x.x1-data.sample.probe}} CIFAR-10 test images, 200 per class. None of them is in any training set.</p>
+    <p><b>Check on our trainer.</b> Our CIFAR-10 run agrees with the first published one at {{fact:x.x1-data.ref.c10x_s0.stem}} at layer 1, against {{fact:x.x1-data.zoo.raw.stem}} between the two published runs. No equivalence test was run.</p>
+    <p>Further results (other test photos, other map settings): <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/xp/FINDINGS.md#x1-different-training-pipelines-same-probe">audited findings</a>.</p>
+  </details>
+
+  <p class="x-links"><a href="#embedding?m=modes&amp;lay=grid&amp;nets=r20s0.c100-s0.svhn-s0.in32-s0&amp;ref=r20s0&amp;step=64000&amp;v=own&amp;c=3&amp;K=16&amp;norm=site&amp;dm=frac&amp;al=1&amp;basis=pooled&amp;ax=0.1.2&amp;d3=0&amp;color=class&amp;depth=9">Explore related networks in the viewer (it uses a different score)</a> · <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/xp/stage_compare.py">Comparison code</a> · <a href="assets/x/x1-data.json">Page data</a> · <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/xp/FINDINGS.md#x1-different-training-pipelines-same-probe">Findings</a></p>
 </section>

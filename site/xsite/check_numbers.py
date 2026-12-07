@@ -1347,7 +1347,7 @@ def coverage(entry, facts, built, build, lede):
     def resolve(markup):
         return resolved(markup, lambda key: facts.get(key.removeprefix(prefix)))
 
-    section = re.search(rf'<section class="experiment" id="x-{re.escape(entry)}">(.*?)</section>', built, re.S)
+    section = re.search(rf'<section class="experiment[^"]*" id="x-{re.escape(entry)}">(.*?)</section>', built, re.S)
     cards = re.findall(r'<article class="x-card">(.*?)</article>', built, flags=re.S)
     card_body = next((v for v in cards if f'href="#experiments/x-{entry}"' in v), '')
     if section is None or not card_body:

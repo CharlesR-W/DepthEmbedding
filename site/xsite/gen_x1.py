@@ -41,6 +41,108 @@ def replay(v, perm, train, test):
     return out
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Story page (2026-12): the linked maps, the comparison picture, the two charts, and the sample-image sprite.
+STORY = [(REF, 'CIFAR-10 · the reference', 'c10', 'CIFAR-10'), ('c10-s1', 'another CIFAR-10 run', 'c10', 'another CIFAR-10 run'),
+         ('c100-s0', 'CIFAR-100', 'c100', 'CIFAR-100'), ('in32-s0', 'ImageNet at 32 px', 'in32', 'ImageNet at 32 px'),
+         ('svhn-s0', 'SVHN digits', 'svhn', 'SVHN digits'), ('init-s0', 'untrained', 'init', 'untrained')]
+PROBES = 'crw-depth-xp-results/probes.npz'
+
+
+def layer_axes(x):
+    """Top two principal directions of one layer's coordinates (rows = photos), as columns."""
+    c = x - x.mean(0)
+    _, vec = np.linalg.eigh(c.T @ c)
+    return vec[:, :-3:-1]
+
+
+def story(out, inputs, comp, nets, chain, rots, raw, null, indices, v, test, fact):
+    from PIL import Image
+    r, n_layers = nets.index(REF), len(chain)
+    agree = comp[PREFIX + 'cos'][r]
+    rng = np.random.default_rng(20261207)
+    n = len(comp['labels'])
+    picks = rng.choice(n, 8, replace=False).tolist()
+    out.chart('maps', dict(
+        type='xmaps', root='x/', k=5, start=n_layers - 1, picks=picks, phoneDefault=2, viewerLink=VIEWER,
+        viewerText='Explore related networks in the viewer (it uses a different score) →',
+        how='<b>One dot = one test photo</b> · colour = what the photo shows · score = match to the reference map, not accuracy',
+        view='All panels share one view: the two directions in which the reference map spreads most at this layer. '
+             'The view and zoom are re-chosen at each layer.',
+        chooseHint='Compare with:', pickHint='Or pick a photo:',
+        stripLabel='Closest 5 photos in this network’s full map',
+        outline='Outlined: the same photo is also in the reference’s five.',
+        after='Two networks can group the same kinds of photos together without choosing the same five neighbours.',
+        panels=[dict(op=op_id(net), title=title, set=key, short=short, R=None if net == REF else rots[nets.index(net)],
+                     agree=None if net == REF else agree[nets.index(net)]) for net, title, key, short in STORY]))
+
+    def pairs(a, b):
+        ij = list(combinations(indices[a], 2)) if a == b else [tuple(sorted((i, j))) for i in indices[a] for j in indices[b]]
+        return np.stack([raw[i, j] for i, j in ij])
+
+    def series(a, b, label, short, key, **kw):
+        p = pairs(a, b)
+        return dict(label=label, short=short, set=key, y=p.mean(0), pairs=p, **kw)
+
+    x = list(range(1, n_layers + 1))
+    out.chart('story_trend', dict(
+        type='xchart', x=x, xlabel='Layer', ylabel='Agreement (1 = same map)', yrange=[0, 1], yticks=[0, .25, .5, .75, 1],
+        floor=dict(y=float(null[-1]), label='photos shuffled ≈ 0'), pairsLabel='Show single pairs',
+        series=[series('c10', 'c10', 'same training: two CIFAR-10 runs', '2 × CIFAR-10', 'c10', width=2.6),
+                series('c10', 'c100', 'CIFAR-100', 'CIFAR-100', 'c100'),
+                series('c10', 'in32', 'ImageNet at 32 px', 'ImageNet', 'in32'),
+                series('c10', 'svhn', 'SVHN digits', 'SVHN', 'svhn'),
+                series('c10', 'init', 'untrained', 'untrained', 'init', dash='dot')],
+        extra=[series('c10', 'anim', 'animals only', 'animals only', 'anim'),
+               series('c10', 'veh', 'vehicles only', 'vehicles only', 'veh'),
+               series('c10', 'c100c', 'CIFAR-100, 20 labels', 'C-100, 20 labels', 'c100c'),
+               series('c10', 'rand', 'shuffled labels', 'shuffled labels', 'rand', dash='dash')],
+        extraLabel='Show 4 more training sets'))
+    out.chart('story_labels', dict(
+        type='xchart', x=x, xlabel='Layer', ylabel='Agreement (axis starts at 0.5)', yrange=[.5, 1], yticks=[.5, .75, 1],
+        pairsLabel='Show single pairs',
+        series=[series('c100', 'c100c', '100-label vs 20-label networks', '100 vs 20 labels', 'c100c', width=2.6),
+                series('c100', 'c100', 'two 100-label runs', 'two 100-label runs', 'c100', dash='dash', width=1.6, thin=False),
+                series('c100c', 'c100c', 'two 20-label runs', 'two 20-label runs', 'c100c', dash='dash', width=1.6, thin=False),
+                series('c10', 'c100', 'for scale: CIFAR-100 vs CIFAR-10', 'CIFAR-100 vs CIFAR-10', 'init', width=1.6, thin=False)]))
+
+    # facts
+    last = n_layers - 1
+    for net in ('init-s0', 'svhn-s0', 'c100-s0', 'in32-s0', 'c10-s1'):
+        fact(f'ref.{net.replace("-", "_")}.b9', agree[nets.index(net), last],
+             f'{RAW}:knn15_trunk_cos[{REF}, {net}] at b9 (rotation onto the reference, scored half)', digits=2)
+    fact('ref.c10x_s0.stem', agree[nets.index('c10x-s0'), 0], f'{RAW}:knn15_trunk_cos[{REF}, c10x-s0] at stem', digits=2)
+    for a, b in (('c10', 'c10'), ('c10', 'c100')):
+        for l in (0, last):
+            ij = list(combinations(indices[a], 2)) if a == b else [tuple(sorted((i, j))) for i in indices[a] for j in indices[b]]
+            fact(f'nn.{a}_{b}.{chain[l]}', float(np.mean([comp['nn'][i, j, l, l] for i, j in ij])),
+                 f'{RAW}:nn, {chain[l]} × {chain[l]}; mean over {a}|{b} run pairs', tier='S', pct=True)
+    # agreement in the two drawn directions (chosen per layer from the reference) against all 16
+    ax = layer_axes(v[r, last])
+    for net in ('c100-s0', 'svhn-s0'):
+        j = nets.index(net)
+        a, b = v[r, last, test], v[j, last, test] @ rots[j]
+        fact(f'projection.{net.replace("-", "_")}.b9.display_layer', site_cos((a @ ax)[None], (b @ ax)[None])[0],
+             f'pinned X1 trunk modes; {REF} × {net}, b9, scored half, shared fitted Q; projected onto the reference’s top two '
+             'principal directions at b9', digits=2)
+    fact('layers', n_layers, 'length of the packaged trunk chain (stem, b1..b9)')
+    # sample images: one row per dataset (6 each, fixed seed), then 24 of the CIFAR-10 test photos
+    with np.load(inputs.file(PROBES), allow_pickle=False) as z:
+        rows = [z[f'{k}_x'][np.sort(rng.choice(len(z[f'{k}_x']), 6, replace=False))] for k in ('c10', 'c100', 'in32', 'svhn')]
+        rows.append(z['c10_x'][np.sort(rng.choice(len(z['c10_x']), 24, replace=False))])
+    tiles = np.concatenate(rows).transpose(0, 2, 3, 1)
+    sheet = np.zeros((len(tiles) // 6 * 32, 6 * 32, 3), np.uint8)
+    for i, t in enumerate(tiles):
+        sheet[i // 6 * 32:(i // 6 + 1) * 32, i % 6 * 32:(i % 6 + 1) * 32] = t
+    Image.fromarray(sheet).save(out.fig_path('samples'), lossless=True)
+    return pairs
+
+
+def story_facts(fact, pairs, summary):
+    """Rounded forms used in the body text (the unrounded facts stay for the notes and definitions)."""
+    fact('round.c10_init.stem', pairs('c10', 'init').mean(0)[0], f'{RAW}: mean of c10|init run pairs at stem, one decimal', digits=1)
+
+
 def main():
     out, inputs = Out('x1-data'), Inputs()
     comp, modes, chain = load_operators(inputs)
@@ -209,6 +311,7 @@ def main():
             require(acc == summary['training'][net]['test_acc'], f'{net}: test accuracy differs from X1 summary')
             source = f'xp/out/x1_summary.json:training.{net}.test_acc'
         fact('acc.' + net.replace('-', '_'), acc, source, tier='S', pct=True, digits=2)
+        fact('acc1.' + net.replace('-', '_'), acc, source + '; one decimal', tier='S', pct=True, digits=1)
     for probe, pairs in {'svhn': [('c10','c10'), ('svhn','svhn'), ('c10','anim'), ('c10','veh'), ('c10','in32'),
                                   ('c10','svhn'), ('c10','init'), ('c10','rand')],
                          'in32': [('c100','in32'), ('c100','c100'), ('in32','in32'), ('c100','c100c'), ('c100c','c100c')]}.items():
@@ -220,9 +323,12 @@ def main():
             z = summary['measures']['c10']['cells']['joint_' + variant][f'{a}|{b}']['mean']
             fact(f'{variant}.{a}_{b}.b9', z[9], f'xp/out/x1_summary.json:measures.c10.cells.joint_{variant}.{a}|{b}.mean[9]',
                  tier='S', digits=2)
-    card = dict(answer='Several natural-image pipelines gave similar embeddings on the same CIFAR-10 probe; SVHN was further away.',
-                numbers=[token('pair.c10_c100.b9') + ' CIFAR-10 × CIFAR-100 at b9', token('pair.c10_in32.b9') + ' CIFAR-10 × ImageNet-32 at b9',
-                         token('pair.c10_svhn.b9') + ' CIFAR-10 × SVHN at b9', token('pair.c10_c10.b9') + ' CIFAR-10 run pairs at b9'])
+    story_pairs = story(out, inputs, comp, nets, chain, rots, raw, null, indices, v, test, fact)
+    story_facts(fact, story_pairs, summary)
+    card = dict(answer='On CIFAR-10 test photos, networks trained on CIFAR-100 or ImageNet match a CIFAR-10 network’s map much better than '
+                       'a network trained on house numbers does; both matches weaken in the last layers.',
+                numbers=[token('pair.c10_c10.b9') + ' two CIFAR-10 runs, last layer', token('pair.c10_c100.b9') + ' CIFAR-10 vs CIFAR-100, last layer',
+                         token('pair.c10_in32.b9') + ' CIFAR-10 vs ImageNet, last layer', token('pair.c10_svhn.b9') + ' CIFAR-10 vs SVHN, last layer'])
     thumb = out.fig_path('thumb')
     if thumb.exists():
         card['thumb'] = f'assets/fig/{thumb.name}'

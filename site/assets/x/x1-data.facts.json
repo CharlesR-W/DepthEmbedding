@@ -323,11 +323,23 @@
     "tier": "S",
     "source": "data/r20s0b/curves.json:checkpoints[-1].val_acc"
   },
+  "acc1.c10_s0": {
+    "value": 0.9156,
+    "text": "91.6%",
+    "tier": "S",
+    "source": "data/r20s0b/curves.json:checkpoints[-1].val_acc; one decimal"
+  },
   "acc.c10_s1": {
     "value": 0.9151,
     "text": "91.51%",
     "tier": "S",
     "source": "data/stnets/r20s1/info.json:test_acc"
+  },
+  "acc1.c10_s1": {
+    "value": 0.9151,
+    "text": "91.5%",
+    "tier": "S",
+    "source": "data/stnets/r20s1/info.json:test_acc; one decimal"
   },
   "acc.c10x_s0": {
     "value": 0.9144,
@@ -335,11 +347,23 @@
     "tier": "S",
     "source": "xp/out/x1_summary.json:training.c10x-s0.test_acc"
   },
+  "acc1.c10x_s0": {
+    "value": 0.9144,
+    "text": "91.4%",
+    "tier": "S",
+    "source": "xp/out/x1_summary.json:training.c10x-s0.test_acc; one decimal"
+  },
   "acc.c100_s0": {
     "value": 0.665,
     "text": "66.50%",
     "tier": "S",
     "source": "xp/out/x1_summary.json:training.c100-s0.test_acc"
+  },
+  "acc1.c100_s0": {
+    "value": 0.665,
+    "text": "66.5%",
+    "tier": "S",
+    "source": "xp/out/x1_summary.json:training.c100-s0.test_acc; one decimal"
   },
   "acc.c100_s1": {
     "value": 0.6713,
@@ -347,11 +371,23 @@
     "tier": "S",
     "source": "xp/out/x1_summary.json:training.c100-s1.test_acc"
   },
+  "acc1.c100_s1": {
+    "value": 0.6713,
+    "text": "67.1%",
+    "tier": "S",
+    "source": "xp/out/x1_summary.json:training.c100-s1.test_acc; one decimal"
+  },
   "acc.svhn_s0": {
     "value": 0.9634296250768285,
     "text": "96.34%",
     "tier": "S",
     "source": "xp/out/x1_summary.json:training.svhn-s0.test_acc"
+  },
+  "acc1.svhn_s0": {
+    "value": 0.9634296250768285,
+    "text": "96.3%",
+    "tier": "S",
+    "source": "xp/out/x1_summary.json:training.svhn-s0.test_acc; one decimal"
   },
   "acc.svhn_s1": {
     "value": 0.9628534111862324,
@@ -359,11 +395,23 @@
     "tier": "S",
     "source": "xp/out/x1_summary.json:training.svhn-s1.test_acc"
   },
+  "acc1.svhn_s1": {
+    "value": 0.9628534111862324,
+    "text": "96.3%",
+    "tier": "S",
+    "source": "xp/out/x1_summary.json:training.svhn-s1.test_acc; one decimal"
+  },
   "acc.anim_s0": {
     "value": 0.9063333333333333,
     "text": "90.63%",
     "tier": "S",
     "source": "xp/out/x1_summary.json:training.anim-s0.test_acc"
+  },
+  "acc1.anim_s0": {
+    "value": 0.9063333333333333,
+    "text": "90.6%",
+    "tier": "S",
+    "source": "xp/out/x1_summary.json:training.anim-s0.test_acc; one decimal"
   },
   "acc.anim_s1": {
     "value": 0.908,
@@ -371,11 +419,23 @@
     "tier": "S",
     "source": "xp/out/x1_summary.json:training.anim-s1.test_acc"
   },
+  "acc1.anim_s1": {
+    "value": 0.908,
+    "text": "90.8%",
+    "tier": "S",
+    "source": "xp/out/x1_summary.json:training.anim-s1.test_acc; one decimal"
+  },
   "acc.veh_s0": {
     "value": 0.95975,
     "text": "95.97%",
     "tier": "S",
     "source": "xp/out/x1_summary.json:training.veh-s0.test_acc"
+  },
+  "acc1.veh_s0": {
+    "value": 0.95975,
+    "text": "96.0%",
+    "tier": "S",
+    "source": "xp/out/x1_summary.json:training.veh-s0.test_acc; one decimal"
   },
   "acc.veh_s1": {
     "value": 0.9615,
@@ -383,11 +443,23 @@
     "tier": "S",
     "source": "xp/out/x1_summary.json:training.veh-s1.test_acc"
   },
+  "acc1.veh_s1": {
+    "value": 0.9615,
+    "text": "96.2%",
+    "tier": "S",
+    "source": "xp/out/x1_summary.json:training.veh-s1.test_acc; one decimal"
+  },
   "acc.rand_s0": {
     "value": 0.0984,
     "text": "9.84%",
     "tier": "S",
     "source": "xp/out/x1_summary.json:training.rand-s0.test_acc"
+  },
+  "acc1.rand_s0": {
+    "value": 0.0984,
+    "text": "9.8%",
+    "tier": "S",
+    "source": "xp/out/x1_summary.json:training.rand-s0.test_acc; one decimal"
   },
   "acc.c100c_s0": {
     "value": 0.7784,
@@ -395,11 +467,23 @@
     "tier": "S",
     "source": "xp/out/x1_summary.json:training.c100c-s0.test_acc"
   },
+  "acc1.c100c_s0": {
+    "value": 0.7784,
+    "text": "77.8%",
+    "tier": "S",
+    "source": "xp/out/x1_summary.json:training.c100c-s0.test_acc; one decimal"
+  },
   "acc.c100c_s1": {
     "value": 0.7735,
     "text": "77.35%",
     "tier": "S",
     "source": "xp/out/x1_summary.json:training.c100c-s1.test_acc"
+  },
+  "acc1.c100c_s1": {
+    "value": 0.7735,
+    "text": "77.3%",
+    "tier": "S",
+    "source": "xp/out/x1_summary.json:training.c100c-s1.test_acc; one decimal"
   },
   "acc.in32_s0": {
     "value": 0.24254,
@@ -407,11 +491,23 @@
     "tier": "S",
     "source": "xp/out/x1_summary.json:training.in32-s0.test_acc"
   },
+  "acc1.in32_s0": {
+    "value": 0.24254,
+    "text": "24.3%",
+    "tier": "S",
+    "source": "xp/out/x1_summary.json:training.in32-s0.test_acc; one decimal"
+  },
   "acc.in32_s1": {
     "value": 0.2417,
     "text": "24.17%",
     "tier": "S",
     "source": "xp/out/x1_summary.json:training.in32-s1.test_acc"
+  },
+  "acc1.in32_s1": {
+    "value": 0.2417,
+    "text": "24.2%",
+    "tier": "S",
+    "source": "xp/out/x1_summary.json:training.in32-s1.test_acc; one decimal"
   },
   "probe.svhn.c10_c10": {
     "value": 0.754,
@@ -538,5 +634,89 @@
     "text": "0.94",
     "tier": "S",
     "source": "xp/out/x1_summary.json:measures.c10.cells.joint_ea100_trunk.c100|c100c.mean[9]"
+  },
+  "ref.init_s0.b9": {
+    "value": 0.13867796762955203,
+    "text": "0.14",
+    "tier": "R",
+    "source": "data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos[c10-s0, init-s0] at b9 (rotation onto the reference, scored half)"
+  },
+  "ref.svhn_s0.b9": {
+    "value": 0.3595316417392393,
+    "text": "0.36",
+    "tier": "R",
+    "source": "data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos[c10-s0, svhn-s0] at b9 (rotation onto the reference, scored half)"
+  },
+  "ref.c100_s0.b9": {
+    "value": 0.7621196320483882,
+    "text": "0.76",
+    "tier": "R",
+    "source": "data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos[c10-s0, c100-s0] at b9 (rotation onto the reference, scored half)"
+  },
+  "ref.in32_s0.b9": {
+    "value": 0.8098233722089243,
+    "text": "0.81",
+    "tier": "R",
+    "source": "data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos[c10-s0, in32-s0] at b9 (rotation onto the reference, scored half)"
+  },
+  "ref.c10_s1.b9": {
+    "value": 0.9478029505400886,
+    "text": "0.95",
+    "tier": "R",
+    "source": "data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos[c10-s0, c10-s1] at b9 (rotation onto the reference, scored half)"
+  },
+  "ref.c10x_s0.stem": {
+    "value": 0.9667318394552928,
+    "text": "0.97",
+    "tier": "R",
+    "source": "data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos[c10-s0, c10x-s0] at stem"
+  },
+  "nn.c10_c10.stem": {
+    "value": 0.7515110969543457,
+    "text": "75%",
+    "tier": "S",
+    "source": "data/fetch/crw-depth-xp-results/compare/c10.npz:nn, stem × stem; mean over c10|c10 run pairs"
+  },
+  "nn.c10_c10.b9": {
+    "value": 0.4305777847766876,
+    "text": "43%",
+    "tier": "S",
+    "source": "data/fetch/crw-depth-xp-results/compare/c10.npz:nn, b9 × b9; mean over c10|c10 run pairs"
+  },
+  "nn.c10_c100.stem": {
+    "value": 0.7153277397155762,
+    "text": "72%",
+    "tier": "S",
+    "source": "data/fetch/crw-depth-xp-results/compare/c10.npz:nn, stem × stem; mean over c10|c100 run pairs"
+  },
+  "nn.c10_c100.b9": {
+    "value": 0.21433889865875244,
+    "text": "21%",
+    "tier": "S",
+    "source": "data/fetch/crw-depth-xp-results/compare/c10.npz:nn, b9 × b9; mean over c10|c100 run pairs"
+  },
+  "projection.c100_s0.b9.display_layer": {
+    "value": 0.8965304172887261,
+    "text": "0.90",
+    "tier": "R",
+    "source": "pinned X1 trunk modes; c10-s0 × c100-s0, b9, scored half, shared fitted Q; projected onto the reference’s top two principal directions at b9"
+  },
+  "projection.svhn_s0.b9.display_layer": {
+    "value": 0.48927033656204083,
+    "text": "0.49",
+    "tier": "R",
+    "source": "pinned X1 trunk modes; c10-s0 × svhn-s0, b9, scored half, shared fitted Q; projected onto the reference’s top two principal directions at b9"
+  },
+  "layers": {
+    "value": 10,
+    "text": "10",
+    "tier": "R",
+    "source": "length of the packaged trunk chain (stem, b1..b9)"
+  },
+  "round.c10_init.stem": {
+    "value": 0.5110805888194522,
+    "text": "0.5",
+    "tier": "R",
+    "source": "data/fetch/crw-depth-xp-results/compare/c10.npz: mean of c10|init run pairs at stem, one decimal"
   }
 }
