@@ -39,7 +39,8 @@ image = (modal.Image.debian_slim(python_version='3.12')
          .add_local_file(str(HERE / 'stage_rt.py'), remote_path='/root/cc/stage_rt.py')
          .add_local_file(str(HERE / 'stage_viz.py'), remote_path='/root/cc/stage_viz.py')
          .add_local_file(str(HERE / 'ddm.py'), remote_path='/root/cc/ddm.py')
-         .add_local_file(str(HERE / 'stage_ddm.py'), remote_path='/root/cc/stage_ddm.py'))
+         .add_local_file(str(HERE / 'stage_ddm.py'), remote_path='/root/cc/stage_ddm.py')
+         .add_local_file(str(HERE / 'stage_length.py'), remote_path='/root/cc/stage_length.py'))
 app = modal.App(APP)
 vol = modal.Volume.from_name(f'{BASE}-results', create_if_missing=True)
 src = modal.Volume.from_name('cm-cifar-coherent').read_only()
@@ -450,6 +451,18 @@ def dwstage(unit: dict, cfg: dict):
     return out
 
 
+# one L4 per site; 600 s timeout and no retries bound the spend (11 x 600 s x ($0.000206 GPU + 2 x $0.0000394 core
+# + 16 x $0.00000667 GiB, modal.com/pricing 2026-12-07, non-preemptible CPU/memory rates) = about $2.6 worst case)
+@app.function(image=image, gpu='L4', cpu=2, memory=16384, timeout=600, retries=0, volumes=VOLS, max_containers=11)
+def lengthstage(unit: dict, cfg: dict):
+    import stage_length
+    try:
+        vol.reload()
+    except RuntimeError:
+        pass
+    return stage_length.run(unit, cfg, sys.modules[__name__])
+
+
 @app.function(image=image, cpu=4, memory=16384, timeout=3600, volumes=VOLS)
 def summary(cfg: dict):
     """Means and standard errors over images of every array in decode/<tag>/*.npz and rt/<tag>/*.npz."""
@@ -513,6 +526,10 @@ def coordinator(stage: str, cfg: dict):
         out['rt'] = gather(rt.starmap([(u, cfg) for u in cfg['units']], return_exceptions=True))
     if stage in ('ddm',):
         out['ddm'] = gather(ddmstage.starmap([(u, cfg) for u in cfg['units']], return_exceptions=True))
+    if stage in ('length',):                       # distinct fixed sites only, so the call count bounds the spend
+        sites = [u['site'] for u in cfg['units']]
+        assert len(set(sites)) == len(sites) and set(sites) <= set(SITES[:11]), sites
+        out['length'] = gather(lengthstage.starmap([(u, cfg) for u in cfg['units']], return_exceptions=True))
     if stage in ('dw',) and cfg.get('units'):     # an empty starmap never returns
         out['dw'] = gather(dwstage.starmap([(u, cfg) for u in cfg['units']], return_exceptions=True))
     p = Path(R) / 'logs'; p.mkdir(exist_ok=True)
