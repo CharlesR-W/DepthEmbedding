@@ -346,3 +346,9 @@ body.emb-rot .emb-panel canvas { cursor: grab; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 @media print { .tabs, .banner, .emb-transport { position: static; } .tab-panel[hidden] { display: block !important; } }
+/* four tabs on the narrowest phones */
+@media (max-width: 380px) {
+  .tabs-home { display: none; }
+  .tabs-inner { padding: 0 8px; gap: 4px; }
+  .tablist a { padding: 13px 6px; font-size: 12.5px; }
+}

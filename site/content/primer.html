@@ -1,0 +1,445 @@
+<!-- Primer tab. A scrolling page of "slides": a kicker, a headline that states the point, at most a few lines of
+     spoken comment, one figure (drawn by js/primer.js into .pfig-body), and optionally one collapsed footnote. -->
+
+<nav class="p-rail" aria-label="Primer slides">
+  <ol>
+    <li><a href="#primer/p-hero" data-p="hero" title="Start"><span>Start</span></a></li>
+    <li><a href="#primer/p-setup" data-p="setup" title="The question"><span>The question</span></a></li>
+    <li><a href="#primer/p-idea" data-p="idea" title="The idea"><span>The idea</span></a></li>
+    <li><a href="#primer/p-neighbours" data-p="neighbours" title="Neighbours"><span>Neighbours</span></a></li>
+    <li><a href="#primer/p-colourings" data-p="colourings" title="Smooth colourings"><span>Smooth colourings</span></a></li>
+    <li><a href="#primer/p-per-layer" data-p="per-layer" title="One map per layer"><span>One map per layer</span></a></li>
+    <li><a href="#primer/p-paths" data-p="paths" title="Tying the layers"><span>Tying the layers</span></a></li>
+    <li><a href="#primer/p-compare" data-p="compare" title="Real networks"><span>Real networks</span></a></li>
+    <li><a href="#primer/p-gallery" data-p="gallery" title="What you can compare"><span>What you can compare</span></a></li>
+    <li><a href="#primer/p-caveats" data-p="caveats" title="Caveats"><span>Caveats</span></a></li>
+    <li><a href="#primer/p-viewer" data-p="viewer" title="The viewer"><span>The viewer</span></a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ hero -->
+<section class="pslide p-hero" id="p-hero">
+  <p class="p-kicker">Primer</p>
+  <h1>A map of what a network does to 2,000 images, built from that network alone.</h1>
+  <p class="p-lede">Here are four such maps, made separately and drawn together. The two deeper ResNets track
+  ResNet-20 closely; VGG-16, less so.</p>
+
+  <figure class="pfig p-wide" data-fig="player" data-view="depth-modes" data-size="hero">
+    <div class="pfig-body"></div>
+    <figcaption class="p-legend-cap">
+      <ul class="p-legend" aria-label="What you are looking at">
+        <li><b>A dot is one image.</b> The same 2,000 CIFAR-10 test images in every panel, coloured by class. Labels never enter the map.</li>
+        <li><b>Its place comes from one network:</b> that network's activations at all of its recorded layers.</li>
+        <li><b>The ticks are ResNet-20's layers.</b> At a tick, another network can sit between two of its own
+        (“b7 → b8”).</li>
+        <li><b>Drawn together by a fit:</b> each layer rescaled, layers matched, one rotation or reflection per network
+        (<a href="#primer/p-compare">slide 7</a>).</li>
+      </ul>
+    </figcaption>
+  </figure>
+
+  <p class="p-next"><a href="#primer/p-setup">How the map is made <span aria-hidden="true">↓</span></a>
+  <span class="p-or">or</span> <a href="#embedding">go straight to the viewer</a></p>
+</section>
+
+<!-- ============================================================ 1 setup -->
+<section class="pslide" id="p-setup">
+  <p class="p-kicker"><span class="p-num">1 / 10</span> The question</p>
+  <h2>At every layer, a network turns each image into a point in a space of many dimensions.</h2>
+  <p class="p-talk">I want a picture of these clouds that I can follow from layer to layer and compare between
+  networks, made from the activations alone: no labels, nothing trained on top.</p>
+
+  <figure class="pfig" data-fig="setup">
+    <div class="pfig-body"></div>
+    <figcaption>The same images go into ResNet-20, which is read at 12 places, from the stem to the logits. At each,
+    an image becomes one point, with one number per recorded activation: often thousands, ten at the logits. Below,
+    a sample of three of those clouds, with four images marked in the colours of their frames. The 2,000 images are CIFAR-10 test
+    images, 200 per class; the labels were used to pick that balanced set and to colour dots, never to build a
+    map.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================================================ 2 the idea -->
+<section class="pslide" id="p-idea">
+  <p class="p-kicker"><span class="p-num">2 / 10</span> The idea</p>
+  <h2>Link each image to its neighbours at each layer, and to itself at the next layer.</h2>
+  <p class="p-talk">That makes one graph for the whole network. Its smoothest colourings, which I'll explain in a
+  moment, are the coordinates. The next four slides take the parts in turn.</p>
+
+  <figure class="pfig" data-fig="stack">
+    <div class="pfig-body"></div>
+    <figcaption>A sketch, using layers 2, 6 and 10 of a small toy network and 16 of its images. Inside each plane,
+    every image is linked to its nearest neighbours there; the dashed threads join each image to itself in the next
+    plane, and one image's thread is picked out. The real graph uses 15 neighbours among all the images and joins
+    consecutive layers.</figcaption>
+  </figure>
+
+  <details class="p-note">
+    <summary>Is this a new construction?</summary>
+    <div class="p-note-body">
+      <p>No. Froyland and colleagues, looking for sets that stay together over time, add to the graph at each time a
+      term that links each point to itself at neighbouring times. The result is one graph over space and time whose
+      modes are functions of (point, time) <a class="p-cite" href="#primer/p-refs">(Froyland &amp; Koltai 2023;
+      Froyland, Kalia &amp; Koltai 2024)</a>. The same structure on networks with several layers, each node coupled
+      to its own copies, is the supra-Laplacian of multiplex networks <a class="p-cite" href="#primer/p-refs">(Gómez
+      et al. 2013)</a>. Here time becomes depth and a particle becomes an image.</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ 3 neighbours -->
+<section class="pslide" id="p-neighbours">
+  <p class="p-kicker"><span class="p-num">3 / 10</span> Neighbours</p>
+  <h2>Keep track of each image's neighbours, and let the overall shape go.</h2>
+  <p class="p-talk">Two networks can bend the same data very differently. In this toy they disagree about long
+  distances and mostly agree about who is next to whom, so neighbourhoods are what I keep.</p>
+
+  <figure class="pfig p-wide" data-fig="strip-nbrs">
+    <div class="pfig-body"></div>
+    <figcaption>One set of points on a thin strip, drawn two ways. Move over or tap a point to make it A. Its 15
+    nearest neighbours are ringed in both drawings; across all points the two drawings share 13 to 15 of them, 14.6
+    on average. B is far from A along the strip but close to it in the roll. The toy uses ordinary distance in the plane; for real networks it
+    is cosine distance between centred activations.</figcaption>
+  </figure>
+
+  <details class="p-note">
+    <summary>Why neighbours rather than distances?</summary>
+    <div class="p-note-body">
+      <p>CKA, a common way to compare two networks' layers, scores how well their whole activation clouds match.
+      Linear CKA weights directions by how much of the spread they explain, so when the spread is concentrated in a
+      few directions, those few can dominate the score: in one study, removing the first principal component nearly
+      erased the block patterns seen in CKA plots <a class="p-cite" href="#primer/p-refs">(Kornblith et al. 2019; Nguyen et
+      al. 2021)</a>. Model stitching trains a small adapter from one network's lower layers into another's upper
+      layers and uses task performance to measure how compatible they are <a class="p-cite"
+      href="#primer/p-refs">(Lenc &amp; Vedaldi 2015; Bansal et al. 2021)</a>. That is a different question, and it
+      needs training on top.</p>
+      <p>Local measures have held up well. The Platonic Representation Hypothesis paper argues that different
+      networks' representations are converging; its main measure is mutual nearest-neighbour overlap, and its
+      appendix notes that CKA showed only a very weak trend <a class="p-cite" href="#primer/p-refs">(Huh et al.
+      2024)</a>. A follow-up found that, on the model panels it studied, calibrating the scores largely removed the
+      apparent convergence in global measures such as CKA, while agreement about which examples are neighbours
+      persisted. Its authors propose that models converge to shared local neighbourhood relations, refining rather
+      than refuting the Platonic view <a class="p-cite" href="#primer/p-refs">(Gröger et al. 2026)</a>.</p>
+      <p>One kind of learning objective points the same way. In a similarity-matching network with nonnegative
+      outputs, where a threshold is subtracted from each input similarity, pairs more similar than the threshold are
+      pushed to overlap and the rest towards no overlap. On data lying along a manifold the solutions are localised
+      receptive fields that tile it (derived in symmetric cases, shown numerically in others) <a class="p-cite" href="#primer/p-refs">(Sengupta et al. 2018)</a>. Every
+      pair below the threshold is pushed the same way, towards no overlap. My guess, which I have not shown, is that this holds for similarity-matching objectives more
+      generally.</p>
+      <p>Visualisation methods already lean on neighbours: t-SNE and UMAP give each point its own local scale and fit
+      a layout to the resulting neighbour graph <a class="p-cite" href="#primer/p-refs">(van der Maaten &amp; Hinton
+      2008; McInnes et al. 2018)</a>.</p>
+      <p>None of this shows that global structure is unimportant. It is why I chose to build on neighbourhoods.</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ 4 smooth colourings -->
+<section class="pslide" id="p-colourings">
+  <p class="p-kicker"><span class="p-num">4 / 10</span> Smooth colourings</p>
+  <h2>The smoothest ways to colour the neighbour graph become the coordinates.</h2>
+  <p class="p-talk">A colouring gives every image a number. It is smooth if linked images get similar numbers:</p>
+
+  <div class="p-eq">$$\text{roughness}(f) \;=\; \tfrac12 \sum_{i,j} w_{ij}\,\bigl(f_i - f_j\bigr)^2$$</div>
+  <p class="p-eqkey">$f_i$: the number given to image $i$. &nbsp; $w_{ij}$: the weight of the link between images $i$
+  and $j$, near zero unless they are neighbours.</p>
+
+  <p class="p-talk">A constant colouring is perfectly smooth, but it puts every image in the same place. So I keep
+  colourings with zero mean and a fixed size, each uncorrelated with the ones before. The smoothest of these are the
+  <i>modes</i>, and an image's values in modes 1, 2, … are its coordinates.</p>
+
+  <figure class="pfig p-wide" data-fig="strip-smooth">
+    <div class="pfig-body"></div>
+    <figcaption>The rolled strip again. (1) A blob of colour on A; every point then repeatedly averages with its
+    neighbours, and the colour spreads along the strip (the colour scale adjusts as it spreads, so it stays
+    visible).
+    (2) The two smoothest colourings: they are also the patterns that survive averaging longest. (3) Every point
+    placed at its two values: the roll opens into an arch, with the points in strip order. Tap any point to move
+    A.</figcaption>
+  </figure>
+
+  <details class="p-note">
+    <summary>Isn't the neighbour graph an arbitrary choice?</summary>
+    <div class="p-note-body">
+      <p><b>What the viewer uses.</b> At each layer the activations are flattened (for the vision transformers, only the class token is used), centred over the 2,000 images and
+      normalised. Each image nominates its 15 nearest neighbours by cosine distance; a pair is linked if either
+      nominates the other, other pairs get a tiny background weight, and no image is linked to itself. The weights
+      are then rescaled so that every image's links sum to one, counted either way (Sinkhorn scaling). That gives a
+      random walk $P$ on the images, and the weights $w$ above are those of the lazy walk $(I + P)/2$, which stays
+      put half the time (staying put adds nothing to roughness).</p>
+      <p><b>Equal-size neighbourhoods.</b> Every image nominates the same number of neighbours and ends up with the
+      same total weight, much as t-SNE and UMAP give each point its own scale.</p>
+      <p><b>Sinkhorn and no self-links.</b> In high dimensions, independent zero-mean noise that is spread over many directions, and whose size varies from point to point, inflates
+      the squared distance between two points by roughly the sum of their two noise levels. In a Gaussian kernel that
+      becomes one extra factor per point, and scaling rows and columns to sum to one cancels exactly such factors,
+      provided the kernel has zeros on its diagonal, since a point's distance to itself is not inflated
+      <a class="p-cite" href="#primer/p-refs">(Landa et al. 2021)</a>. For the 15-neighbour graph this is a motivation
+      rather than a property: there, balancing gives every image equal total weight, but it does not restore
+      neighbours that noise changed.</p>
+      <p><b>The lazy walk.</b> Adding “stay put” keeps the same colourings in the same order and changes only how
+      fast each fades: patterns that flip sign at every step now die out quickly, so “survives averaging longest”
+      picks out smooth colourings.
+      Using a walk's slowest patterns as coordinates is the idea of diffusion maps <a class="p-cite"
+      href="#primer/p-refs">(Coifman &amp; Lafon 2006)</a>. There each mode is also weighted by a power of its
+      eigenvalue, so that distances approximate a diffusion distance. This page and the viewer do not apply that
+      weighting (the viewer only rescales and rotates for display).</p>
+      <p><b>What I think the principled version is.</b> SNEkhorn defines the affinities as the solution of one convex
+      problem: the cheapest symmetric weights whose rows sum to one, with each point's neighbour distribution kept at
+      least as spread out as a chosen perplexity. Plain Sinkhorn scaling is the same problem with a single bound on
+      the total spread in place of one per point <a class="p-cite" href="#primer/p-refs">(Van Assel et al. 2023)</a>.
+      So it combines per-point neighbourhood size with balanced, symmetric weights in one objective. I have become
+      convinced this is the right kernel and plan to rebuild the site on it. The viewer still uses the 15-neighbour
+      graph.</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ 5 per layer -->
+<section class="pslide" id="p-per-layer">
+  <p class="p-kicker"><span class="p-num">5 / 10</span> One map per layer</p>
+  <h2>A separate map at each layer comes with its own axes, so the maps don't make a movie.</h2>
+  <p class="p-talk">Here each layer is solved on its own, before any alignment. A mode's sign is arbitrary, modes
+  that are almost equally smooth can mix, and the neighbourhoods themselves change. So a jump in a line can be a
+  change of axes rather than a change in the network.</p>
+
+  <figure class="pfig p-wide" data-fig="net-own">
+    <div class="pfig-body"></div>
+    <figcaption>A toy network: 240 points through 10 layers, in which one blob splits into two groups and then four.
+    The strip shows the points at each layer (tap one to go there). The square is each layer's own map; Play steps
+    through the layers. The line charts give every point's value in mode 1 and mode 2 at each layer, with the ringed
+    point's line picked out. The lines cross and reshuffle, most visibly between layers 1 and 2 and between 9 and
+    10.</figcaption>
+  </figure>
+
+  <p class="p-talk p-after">The usual patch, for PCA or UMAP, is to rotate each layer's map onto the one before
+  after the fact. That is one of the baselines on <a href="#primer/p-compare">slide 7</a>.</p>
+</section>
+
+<!-- ============================================================ 6 paths -->
+<section class="pslide" id="p-paths">
+  <p class="p-kicker"><span class="p-num">6 / 10</span> Tying the layers</p>
+  <h2>Tie the layers together, and each image traces one smooth path through them.</h2>
+  <p class="p-talk">Now a colouring gives a number to every image at every layer. It pays for roughness inside each
+  layer, as before, and for an image changing its number from one layer to the next:</p>
+
+  <div class="p-eq p-eq-energy">$$E_t(f) \;=\; \underbrace{\sum_{l} \frac{\text{roughness}_l(f_l)}{c_l}}_{\text{roughness inside each layer}} \;+\; t\, \underbrace{\sum_{l} \bigl\lVert f_{l+1} - f_l \bigr\rVert^2}_{\text{change of each image between layers}}$$</div>
+  <p class="p-eqkey">$f_l$: the colouring at layer $l$, with mean zero. &nbsp; $t$: the strength of the tie.
+  &nbsp; $c_l$: puts every layer's roughness on one scale. The modes are the colourings of the whole stack with the
+  lowest $E_t$, each of fixed total size over the stack and uncorrelated with the others, so a mode can be strong
+  at some layers and fade at others.</p>
+
+  <figure class="pfig p-wide" data-fig="net-joint">
+    <div class="pfig-body"></div>
+    <figcaption>The same toy network and layout, now with one map for the whole stack. The lines are smooth: mode 1
+    separates two pairs of groups early, and mode 2 separates the groups within each pair later. Values start near
+    zero and grow, so the map grows from a small blob into four groups. Those four groups were planted in the toy's
+    input; the method was not told about them.</figcaption>
+  </figure>
+
+  <p class="p-talk p-after">Try the tie. Weak, and each pattern settles on the layers where it is cheapest: the map
+  nearly vanishes at early layers and falls onto a line later. Strong, and every layer shows nearly the same
+  picture, with the four groups only faintly apart.</p>
+
+  <details class="p-note">
+    <summary>How strong should the tie be?</summary>
+    <div class="p-note-body">
+      <p>Tying each point to itself at the next step, with a tunable strength, comes from the work on sets that
+      stay together over time: there the temporal term has a strength $a^2$ that plays the role of $t$ here <a class="p-cite"
+      href="#primer/p-refs">(Froyland &amp; Koltai 2023; Froyland, Kalia &amp; Koltai 2024)</a>.</p>
+      <p>There are two kinds of cheap colouring. One varies across images. The other gives every image the same number
+      at a layer and changes that number slowly with depth. It says nothing about the images and is never plotted;
+      the cheapest one costs $4t\sin^2\!\bigl(\pi/2L\bigr)$ for a network with $L$ layers. The default tie $t^*$ is the value at which the
+      cheapest colouring of each kind costs the same. I treat it as a ruler rather than an optimum: the viewer also
+      offers multiples of $t^*$.</p>
+      <p>A tighter tie buys less movement through depth at the price of fitting each layer worse. So smooth motion
+      is something the method asks for, not something it discovers. What it does not force is that two separately
+      built networks move in the same way.</p>
+      <p><b>The scale $c_l$.</b> Late layers can be much smoother than middle ones: in ResNet-20 (seed 0), smooth colourings are
+      about eight times cheaper at the logits than in the middle blocks. Left alone, the cheapest modes pile onto the
+      last few layers. So $c_l$ is set to the average roughness of the eight smoothest colourings at layer $l$, which
+      makes the average cost of every layer's cheapest eight the same. That is a convention, not a result.</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ 7 compare -->
+<section class="pslide" id="p-compare">
+  <p class="p-kicker"><span class="p-num">7 / 10</span> Real networks</p>
+  <h2>Maps built separately for different networks line up: the ResNets closely, VGG-16 less so.</h2>
+  <p class="p-talk">To draw them together I fitted two things: which layer of each network goes with which layer of
+  ResNet-20, and one rotation or reflection per network, the same at every layer. Nothing can move dots one by
+  one.</p>
+
+  <figure class="pfig p-wide" data-fig="player" data-view="depth-modes"
+          data-views="depth-modes,depth-pca,depth-umap" data-view-labels="This method · 8-D|Per-layer PCA · 8-D|Per-layer UMAP · 2-D" data-size="wide">
+    <div class="pfig-body"></div>
+    <figcaption>The four CIFAR-10 networks from the top of the page. The toggle swaps in ordinary per-layer PCA or
+    UMAP, chained through depth by rotating each layer onto the one before, then given the same two fits. Beside each
+    other name is its residual against ResNet-20, in all of that version's dimensions (8, or 2 for UMAP): 0 means identical
+    positions, and lower means closer after fitting.</figcaption>
+  </figure>
+
+  <ul class="p-reads" aria-label="How to read a dot">
+    <li><b>Close dots</b> are close in the two coordinates shown. They need not be close in all eight, or nearest
+    neighbours in that layer's activations.</li>
+    <li><b>In this method, a dot at a layer</b> is placed using all of the network's layers, later ones included. The
+    PCA and UMAP versions start from a separate map at each layer.</li>
+    <li><b>Size across depth means nothing.</b> Each layer is rescaled, and the panels zoom together to keep the
+    clouds in frame. Between ticks, the motion is interpolated.</li>
+    <li><b>It is a map of these 2,000 images.</b> A different set of images would give a different map.</li>
+  </ul>
+
+  <p class="p-talk p-after">For now my evidence is mostly this picture: play the three versions and compare how the
+  networks move together. VGG-16 is a different design, and for it per-layer PCA has the lower residual.</p>
+
+  <details class="p-note">
+    <summary>Isn't the rotation doing all the work?</summary>
+    <div class="p-note-body">
+      <p><b>Why a rotation is allowed.</b> When two modes are about equally smooth, neither is well defined on its
+      own; the space they span together is much more stable. So the viewer rotates all eight modes together and only then picks two or
+      three axes to plot. (A near-tie exactly at the eighth mode is not something a rotation can fix.)</p>
+      <p><b>What the fit can do.</b> One rotation or reflection of the eight-dimensional space per network, the same
+      at every layer, fitted jointly across networks using the fact that the images are the same. It cannot move
+      dots individually or turn layers separately, so each network's own path through the eight dimensions is
+      unchanged.</p>
+      <p><b>The depth matching.</b> Layers are matched by dynamic time warping on the aligned positions. Matching by
+      fraction of depth instead gives almost the same residuals.</p>
+      <p><b>The residual</b> is computed in all eight dimensions (two for UMAP), summed over matched images and
+      layers:</p>
+      <div class="p-eq p-eq-sm">$$\text{residual} \;=\; \frac{\sum \lVert Y_{\text{net}} - Y_{\text{ref}} \rVert^2}{\sum \lVert Y_{\text{ref}} \rVert^2}$$</div>
+      <p>where $Y$ are the aligned positions and the reference is ResNet-20. It is an in-sample fit, and not a ranking
+      of embedding quality. At the final checkpoints:</p>
+      <table class="p-table">
+        <thead><tr><th></th><th>ResNet-32</th><th>ResNet-56</th><th>VGG-16</th></tr></thead>
+        <tbody>
+          <tr><th>This method</th><td>0.09</td><td>0.11</td><td>0.47</td></tr>
+          <tr><th>… with matching by fraction of depth</th><td>0.09</td><td>0.11</td><td>0.49</td></tr>
+          <tr><th>Per-layer PCA, chained</th><td>0.28</td><td>0.28</td><td>0.37</td></tr>
+          <tr><th>Per-layer UMAP, chained (2-D)</th><td>0.43</td><td>0.38</td><td>0.38</td></tr>
+        </tbody>
+      </table>
+      <p>For the baselines, the chaining fit is the only thing that lines up one layer's axes with the next.</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============================================================ 8 gallery -->
+<section class="pslide" id="p-gallery">
+  <p class="p-kicker"><span class="p-num">8 / 10</span> What you can compare</p>
+  <h2>The same maps let you compare training data, training objectives and architectures.</h2>
+  <p class="p-talk">The link under each player opens that exact selection in the viewer. The first network in each
+  is the reference, and the number beside each other name is its residual against it.</p>
+
+  <div class="p-gallery">
+    <figure class="pfig" data-fig="player" data-view="data-modes" data-size="small">
+      <div class="pfig-body"></div>
+      <figcaption><b>Training data.</b> ResNet-20s trained on CIFAR-10, CIFAR-100, ImageNet-32 and street-view digits
+      (SVHN), all shown the same CIFAR-10 images. How closely they agree varies with the training pipeline. Images,
+      labels, augmentation and normalisation can all differ between pipelines, so this does not isolate the data
+      alone. On the Experiments tab's held-out score (a 16-mode
+      cosine at block b9 after one rotation, on images left out of the rotation fit, averaged over pairs of runs),
+      two CIFAR-10 runs agree at 0.95, and CIFAR-10 against SVHN at 0.36.</figcaption>
+    </figure>
+    <figure class="pfig" data-fig="player" data-view="vitb-modes" data-size="small">
+      <div class="pfig-body"></div>
+      <figcaption><b>Training objective.</b> One vision transformer design (ViT-B) trained with labels (DeiT), with
+      two self-supervised methods (DINO and MAE), and left untrained, all shown the CIFAR-10 images upsampled to 224
+      pixels. These maps follow each model's class token; MAE is trained to reconstruct image patches, so its class
+      token is only indirectly trained. A residual above 1 means the fitted map is further from the reference than the reference's own
+      spread.</figcaption>
+    </figure>
+    <figure class="pfig" data-fig="player" data-view="arch-modes" data-size="small">
+      <div class="pfig-body"></div>
+      <figcaption><b>Architecture.</b> Published networks trained with labels at 224 pixels: ResNet-50, ConvNeXt-T,
+      ViT-B and ViT-S, on the same upsampled images.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================================================ 9 caveats -->
+<section class="pslide p-short" id="p-caveats">
+  <p class="p-kicker"><span class="p-num">9 / 10</span> Caveats</p>
+  <h2>This is exploratory, and some choices are provisional.</h2>
+
+  <ul class="p-caveat-list">
+    <li><b>One probe set.</b> Every real-network map here is of the same 2,000 CIFAR-10 images. I hope to choose the
+    images to suit the question, from examples of one behaviour to a broad general set, and to move between the
+    two.</li>
+    <li><b>The neighbour graph will change.</b> I plan to rebuild on SNEkhorn affinities (footnote on
+    <a href="#primer/p-colourings">slide 4</a>).</li>
+    <li><b>A handful of networks.</b> Drawing them together needs fits, and I make no claims beyond what the viewer
+    shows.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 10 viewer -->
+<section class="pslide p-end" id="p-viewer">
+  <p class="p-kicker"><span class="p-num">10 / 10</span> The viewer</p>
+  <h2>The viewer is the main thing. Here is how to read it.</h2>
+  <p class="p-talk"><b>A first thing to try:</b> in the four-network view, pause at a middle layer and drag a box
+  around a few dots in one plot. The same images light up in the other three. On a phone, first set
+  <i>Swipe on plot</i> to <i>Select / rotate</i>. Hovering over a dot, or tapping it, shows its image.</p>
+
+  <p class="p-cta-row p-cta-top">
+    <a class="p-cta" href="#embedding?m=modes&amp;nets=r20s0.r32s0.r56s0.v16s0&amp;ref=r20s0&amp;lay=grid&amp;oc=net&amp;d3=0&amp;color=class">Open the four-network view <span aria-hidden="true">→</span></a>
+  </p>
+
+  <div class="p-guide">
+    <figure class="pfig" data-fig="viewer-guide">
+      <div class="pfig-body"></div>
+      <figcaption>The viewer showing the four CIFAR-10 networks, one plot each.</figcaption>
+    </figure>
+    <ol class="p-pins">
+      <li><b>Play and the layer slider.</b> Step from the stem to the output.</li>
+      <li><b>View.</b> All in one plot or one plot each; 2D or 3D; Save GIF; Copy link.</li>
+      <li><b>Legend.</b> Click a network to hide it. ★ marks the reference, which sets the axes and the layer
+      matching.</li>
+      <li><b>Choosing networks.</b> Ready-made comparisons, or pick networks one by one.</li>
+      <li><b>Below the plots.</b> How well the networks agree, layer by layer (lower is closer to the reference), and
+      <i>More options</i>: the PCA and UMAP baselines, the number of modes, the depth matching, the tie
+      strength.</li>
+    </ol>
+  </div>
+
+  <p class="p-cta-row">
+    <a class="p-cta-2" href="#embedding">Return to the viewer</a>
+    <a class="p-cta-2" href="#method/through-depth">The full construction, on the Method page</a>
+  </p>
+</section>
+
+<!-- ============================================================ references -->
+<section class="p-refs" id="p-refs">
+  <h2>References</h2>
+  <ol>
+    <li>Bansal, Nakkiran, Barak. Revisiting model stitching to compare neural representations. NeurIPS 2021.
+    <a href="https://arxiv.org/abs/2106.07682" target="_blank" rel="noopener">arXiv:2106.07682</a></li>
+    <li>Coifman, Lafon. Diffusion maps. Applied and Computational Harmonic Analysis 21, 2006.
+    <a href="https://doi.org/10.1016/j.acha.2006.04.006" target="_blank" rel="noopener">doi:10.1016/j.acha.2006.04.006</a></li>
+    <li>Froyland, Koltai. Detecting the birth and death of finite-time coherent sets. Communications on Pure and
+    Applied Mathematics 76, 2023. <a href="https://arxiv.org/abs/2103.16286" target="_blank" rel="noopener">arXiv:2103.16286</a></li>
+    <li>Froyland, Kalia, Koltai. Spectral clustering of time-evolving networks using the inflated dynamic Laplacian
+    for graphs. Preprint, 2024. <a href="https://arxiv.org/abs/2409.11984v1" target="_blank" rel="noopener">arXiv:2409.11984v1</a></li>
+    <li>Gómez, Díaz-Guilera, Gómez-Gardeñes, Pérez-Vicente, Moreno, Arenas. Diffusion dynamics on multiplex networks.
+    Physical Review Letters 110, 2013. <a href="https://arxiv.org/abs/1207.2788" target="_blank" rel="noopener">arXiv:1207.2788</a></li>
+    <li>Gröger, Wen, Brbić. Revisiting the Platonic Representation Hypothesis: an Aristotelian view. ICML 2026.
+    <a href="https://arxiv.org/abs/2602.14486" target="_blank" rel="noopener">arXiv:2602.14486</a></li>
+    <li>Huh, Cheung, Wang, Isola. Position: the Platonic Representation Hypothesis. ICML 2024.
+    <a href="https://arxiv.org/abs/2405.07987" target="_blank" rel="noopener">arXiv:2405.07987</a></li>
+    <li>Kornblith, Norouzi, Lee, Hinton. Similarity of neural network representations revisited. ICML 2019.
+    <a href="https://arxiv.org/abs/1905.00414" target="_blank" rel="noopener">arXiv:1905.00414</a></li>
+    <li>Landa, Coifman, Kluger. Doubly stochastic normalization of the Gaussian kernel is robust to heteroskedastic
+    noise. SIAM Journal on Mathematics of Data Science 3, 2021. <a href="https://arxiv.org/abs/2006.00402" target="_blank" rel="noopener">arXiv:2006.00402</a></li>
+    <li>Lenc, Vedaldi. Understanding image representations by measuring their equivariance and equivalence. CVPR
+    2015. <a href="https://arxiv.org/abs/1411.5908" target="_blank" rel="noopener">arXiv:1411.5908</a></li>
+    <li>van der Maaten, Hinton. Visualizing data using t-SNE. Journal of Machine Learning Research 9, 2008.
+    <a href="https://www.jmlr.org/papers/v9/vandermaaten08a.html" target="_blank" rel="noopener">jmlr.org</a></li>
+    <li>McInnes, Healy, Melville. UMAP: uniform manifold approximation and projection for dimension reduction.
+    Preprint, 2018. <a href="https://arxiv.org/abs/1802.03426" target="_blank" rel="noopener">arXiv:1802.03426</a></li>
+    <li>Nguyen, Raghu, Kornblith. Do wide and deep networks learn the same things? ICLR 2021.
+    <a href="https://arxiv.org/abs/2010.15327" target="_blank" rel="noopener">arXiv:2010.15327</a></li>
+    <li>Sengupta, Tepper, Pehlevan, Genkin, Chklovskii. Manifold-tiling localized receptive fields are optimal in
+    similarity-preserving neural networks. NeurIPS 2018. <a href="https://doi.org/10.1101/338947" target="_blank" rel="noopener">bioRxiv 338947</a></li>
+    <li>Van Assel, Vayer, Flamary, Courty. SNEkhorn: dimension reduction with symmetric entropic affinities. NeurIPS
+    2023. <a href="https://arxiv.org/abs/2305.13797" target="_blank" rel="noopener">arXiv:2305.13797</a></li>
+  </ol>
+</section>

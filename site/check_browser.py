@@ -162,6 +162,34 @@ async page => {
         const shown = await panel.locator('section.experiment').evaluateAll(els => els.filter(e => e.getBoundingClientRect().height > 0).length);
         if (shown) issues.add(`${size} experiments overview: ${shown} entries visible, expected none`);
       }
+      if (tab === 'primer') {
+        // primer figures are built when scrolled near: each must draw something (a canvas with content, or its image)
+        const figs = panel.locator('figure.pfig[data-fig]');
+        for (let i = 0, n = await figs.count(); i < n; i++) {
+          const fig = figs.nth(i);
+          const label = await fig.evaluate(f => `primer ${f.dataset.fig} ${f.dataset.view || ''}`.trim());
+          await test(`${size} ${label}`, async () => {
+            await fig.scrollIntoViewIfNeeded();
+            const handle = await fig.elementHandle();
+            try {
+              await page.waitForFunction(f => {
+                const visible = el => el.getBoundingClientRect().width && el.getBoundingClientRect().height;
+                const canvases = [...f.querySelectorAll('.pfig-body canvas')].filter(visible);
+                if (!canvases.length) return [...f.querySelectorAll('.pfig-body img')].some(im => im.complete && im.naturalWidth);
+                return canvases.every(c => {
+                  const ctx = c.getContext('2d');
+                  if (!ctx || !c.width || !c.height) return false;
+                  const {data} = ctx.getImageData(0, 0, c.width, c.height);
+                  for (let i=4; i<data.length; i+=4) {
+                    if (data[i] !== data[0] || data[i+1] !== data[1] || data[i+2] !== data[2] || data[i+3] !== data[3]) return true;
+                  }
+                  return false;
+                });
+              }, handle, {timeout: 20000});
+            } finally { await handle.dispose(); }
+          });
+        }
+      }
       await page.evaluate(() => window.scrollTo(0, 0));
       await shot(`${tab === 'embedding' ? 'viewer' : tab}-${size}`);
       if (tab === 'experiments') {

@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/experiments.css">
+<link rel="stylesheet" href="css/primer.css">
+<link rel="stylesheet" href="css/primer-fig.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='4' cy='11' r='2.6' fill='%232a78d6'/%3E%3Ccircle cx='8' cy='7' r='2.6' fill='%23eb6834'/%3E%3Ccircle cx='12' cy='4' r='2.6' fill='%231baf7a'/%3E%3C/svg%3E">
 </head>
 <body data-tab="embedding">
@@ -26,6 +28,7 @@
   <div class="tabs-inner">
     <a class="tabs-home" href="#embedding" title="Depth embedding">Depth embedding</a>
     <div class="tablist" role="tablist">
+      <a role="tab" href="#primer" data-tab="primer">Primer</a>
       <a role="tab" href="#embedding" data-tab="embedding">Viewer</a>
       <a role="tab" href="#experiments" data-tab="experiments">Experiments</a>
       <a role="tab" href="#method" data-tab="method">Method</a>
@@ -36,6 +39,11 @@
 <main id="main">
   <section class="tab-panel" id="tab-embedding" data-tab="embedding">
 {{EMBEDDING}}
+  </section>
+  <section class="tab-panel" id="tab-primer" data-tab="primer" hidden>
+    <article class="primer" id="primer-root">
+{{CONTENT_PRIMER}}
+    </article>
   </section>
   <section class="tab-panel" id="tab-experiments" data-tab="experiments" hidden>
     <header class="page-head xp-head"><h1>Experiments</h1></header>

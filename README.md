@@ -59,6 +59,14 @@ uv run --with numpy --with scipy python site/xsite/check_numbers.py    # indepen
 uv run --with pillow python site/check_browser.py http://127.0.0.1:8765/ data/shots/check
 ```
 
+The Primer tab is `site/content/primer.html` (text), `site/css/primer.css` (layout), `site/js/primer.js` and
+`site/css/primer-fig.css` (figures), with data in `site/assets/primer/`. To regenerate that data:
+
+```bash
+uv run --with numpy --with scipy python site/primer/make_toys.py       # toy strip and toy network -> toys.json
+uv run --with pillow python site/primer/export_views.py --base http://127.0.0.1:8765/   # viewer frames and screenshots, read from a served build
+```
+
 This needs `data/`, which holds:
 
 - `data/r20s0b/{meta.json,probe.npz,curves.json}` and `data/r20s0b/spacetime/st_<step>_0.npz`: the reference network;

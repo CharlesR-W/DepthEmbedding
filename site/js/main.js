@@ -1,7 +1,7 @@
-// Page shell: hash router (#embedding?<state>, #experiments/<entry>, #method/<id>), maths, heading anchors, and the
+// Page shell: hash router (#primer/<id>, #embedding?<state>, #experiments/<entry>, #method/<id>), maths, heading anchors, and the
 // Experiments tab's lazy figures (embedding figures: js/embfig.js; live charts: js/live.js).
-const TABS = ["embedding", "experiments", "method"];
-let embedding = null, current = null;
+const TABS = ["primer", "embedding", "experiments", "method"];
+let embedding = null, embInit = null, embJob = Promise.resolve(), current = null, primer = null;
 
 function resolveHash() {
   const raw = decodeURIComponent(location.hash.slice(1));
@@ -19,23 +19,31 @@ function resolveHash() {
 
 async function route() {
   const { tab, id, anchor, query } = resolveHash();
-  const wanted = location.hash;
+  const wanted = location.hash, entered = current !== tab;
   current = tab;
   document.body.dataset.tab = tab;
   document.querySelectorAll(".tab-panel").forEach(p => p.hidden = p.dataset.tab !== tab);
   document.querySelectorAll(".tablist a").forEach(a => a.setAttribute("aria-selected", String(a.dataset.tab === tab)));
+  document.title = tab === "primer" ? "Primer · Depth embedding" : tab === "experiments" ? document.title : "Depth embedding";
   if (tab === "embedding") {
-    if (!embedding) {
-      const { DepthEmbedding } = await import("./embedding.js");
-      embedding = window.__emb = new DepthEmbedding(document.getElementById("emb"));
-    }
-    if ([...query.keys()].length && wanted !== embedding.lastHash) await embedding.applyParams(query);
-    else await embedding.layout();
+    // one viewer, and one request to it at a time: a slow earlier request must not finish after a later one and
+    // replace its networks, and a request whose address the reader has already left is dropped
+    embInit ||= import("./embedding.js").then(m => { embedding = window.__emb = new m.DepthEmbedding(document.getElementById("emb")); });
+    const job = async () => {
+      await embInit;
+      if (location.hash !== wanted) return;
+      // applyParams records the address current when it ends, which may already be a later one: record the one applied
+      if ([...query.keys()].length && wanted !== embedding.lastHash) { await embedding.applyParams(query); embedding.lastHash = wanted; }
+      else await embedding.layout();
+    };
+    await (embJob = embJob.then(job, job));
+    if (current !== tab) return;                // the reader moved to another tab while the viewer loaded
   }
+  if (tab === "primer" && !primer) primer = import("./primer.js").then(m => m.mount(document.getElementById("primer-root"))).catch(e => console.error("primer:", e));
   if (tab === "experiments") { xpView(id, anchor); figures(); return; }
   xp.cur = undefined;
   if (anchor) scrollToAnchor(anchor);
-  else if (tab !== "embedding") window.scrollTo(0, 0);
+  else if (tab !== "embedding" || entered) window.scrollTo(0, 0);     // arriving at the viewer from another tab starts at its top
 }
 
 // ---------------------------------------------------- Experiments: the overview, or one entry at a time

@@ -15,7 +15,7 @@ reads its 10 or 64 outputs. Their last site is that code, not logits, and the de
 labels are used only to colour the plot, never to build an operator.</li>
 <li><b>Sites.</b> The places in a network where activations are read: for the ResNets the stem, each residual
 block, the pooled features and the logits. A network with $L$ sites gives $L$ sets of activations of the probe.</li>
-<li><b>Walk at one site.</b> At site $l$, activations are flattened, centred over the probe and normalised, and a
+<li><b>Walk at one site.</b> At site $l$, activations are flattened (for vision transformers, the class token alone), centred over the probe and normalised, and a
 graph joins each image to its 15 nearest neighbours by cosine distance. Scaling that graph to be symmetric and
 doubly stochastic and averaging it with the identity gives a walk $M_l$ on the probe images
 (<a href="https://charlesr-w.github.io/CoherentModes/#method/operator">details</a>). Nothing is trained on top of the network.</li>
