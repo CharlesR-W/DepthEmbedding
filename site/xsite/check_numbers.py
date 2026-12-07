@@ -474,66 +474,157 @@ def x1(add, note):
     n = len(array(probes, 'c10_idx'))
     assert len(labels) == n
     add('sample.networks', len(nets), 'R', comp)
-    add('sample.probe', n, 'R', probes)
+    add('sample.probe', len(labels), 'R', comp, probes)
     rng = np.random.default_rng(0)
     perm = rng.permutation(n)
     within = np.zeros(n, dtype=int)
     for c in sorted(set(labels)):
         pos = np.flatnonzero(labels == c)
         within[pos] = rng.permutation(pos)
-    train, test = np.split(rng.permutation(n), 2)
+    train, test = (np.sort(half) for half in np.split(rng.permutation(n), 2))
     np.testing.assert_array_equal(perm, array(comp, 'perm'))
     np.testing.assert_array_equal(within, array(comp, 'within'))
     k = 16  # analysis K selected in xp/stage_compare.py, not the stored mode count
-    groups = ['c10', 'c100', 'in32', 'svhn']
-    group = {net: net.split('-')[0].removesuffix('x') for net in nets}
+    ref, zoo = 'c10-s0', 'c10-s1'
     paths = {net: staged(f'{XV}/embed/{net}/c10/op_knn15_trunk.npz') for net in nets}
-    ordered = list(nets)
-    add('sample.modes', min(first_modes(paths[ordered[0]], 'vecs', k).shape[-1], k), 'R', paths[ordered[0]])
+    modes = {net: first_modes(path, 'vecs', k) for net, path in paths.items()}
+    packaged = f'{PKG}/x1-{ref}-trunk/op.json'
+    chain = tuple(read_json(packaged)['chain'])
+    assert chain == SITES[:-2]
+    assert all(tuple(array(path, 'sites')) == chain for path in paths.values())
+    assert all(v.shape == (len(chain), n, k) for v in modes.values())
+    add('layers', len(chain), 'R', packaged, paths[ref])
+    add('sample.modes', modes[ref].shape[-1], 'R', paths[ref])
     add('sample.half', test.size, 'R', comp)
-    a_train, a_test = {}, {}
-    for net in ordered:
-        if group[net] not in groups:
-            continue
-        v = first_modes(paths[net], 'vecs', k)
-        a_train[net] = v[:, train].reshape(-1, k)
-        a_test[net] = v[:, test]
-    del v
-    reference = first_modes(paths['c10-s0'], 'vecs', k)
-    per_site = np.linalg.norm(reference.reshape(reference.shape[0], -1), axis=1)
+    stem, last = chain.index('stem'), chain.index('b9')
+    endpoints = (stem, last)
+    idx = {net: i for i, net in enumerate(nets)}
+
+    def run_pairs(names, a, b):
+        def group(net):
+            return net.split('-')[0].removesuffix('x')
+
+        return [(u, v) for u, v in combinations(names, 2) if {group(u), group(v)} == {a, b}]
+
+    def split(mapping):
+        return ({net: v[:, mapping[train]].reshape(-1, k) for net, v in modes.items()},
+                {net: v[:, mapping[test]] for net, v in modes.items()})
+
+    a_train, a_test = split(np.arange(n))
+    raw, shuffled, in_class, nn, cka = arrays(
+        comp, 'knn15_trunk_cos', 'knn15_trunk_cos_perm', 'knn15_trunk_cos_within', 'nn', 'cka')
+
+    def cosine(a, b):
+        return (np.einsum('lnk,lnk->l', a, b) /
+                (np.linalg.norm(a, axis=(1, 2)) * np.linalg.norm(b, axis=(1, 2))))
+
+    def replay(a, b, b_split, archive):
+        b_train, b_test = b_split
+        q, _ = orthogonal_procrustes(b_train[b], a_train[a])
+        aa, bb = a_test[a], b_test[b] @ q
+        cos = cosine(aa, bb)
+        np.testing.assert_allclose(cos, archive[idx[a], idx[b]], atol=1e-6, rtol=0)
+        return cos, bb
+
+    matched = (a_train, a_test)
+    reference = modes[ref]
+    per_site = np.linalg.norm(reference.reshape(len(chain), -1), axis=1)
     _, _, axes_t = np.linalg.svd((reference / per_site[:, None, None]).reshape(-1, k), full_matrices=False)
     plane = axes_t[:2].T
-    for net, site in [('c100-s0', 'b9'), ('svhn-s0', 'b9'), ('c10-s1', 'stem')]:
-        q, _ = orthogonal_procrustes(a_train[net], a_train['c10-s0'])
-        l = SITES.index(site)
-        a, b = a_test['c10-s0'][l], a_test[net][l] @ q
-        key = f'projection.{net.replace("-", "_")}.{site}'
-        for label, a_, b_ in [('full', a, b), ('display', a @ plane, b @ plane)]:
-            score = np.vdot(a_, b_) / (np.linalg.norm(a_) * np.linalg.norm(b_))
-            add(f'{key}.{label}', score, 'R', comp, paths['c10-s0'], paths[net])
-    archive = array(comp, 'knn15_trunk_cos')
-    stem_measures = {key: array(comp, key)[:, :, 0, 0] for key in ('nn', 'cka')}
-    for g in groups:
-        vals, indices = [], []
-        files = [comp]
-        for (i, a), (j, b) in combinations(enumerate(ordered), 2):
-            if sorted((group[a], group[b])) != sorted(('c10', g)):
-                continue
-            q, _ = orthogonal_procrustes(a_train[b], a_train[a])
-            aa = a_test[a].reshape(len(SITES)-2, -1)
-            bb = (a_test[b] @ q).reshape(aa.shape)
-            cos = np.einsum('lm,lm->l', aa, bb) / (np.linalg.norm(aa, axis=1) * np.linalg.norm(bb, axis=1))
-            np.testing.assert_allclose(cos, archive[i, j], atol=1e-6, rtol=0)
-            vals.append(cos)
-            indices.append((i, j))
-            files.extend([paths[a], paths[b]])
-        # Trunk joint stem agreement mixes all sites; the stem-only controls
-        # come separately from comparison-level summaries (not probe rows).
-        for ix, site in [(0, 'stem'), (-1, 'b9')]:
-            add(f'pair.c10_{g}.{site}', np.mean(vals, axis=0)[ix], 'R', *files)
-        if g != 'c10':
-            for key, metric in stem_measures.items():
-                add(f'stem.{g}.{key}', np.mean([metric[i, j] for i, j in indices]), 'S', comp)
+    layer = reference[last]
+    _, _, layer_axes_t = np.linalg.svd(layer - layer.mean(axis=0), full_matrices=False)
+    layer_plane = layer_axes_t[:2].T
+    for net, l in [('c100-s0', last), ('svhn-s0', last), (zoo, stem)]:
+        cos, aligned = replay(ref, net, matched, raw)
+        a, b = a_test[ref][l:l+1], aligned[l:l+1]
+        key = f'projection.{net.replace("-", "_")}.{chain[l]}'
+        files = (comp, paths[ref], paths[net])
+        add(f'{key}.full', cos[l], 'R', *files)
+        add(f'{key}.display', cosine(a @ plane, b @ plane)[0], 'R', *files)
+        if net == 'c100-s0':
+            add(f'{key}.display_layer', cosine(a @ layer_plane, b @ layer_plane)[0], 'R', *files)
+            add('ref.c100_s0.b9', cos[l], 'R', *files)
+        if net == zoo:
+            within_cos, _ = replay(ref, zoo, split(within), in_class)
+            for ix in endpoints:
+                add(f'zoo.raw.{chain[ix]}', cos[ix], 'R', *files)
+                add(f'zoo.within.{chain[ix]}', within_cos[ix], 'R', *files)
+    extra = 'c10x-s0'
+    add('ref.c10x_s0.stem', replay(ref, extra, matched, raw)[0][stem], 'R', comp, paths[ref], paths[extra])
+
+    pair_groups = [('c10', 'c10'), ('c10', 'c100'), ('c10', 'in32'), ('c10', 'svhn'),
+                   ('c100', 'c100c'), ('c100', 'c100'), ('svhn', 'svhn')]
+    for a, b in pair_groups:
+        pairs = run_pairs(nets, a, b)
+        scores = np.mean([replay(u, v, matched, raw)[0] for u, v in pairs], axis=0)
+        files = [paths[net] for net in nets if any(net in uv for uv in pairs)]
+        for l in endpoints:
+            add(f'pair.{a}_{b}.{chain[l]}', scores[l], 'R', comp, *files)
+        # Trunk joint agreement fits across all sites; the stem-only controls
+        # are separate comparison-level summaries (not probe rows).
+        if a == 'c10' and a != b:
+            for key, metric in [('nn', nn), ('cka', cka)]:
+                add(f'stem.{b}.{key}', np.mean([metric[idx[u], idx[v], stem, stem] for u, v in pairs]), 'S', comp)
+        if a == 'c10' and b in ('c10', 'c100'):
+            # CIFAR-10 lists can cross-check the cited summaries, but the
+            # CIFAR-100 side of the cross-training comparison wasn't staged.
+            if b == 'c10':
+                knn_paths = {net: staged(f'{XV}/embed/{net}/c10/knn.npy') for net in nets
+                             if any(net in uv for uv in pairs)}
+                knn = {net: np.load(ROOT / path, allow_pickle=False) for net, path in knn_paths.items()}
+            for l in endpoints:
+                values = [nn[idx[u], idx[v], l, l] for u, v in pairs]
+                evidence = [comp]
+                if b == 'c10':
+                    overlaps = [np.mean((knn[u][l, :, :, None] == knn[v][l, :, None, :]).any(axis=-1))
+                                for u, v in pairs]
+                    np.testing.assert_array_equal(np.asarray(overlaps, dtype=nn.dtype), values)
+                    evidence.extend(knn_paths.values())
+                add(f'nn.{a}_{b}.{chain[l]}', np.mean(values), 'S', *evidence)
+
+    # A fixed permutation of B is not its inverse: both pair orders matter.
+    permuted = split(perm)
+    null_scores = [replay(a, b, permuted, shuffled)[0][last] for a in nets for b in nets if a != b]
+    add('null.perm.b9', np.mean(null_scores), 'R', comp, *paths.values())
+
+    summary_path = staged('local/xp/out/x1_summary.json')
+    summary = read_json(summary_path)
+    svhn_path = 'xp/out/compare/svhn.npz'
+    svhn_nets, svhn_scores = arrays(svhn_path, 'nets', 'knn15_trunk_cos')
+    svhn_idx = {net: i for i, net in enumerate(svhn_nets)}
+    cells = summary['measures']['svhn']['cells']['joint_knn15_trunk']
+    for a, b in [('c10', 'anim'), ('c10', 'veh'), ('c10', 'in32'), ('svhn', 'svhn')]:
+        value = cells[f'{a}|{b}']['mean'][last]
+        pairs = [(svhn_idx[u], svhn_idx[v]) for u, v in run_pairs(svhn_nets, a, b)]
+        # X1 summary rounds the upper-triangle pair mean to four decimals.
+        crosscheck = np.mean([svhn_scores[i, j, last] for i, j in pairs])
+        np.testing.assert_equal(np.round(crosscheck, 4), value)
+        add(f'probe.svhn.{a}_{b}', value, 'S', summary_path, svhn_path)
+
+    training = summary['training']
+    for key, net in [('usual', 'c100-s0'), ('in32', 'in32-s0')]:
+        add(f'schedule.{key}', training[net]['steps'], 'S', summary_path)
+    recipe = 'xp/modal_train.py'
+    train_fn = next(s for s in ast.parse(text(recipe)).body if isinstance(s, ast.FunctionDef) and s.name == 'train')
+    # `bs` is the first target in a tuple assignment, not a module constant.
+    batch = next(ast.literal_eval(val) for s in train_fn.body if isinstance(s, ast.Assign)
+                 for target in s.targets if isinstance(target, ast.Tuple) and isinstance(s.value, ast.Tuple)
+                 for name, val in zip(target.elts, s.value.elts) if isinstance(name, ast.Name) and name.id == 'bs')
+    add('schedule.batch', batch, 'S', recipe)
+    for net in nets:
+        if net.startswith('init-'):
+            continue
+        if net == ref:
+            path = 'data/r20s0b/curves.json'
+            final = read_json(path)['checkpoints'][-1]
+            assert final['step'] == 64000
+            accuracy = final['val_acc']
+        elif net == zoo:
+            path = 'data/stnets/r20s1/info.json'
+            accuracy = read_json(path)['test_acc']
+        else:
+            path, accuracy = summary_path, training[net]['test_acc']
+        add(f'acc1.{net.replace("-", "_")}', accuracy, 'S', path)
 
 
 def x3(add, note):
@@ -1304,7 +1395,14 @@ RAW_WAIVERS = {
     'inv-wavelets': {'q2.a2.k_*, q2.a32.rt_*, q3.*, ctl.span': 'Eigendecompositions, coordinate variances and band energies were computed on Modal; only per-site summaries and per-image scores are local.'},
     'inv-ood': {'svhn.b4*, h.b4*, c100.b9, pgd8.b9': 'No staged per-image scores for these P8 decoder conditions.'},
     'inv-edits': {'b4.*': 'No staged per-pair P8/K64 source miss, joint miss or donor probabilities; P2/K16 is a separate run.'},
-    'x1-data': {'stem.*': 'The comparison matrix already pools images; per-image neighbour lists and stem features for these pipelines were not staged.'},
+    'x1-data': {
+        'stem.*': 'The archived matrix pools images; the cross-training neighbour lists and stem features were not staged.',
+        'nn.c10_c100.*': 'CIFAR-100 neighbour lists were not staged; the cited comparison matrix already pools images.',
+        'probe.svhn.*': 'SVHN-probe trunk modes were not staged; saved pair scores cross-check the cited rounded summaries.',
+        'schedule.usual, schedule.in32': 'Run lengths are transcribed from archived training summaries, not counted from step logs.',
+        'schedule.batch': 'Batch size is a fixed recipe setting checked in source, not a measurement.',
+        'acc1.*': 'Individual held-out predictions were not staged; the checks read the cited evaluation records.',
+    },
     'x3-adversarial': {'depth.replay': 'Original replay discrepancy is recorded in DONE; matching unrounded replay inputs were not archived.'},
     'pre-pipelines': {'cka*': 'CKA needs the Gram matrices (32 GB on the volume), which were not staged; values are read from compare_pre.'},
     'solver': {'balance.*, k16.sparse_modes': 'Historical timings have no local raw timing log; REPORT.md is the only measurement record.'},
