@@ -2,7 +2,7 @@
 // Each panel draws the coordinates of ONE operator (schema v1, site/xsite/SCHEMA.md): its probe cloud, overlay sets
 // (points, or arrows from a paired set), paths along s, ringed probe images. Every overlay and path set must carry the
 // fingerprint of its panel's operator (op_fp == op.fp); otherwise the panel shows an error and draws nothing.
-// The figure-spec fields read here are listed in site/xsite/AUTHORING.md ("Figure spec").
+// The figure-spec fields read here were listed in the old authoring guide: git show 7f68d6e:site/xsite/AUTHORING.md ("Figure spec").
 import { eigSym, crossTN, mark } from "./embedding.js";
 
 const SCHEMA = 1;
