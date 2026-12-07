@@ -276,6 +276,10 @@ button.xn-sth { border: 0; padding: 0; cursor: pointer; } button.xn-sth:hover, b
 .xn-num { font-size: 11px; color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .xn-striptitle { margin: 12px 0 6px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
 .xn-strip { display: flex; flex-wrap: wrap; gap: 4px; }
+button.xn-th { padding: 0; border-left: 0; border-right: 0; border-top: 0; cursor: pointer; background-color: transparent; }
+button.xn-th:focus-visible, .xn-th.xn-picked { outline: 2px solid var(--fg); outline-offset: 1px; }
+.xn-say { margin: 5px 0 0; font-size: 12.5px; color: var(--ink-2); max-width: none; min-height: 1.4em; }
+.xn-say-phone { display: none; }
 .xn-static { margin: 8px 0 0; font-size: 12.5px; color: var(--mute); max-width: none; }
 /* setup */
 .xn-setupwrap { display: grid; gap: 16px; }
@@ -298,7 +302,9 @@ button.xn-sth { border: 0; padding: 0; cursor: pointer; } button.xn-sth:hover, b
 .xn-barkey { list-style: none; margin: 0 !important; padding: 0 !important; display: grid; gap: 4px; font-size: 13.5px; }
 .xn-barkey li { display: flex; align-items: center; gap: 7px; margin: 0; } .xn-barkey b { font-variant-numeric: tabular-nums; min-width: 2.2em; text-align: right; }
 /* paired check */
-.xn-paired { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; } .xn-paired .xn-key { grid-column: 1 / -1; }
+.xn-paired { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 18px; }
+.xn-pane, .xn .xch { min-width: 0; overflow: hidden; } .xn .xch svg { display: block; max-width: 100%; }
+.xn-chart:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; } .xn-paired .xn-key { grid-column: 1 / -1; }
 @media (max-width: 640px) {
   .xn { padding: 12px 10px; }
   .xn-amt { grid-template-columns: 1fr; }
@@ -317,5 +323,6 @@ button.xn-sth { border: 0; padding: 0; cursor: pointer; } button.xn-sth:hover, b
   .xn-cell { grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 4px; padding: 5px 1px; }
   .xn-tile { width: 64px; height: 64px; } .xn-setup { gap: 8px; } .xn-setup-row { gap: 6px; grid-template-columns: auto 84px auto 84px; } .xn-setup-item { font-size: 11px; }
   .xn-named small { display: none; }
-  .xn-paired { grid-template-columns: 1fr; }
+  .xn-say-phone { display: block; }
+  .xn-paired { grid-template-columns: minmax(0, 1fr); }
 }

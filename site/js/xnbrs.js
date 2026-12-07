@@ -67,9 +67,9 @@ async function copyCanvas(D, i, k, cls = "xn-px") {
   const cv = h("canvas", { class: cls, width: z, height: z }); cv.getContext("2d").putImageData(a, 0, 0); return cv;
 }
 const kind = (D, i, j) => D.labels[j] === D.nb.label[i] ? "own" : D.labels[j] === D.nb.dest[i] ? "wrong" : "other";
-function refThumb(D, j, size, i) {
-  const c = j % D.probeCols, r = Math.floor(j / D.probeCols);
-  return h("span", { class: "xn-th xn-" + kind(D, i, j), title: D.nb.classes[D.labels[j]],
+function refThumb(D, j, size, i, onpick) {
+  const c = j % D.probeCols, r = Math.floor(j / D.probeCols), name = D.nb.classes[D.labels[j]];
+  return h(onpick ? "button" : "span", { class: "xn-th xn-" + kind(D, i, j), title: name, type: onpick ? "button" : null, "aria-label": onpick ? `Neighbour: ${name}` : null, onclick: onpick ? () => onpick(name) : null,
     style: `width:${size}px;height:${size}px;background-image:url(${D.probeSprite});background-size:${D.probeCols * size}px auto;background-position:-${c * size}px -${r * size}px` });
 }
 function sampleThumb(D, i, size, o = {}) {
@@ -89,6 +89,14 @@ function ranges(v) {
   const out = []; for (let i = 0; i < v.length; i++) { let j = i; while (j + 1 < v.length && v[j + 1] === v[j] + 1) j++; out.push(j > i ? `${v[i]}–${v[j]}` : String(v[i])); i = j; }
   return out.length < 2 ? out.join("") : out.slice(0, -1).join(", ") + " and " + out[out.length - 1];
 }
+// a strip of the 15 neighbours of copy c of sample i at layer l; tapping one names its class in `say`
+function fillStrip(D, strip, say, i, c, l) {
+  say.textContent = "Tap an image to see its class.";
+  strip.replaceChildren(...[...D.ids(i, c, l)].map((j, rank) => refThumb(D, j, strip.dataset.size ? +strip.dataset.size : 40, i, name => {
+    say.textContent = `Neighbour ${rank + 1} of ${D.K}: ${name}.`;
+    strip.querySelectorAll(".xn-picked").forEach(e => e.classList.remove("xn-picked")); strip.children[rank].classList.add("xn-picked");
+  })));
+}
 // first layer (1-based) from which wrong stays ahead of own through the last layer; null if it is not ahead at the end
 function lasting(own, wrong) { let L = null; for (let l = own.length - 1; l >= 0 && wrong[l] > own[l]; l--) L = l + 1; return L; }
 
@@ -96,7 +104,7 @@ function lasting(own, wrong) { let L = null; for (let l = own.length - 1; l >= 0
 function chart(host, o) {
   const W = host.clientWidth; if (!W) return;
   const phone = W < 520, H = o.small ? 200 : phone ? 250 : 320, n = 10;
-  const m = { l: 40, r: o.small ? 14 : phone ? 104 : 150, t: 14, b: 40 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const m = { l: 40, r: o.small ? 14 : phone ? (o.wideLabels ? 122 : 78) : (o.wideLabels ? 132 : 110), t: 14, b: 40 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
   const X = i => m.l + pw * i / (n - 1), Y = v => m.t + ph * (1 - v / 15);
   const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": o.aria || "Neighbours out of 15, by layer" });
   for (const t of [0, 5, 10, 15]) { svg.append(s("line", { x1: m.l, x2: m.l + pw, y1: Y(t), y2: Y(t), class: "xch-grid" })); svg.append(s("text", { x: m.l - 7, y: Y(t) + 4, class: "xch-tick", "text-anchor": "end" }, String(t))); }
@@ -166,7 +174,12 @@ class Main {
     // (a) the 1,000 images
     body.append(h("div", { class: "x-figtitle xn-title", text: "Of each attacked image’s 15 closest clean images: how many are its original class, how many the wrong class" }),
       h("p", { class: "xn-sub", text: "average over 1,000 images, at the amount chosen above" }));
-    body.append(this.legend = h("p", { class: "xn-key xn-legend" }), this.chartHost = h("div", { class: "xch xn-chart" }));
+    body.append(this.legend = h("p", { class: "xn-key xn-legend" }), this.chartHost = h("div", { class: "xch xn-chart", tabindex: 0, role: "slider", "aria-label": "Layer to read values at", "aria-valuemin": 1, "aria-valuemax": 10 }));
+    this.chartHost.addEventListener("keydown", e => {
+      const d = e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowDown" ? -1 : 0;
+      if (e.key === "Escape") { this.at = null; this.drawChart(); return; }
+      if (!d) return; e.preventDefault(); this.at = Math.max(0, Math.min(9, (this.at ?? (d > 0 ? -1 : 10)) + d)); this.drawChart();
+    });
     const cb = h("input", { type: "checkbox", onchange: e => { this.speckle = e.target.checked; this.drawChart(); } });
     body.append(h("div", { class: "xch-bar" }, h("label", { class: "xch-toggle" }, cb, " Add random speckle (always 8/255)"), this.read = h("span", { class: "xch-note" })));
     // (b) one image
@@ -175,7 +188,7 @@ class Main {
     one.append(h("div", { class: "xn-onehead" }, h("b", { text: "See one image" }), this.picker));
     one.append(this.cap = h("p", { class: "xn-cap", "aria-live": "polite" }));
     one.append(this.grid = h("div", { class: "xn-grid" }));
-    one.append(this.stripTitle = h("div", { class: "xn-striptitle" }), this.strip = h("div", { class: "xn-strip" }));
+    one.append(this.stripTitle = h("div", { class: "xn-striptitle" }), this.strip = h("div", { class: "xn-strip" }), this.say = h("p", { class: "xn-say", "aria-live": "polite" }));
     one.append(h("p", { class: "xn-key" }, h("i", { class: "xn-sq xn-own" }), "original class", h("i", { class: "xn-sq xn-wrong" }), "wrong class", h("i", { class: "xn-sq xn-other" }), "any other class",
       h("span", { text: " · numbers under each cell: original · wrong" })));
     one.append(h("p", { class: "xn-static", text: `The first image shown is one of the tidier examples; “Another image” picks at random from ${this.nb.n}.` }));
@@ -200,23 +213,27 @@ class Main {
     const c = this.c, k = this.k, other = k === 8 ? 3 : 8, series = [];
     series.push({ y: c.clean.own, cls: "xn-ref", label: "unchanged image, original class", short: "unchanged", mid: 5 });
     series.push({ y: c.own[other - 1], cls: "xn-own xn-faint", faint: true }, { y: c.wrong[other - 1], cls: "xn-wrong xn-faint", faint: true });
-    if (this.speckle) series.push({ y: c.noise.own, cls: "xn-own xn-dash", label: "speckle: original", short: "speckle: orig." }, { y: c.noise.wrong, cls: "xn-wrong xn-dot2", label: "speckle: wrong" });
+    if (this.speckle) series.push({ y: c.noise.own, cls: "xn-own xn-dash", label: "speckle: original", short: "speckle: original" }, { y: c.noise.wrong, cls: "xn-wrong xn-dot2", label: "speckle: wrong" });
     series.push({ y: c.own[k - 1], cls: "xn-own", label: "original class", short: "original" }, { y: c.wrong[k - 1], cls: "xn-wrong", label: "wrong class", short: "wrong" });
     const t = c.takeover[k - 1];
-    chart(this.chartHost, { series, tick: t, tickText: t ? "wrong class ahead from here (on average)" : null, at: this.at, pick: at => { if (at !== this.at) { this.at = at; this.drawChart(); } } });
+    chart(this.chartHost, { series, wideLabels: this.speckle, tick: t, tickText: t ? "wrong class ahead from here (on average)" : null, at: this.at, pick: at => { if (at !== this.at) { this.at = at; this.drawChart(); } } });
     const a = this.at;
-    this.read.textContent = a == null ? "Point at or tap a layer to read the values" :
-      `layer ${a + 1} · ${k}/255: original ${fmt(c.own[k - 1][a])}, wrong ${fmt(c.wrong[k - 1][a])} · unchanged: original ${fmt(c.clean.own[a])}` + (this.speckle ? ` · speckle: original ${fmt(c.noise.own[a])}, wrong ${fmt(c.noise.wrong[a])}` : "");
+    this.chartHost.setAttribute("aria-valuenow", a == null ? 10 : a + 1);
+    this.read.textContent = a == null ? "Point at or tap a layer (or focus the chart and press ← →) to read the values" :
+      `Layer ${a + 1} · ${k}/255: original ${fmt(c.own[k - 1][a])}, wrong ${fmt(c.wrong[k - 1][a])} · ${other}/255: original ${fmt(c.own[other - 1][a])}, wrong ${fmt(c.wrong[other - 1][a])} · unchanged: original ${fmt(c.clean.own[a])}` + (this.speckle ? ` · speckle: original ${fmt(c.noise.own[a])}, wrong ${fmt(c.noise.wrong[a])}` : "");
+    this.chartHost.setAttribute("aria-valuetext", this.read.textContent);
   }
   select(i) { this.i = i; this.drawOne(); }
   async drawOne() {
     const { D, nb, i, k } = this, cls = nb.classes, token = this.token = (this.token || 0) + 1;
     const attacked = await copyCanvas(D, i, k, "xn-px xn-rowpic");
     if (token !== this.token) return;
-    // picker
+    // picker (rebuilt each time; keyboard focus returns to the same control)
+    const pf = [...this.picker.children].indexOf(document.activeElement);
     this.picker.replaceChildren(sampleThumb(D, i, 44), h("span", { class: "xn-pickname", text: cls[nb.label[i]] }),
       h("button", { class: "xm-btn", type: "button", onclick: () => this.select(Math.floor(Math.random() * nb.n)) }, "Another image"), h("span", { class: "xm-hint", text: "Or pick:" }),
       ...nb.presets.map(p => sampleThumb(D, p, 36, { button: true, onclick: () => this.select(p) })));
+    if (pf >= 0) this.picker.children[pf]?.focus({ preventScroll: true });
     // grid: header + three rows (unchanged, attacked, speckle) by ten layers; CSS transposes it on a phone
     const chip = c => answerChip(nb, i, c, true);
     const rows = [
@@ -224,7 +241,7 @@ class Main {
       { name: `Attacked, ${k}/255`, copy: k, pic: attacked, tag: `first tested amount that fools this image: ${nb.kmin[i]}/255` },
       { name: "Random speckle, 8/255", copy: 9, pic: h("span", { class: "xn-nopic", text: "picture not saved" }) },
     ];
-    const g = this.grid; g.replaceChildren();
+    const g = this.grid, refocus = g.contains(document.activeElement); g.replaceChildren();
     g.append(h("div", { class: "xn-corner", style: "--r:1;--c:1" }));
     for (let l = 0; l < D.L; l++) g.append(h("div", { class: "xn-lay", style: `--r:1;--c:${l + 2}` }, h("span", { text: "layer " }), String(l + 1)));
     rows.forEach((row, r) => {
@@ -241,7 +258,8 @@ class Main {
     // the selected cell's 15 closest clean images
     const row = rows[this.cell.row], l = this.cell.l;
     this.stripTitle.textContent = `Layer ${l + 1}, ${row.name.toLowerCase()}: its 15 closest clean images`;
-    this.strip.replaceChildren(...[...D.ids(i, row.copy, l)].map(j => refThumb(D, j, 40, i)));
+    fillStrip(D, this.strip, this.say, i, row.copy, l);
+    if (refocus) g.querySelector(".xn-sel")?.focus({ preventScroll: true });
     this.cap.textContent = this.caption();
   }
   caption() {
@@ -271,8 +289,9 @@ async function setup(fig, story, D) {
       h("div", { class: "xn-setup-row" }, op("+"), t(1, "random speckle", "illustration"), op("="), h("div", { class: "xn-setup-item" }, h("span", { class: "xn-tile xn-tile-none", text: "copy not saved" }), chip(9))),
       h("div", { class: "xn-setup-row" }, op("+"), t(2, "crafted speckle (the attack)"), op("="), h("div", { class: "xn-setup-item" }, h("span", { class: "xn-tile", style: `background-image:url(${url});${pos(3)}` }), chip(8)))));
   const ids = [...D.ids(i, 8, l)], [own, wrong] = D.count(i, 8, l);
-  const strip = h("div", { class: "xn-strip xn-strip-named" }, ...ids.map(j => h("span", { class: "xn-named" }, refThumb(D, j, 36, i), h("small", { text: cls[D.labels[j]] }))));
-  const B = h("div", { class: "xn-read" }, h("div", { class: "xn-striptitle", text: `Attacked copy, layer ${l + 1}: its 15 closest clean images` }), strip,
+  const say = h("p", { class: "xn-say xn-say-phone", "aria-live": "polite", text: "Tap an image to see its class." });
+  const strip = h("div", { class: "xn-strip xn-strip-named" }, ...ids.map((j, rank) => h("span", { class: "xn-named" }, refThumb(D, j, 36, i, name => { say.textContent = `Neighbour ${rank + 1} of ${D.K}: ${name}.`; }), h("small", { text: cls[D.labels[j]] }))));
+  const B = h("div", { class: "xn-read" }, h("div", { class: "xn-striptitle", text: `Attacked copy, layer ${l + 1}: its 15 closest clean images` }), strip, say,
     h("p", { class: "xn-tally" }, h("i", { class: "xn-sq xn-own" }), `${own} ${cls[nb.label[i]]}`, h("i", { class: "xn-sq xn-wrong" }), `${wrong} ${cls[nb.dest[i]]}`, h("i", { class: "xn-sq xn-other" }), `${D.K - own - wrong} other`));
   fig.insertBefore(h("div", { class: "xn xn-setupwrap" }, A, B), fig.querySelector(":scope > figcaption"));
 }
