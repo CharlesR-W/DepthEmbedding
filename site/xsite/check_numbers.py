@@ -585,7 +585,101 @@ def x1(add, note):
     # A fixed permutation of B is not its inverse: both pair orders matter.
     permuted = split(perm)
     null_scores = [replay(a, b, permuted, shuffled)[0][last] for a in nets for b in nets if a != b]
-    add('null.perm.b9', np.mean(null_scores), 'R', comp, *paths.values())
+    null_b9 = np.mean(null_scores)
+    add('null.perm.b9', null_b9, 'R', comp, *paths.values())
+
+    from scipy.optimize import linear_sum_assignment
+
+    figure = f'{ASSETS}/x1-data.json'
+    payload = read_json(figure)
+    # Chart arrays are serialized at full double precision. Allow only a
+    # 1e-10 absolute difference for independent FP64 fits and reductions.
+    figure_atol = 1e-10
+
+    def object_field(obj, key):
+        value = obj.get(key)
+        return value if isinstance(value, dict) else {}
+
+    def figure_row(key, ok, description, *inputs):
+        add(f'@figure.{key}', bool(ok), 'R', figure, *inputs, literal=(description, True))
+
+    def figure_values(key, value, expected, *inputs, replayed=None, unordered=False):
+        expected = np.asarray(expected)
+        targets = (expected,) if replayed is None else (expected, np.asarray(replayed))
+        try:
+            actual = np.asarray(value)
+        except (TypeError, ValueError):
+            actual = np.asarray(None)
+        error = float('inf')
+        if actual.shape == expected.shape and actual.dtype.kind in 'fiu' and np.isfinite(actual).all():
+            if unordered:
+                # Match whole traces one-to-one; duplicates cannot stand in
+                # for a missing pair, and permuting the trace order is fine.
+                errors = np.maximum.reduce([np.abs(actual[:, None] - target).max(axis=-1)
+                                            for target in targets])
+                i, j = linear_sum_assignment(errors > figure_atol)
+                error = errors[i, j].max()
+            else:
+                error = max(np.max(np.abs(actual - target)) for target in targets)
+        figure_row(key, error <= figure_atol, f'all values within {figure_atol:g} absolute', *inputs)
+        if error > figure_atol:
+            reason = (f'matched max absolute error {error:.12g}' if np.isfinite(error) else
+                      f'expected finite numeric data of shape {expected.shape}, got shape {actual.shape}')
+            note(f'figure.{key}: {reason}')
+
+    panel_nets = (ref, zoo, 'c100-s0', 'in32-s0', 'svhn-s0', 'init-s0')
+    panel_ops = tuple(f'x1-{net}-trunk' for net in panel_nets)
+    panels = object_field(payload, 'maps').get('panels')
+    panels_ok = isinstance(panels, list) and all(isinstance(p, dict) and isinstance(p.get('op'), str) for p in panels)
+    ops = [p['op'] for p in panels] if panels_ok else []
+    panel_layout_ok = (ops[:1] == [panel_ops[0]] and Counter(ops) == Counter(panel_ops) and
+                       'agree' in panels[0] and panels[0]['agree'] is None)
+    figure_row('maps.panels', panel_layout_ok, 'expected map panels with unscored reference first')
+    panels_by_op = dict(zip(ops, panels)) if panels_ok else {}
+    for net, op in zip(panel_nets[1:], panel_ops[1:]):
+        figure_values(f'maps.{op}.agree', panels_by_op.get(op, {}).get('agree'), raw[idx[ref], idx[net]],
+                      comp, paths[ref], paths[net], replayed=replay(ref, net, matched, raw)[0])
+
+    # Each tuple is (training condition A, training condition B, display set).
+    # Series order is part of the chart specification; `set` alone is not
+    # unique on the label chart (both coarse-label curves share it).
+    chart_specs = {
+        'story_trend': {
+            'series': [('c10', b, b) for b in ('c10', 'c100', 'in32', 'svhn', 'init')],
+            'extra': [('c10', b, b) for b in ('anim', 'veh', 'c100c', 'rand')],
+        },
+        'story_labels': {
+            'series': [('c100', 'c100c', 'c100c'), ('c100', 'c100', 'c100'),
+                       ('c100c', 'c100c', 'c100c'), ('c10', 'c100', 'init')],
+            'extra': [],
+        },
+    }
+    for chart, specs in chart_specs.items():
+        chart_data = object_field(payload, chart)
+        for field, series_spec in specs.items():
+            series = chart_data.get(field, [] if not series_spec else None)
+            layout_ok = (isinstance(series, list) and all(isinstance(s, dict) for s in series) and
+                         [s.get('set') for s in series] == [s for _, _, s in series_spec])
+            key = f'{chart}.{field}'
+            figure_row(key, layout_ok, 'expected series count and display set order')
+            if not layout_ok:
+                continue
+            for spec, shown in zip(series_spec, series):
+                a, b, _ = spec
+                pairs = run_pairs(nets, a, b)
+                archive = np.stack([raw[idx[u], idx[v]] for u, v in pairs])
+                rebuilt = np.stack([replay(u, v, matched, raw)[0] for u, v in pairs])
+                involved = {net for pair in pairs for net in pair}
+                files = (comp, *(paths[net] for net in nets if net in involved))
+                series_key = f'{key}.{a}_{b}'
+                figure_values(f'{series_key}.y', shown.get('y'), archive.mean(axis=0),
+                              *files, replayed=rebuilt.mean(axis=0))
+                figure_values(f'{series_key}.pairs', shown.get('pairs'), archive,
+                              *files, replayed=rebuilt, unordered=True)
+    floor = object_field(object_field(payload, 'story_trend'), 'floor')
+    archived_null = shuffled[:, :, last][~np.eye(len(nets), dtype=bool)].mean()
+    figure_values('story_trend.floor.y', floor.get('y'), archived_null,
+                  comp, *paths.values(), replayed=null_b9)
 
     summary_path = staged('local/xp/out/x1_summary.json')
     summary = read_json(summary_path)
