@@ -34,7 +34,14 @@ body[data-tab="primer"] .foot { max-width: 1100px; }
   font: 600 12.5px/1.3 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--mute);
   margin-bottom: 14px;
 }
-.primer .p-num { color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.primer .p-num { color: var(--mute-2); font-variant-numeric: tabular-nums; letter-spacing: .04em; margin-left: auto; font-weight: 500; }
+.primer .p-step { display: inline-flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.primer .p-stepn { color: var(--accent); }
+
+/* steps of the argument: a heavier divider where a step begins, a dashed one between slides of the same step */
+.primer .pslide.p-stepstart { border-top: 2px solid color-mix(in srgb, var(--fg) 26%, transparent); }
+.primer .pslide.p-stepcont { border-top: 1px dashed var(--line); }
+.primer .pslide.p-stepcont .p-step { opacity: .75; }
 
 .primer h1, .primer h2 {
   font-family: var(--serif); font-weight: 600; letter-spacing: -.012em; text-wrap: balance;
@@ -184,6 +191,7 @@ body[data-tab="primer"] .foot { max-width: 1100px; }
     left: calc((100vw - 1100px) / 2 - 46px); width: 28px;
   }
   .primer .p-rail ol { list-style: none; margin: 0; padding: 0; }
+  .primer .p-rail li.p-rail-step { margin-top: 12px; }
   .primer .p-rail a {
     display: flex; align-items: center; gap: 12px; min-height: 26px; color: var(--mute-2); font-size: 12.5px; line-height: 1.2;
     text-decoration: none; transition: color .15s;
@@ -240,6 +248,9 @@ body[data-tab="primer"] .foot { max-width: 1100px; }
   .primer .p-legend, .primer .p-reads { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .primer .p-gallery .pfig { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .primer .p-gallery .pfig > figcaption { margin-top: 12px; max-width: 74ch; }
+  /* stacked: the comparison's name goes above its player */
+  .primer .p-gallery .pfig[data-label]::before { content: attr(data-label); font: 600 19px var(--serif); color: var(--fg); margin-bottom: 8px; }
+  .primer .p-gallery .pfig[data-label] > figcaption b { display: none; }
 }
 @media (max-width: 600px) {
   .primer { font-size: 16px; }
@@ -264,4 +275,5 @@ body[data-tab="primer"] .foot { max-width: 1100px; }
 }
 @media (max-width: 600px) {
   .primer .p-eq.p-eq-energy .katex-display > .katex { font-size: .84em; }
+  .primer .p-eq.p-eq-rough .katex-display > .katex { font-size: .8em; }
 }

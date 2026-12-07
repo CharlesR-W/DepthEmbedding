@@ -11,17 +11,20 @@ const T = {
   tracked: "Ringed image",
   reference: "reference", residual: "overall residual",
   layerOf: (name, i, n) => `${name} · layer ${i} of ${n}`,
-  tapHint: "Tap a dot to ring that image in every panel.",
+  blockWords: { res: "resblock", block: "block", conv: "conv" },     // the viewer's b6 / c6, spelled out
+  tapHint: "Point at or tap a dot to ring that image in every panel.",
   heroHint: "Each dot is the same test image in all four panels. Play moves through the network's layers.",
-  stripA: "Rolled up", stripB: "Bent into an S",
-  stripShared: (k, n) => `${k} of ${n} nearest neighbours are the same in both drawings`,
+  stripPremise: "Premise: imagine two networks laying out the same 360 points in these two ways (here, one strip bent two ways).",
+  stripA: "Network 1: rolled up", stripB: "Network 2: bent into an S",
+  stripShared: (k, n) => `${k} of ${n} nearest neighbours are the same in both layouts`,
   stripDist: (a, b) => `Straight-line distance from A to B: ${a} strip-widths rolled, ${b} as an S`,
-  stripKey: ["A, the chosen point", "its 15 nearest neighbours", "B, far from A along the strip, close in the roll", "colour: straight-line distance from A (near → far)"],
+  stripKey: ["A, the chosen point", "its 15 nearest neighbours", "B, far from A along the strip, close in the roll", "colour: straight-line distance from A (near → about 4 strip-widths or more)"],
   smoothA: "1 · Average with neighbours, repeatedly", smoothB1: "2 · Smoothest colouring", smoothB2: "Second smoothest", smoothC: "3 · Each point placed at its two values",
   rounds: n => n === 0 ? "A blob of colour on point A" : `Averaged ${n.toLocaleString("en")} time${n === 1 ? "" : "s"}`,
   avgOnce: "Average once", valuesOf: (x, y) => `A = (${x}, ${y})`,
   axis1: "colouring 1 →", axis2: "colouring 2 ↑", mode1: "mode 1 →", mode2: "mode 2 ↑",
-  layers: "What the toy network does: the same 240 points at each of its 10 layers",
+  layers: "The toy network: the same 240 points at each of its 10 layers",
+  toyStages: ["layer 1: one blob", "two pairs", "layer 10: four groups"],
   ownMap: "Each layer's own map", jointMap: "One map for the whole stack",
   lines: k => `Every point's mode-${k} value, layer by layer`,
   layer: i => `layer ${i}`,
@@ -29,11 +32,11 @@ const T = {
   tieNote: [
     "Weak tie: a pattern settles on the layers where it is cheapest and all but vanishes on the others.",
     "Default tie: the cheapest pattern that tells images apart costs the same as the cheapest one that only changes with depth.",
-    "Strong tie: every layer is made to show almost the same picture, whatever its own neighbours say.",
+    "Strong tie: every point moves less through depth, at the price of more roughness inside each layer.",
   ],
-  stackWithin: "links inside a layer: an image's neighbours there", stackThread: "thread: the same image, one layer on",
-  setupImages: "the same 2,000 images", setupAt: "at", setupNet: "one network, read at 12 places", setupCloud: "each image is one point",
-  setupNote: "clouds: two coordinates of the per-layer PCA view",
+  stackWithin: "links inside a layer: a point's neighbours there", stackThread: "thread: the same point, followed up through the layers (three of ten shown)",
+  setupImages: "the same 2,000 images", setupAt: "at", inViewer: s => `${s} in the viewer`, setupNet: "ResNet-20, read at 12 places (arcs: skip connections)", setupCloud: "each image is one point",
+  setupNote: "clouds: two axes of per-layer PCA, aligned across layers",
   loading: "Loading…", failed: "This figure could not be loaded.",
 };
 
@@ -159,6 +162,13 @@ class Fig {
   }
 }
 
+// the viewer's short layer names, spelled out: b6 is "resblock 6" in a ResNet and "block 6" in a transformer or ConvNeXt,
+// c6 is "conv 6"; in "b14 → b15" the word is given once
+function nice(name, netId = "") {
+  const w = /^(vit|cnxt)/.test(netId) ? T.blockWords.block : T.blockWords.res; let first = true;
+  return String(name).replace(/\b([bc])(\d+)\b/g, (m, k, n) => { const out = first ? `${k === "c" ? T.blockWords.conv : w} ${n}` : n; first = false; return out; });
+}
+
 // ------------------------------------------------------------------ real data: networks side by side through depth
 class Player extends Fig {
   async init() {
@@ -208,7 +218,7 @@ class Player extends Fig {
     this.idx = m.nets.map((n, j) => j).filter(j => !this.only || this.only.includes(m.nets[j].id));
     this.range.max = v.La - 1;
     this.depth = frac === null ? (this.hero ? 0 : Math.max(0, v.La - 3)) : Math.round(frac * (v.La - 1));
-    this.ticks.replaceChildren(...m.sites.map((s, a) => { const t = el("span", "pf-tick", a === 0 || a === v.La - 1 || (v.La > 6 && a === Math.round((v.La - 1) / 2)) ? s : ""); t.style.left = `${100 * a / (v.La - 1)}%`; return t; }));
+    this.ticks.replaceChildren(...m.sites.map((s, a) => { const t = el("span", "pf-tick", a === 0 || a === v.La - 1 || (v.La > 6 && a === Math.round((v.La - 1) / 2)) ? nice(s, m.nets[0].id) : ""); t.style.left = `${100 * a / (v.La - 1)}%`; return t; }));
     this.grid.replaceChildren(); this.panels = [];
     this.grid.dataset.n = this.idx.length;
     for (const j of this.idx) {
@@ -218,6 +228,7 @@ class Player extends Fig {
       const subs = el("span", "pf-psubs"); subs.append(res, sub); h.append(nm, subs); p.append(h);
       const cv = new Cv(p, "pf-cv", 1);
       cv.el.addEventListener("click", e => this.pick(cv, j, e));
+      cv.el.addEventListener("pointermove", e => { if (e.pointerType === "mouse") this.pick(cv, j, e, 9); });
       this.grid.append(p); this.panels.push({ j, n, cv, sub });
     }
     this.byClass = Array.from({ length: this.pr.classes.length }, () => []);
@@ -243,15 +254,15 @@ class Player extends Fig {
     const f = c => t < 1e-4 ? data[o + c] : t > 1 - 1e-4 ? data[o + s + c] : herm(a > 0 ? data[o - s + c] : undefined, data[o + c], data[o + s + c], a + 2 < La ? data[o + 2 * s + c] : undefined, t);
     return [cx + sc * f(0), cy - sc * f(1)];
   }
-  pick(cv, j, e) {
-    const [mx, my] = cv.at(e), sc = Math.min(cv.w, cv.h) * 0.44 / this.zoom(); let best = -1, bd = 18 * 18;
+  pick(cv, j, e, reach = 18) {
+    const [mx, my] = cv.at(e), sc = Math.min(cv.w, cv.h) * 0.44 / this.zoom(); let best = -1, bd = reach * reach;
     for (let i = 0; i < this.v.N; i++) { const [x, y] = this.xy(j, i, sc, cv.w / 2, cv.h / 2), d = (x - mx) ** 2 + (y - my) ** 2; if (d < bd) { bd = d; best = i; } }
-    if (best >= 0) { this.sel = best; this.draw(); }
+    if (best >= 0 && best !== this.sel) { this.sel = best; this.draw(); }
   }
   draw() {
     const th = theme(), v = this.v, m = v.meta, a0 = clamp(Math.round(this.depth), 0, v.La - 1);
     this.range.value = this.depth;
-    this.where.textContent = T.layerOf(m.sites[a0], a0 + 1, v.La);
+    this.where.textContent = T.layerOf(nice(m.sites[a0], m.nets[0].id), a0 + 1, v.La);
     if (this.linkAt !== `${this.id}:${a0}`) { this.linkAt = `${this.id}:${a0}`; this.link.href = `${m.hash}&depth=${a0}`; }
     const zoom = this.zoom();
     for (const p of this.panels) {
@@ -273,7 +284,7 @@ class Player extends Fig {
         g.lineWidth = 2; g.strokeStyle = rgba(th.fg, 1); g.beginPath(); dot(g, sx, sy, 8); g.stroke();
         g.fillStyle = selCol; g.beginPath(); dot(g, sx, sy, 3.2); g.fill();
       }
-      p.sub.textContent = `at ${p.n.pos ? p.n.pos[a0] : ""}`;
+      p.sub.textContent = `at ${p.n.pos ? nice(p.n.pos[a0], p.n.id) : ""}`;
     }
     if (!this.legendDrawn) {
       this.legend.replaceChildren(...this.pr.classes.map((c, k) => { const s = el("span", "pf-keyi"), i = el("i", "pf-sw"); i.dataset.cls = k; s.append(i, document.createTextNode(c)); return s; }));
@@ -297,7 +308,7 @@ class Setup extends Fig {
     this.at = [0, Math.round((v.La - 1) * 0.55), v.La - 3];                               // three recorded layers: early, middle, late
     this.ready = true; this.resize(); this.draw();
   }
-  resize() { const w = this.body.clientWidth; this.cv.el.style.height = `${Math.round(w < 560 ? w * 0.3 + 196 : clamp(w * 0.5, 320, 500))}px`; }
+  resize() { const w = this.body.clientWidth; this.cv.el.style.height = `${Math.round(w < 560 ? w * 0.3 + 220 : clamp(w * 0.5 + 12, 332, 512))}px`; }
   draw() {
     this.resize();
     const g = this.cv.size(), th = theme(), w = this.cv.w, h = this.cv.h, v = this.v, m = v.meta, narrow = w < 560;
@@ -311,18 +322,22 @@ class Setup extends Fig {
     });
     text(g, "…", x0 + 4 * (ts + gap) + 4, y0 + ts * 0.62, rgba(th.mute), { size: 20 });
     // row 2: the network as a row of slabs
-    const ny = y0 + ts + (narrow ? 46 : 40), nh = narrow ? 34 : 40, L = m.sites.length, pad = narrow ? 6 : 24, sw = (w - 2 * pad) / L;
-    g.strokeStyle = rgba(th.mute, 0.9); g.lineWidth = 1.2; g.beginPath(); const ah = narrow ? ny - 22 : ny - 9; g.moveTo(w / 2, y0 + ts + 8); g.lineTo(w / 2, ah - 7); g.stroke();
-    g.fillStyle = rgba(th.mute, 0.9); g.beginPath(); g.moveTo(w / 2 - 5, ah - 8); g.lineTo(w / 2 + 5, ah - 8); g.lineTo(w / 2, ah); g.fill();
+    const ny = y0 + ts + (narrow ? 56 : 52), nh = narrow ? 34 : 40, L = m.sites.length, pad = narrow ? 6 : 24, sw = (w - 2 * pad) / L;
+    g.strokeStyle = rgba(th.mute, 0.9); g.lineWidth = 1.2; g.beginPath(); const ah = ny - 3, ax = pad + sw / 2, ay = y0 + ts + 14; g.moveTo(w / 2, y0 + ts + 6); g.lineTo(w / 2, ay); g.lineTo(ax, ay); g.lineTo(ax, ah - 7); g.stroke();
+    g.fillStyle = rgba(th.mute, 0.9); g.beginPath(); g.moveTo(ax - 5, ah - 8); g.lineTo(ax + 5, ah - 8); g.lineTo(ax, ah); g.fill();
     for (let l = 0; l < L; l++) {
       const x = pad + l * sw + 2, on = this.at.includes(l);
       g.fillStyle = on ? rgba(th.accent, th.dark ? 0.28 : 0.16) : rgba(th.fg, 0.06); g.strokeStyle = on ? rgba(th.accent) : rgba(th.line);
       g.lineWidth = on ? 1.6 : 1; g.beginPath(); g.roundRect(x, ny, sw - 4, nh, 5); g.fill(); g.stroke();
-      if (!narrow || on || l === L - 1) text(g, m.sites[l], x + (sw - 4) / 2, ny + nh / 2 + 4, on ? rgba(th.fg) : rgba(th.mute), { align: "center", size: narrow ? 9.5 : 11.5, weight: on ? 600 : 400 });
+      const blk = /^b(\d+)$/.exec(m.sites[l]);
+      text(g, blk ? blk[1] : m.sites[l], x + (sw - 4) / 2, ny + nh / 2 + 4, on ? rgba(th.fg) : rgba(th.mute), { align: "center", size: narrow ? 9.5 : 11.5, weight: on ? 600 : 400 });
+      if (blk) {                                                   // a residual block: its skip connection arcs over it
+        g.strokeStyle = rgba(th.mute, 0.9); g.lineWidth = 1.1; g.beginPath(); g.moveTo(x - 2, ny + 3); g.bezierCurveTo(x - 2, ny - 13, x + sw - 2, ny - 13, x + sw - 2, ny + 3); g.stroke();
+      }
     }
-    text(g, T.setupNet, narrow ? w / 2 : pad, ny - 7, rgba(th.mute), narrow ? { size: 11.5, align: "center" } : { size: 12 });
+    text(g, T.setupNet, w / 2, ny - 17, rgba(th.mute), { size: narrow ? 11.5 : 12, align: "center" });
     // row 3: a cloud under three of the layers
-    const cyTop = ny + nh + (narrow ? 26 : 34), cs = Math.min((w - 2 * pad - 2 * 14) / 3, h - cyTop - 46), ref = 0, free = w - 2 * pad - 3 * cs;
+    const cyTop = ny + nh + (narrow ? 26 : 34), cs = Math.min((w - 2 * pad - 2 * 14) / 3, h - cyTop - (narrow ? 60 : 46)), ref = 0, free = w - 2 * pad - 3 * cs;
     this.at.forEach((a, k) => {
       const cx = pad + free / 6 + cs / 2 + k * (cs + free / 3), cy = cyTop + cs / 2, sx = pad + a * sw + sw / 2;
       g.strokeStyle = rgba(th.accent, 0.8); g.lineWidth = 1.2; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(sx, ny + nh + 2); g.lineTo(cx, cyTop - 2); g.stroke(); g.setLineDash([]);
@@ -335,7 +350,10 @@ class Setup extends Fig {
         const x = cx + sc * v.data[o + i * 2], y = cy - sc * v.data[o + i * 2 + 1];
         g.fillStyle = rgba(marks[q]); g.strokeStyle = rgba(th.bg); g.lineWidth = 1.5; g.beginPath(); dot(g, x, y, 5); g.fill(); g.stroke();
       });
-      text(g, `${T.setupAt} ${m.sites[a]}`, cx, cyTop + cs + 16, rgba(th.fg), { align: "center", size: 12, weight: 600 });
+      const full = nice(m.sites[a], "r20"), short = full === m.sites[a] ? "" : `(${T.inViewer(m.sites[a])})`;
+      if (narrow || !short) { text(g, `${T.setupAt} ${full}`, cx, cyTop + cs + 16, rgba(th.fg), { align: "center", size: 12, weight: 600 }); if (short) text(g, short, cx, cyTop + cs + 30, rgba(th.mute), { align: "center", size: 10.5 }); }
+      else { const a1 = `${T.setupAt} ${full} `; g.font = `600 12px Inter, system-ui, sans-serif`; const w1 = g.measureText(a1).width; g.font = `400 12px Inter, system-ui, sans-serif`; const w2 = g.measureText(short).width, x0 = cx - (w1 + w2) / 2;
+        text(g, a1, x0, cyTop + cs + 16, rgba(th.fg), { size: 12, weight: 600 }); text(g, short, x0 + w1, cyTop + cs + 16, rgba(th.mute), { size: 12 }); }
     });
     text(g, narrow ? T.setupNote : `${T.setupCloud} · ${T.setupNote}`, w / 2, h - 4, rgba(th.mute), { align: "center", size: narrow ? 10.5 : 12 });
   }
@@ -358,7 +376,7 @@ class StripNbrs extends Fig {
     this.pa = this.panel(root, T.stripA, 1, S.a); this.pb = this.panel(root, T.stripB, 1.9, S.b);
     this.out = el("div", "pf-readout"); this.out2 = el("div", "pf-readout pf-dim");
     const th = theme();
-    this.body.replaceChildren(root, this.out, this.out2);
+    this.body.replaceChildren(el("div", "pf-hint", T.stripPremise), root, this.out, this.out2);
     this.key = keyRow(this.body, [{ kind: "a", label: T.stripKey[0] }, { kind: "ring", label: T.stripKey[1] }, { kind: "b", label: T.stripKey[2] }, { kind: "ramp", label: T.stripKey[3] }]);
     this.body.classList.add("pf-plain");
     this.sel = S.u.findIndex(u => u > 0.3);       // on the inner turn, facing the outer one
@@ -379,9 +397,10 @@ class StripNbrs extends Fig {
     const d = (P, i, j) => Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]);
     let B = -1, bd = Infinity;
     for (let i = 0; i < S.n; i++) if (Math.abs(S.u[i] - S.u[A]) > 0.22) { const x = d(S.a, A, i); if (x < bd) { bd = x; B = i; } }
-    const one = (o, nn) => {
-      const g = o.cv.size(), map = fit(o.cv, 1, o.ay), far = 0.9, r = clamp(o.cv.w / 120, 2.2, 4.2);
-      for (let i = 0; i < S.n; i++) { const [x, y] = map(o.pts[i]); g.fillStyle = rgba(th.seq(Math.pow(d(o.pts, A, i) / far, 1.5)), 0.95); g.beginPath(); dot(g, x, y, r); g.fill(); }
+    const far = 0.9 * S.unitA / S.width;          // in strip widths: the same colour range in both layouts
+    const one = (o, nn, unit) => {
+      const g = o.cv.size(), map = fit(o.cv, 1, o.ay), r = clamp(o.cv.w / 120, 2.2, 4.2);
+      for (let i = 0; i < S.n; i++) { const [x, y] = map(o.pts[i]); g.fillStyle = rgba(th.seq(Math.pow(d(o.pts, A, i) * unit / S.width / far, 1.5)), 0.95); g.beginPath(); dot(g, x, y, r); g.fill(); }
       g.strokeStyle = rgba(th.fg); g.lineWidth = 1.6;
       for (const i of nn[A]) { const [x, y] = map(o.pts[i]); g.beginPath(); dot(g, x, y, r + 2.6); g.stroke(); }
       const [ax, ay] = map(o.pts[A]), [bx, by] = map(o.pts[B]);
@@ -391,7 +410,7 @@ class StripNbrs extends Fig {
       const lab = (s, x, y) => { g.lineWidth = 3.5; g.strokeStyle = rgba(th.bg, 0.9); g.font = "700 14px Inter, system-ui, sans-serif"; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.strokeText(s, x + 9, y - 8); text(g, s, x + 9, y - 8, rgba(th.fg), { size: 14, weight: 700 }); };
       lab("A", ax, ay); lab("B", bx, by);
     };
-    one(this.pa, S.nnA); one(this.pb, S.nnB);
+    one(this.pa, S.nnA, S.unitA); one(this.pb, S.nnB, S.unitB);
     const f = (P, unit) => (d(P, A, B) * unit / S.width).toFixed(1);
     this.out.textContent = T.stripShared(S.shared[A], S.k);
     this.out2.textContent = T.stripDist(f(S.a, S.unitA), f(S.b, S.unitB));
@@ -415,6 +434,8 @@ class StripSmooth extends Fig {
     this.resetBtn.addEventListener("click", () => { this.play(false); this.resetHeat(); this.draw(); });
     for (const o of [this.A, this.B1, this.B2]) o.cv.el.addEventListener("click", e => { o.cv.measure(); const [mx, my] = o.cv.at(e), i = nearest(S.a, mx, my, fit(o.cv, 1, 1)); if (i >= 0) { this.sel = i; this.resetHeat(); this.draw(); } });
     this.C.cv.el.addEventListener("click", e => { this.C.cv.measure(); const [mx, my] = this.C.cv.at(e), i = nearest(this.mpts(), mx, my, this.cmap()); if (i >= 0) { this.sel = i; this.resetHeat(); this.draw(); } });
+    for (const o of [this.B1, this.B2]) o.cv.el.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; o.cv.measure(); const [mx, my] = o.cv.at(e), i = nearest(S.a, mx, my, fit(o.cv, 1, 1), 14); if (i >= 0 && i !== this.sel) { this.sel = i; this.resetHeat(); this.draw(); } });
+    this.C.cv.el.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; this.C.cv.measure(); const [mx, my] = this.C.cv.at(e), i = nearest(this.mpts(), mx, my, this.cmap(), 14); if (i >= 0 && i !== this.sel) { this.sel = i; this.resetHeat(); this.draw(); } });
     this.sel = S.u.findIndex(u => u > 0.3); this.resetHeat();
     this.ready = true; this.draw();
     if (!reduced()) { this.auto = true; if (this.visible) { this.auto = false; this.play(true); } }
@@ -493,6 +514,7 @@ class ToyNet extends Fig {
       const a = clamp(Math.floor(this.depth), 0, this.L - 2), t = clamp(this.depth - a, 0, 1), now = Y[a].map((p, i) => [p[0] + (Y[a + 1][i][0] - p[0]) * t, p[1] + (Y[a + 1][i][1] - p[1]) * t]);
       const i = nearest(now, mx, my, p => [this.map.w / 2 + sc * p[0], this.map.h / 2 - sc * p[1]]); if (i >= 0) { this.sel = i; this.draw(); }
     });
+    this.map.el.addEventListener("pointermove", e => { if (e.pointerType === "mouse") this.map.el.dispatchEvent(new MouseEvent("click", { clientX: e.clientX, clientY: e.clientY })); });
     // one drawing scale for the figure (all three ties share it, so their spreads can be compared)
     const mxAbs = Y => Math.max(...Y.flat(2).map(Math.abs));
     this.amp = this.joint ? Math.max(...Nt.joint.map(mxAbs)) : mxAbs(Nt.own);
@@ -506,10 +528,25 @@ class ToyNet extends Fig {
     const a = clamp(Math.floor(this.depth), 0, L - 2), t = clamp(this.depth - a, 0, 1), cur = clamp(Math.round(this.depth), 0, L - 1);
     this.range.value = this.depth; this.where.textContent = T.layer(cur + 1);
     // the layer pictures
-    { const g = this.strip.size(), w = this.strip.w, h = this.strip.h, cw = w / L, s = Math.min(cw, h) * 0.45;
+    { const hP = this.body.clientWidth < 760 ? 44 : 84, hB = this.body.clientWidth < 760 ? 72 : 100; this.strip.el.style.height = `${hP + hB}px`;
+      const g = this.strip.size(), w = this.strip.w, h = this.strip.h, cw = w / L, s = Math.min(cw, hP) * 0.45;
+      // top, a sketch: the four groups as one cable of four strands that parts into two pairs, then into four
+      // (the timing of the two partings is the toy's own; the strand widths and gaps are schematic)
+      { const X = l => l * cw + cw / 2, sm = (x, a, b) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+        const sw = (hB - 18) / 10.8, mid = 18 + (hB - 18) / 2, n = 60;
+        const yc = (c, u) => mid + (c - 1.5) * sw + (c < 2 ? -1 : 1) * 2.2 * sw * sm(u, 0.05, 0.6) + (c % 2 ? 1 : -1) * 1.1 * sw * sm(u, 0.4, 0.98);
+        for (let c = 0; c < 4; c++) {
+          g.fillStyle = rgba(cols[c], 0.9); g.beginPath();
+          for (let q = 0; q <= n; q++) { const u = q / n, x = X(0) + (X(L - 1) - X(0)) * u, y = yc(c, u) - sw / 2 + 0.5; if (q) g.lineTo(x, y); else g.moveTo(x, y); }
+          for (let q = n; q >= 0; q--) { const u = q / n; g.lineTo(X(0) + (X(L - 1) - X(0)) * u, yc(c, u) + sw / 2 - 0.5); }
+          g.closePath(); g.fill();
+        }
+        const ts = { size: w < 520 ? 10.5 : 12, weight: 600 };
+        text(g, T.toyStages[0], 6, 12, rgba(th.fg), ts); text(g, T.toyStages[1], w / 2, 12, rgba(th.fg), { ...ts, align: "center" }); text(g, T.toyStages[2], w - 6, 12, rgba(th.fg), { ...ts, align: "right" });
+      }
       for (let l = 0; l < L; l++) {
-        const cx = l * cw + cw / 2, cy = h / 2;
-        if (l === cur) { g.fillStyle = rgba(th.accent, th.dark ? 0.16 : 0.1); g.strokeStyle = rgba(th.accent); g.lineWidth = 1.5; g.beginPath(); g.roundRect(l * cw + 1.5, 1.5, cw - 3, h - 3, 6); g.fill(); g.stroke(); }
+        const cx = l * cw + cw / 2, cy = hB + hP / 2;
+        if (l === cur) { g.fillStyle = rgba(th.accent, th.dark ? 0.16 : 0.1); g.strokeStyle = rgba(th.accent); g.lineWidth = 1.5; g.beginPath(); g.roundRect(l * cw + 1.5, hB + 1.5, cw - 3, hP - 3, 6); g.fill(); g.stroke(); }
         for (let c = 0; c < 4; c++) { g.fillStyle = rgba(cols[c], 0.85); g.beginPath(); for (let i = 0; i < Nt.n; i++) if (Nt.groups[i] === c) dot(g, cx + s * Nt.x[l][i][0], cy - s * Nt.x[l][i][1], clamp(cw / 70, 0.7, 1.5)); g.fill(); }
       } }
     // the map at the current depth (straight-line interpolation between layers)
@@ -545,16 +582,20 @@ class Stack extends Fig {
     this.idx = idx; this.hi = 5;
     // within each drawn layer: every node linked to its 3 nearest among the drawn nodes (an edge if either lists the other)
     this.edges = this.at.map(l => { const P = idx.map(i => Nt.x[l][i]), E = new Set(); P.forEach((p, i) => { P.map((q, j) => [Math.hypot(p[0] - q[0], p[1] - q[1]), j]).filter(d => d[1] !== i).sort((x, y) => x[0] - y[0]).slice(0, 3).forEach(([, j]) => E.add(i < j ? `${i},${j}` : `${j},${i}`)); }); return [...E].map(s => s.split(",").map(Number)); });
+    const pick = e => { if (!this.pos) return; const [mx, my] = this.cv.at(e); let best = -1, bd = 22 * 22; for (const P of this.pos) P.forEach(([x, y], q) => { const d = (x - mx) ** 2 + (y - my) ** 2; if (d < bd) { bd = d; best = q; } }); if (best >= 0 && best !== this.hi) { this.hi = best; this.draw(); } };
+    this.cv.el.addEventListener("click", pick); this.cv.el.addEventListener("pointermove", e => { if (e.pointerType === "mouse") pick(e); });
+    this.cv.el.style.cursor = "pointer";
     this.ready = true; this.draw();
   }
   draw() {
     const wB = this.body.clientWidth; this.cv.el.style.height = `${Math.round(clamp(wB * 0.78, 330, 540))}px`;
     const g = this.cv.size(), th = theme(), w = this.cv.w, h = this.cv.h, Nt = this.Nt, K = this.at.length, cols = [th.set[0], th.set[1], th.set[2], th.set[3]];
     // a plane is the square [-1, 1]^2 seen from above and to the side: x across, y sheared back
-    const pw = Math.min(w * 0.33, 215), sh = pw * 0.34, ph = pw * 0.24, gapY = (h - 2 * ph - 22) / (K - 1), cx = w / 2;
-    const proj = (k, p) => [cx + pw * p[0] + sh * p[1], h - 12 - ph - k * gapY - ph * p[1]];
+    const pw = Math.min(w * 0.33, 215), sh = pw * 0.34, ph = pw * 0.24, gapY = (h - 2 * ph - 38) / (K - 1), cx = w / 2;
+    const proj = (k, p) => [cx + pw * p[0] + sh * p[1], h - 28 - ph - k * gapY - ph * p[1]];
     // each layer's nodes are spread to fill its plane (each axis by its own range): only who links to whom matters here
     const pos = this.at.map((l, k) => { const r = c => { const v = this.idx.map(q => Nt.x[l][q][c]), lo = Math.min(...v), hi = Math.max(...v); return x => 0.8 * (2 * (x - lo) / (hi - lo) - 1); }; const fx = r(0), fy = r(1); return this.idx.map(i => proj(k, [fx(Nt.x[l][i][0]), fy(Nt.x[l][i][1])])); });
+    this.pos = pos;
     for (let k = 0; k < K; k++) {
       const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(p => proj(k, p));
       // the threads up from the layer below are drawn first, so they end on this plane
@@ -567,7 +608,7 @@ class Stack extends Fig {
       g.fillStyle = rgba(mix(th.surface, th.fg, 0.04), 0.9); g.strokeStyle = rgba(mix(th.line, th.fg, 0.25)); g.lineWidth = 1; g.beginPath(); c.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.fill(); g.stroke();
       g.strokeStyle = rgba(th.fg, 0.55); g.lineWidth = 1.3; g.beginPath(); for (const [i, j] of this.edges[k]) { g.moveTo(...pos[k][i]); g.lineTo(...pos[k][j]); } g.stroke();
       this.idx.forEach((i, q) => { const [x, y] = pos[k][q], hi = q === this.hi; g.fillStyle = rgba(cols[Nt.groups[i]]); g.strokeStyle = hi ? rgba(th.fg) : rgba(th.bg); g.lineWidth = hi ? 2.4 : 1.2; g.beginPath(); dot(g, x, y, hi ? 7 : 5); g.fill(); g.stroke(); });
-      text(g, T.layer(this.at[k] + 1), c[0][0] + 12, c[0][1] - 8, rgba(th.mute), { size: 12.5 });
+      text(g, T.layer(this.at[k] + 1), c[0][0], c[0][1] + 15, rgba(th.mute), { size: 12.5 });
     }
   }
 }

@@ -84,14 +84,14 @@
 
 /* toy network */
 .pf-toy .pf-toplayers { margin-bottom: 12px; }
-canvas.pf-layerstrip { height: 84px; cursor: pointer; }
+canvas.pf-layerstrip { height: 184px; cursor: pointer; }
 .pf-toymain { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: start; }
 .pf-toylines { display: grid; gap: 12px; }
 .pf-tiebar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .pf-tiebar .pf-seg { margin: 0; }
 .pf-tielab { font: 600 13px var(--sans); color: var(--ink-2); }
 .pf-toy .pf-readout.pf-dim { margin: 6px 0 12px; min-height: 2.9em; }
-@media (max-width: 760px) { .pf-toymain { grid-template-columns: 1fr; } canvas.pf-layerstrip { height: 44px; } .pf-toymap { max-width: 420px; } }
+@media (max-width: 760px) { .pf-toymain { grid-template-columns: 1fr; } canvas.pf-layerstrip { height: 116px; } .pf-toymap { max-width: 420px; } }
 
 /* diagrams and the viewer guide */
 canvas.pf-setup, canvas.pf-stack { background: transparent; }
