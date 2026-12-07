@@ -682,5 +682,443 @@
     "text": "36.5%",
     "tier": "P",
     "source": "xp/out/x3/{c10-s0,c10-s1}_t8.npz:logits; sets.npz:labels,target; argmax on attempted images; same destination conditional on seed 0 success"
+  },
+  "fool.n8": {
+    "value": 131,
+    "text": "131",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_n8.npz:logits; argmax differs from xp/out/x3/sets.npz:labels"
+  },
+  "noise.same_dest": {
+    "value": 85,
+    "text": "85",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_n8.npz:logits; argmax differs from xp/out/x3/sets.npz:labels; argmax matches xp/out/x3/c10-s0_u8.npz:logits"
+  },
+  "fool.k1": {
+    "value": 101,
+    "text": "101",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p1.npz:logits; argmax differs from xp/out/x3/sets.npz:labels"
+  },
+  "takeover.k1": {
+    "value": "none",
+    "text": "none",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p1.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; strict lasting lead of mean counts"
+  },
+  "fool.k2": {
+    "value": 492,
+    "text": "492",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p2.npz:logits; argmax differs from xp/out/x3/sets.npz:labels"
+  },
+  "takeover.k2": {
+    "value": "none",
+    "text": "none",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p2.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; strict lasting lead of mean counts"
+  },
+  "fool.k3": {
+    "value": 922,
+    "text": "922",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p3.npz:logits; argmax differs from xp/out/x3/sets.npz:labels"
+  },
+  "takeover.k3": {
+    "value": 10,
+    "text": "10",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p3.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; strict lasting lead of mean counts"
+  },
+  "fool.k4": {
+    "value": 998,
+    "text": "998",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p4.npz:logits; argmax differs from xp/out/x3/sets.npz:labels"
+  },
+  "takeover.k4": {
+    "value": 9,
+    "text": "9",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p4.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; strict lasting lead of mean counts"
+  },
+  "fool.k5": {
+    "value": 1000,
+    "text": "1,000",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p5.npz:logits; argmax differs from xp/out/x3/sets.npz:labels"
+  },
+  "takeover.k5": {
+    "value": 9,
+    "text": "9",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p5.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; strict lasting lead of mean counts"
+  },
+  "fool.k6": {
+    "value": 1000,
+    "text": "1,000",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p6.npz:logits; argmax differs from xp/out/x3/sets.npz:labels"
+  },
+  "takeover.k6": {
+    "value": 8,
+    "text": "8",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p6.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; strict lasting lead of mean counts"
+  },
+  "fool.k7": {
+    "value": 1000,
+    "text": "1,000",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p7.npz:logits; argmax differs from xp/out/x3/sets.npz:labels"
+  },
+  "takeover.k7": {
+    "value": 8,
+    "text": "8",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p7.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; strict lasting lead of mean counts"
+  },
+  "fool.k8": {
+    "value": 1000,
+    "text": "1,000",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_u8.npz:logits; argmax differs from xp/out/x3/sets.npz:labels"
+  },
+  "takeover.k8": {
+    "value": 7,
+    "text": "7",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_u8.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; strict lasting lead of mean counts"
+  },
+  "count.clean.b9.own": {
+    "value": 13.96,
+    "text": "14.0",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_clean.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; mean own-class neighbour count at b9"
+  },
+  "count.clean.b9.dest": {
+    "value": 0.43,
+    "text": "0.4",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_clean.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; mean dest-class neighbour count at b9"
+  },
+  "count.n8.b9.own": {
+    "value": 12.45,
+    "text": "12.5",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_n8.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; mean own-class neighbour count at b9"
+  },
+  "count.n8.b9.dest": {
+    "value": 1.254,
+    "text": "1.3",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_n8.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; mean dest-class neighbour count at b9"
+  },
+  "count.p3.b8.own": {
+    "value": 7.369,
+    "text": "7.4",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p3.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; mean own-class neighbour count at b8"
+  },
+  "count.p3.b8.dest": {
+    "value": 4.041,
+    "text": "4.0",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p3.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; mean dest-class neighbour count at b8"
+  },
+  "count.p3.b9.own": {
+    "value": 2.632,
+    "text": "2.6",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p3.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; mean own-class neighbour count at b9"
+  },
+  "count.p3.b9.dest": {
+    "value": 11.653,
+    "text": "11.7",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p3.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; mean dest-class neighbour count at b9"
+  },
+  "count.u8.b6.own": {
+    "value": 4.131,
+    "text": "4.1",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_u8.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; mean own-class neighbour count at b6"
+  },
+  "count.u8.b6.dest": {
+    "value": 4.568,
+    "text": "4.6",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_u8.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; mean dest-class neighbour count at b6"
+  },
+  "count.u8.b7.dest": {
+    "value": 6.865,
+    "text": "6.9",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_u8.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; mean dest-class neighbour count at b7"
+  },
+  "indiv.u8.b6": {
+    "value": 493,
+    "text": "493",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_u8.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; number of strict destination leads at layer 7"
+  },
+  "firstfool.k1": {
+    "value": 101,
+    "text": "101",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_{p1…p7,u8}.npz:logits; first wrong answer vs xp/out/x3/sets.npz:labels"
+  },
+  "firstfool.k2": {
+    "value": 391,
+    "text": "391",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_{p1…p7,u8}.npz:logits; first wrong answer vs xp/out/x3/sets.npz:labels"
+  },
+  "firstfool.k3": {
+    "value": 430,
+    "text": "430",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_{p1…p7,u8}.npz:logits; first wrong answer vs xp/out/x3/sets.npz:labels"
+  },
+  "firstfool.k4": {
+    "value": 76,
+    "text": "76",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_{p1…p7,u8}.npz:logits; first wrong answer vs xp/out/x3/sets.npz:labels"
+  },
+  "firstfool.k5": {
+    "value": 2,
+    "text": "2",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_{p1…p7,u8}.npz:logits; first wrong answer vs xp/out/x3/sets.npz:labels"
+  },
+  "firstfool.l10": {
+    "value": 539,
+    "text": "539",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_{p1…p7,u8}.npz:logits; first wrong answer vs xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_{p1…p7,u8}.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; lasting lead starts at layer 10"
+  },
+  "firstfool.earlier": {
+    "value": 195,
+    "text": "195",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_{p1…p7,u8}.npz:logits; first wrong answer vs xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_{p1…p7,u8}.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; lasting lead starts before layer 10"
+  },
+  "firstfool.never": {
+    "value": 266,
+    "text": "266",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_{p1…p7,u8}.npz:logits; first wrong answer vs xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_{p1…p7,u8}.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; no lasting lead"
+  },
+  "firstfool.never_own": {
+    "value": 251,
+    "text": "251",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_{p1…p7,u8}.npz:logits; first wrong answer vs xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_{p1…p7,u8}.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; original class ahead at layer 10"
+  },
+  "firstfool.never_tie": {
+    "value": 15,
+    "text": "15",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_{p1…p7,u8}.npz:logits; first wrong answer vs xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_{p1…p7,u8}.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; classes tied at layer 10"
+  },
+  "firstfool.anyearly": {
+    "value": 682,
+    "text": "682",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_{p1…p7,u8}.npz:logits; first wrong answer vs xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_{p1…p7,u8}.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; any wrong-class lead before layer 10"
+  },
+  "firstfool.strict": {
+    "value": 155,
+    "text": "155",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_{p1…p7,u8}.npz:logits; first wrong answer vs xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_{p1…p7,u8}.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; original class leads strictly through layer 9, wrong class leads at layer 10"
+  },
+  "paired.n": {
+    "value": 922,
+    "text": "922",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p3.npz:logits; argmax differs from xp/out/x3/sets.npz:labels"
+  },
+  "paired.k3": {
+    "value": 10,
+    "text": "10",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p3.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; strict lasting lead of mean counts, restricted to xp/out/x3/c10-s0_p3.npz:logits; argmax differs from xp/out/x3/sets.npz:labels"
+  },
+  "paired.k8": {
+    "value": 7,
+    "text": "7",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_u8.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; strict lasting lead of mean counts, restricted to xp/out/x3/c10-s0_p3.npz:logits; argmax differs from xp/out/x3/sets.npz:labels"
+  },
+  "boot.n": {
+    "value": 1500,
+    "text": "1,500",
+    "tier": "R",
+    "source": "xp/out/x3/sets.npz:labels; cohort paired bootstrap over images, default_rng(241)"
+  },
+  "boot.k3.l10": {
+    "value": 1500,
+    "text": "1,500",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p3.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; cohort paired bootstrap over images, default_rng(241), takeover at layer 10"
+  },
+  "boot.k8.l7": {
+    "value": 1407,
+    "text": "1,407",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_u8.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; cohort paired bootstrap over images, default_rng(241), takeover at layer 7"
+  },
+  "boot.k8.l6": {
+    "value": 42,
+    "text": "42",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_u8.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; cohort paired bootstrap over images, default_rng(241), takeover at layer 6"
+  },
+  "boot.k8.l8": {
+    "value": 51,
+    "text": "51",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_u8.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; cohort paired bootstrap over images, default_rng(241), takeover at layer 8"
+  },
+  "fresh.k1": {
+    "value": 794,
+    "text": "794",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_u1.npz:logits; argmax differs from xp/out/x3/sets.npz:labels"
+  },
+  "fresh.takeover.k1": {
+    "value": 10,
+    "text": "10",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_u1.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; strict lasting lead of mean counts"
+  },
+  "fresh.k2": {
+    "value": 995,
+    "text": "995",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_u2.npz:logits; argmax differs from xp/out/x3/sets.npz:labels"
+  },
+  "fresh.takeover.k2": {
+    "value": 10,
+    "text": "10",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_u2.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; strict lasting lead of mean counts"
+  },
+  "fresh.k4": {
+    "value": 1000,
+    "text": "1,000",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_u4.npz:logits; argmax differs from xp/out/x3/sets.npz:labels"
+  },
+  "fresh.takeover.k4": {
+    "value": 9,
+    "text": "9",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_u4.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; strict lasting lead of mean counts"
+  },
+  "smooth.u8.b7.dest": {
+    "value": 6.887,
+    "text": "6.9",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_u8.npz:ea100_site_y vs xp/out/x3/op_c10-s0_ea100.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; mean destination-class neighbour count at b7"
+  },
+  "smooth.p3.b9.dest": {
+    "value": 11.797,
+    "text": "11.8",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p3.npz:ea100_site_y vs xp/out/x3/op_c10-s0_ea100.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; mean destination-class neighbour count at b9"
+  },
+  "smooth.takeover.k4": {
+    "value": 10,
+    "text": "10",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_p4.npz:ea100_site_y vs xp/out/x3/op_c10-s0_ea100.npz:site_vec,probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; strict lasting lead of mean counts"
+  },
+  "maps.switch_differ": {
+    "value": 0.258,
+    "text": "26%",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_{p1…p7,u8}.npz:logits; first wrong answer vs xp/out/x3/sets.npz:labels; fraction with different lasting-lead layers under knn15 and ea100 site maps"
+  },
+  "linked.takeover.u8": {
+    "value": 5,
+    "text": "5",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_u8.npz:knn15_y vs xp/out/x3/op_c10-s0_knn15.npz:vecs[..., :16],probe_labels; 15 nearest over 16 coordinates; xp/out/x3/sets.npz:labels; xp/out/x3/c10-s0_u8.npz:logits fixed destination; strict lasting lead of mean counts"
+  },
+  "links.takeover.u8": {
+    "value": 6,
+    "text": "6",
+    "tier": "P",
+    "source": "xp/out/x3/c10-s0_u8.npz:knn15_mass,logits; sets.npz:labels; strict lasting lead of mean link-weight class mass"
+  },
+  "t8.b7": {
+    "value": 2.846,
+    "text": "2.8",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_t8.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; xp/out/x3/sets.npz:target; mean target-class neighbour count at b7"
+  },
+  "t8.b8": {
+    "value": 5.771,
+    "text": "5.8",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_t8.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; xp/out/x3/sets.npz:target; mean target-class neighbour count at b8"
+  },
+  "t8.b9": {
+    "value": 14.748,
+    "text": "14.7",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_t8.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; xp/out/x3/sets.npz:target; mean target-class neighbour count at b9"
+  },
+  "nat.n": {
+    "value": 675,
+    "text": "675",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_natA.npz:logits; argmax differs from xp/out/x3/sets.npz:natA_y"
+  },
+  "nat.b9.answer": {
+    "value": 9.115555555555556,
+    "text": "9.1",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_natA.npz:logits; argmax differs from xp/out/x3/sets.npz:natA_y; xp/out/x3/c10-s0_natA.npz:knn15_site_y vs xp/out/x3/op_c10-s0_knn15.npz:site_vec,probe_labels; mean answer-class count at b9"
+  },
+  "margin.u8": {
+    "value": 59.1185302734375,
+    "text": "59.1",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_u8.npz:logits; median top-two logit gap"
+  },
+  "margin.first": {
+    "value": 6.090190887451172,
+    "text": "6.1",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_{p1…p7,u8}.npz:logits; first wrong answer vs xp/out/x3/sets.npz:labels; median top-two logit gap"
+  },
+  "margin.nat": {
+    "value": 1.9462647438049316,
+    "text": "1.9",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s0_natA.npz:logits; argmax differs from xp/out/x3/sets.npz:natA_y; median top-two logit gap"
+  },
+  "transfer.flip": {
+    "value": 930,
+    "text": "930",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s1_u8.npz:logits; argmax on all attempted images differs from xp/out/x3/sets.npz:labels"
+  },
+  "transfer.same": {
+    "value": 914,
+    "text": "914",
+    "tier": "R",
+    "source": "xp/out/x3/c10-s1_u8.npz:logits; argmax on all attempted images matches xp/out/x3/c10-s0_u8.npz:logits"
+  },
+  "acc.c10_s0": {
+    "value": 0.9156,
+    "text": "92%",
+    "tier": "S",
+    "source": "xp/out/x3_summary.json:info.clean_acc.c10-s0"
   }
 }

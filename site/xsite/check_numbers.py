@@ -7,6 +7,8 @@ check a transcription only. All cited paths are relative to the repository.
 """
 import argparse
 import ast
+import base64
+import binascii
 import gzip
 import hashlib
 import html
@@ -21,6 +23,7 @@ from pathlib import Path
 import numpy as np
 from scipy.linalg import orthogonal_procrustes, solveh_banded
 from scipy.sparse import csr_matrix
+from scipy.spatial.distance import cdist
 from scipy.stats import spearmanr
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -733,7 +736,8 @@ def x3(add, note):
     sample_pos = np.asarray(read_json(sample)['sample']['pos'])
     add('sample.n', len(sample_pos), 'R', sample)
     fig = f'{ASSETS}/x3-adversarial.json'
-    density = read_json(fig)['emb_lead']['arrows']
+    payload = read_json(fig)
+    density = payload['emb_lead']['arrows']
     # Same deterministic picking rule as the shipped renderer, not stage or
     # generator sampling. A smaller density takes a permutation prefix.
     renderer = 'site/js/embfig.js'
@@ -843,6 +847,291 @@ def x3(add, note):
             l = SITES.index(site)
             add(f'rerun.ratio.{kernel_name}.{site}', a_med[l] / n_med[l], 'R', *paths,
                 raw_atol=5e-7, raw_reason='fp32 coordinate norms')
+
+
+    x3_story(add, note, fig, payload.get('story'))
+
+
+def x3_story(add, note, fig, payload):
+    """Replay the X3 story from saved scores, coordinates, pixels, and viewer identities."""
+    sets = f'{X3}/sets.npz'
+    ids, y, target, nat_y, raw_pixels, adv_pixels = arrays(sets, 'S', 'labels', 'target', 'natA_y', 'img_clean', 'img_u8')
+    layer_count, k = 10, 15
+    rows = np.arange(len(ids))
+    amounts = tuple(range(1, 9))
+    doses = ('p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'u8')
+    copies = ('clean', *doses, 'n8')
+    variants = {s: f'{X3}/c10-s0_{s}.npz' for s in (*copies, 'u1', 'u2', 'u4', 't8', 'natA')}
+    op = f'{X3}/op_c10-s0_knn15.npz'
+    ref, ref_labels, linked = arrays(op, 'site_vec', 'probe_labels', 'vecs')
+    probe = f'{FETCH}/{XV}/probes.npz'
+    viewer = 'data/r20s0b/probe.npz'
+    operator = 'r20s0-c10-knn15'
+    metadata = f'{PKG}/{operator}/op.json'
+    probe_info = read_json(metadata)['probe']
+    archive_ids, archive_class = arrays(probe, 'c10_idx', 'c10_y')
+    viewer_ids, viewer_class = arrays(viewer, 'idx', 'labels')
+    assert len(ids) == 1000 and len(ref_labels) == probe_info['n'] == 2000 and probe_info['viewer_order']
+    np.testing.assert_array_equal(archive_ids, viewer_ids, err_msg='X3 archive/viewer probe IDs in order')
+    np.testing.assert_array_equal(archive_class, ref_labels, err_msg='X3 archive probe labels')
+    np.testing.assert_array_equal(viewer_class, ref_labels, err_msg='X3 viewer probe labels')
+    assert hashlib.sha256(viewer_ids.astype('<i8').tobytes()).hexdigest() == probe_info['ids_sha256']
+    assert hashlib.sha256(viewer_class.astype('u1').tobytes()).hexdigest() == probe_info['labels_sha256']
+    assert np.intersect1d(viewer_ids, ids).size == 0, 'X3 cohort/probe overlap'
+    sample = f'{PKG}/{operator}/ov/clean.json'
+    overlay = read_json(sample)
+    pos = np.asarray(overlay['sample']['pos'])
+    assert pos.shape == (300,) and len(set(pos)) == 300 and pos[122] == 417
+    np.testing.assert_array_equal(ids[pos], overlay['images']['ids'], err_msg='X3 cohort sample IDs in order')
+    classes = read_json('data/r20s0b/meta.json')['classes']
+
+    def nearest(query, points):
+        # Exhaustive Euclidean search, independent of the generator's tree.
+        # cdist uses float64; squared distances give the same order as L2.
+        assert query.shape[-1] == points.shape[-1] == 16
+        ids_by_layer = []
+        for layer in range(layer_count):
+            d2 = cdist(query[layer], points[layer], metric='sqeuclidean')
+            ids = np.argpartition(d2, k - 1, axis=1)[:, :k]
+            order = np.take_along_axis(d2, ids, axis=1).argsort(axis=1)
+            ids_by_layer.append(np.take_along_axis(ids, order, axis=1))
+        return np.stack(ids_by_layer, axis=1)
+
+    logits = {s: array(path, 'logits') for s, path in variants.items()}
+    answers = {s: lg.argmax(1) for s, lg in logits.items()}
+    dest = answers['u8']
+    mistakes = np.array([answers[s] != y for s in doses]).T
+    assert mistakes[:, -1].all() and np.array_equal(answers['clean'], y)
+    first_amount = np.min(np.where(mistakes, amounts, 9), axis=1)
+    noise_errors = answers['n8'] != y
+    indices = {s: nearest(array(path, 'knn15_site_y'), ref) for s, path in variants.items()}
+
+    def tally(ids, label):
+        return np.count_nonzero(ref_labels[ids] == label[:, None, None], axis=-1)
+
+    own = {s: tally(indices[s], y) for s in (*copies, 'u1', 'u2', 'u4')}
+    wrong = {s: tally(indices[s], dest) for s in own}
+
+    def switch(gap):
+        return 1 + layer_count - np.cumprod((gap > 0)[..., ::-1], axis=-1).sum(axis=-1)
+
+    def takeover(gap):
+        layer = switch(gap)
+        return None if layer > layer_count else int(layer)
+
+    def curves(s, mask=slice(None)):
+        return {name: data[s][mask].mean(axis=0).tolist() for name, data in [('own', own), ('wrong', wrong)]}
+
+    gap = {s: wrong[s] - own[s] for s in own}
+    mean_lead = {s: takeover(d.sum(axis=0)) for s, d in gap.items()}
+    cohort = dict(layers=list(range(1, layer_count + 1)), amounts=list(amounts), fooled=mistakes.sum(0).tolist(),
+                  takeover=[mean_lead[s] for s in doses], own=[curves(s)['own'] for s in doses],
+                  wrong=[curves(s)['wrong'] for s in doses], clean=curves('clean'),
+                  noise=dict(curves('n8'), fooled=int(np.count_nonzero(noise_errors))))
+    subset = mistakes[:, 2]
+    paired = {'n': int(np.count_nonzero(subset))}
+    for s, amount in [('p3', 'k3'), ('u8', 'k8')]:
+        paired[amount] = dict(curves(s, subset), takeover=takeover(gap[s][subset].sum(axis=0)))
+
+    first_gap = np.stack([gap[s] for s in doses], axis=1)[rows, first_amount - 1]
+    first_switch = switch(first_gap)
+    first_stats = dict(by_amount=np.bincount(first_amount, minlength=9)[1:].tolist(), l10=int(np.count_nonzero(first_switch == 10)),
+                       earlier=int(np.count_nonzero(first_switch < 10)), never=int(np.count_nonzero(first_switch == 11)),
+                       never_own=int(np.count_nonzero(first_gap[:, -1] < 0)), never_tie=int(np.count_nonzero(first_gap[:, -1] == 0)),
+                       anyearly=int(np.count_nonzero(np.max(first_gap[:, :-1], axis=1) > 0)),
+                       strict=int(np.count_nonzero((np.max(first_gap[:, :-1], axis=1) < 0) & (first_gap[:, -1] > 0))))
+
+    eligible = np.flatnonzero(~noise_errors[pos] & (y[pos] != y[pos[122]]))
+    first_per_class = np.unique(y[pos[eligible]], return_index=True)[1]
+    presets = [122, *np.sort(eligible[first_per_class])[:7].tolist()]
+    nbrs = dict(n=len(pos), pos=pos.tolist(), label=y[pos].tolist(), dest=dest[pos].tolist(), kmin=first_amount[pos].tolist(),
+                answers=np.column_stack([answers[s][pos] for s in copies]).tolist(), copies=list(copies), layers=layer_count, k=k,
+                classes=classes, presets=presets, probe_op=operator,
+                sprite={'clean': 'assets/fig/x_x3-adversarial_clean.png', 'u8': 'assets/fig/x_x3-adversarial_u8.png', 'cols': 20, 'size': 32},
+                nn=None)  # compared in decoded form below
+    expected = dict(cohort=cohort, paired=paired, firstfool=first_stats, nbrs=nbrs)
+    all_doses = tuple(variants[s] for s in doses)
+    maps_sources = (sets, op, *all_doses)
+
+    def story_row(key, message, *paths):
+        add(f'@story.{key}', message is None, 'R', fig, *paths, literal=('matches independent replay', True))
+        if message is not None:
+            note(f'story.{key}: {message}')
+
+    def compare(actual, wanted, path):
+        if type(actual) is not type(wanted):
+            return f'{path}: expected {type(wanted).__name__}, got {type(actual).__name__}'
+        if isinstance(wanted, dict):
+            if actual.keys() != wanted.keys():
+                return f'{path}: missing {sorted(wanted.keys() - actual.keys())}, extra {sorted(actual.keys() - wanted.keys())}'
+            for key, value in wanted.items():
+                if (mismatch := compare(actual[key], value, f'{path}.{key}')) is not None:
+                    return mismatch
+        elif isinstance(wanted, list):
+            if len(actual) != len(wanted):
+                return f'{path}: length {len(actual)}, expected {len(wanted)}'
+            for i, (a, w) in enumerate(zip(actual, wanted)):
+                if (mismatch := compare(a, w, f'{path}[{i}]')) is not None:
+                    return mismatch
+        elif actual != wanted:
+            return f'{path}: {actual!r}, expected {wanted!r}'
+        return None
+
+    # Check exact keys, types and values; ratios of integer totals have no
+    # inherited FP32 arithmetic and need no tolerance in the serialized curves.
+    story = payload if isinstance(payload, dict) else {}
+    story_row('keys', compare(dict.fromkeys(story), dict.fromkeys(expected), 'story'))
+    for key in ('cohort', 'paired', 'firstfool'):
+        story_row(key, compare(story.get(key), expected[key], key), *maps_sources, variants['clean'], variants['n8'])
+    visible = story.get('nbrs')
+    header = dict(visible, nn=None) if isinstance(visible, dict) and 'nn' in visible else visible
+    story_row('nbrs', compare(header, nbrs, 'nbrs'), *maps_sources, sample, probe, viewer, metadata, variants['clean'], variants['n8'])
+    sprites = [f'site/{nbrs["sprite"][s]}' for s in ('clean', 'u8')] + ['site/assets/fig/x_x3-adversarial_setup.png']
+    missing = [p for p in sprites if not (ROOT / p).is_file()]
+    story_row('sprites', f'missing {missing}' if missing else None, *sprites)
+    wanted_ids = np.stack([indices[s][pos] for s in copies], axis=1)
+    encoded = visible.get('nn') if isinstance(visible, dict) else None
+    if not isinstance(encoded, str):
+        error = 'nbrs.nn must be a base64 string'
+    else:
+        try:
+            decoded = base64.b64decode(encoded, validate=True)
+        except (ValueError, binascii.Error) as exc:
+            error = f'invalid base64: {exc}'
+        else:
+            if len(decoded) != wanted_ids.size * 2:
+                error = f'{len(decoded)} decoded bytes, expected {wanted_ids.size * 2}'
+            else:
+                actual_ids = np.frombuffer(decoded, dtype='<u2').reshape(wanted_ids.shape)
+                diff = actual_ids != wanted_ids
+                error = None
+                if np.any(diff):
+                    at = np.unravel_index(diff.argmax(), diff.shape)
+                    error = f'{diff.sum()} wrong IDs; first at {tuple(map(int, at))}: got {actual_ids[at]}, expected {wanted_ids[at]}'
+    story_row('nbrs.nn', error, *maps_sources, sample, variants['clean'], variants['n8'])
+
+    facts_path = f'{ASSETS}/x3-adversarial.facts.json'
+    facts = read_json(facts_path)
+
+    def count_fact(key, votes, *paths):
+        total = int(np.sum(votes))
+        n = len(votes)
+        add(key, total / n, 'R', *paths, raw_atol=0)
+        # Round the exact rational to tenths with integer arithmetic, so the
+        # check is independent of the generator's Decimal quantization.
+        d = (20 * total + n) // (2 * n)
+        display = f'{d // 10}.{d % 10}'
+        story_row(f'text.{key}', compare(facts.get(key, {}).get('text'), display, key), facts_path, *paths)
+
+    def printed_layer(layer):
+        return 'none' if layer is None else layer
+
+    add('fool.n8', cohort['noise']['fooled'], 'R', sets, variants['n8'])
+    add('noise.same_dest', int(np.count_nonzero(noise_errors & (answers['n8'] == dest))), 'R', sets, variants['n8'], variants['u8'])
+    for i, s in enumerate(doses, 1):
+        add(f'fool.k{i}', cohort['fooled'][i - 1], 'R', sets, variants[s])
+        add(f'takeover.k{i}', printed_layer(mean_lead[s]), 'R', sets, op, variants[s], variants['u8'])
+    for s, layer, names in [('clean', 10, ('own', 'dest')), ('n8', 10, ('own', 'dest')),
+                             ('p3', 9, ('own', 'dest')), ('p3', 10, ('own', 'dest')),
+                             ('u8', 7, ('own', 'dest')), ('u8', 8, ('dest',))]:
+        for name in names:
+            vals = (own if name == 'own' else wrong)[s][:, layer - 1]
+            count_fact(f'count.{s}.b{layer - 1}.{name}', vals, sets, op, variants[s], variants['u8'])
+    add('indiv.u8.b6', int(np.count_nonzero(gap['u8'][:, 6] > 0)), 'R', sets, op, variants['u8'])
+    for i in range(1, 6):
+        add(f'firstfool.k{i}', first_stats['by_amount'][i - 1], 'R', sets, *all_doses)
+    for name in ('l10', 'earlier', 'never', 'never_own', 'never_tie', 'anyearly', 'strict'):
+        add(f'firstfool.{name}', first_stats[name], 'R', *maps_sources)
+    add('paired.n', paired['n'], 'R', sets, variants['p3'])
+    for s, amount in [('p3', 'k3'), ('u8', 'k8')]:
+        add(f'paired.{amount}', printed_layer(paired[amount]['takeover']), 'R', sets, op, variants['p3'], variants['u8'])
+
+    # Compression to per-image weights keeps the same paired image draws but
+    # avoids reconstructing the generator's resampled [draw, image, layer] arrays.
+    draw = np.random.default_rng(241).integers(0, len(y), size=(1500, len(y)))
+    weight = np.array([np.bincount(resample, minlength=len(y)) for resample in draw])
+    add('boot.n', len(weight), 'R', sets)
+    for s, amount, layers in [('p3', 3, (10,)), ('u8', 8, (6, 7, 8))]:
+        reruns = switch(weight @ gap[s])
+        for l in layers:
+            add(f'boot.k{amount}.l{l}', int(np.count_nonzero(reruns == l)), 'R', sets, op, variants[s], variants['u8'])
+    for i in (1, 2, 4):
+        s = f'u{i}'
+        add(f'fresh.k{i}', int(np.count_nonzero(answers[s] != y)), 'R', variants[s], sets)
+        add(f'fresh.takeover.k{i}', printed_layer(mean_lead[s]), 'R', sets, op, variants[s], variants['u8'])
+
+    smooth_op = f'{X3}/op_c10-s0_ea100.npz'
+    smooth_ref, smooth_labels = arrays(smooth_op, 'site_vec', 'probe_labels')
+    np.testing.assert_array_equal(smooth_labels, ref_labels)
+    smooth_ids = {s: nearest(array(variants[s], 'ea100_site_y'), smooth_ref) for s in doses}
+    smooth_dst = {s: tally(idx, dest) for s, idx in smooth_ids.items()}
+    smooth_gap = {s: smooth_dst[s] - tally(idx, y) for s, idx in smooth_ids.items()}
+    for s, layer in [('u8', 8), ('p3', 10)]:
+        count_fact(f'smooth.{s}.b{layer - 1}.dest', smooth_dst[s][:, layer - 1], sets, smooth_op, variants[s], variants['u8'])
+    add('smooth.takeover.k4', printed_layer(takeover(smooth_gap['p4'].sum(0))), 'R', sets, smooth_op, variants['p4'], variants['u8'])
+    smooth_first = np.stack([smooth_gap[s] for s in doses], axis=1)[rows, first_amount - 1]
+    add('maps.switch_differ', np.mean(first_switch != switch(smooth_first)), 'R', *maps_sources, smooth_op, raw_atol=0)
+    linked_ids = nearest(array(variants['u8'], 'knn15_y'), linked[..., :16])
+    add('linked.takeover.u8', printed_layer(takeover((tally(linked_ids, dest) - tally(linked_ids, y)).sum(0))), 'R', sets, op, variants['u8'])
+    mass = array(variants['u8'], 'knn15_mass')[:layer_count].astype(float)
+    link_gap = mass[:, rows, dest].mean(1) - mass[:, rows, y].mean(1)
+    add('links.takeover.u8', printed_layer(takeover(link_gap)), 'P', sets, variants['u8'])
+
+    t = tally(indices['t8'], target)
+    for l in (7, 8, 9):
+        count_fact(f't8.b{l}', t[:, l], sets, op, variants['t8'])
+    nat_errors = answers['natA'] != nat_y
+    add('nat.n', int(np.count_nonzero(nat_errors)), 'R', sets, variants['natA'])
+    count_fact('nat.b9.answer', tally(indices['natA'], answers['natA'])[nat_errors, -1], sets, op, variants['natA'])
+
+    first_logits = np.stack([logits[s] for s in doses], axis=1)[rows, first_amount - 1]
+    for key, values, paths in [('u8', logits['u8'], [variants['u8']]), ('first', first_logits, all_doses),
+                               ('nat', logits['natA'][nat_errors], [variants['natA']])]:
+        runner_up = np.partition(values, -2, axis=1)[:, -2]
+        add(f'margin.{key}', np.median(values.max(1) - runner_up), 'R', sets, *paths, raw_atol=0)
+    transfer_path = f'{X3}/c10-s1_u8.npz'
+    second_seed = array(transfer_path, 'logits').argmax(1)
+    add('transfer.flip', int(np.count_nonzero(second_seed != y)), 'R', sets, transfer_path)
+    add('transfer.same', int(np.count_nonzero(second_seed == dest)), 'R', variants['u8'], transfer_path)
+
+    # The legacy catalogue already contains these facts; independently check
+    # them too now that the new story relies on them.
+    diff = adv_pixels.astype(np.int16) - raw_pixels
+    add('pixel.u8.l2', np.median(np.linalg.norm(diff.reshape(len(y), -1), axis=1)) / 255, 'R', sets)
+    c = raw_pixels.astype(np.int16).reshape(len(y), -1)
+    sizes2 = (np.minimum(c, 8)**2 + np.minimum(255 - c, 8)**2).sum(axis=1) / 2
+    add('pixel.n8.l2_rms', np.median(np.sqrt(sizes2)) / 255, 'R', sets)
+    for s in ('u8', 'n8'):
+        add(f'activation.{s}.b6.cosine', np.median(array(variants[s], 'actcos')[6]), 'P', variants[s])
+    ij = np.random.default_rng(0).integers(len(ids), size=(40_000, 2))
+    left, right = ij[(ij[:, 0] != ij[:, 1]) & (y[ij[:, 0]] == y[ij[:, 1]])].T
+    clean = array(variants['clean'], 'knn15_site_y')
+    scale = np.median(np.linalg.norm(clean[:, left] - clean[:, right], axis=2), axis=1)
+    for s in ('u8', 'n8'):
+        length = np.linalg.norm(array(variants[s], 'knn15_site_y') - clean, axis=2)
+        for site in ('b6', 'b7', 'b9'):
+            l = SITES.index(site)
+            add(f'disp.knn15.{s}.{site}', np.median(length[l]) / scale[l], 'R', sets, variants['clean'], variants[s],
+                raw_atol=5e-7, raw_reason='FP32 scaling before vs after median')
+
+    c, t, mu = arrays(smooth_op, 'c', 't', 'vals')
+    change = array(variants['u8'], 'ea100_y') - array(variants['clean'], 'ea100_y')
+    degree = np.r_[1, np.full(len(c) - 2, 2), 1]
+    unit = np.eye(len(c))[:, -1]
+    affected = np.zeros_like(change, dtype=float)
+    for i, val in enumerate(mu[:change.shape[-1]]):
+        diagonal = .5 / c + t * degree - val
+        band = np.stack((diagonal, np.r_[np.full(len(c) - 1, -t), 0]))
+        response = solveh_banded(band, unit, lower=True)
+        # Only the last row of T times the observed joint change is retained.
+        forcing = diagonal[-1] * change[-1, :, i].astype(float) - float(t) * change[-2, :, i].astype(float)
+        affected[:, :, i] = response[:, None] * forcing
+    ratio = np.median(np.linalg.norm(affected, axis=-1), axis=1) / np.median(np.linalg.norm(change, axis=-1), axis=1)
+    for site in ('stem', 'b9'):
+        add(f'logits_only.{site}', ratio[SITES.index(site)], 'R', variants['clean'], variants['u8'], smooth_op)
+
+    summary = f'{X3}_summary.json'
+    add('acc.c10_s0', read_json(summary)['info']['clean_acc']['c10-s0'], 'S', summary, raw_atol=0)
 
 
 X4_CLASSES = ('airplane', 'automobile', 'bird', 'cat', 'deer', 'dog', 'frog', 'horse', 'ship', 'truck')

@@ -5,11 +5,15 @@ rerun this generator after that capture to add it to the card.
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
+from scipy.spatial import cKDTree
 
 from opdata import read_array
 from xlib import DATA, PALETTE, ROOT, Out, bars, heat, lines
@@ -178,6 +182,230 @@ def matched_rerun(out, sites, k, archive, archived_med, si, sj):
         refline={"y": 1, "label": "Same median distance"}))
 
 
+def lasting_lead(delta):
+    """One-based first layer of a strict suffix lead, or one past the end."""
+    layers = delta.shape[-1]
+    return 1 + np.where(delta <= 0, np.arange(1, layers + 1), 0).max(axis=-1)
+
+
+def story_sprites(out, pos):
+    pixels = load("sets", "img_clean", "img_u8")
+    cols, size = 20, 32
+
+    def sprite(name, tiles, columns):
+        assert tiles.dtype == np.uint8 and tiles.shape[1:] == (size, size, 3)
+        rows, rest = divmod(len(tiles), columns)
+        assert not rest
+        sheet = tiles.reshape(rows, columns, size, size, 3).transpose(0, 2, 1, 3, 4)
+        path = out.fig_path(name, ".png")
+        Image.fromarray(sheet.reshape(rows * size, columns * size, 3)).save(path)
+        return f"assets/fig/{path.name}"
+
+    clean, attacked = (pixels[k][pos].transpose(0, 2, 3, 1) for k in ("img_clean", "img_u8"))
+    c, u = clean[122], attacked[122]
+    illustrated = (128 + 96 * np.random.default_rng(0).choice([-1, 1], size=c.shape)).astype(np.uint8)
+    crafted = np.clip(128 + 12 * (u.astype(np.int16) - c), 0, 255).astype(np.uint8)
+    sprite("setup", np.stack((c, illustrated, crafted, u)), 4)
+    return dict(clean=sprite("clean", clean, cols), u8=sprite("u8", attacked, cols), cols=cols, size=size)
+
+
+def story(out, sites, knn_root, knn, ids, labels, target, natural_y):
+    """Story page measurements; never use the legacy class-mass curves as neighbour counts."""
+    layers, k = 10, 15
+    assert sites[:layers] == ["stem", *(f"b{i}" for i in range(1, layers))]
+    idx = np.arange(len(labels))
+    amounts = [*(f"p{i}" for i in range(1, 8)), "u8"]
+    copies = ["clean", *amounts, "n8"]
+    coord = "knn15_site_y"
+    op_file = f"op_{A}_{KNN}"
+    ref = load(op_file, "probe_labels", "site_vec", "vecs")
+    ref_labels = ref["probe_labels"]
+    # The archive and viewer share the same ordered probe images, not just the same labels.
+    probes = load_at(DATA / "fetch/crw-depth-xp-results/probes.npz", "c10_idx", "c10_y")
+    viewer = load_at(DATA / "r20s0b/probe.npz", "idx", "labels")
+    meta = knn["probe"]
+    assert meta["viewer_order"] and meta["n"] == len(ref_labels) == 2000
+    assert np.array_equal(probes["c10_idx"], viewer["idx"])
+    assert hashlib.sha256(probes["c10_idx"].astype("<i8").tobytes()).hexdigest() == meta["ids_sha256"]
+    assert np.array_equal(ref_labels, probes["c10_y"]) and np.array_equal(ref_labels, viewer["labels"])
+    assert hashlib.sha256(ref_labels.astype(np.uint8).tobytes()).hexdigest() == meta["labels_sha256"]
+    assert not np.intersect1d(ids, viewer["idx"]).size
+    overlay = json.loads((knn_root / "ov/clean.json").read_text())
+    pos = np.asarray(overlay["sample"]["pos"])
+    assert len(pos) == len(np.unique(pos)) == 300 and pos[122] == 417
+    assert np.array_equal(overlay["images"]["ids"], ids[pos])
+    classes = json.loads((DATA / "r20s0b/meta.json").read_text())["classes"]
+
+    def trees(points):
+        return [cKDTree(points[l]) for l in range(layers)]
+
+    def neighbours(index, q):
+        return np.stack([tree.query(q[l], k=k)[1] for l, tree in enumerate(index)], axis=1)
+
+    def counts(nn, own, wrong):
+        votes = ref_labels[nn]
+        return ((votes == own[:, None, None]).sum(-1), (votes == wrong[:, None, None]).sum(-1))
+
+    run = {s: load(f"{A}_{s}", "logits", coord) for s in (*copies, "u1", "u2", "u4", "t8", "natA")}
+    answers = {s: data["logits"].argmax(1) for s, data in run.items()}
+    dest = answers["u8"]
+    fooled = np.stack([answers[s] != labels for s in amounts])
+    assert np.all(fooled[-1]) and len(labels) == 1000
+    kmin = fooled.argmax(0) + 1
+    clean_correct = answers["clean"] == labels
+    assert np.all(clean_correct)
+    noise_fooled = answers["n8"] != labels
+    local = trees(ref["site_vec"])
+    nn = {s: neighbours(local, data[coord]) for s, data in run.items()}
+    pair = {s: counts(nn[s], labels, dest) for s in (*copies, "u1", "u2", "u4")}
+
+    def avg(own, wrong):
+        layer = lasting_lead((wrong - own).sum(0))
+        return dict(own=own.mean(0), wrong=wrong.mean(0), takeover=int(layer) if layer <= layers else None)
+
+    def curves(s):
+        own, wrong = pair[s]
+        return dict(own=own.mean(0), wrong=wrong.mean(0))
+
+    mean = [avg(*pair[s]) for s in amounts]
+    cohort = dict(layers=list(range(1, layers + 1)), amounts=list(range(1, 9)), fooled=fooled.sum(1),
+                  takeover=[v["takeover"] for v in mean], own=[v["own"] for v in mean],
+                  wrong=[v["wrong"] for v in mean], clean=curves("clean"),
+                  noise=dict(**curves("n8"), fooled=int(noise_fooled.sum())))
+    same = fooled[2]
+    paired = dict(n=int(same.sum()), **{f"k{i}": avg(*(v[same] for v in pair[s])) for i, s in [(3, "p3"), (8, "u8")]})
+
+    delta = np.stack([pair[s][1] - pair[s][0] for s in amounts])
+    first_delta = delta[kmin - 1, idx]
+    switch = lasting_lead(first_delta)
+    by_amount = np.bincount(kmin, minlength=9)[1:]
+    firstfool = dict(by_amount=by_amount, l10=int((switch == layers).sum()),
+                     earlier=int((switch < layers).sum()), never=int((switch > layers).sum()),
+                     never_own=int((first_delta[:, -1] < 0).sum()), never_tie=int((first_delta[:, -1] == 0).sum()),
+                     anyearly=int((first_delta[:, :-1] > 0).any(1).sum()),
+                     strict=int(((first_delta[:, :-1] < 0).all(1) & (first_delta[:, -1] > 0)).sum()))
+
+    presets, seen = [122], {labels[pos[122]]}
+    for i, j in enumerate(pos):
+        if not noise_fooled[j] and labels[j] not in seen:
+            presets.append(i)
+            seen.add(labels[j])
+            if len(presets) == 8:
+                break
+    assert len(presets) == 8
+    packed = np.stack([nn[s][pos] for s in copies], axis=1).astype("<u2")
+    out.chart("story", dict(cohort=cohort, paired=paired, firstfool=firstfool, nbrs=dict(
+        n=len(pos), pos=pos, label=labels[pos], dest=dest[pos], kmin=kmin[pos],
+        answers=np.stack([answers[s][pos] for s in copies], axis=1), copies=copies, layers=layers, k=k,
+        nn=base64.b64encode(packed.tobytes()).decode("ascii"), presets=presets, classes=classes,
+        sprite=story_sprites(out, pos), probe_op=knn["id"])))
+
+    def fact(key, value, source, *, tier="R", **fmt):
+        out.fact(key, value, tier=tier, source=source, **fmt)
+
+    def count_fact(key, per_image, source):
+        total, n = int(per_image.sum()), len(per_image)
+        fact(key, total / n, source, digits=1)
+        # The story specifies half-up from the exact count, not from a float.
+        out.facts[key]["text"] = str((Decimal(total) / Decimal(n)).quantize(Decimal("0.1"), ROUND_HALF_UP))
+
+    def path(s, field):
+        return f"{PREFIX}c10-s0_{s}.npz:{field}"
+
+    def vote_source(s, kernel=KNN, field=None, reference="site_vec"):
+        return (f"{path(s, field or kernel + '_site_y')} vs {PREFIX}op_{A}_{kernel}.npz:{reference},probe_labels; "
+                f"15 nearest over 16 coordinates; {PREFIX}sets.npz:labels; {path('u8', 'logits')} fixed destination")
+
+    def flip_source(s):
+        return f"{path(s, 'logits')}; argmax differs from {PREFIX}sets.npz:labels"
+
+    def show(layer):
+        return "none" if layer is None else layer
+
+    fact("fool.n8", cohort["noise"]["fooled"], flip_source("n8"))
+    fact("noise.same_dest", int((noise_fooled & (answers["n8"] == dest)).sum()),
+         f"{flip_source('n8')}; argmax matches {path('u8', 'logits')}")
+    for i, s in enumerate(amounts, 1):
+        fact(f"fool.k{i}", cohort["fooled"][i - 1], flip_source(s))
+        fact(f"takeover.k{i}", show(cohort["takeover"][i - 1]), vote_source(s) + "; strict lasting lead of mean counts")
+    for s, site, fields in [("clean", "b9", ("own", "dest")), ("n8", "b9", ("own", "dest")),
+                            ("p3", "b8", ("own", "dest")), ("p3", "b9", ("own", "dest")),
+                            ("u8", "b6", ("own", "dest")), ("u8", "b7", ("dest",))]:
+        for name in fields:
+            count_fact(f"count.{s}.{site}.{name}", pair[s][name == "dest"][:, sites.index(site)],
+                       vote_source(s) + f"; mean {name}-class neighbour count at {site}")
+    fact("indiv.u8.b6", int((delta[-1, :, 6] > 0).sum()), vote_source("u8") + "; number of strict destination leads at layer 7")
+    first_src = f"{path('{p1…p7,u8}', 'logits')}; first wrong answer vs {PREFIX}sets.npz:labels"
+    for i in range(1, 6):
+        fact(f"firstfool.k{i}", by_amount[i - 1], first_src)
+    for key, rule in [("l10", "lasting lead starts at layer 10"), ("earlier", "lasting lead starts before layer 10"),
+                      ("never", "no lasting lead"), ("never_own", "original class ahead at layer 10"),
+                      ("never_tie", "classes tied at layer 10"), ("anyearly", "any wrong-class lead before layer 10"),
+                      ("strict", "original class leads strictly through layer 9, wrong class leads at layer 10")]:
+        fact(f"firstfool.{key}", firstfool[key], f"{first_src}; {vote_source('{p1…p7,u8}')}; {rule}")
+    fact("paired.n", paired["n"], flip_source("p3"))
+    for i, s in [(3, "p3"), (8, "u8")]:
+        fact(f"paired.k{i}", show(paired[f"k{i}"]["takeover"]),
+             f"{vote_source(s)}; strict lasting lead of mean counts, restricted to {flip_source('p3')}")
+
+    draws = np.random.default_rng(241).integers(len(labels), size=(1500, len(labels)))
+    boot_src = "cohort paired bootstrap over images, default_rng(241)"
+    fact("boot.n", len(draws), f"{PREFIX}sets.npz:labels; {boot_src}")
+    for i, s, ls in [(3, "p3", [10]), (8, "u8", [7, 6, 8])]:
+        boot = lasting_lead(delta[i - 1, draws].sum(1))
+        for l in ls:
+            fact(f"boot.k{i}.l{l}", int((boot == l).sum()), f"{vote_source(s)}; {boot_src}, takeover at layer {l}")
+    for i in (1, 2, 4):
+        s = f"u{i}"
+        fact(f"fresh.k{i}", int((answers[s] != labels).sum()), flip_source(s))
+        fact(f"fresh.takeover.k{i}", show(avg(*pair[s])["takeover"]), vote_source(s) + "; strict lasting lead of mean counts")
+
+    smooth = trees(load(f"op_{A}_{EA}", "site_vec")["site_vec"])
+    smooth_counts = {s: counts(neighbours(smooth, load(f"{A}_{s}", "ea100_site_y")["ea100_site_y"]), labels, dest)
+                     for s in amounts}
+    for s, site in [("u8", "b7"), ("p3", "b9")]:
+        count_fact(f"smooth.{s}.{site}.dest", smooth_counts[s][1][:, sites.index(site)],
+                   vote_source(s, EA) + f"; mean destination-class neighbour count at {site}")
+    fact("smooth.takeover.k4", show(avg(*smooth_counts["p4"])["takeover"]),
+         vote_source("p4", EA) + "; strict lasting lead of mean counts")
+    smooth_delta = np.stack([d - o for o, d in smooth_counts.values()])[kmin - 1, idx]
+    fact("maps.switch_differ", (lasting_lead(smooth_delta) != switch).mean(),
+         f"{first_src}; fraction with different lasting-lead layers under knn15 and ea100 site maps", pct=True)
+
+    linked = neighbours(trees(ref["vecs"][..., :16]), load(f"{A}_u8", "knn15_y")["knn15_y"])
+    fact("linked.takeover.u8", show(avg(*counts(linked, labels, dest))["takeover"]),
+         vote_source("u8", field="knn15_y", reference="vecs[..., :16]") + "; strict lasting lead of mean counts")
+    mass = load(f"{A}_u8", "knn15_mass")["knn15_mass"][:layers]
+    layer = lasting_lead((mass[:, idx, dest] - mass[:, idx, labels]).mean(1, dtype=float))
+    fact("links.takeover.u8", show(int(layer) if layer <= layers else None),
+         f"{path('u8', 'knn15_mass,logits')}; sets.npz:labels; strict lasting lead of mean link-weight class mass", tier="P")
+
+    for site in ("b7", "b8", "b9"):
+        target_counts = (ref_labels[nn["t8"][:, sites.index(site)]] == target[:, None]).sum(1)
+        count_fact(f"t8.{site}", target_counts,
+                   f"{path('t8', coord)} vs {PREFIX}{op_file}.npz:site_vec,probe_labels; "
+                   f"{PREFIX}sets.npz:target; mean target-class neighbour count at {site}")
+    natural_ans = answers["natA"]
+    errors = natural_y != natural_ans
+    nat_src = f"{path('natA', 'logits')}; argmax differs from {PREFIX}sets.npz:natA_y"
+    fact("nat.n", int(errors.sum()), nat_src)
+    nat_votes = ref_labels[nn["natA"][errors, -1]] == natural_ans[errors, None]
+    count_fact("nat.b9.answer", nat_votes.sum(1),
+               f"{nat_src}; {path('natA', coord)} vs {PREFIX}{op_file}.npz:site_vec,probe_labels; mean answer-class count at b9")
+    dose_logits = np.stack([run[s]["logits"] for s in amounts])
+    for key, logits, src in [("u8", run["u8"]["logits"], path("u8", "logits")),
+                             ("first", dose_logits[kmin - 1, idx], first_src),
+                             ("nat", run["natA"]["logits"][errors], nat_src)]:
+        top = np.sort(logits, axis=1)[:, -2:]
+        fact(f"margin.{key}", np.median(top[:, 1] - top[:, 0]), src + "; median top-two logit gap", digits=1)
+    transfer = load(f"{B}_u8", "logits")["logits"].argmax(1)
+    transfer_src = f"{PREFIX}c10-s1_u8.npz:logits; argmax on all attempted images"
+    fact("transfer.flip", int((transfer != labels).sum()), transfer_src + f" differs from {PREFIX}sets.npz:labels")
+    fact("transfer.same", int((transfer == dest).sum()), transfer_src + f" matches {path('u8', 'logits')}")
+    summary = json.loads((RAW.parent / "x3_summary.json").read_text())
+    fact("acc.c10_s0", summary["info"]["clean_acc"][A], "xp/out/x3_summary.json:info.clean_acc.c10-s0", tier="S", pct=True)
+
+
 def main():
     out = Out(ID)
     ea_root = SITEOPS / f"r20s0-c10-{EA}"
@@ -189,9 +417,9 @@ def main():
     nsite = len(sites)
     x = list(range(nsite))
     source = load("sets", "S", "labels", "target", "natA_y")
-    y, target, natural_y = (source[k] for k in ("labels", "target", "natA_y"))
+    archive_ids, y, target, natural_y = (source[k] for k in ("S", "labels", "target", "natA_y"))
     n = len(y)
-    assert len(source["S"]) == n
+    assert len(archive_ids) == n
 
     # Confirm the chosen sets really are the same paired sample across choices and operators.
     first = None
@@ -447,13 +675,15 @@ def main():
         "arrows": ARROWS, "filmstrip": filmstrip(med), "height": 330,
     })
     card = {
-        "answer": "With untargeted PGD at 8/255, persistent class-mass leads span depth, and median Shannon displacement exceeds sign noise from b7 onward.",
-        "numbers": [f"{token('switch.u8.median')} median persistent switch", f"{token('disp.u8.b9')} vs {token('disp.n8.b9')} same-class units at b9",
-                    f"{token('transfer.u8.flip')} flip seed 1"],
+        "answer": "On average at layer 10 when the attack is turned down to 3/255, and from layer 7 at full strength.",
+        "numbers": [f"At 3/255 (fools {token('fool.k3')} of 1,000): wrong class overtakes on average only at layer {token('takeover.k3')}",
+                    f"At 8/255: overtakes on average from layer {token('takeover.k8')}",
+                    f"At each image’s first tested amount that fooled it, {token('firstfool.never')} of 1,000 still had no lasting lead for the full-strength answer"],
     }
     if out.fig_path("thumb").is_file():
         card["thumb"] = f"assets/fig/x_{ID}_thumb.webp"
     out.chart("card", card)
+    story(out, sites, knn_root, knn, archive_ids, y, target, natural_y)
     out.write()
 
 

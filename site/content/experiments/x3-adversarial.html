@@ -1,157 +1,76 @@
-<section class="experiment" id="x-x3-adversarial">
-<h2>Where along depth does an adversarial image leave its class?</h2>
-<p class="x-scope"><b>Tested:</b> Final CIFAR-10 ResNet-20 checkpoints. Seed 0 was attacked; seed 1 was used for transfer. The {{fact:x.x3-adversarial.cohort.n}} test images are outside the {{fact:x.x3-adversarial.probe.n}}-image probe and both seeds classify them correctly when clean. The embedding uses the archived seed 0 inputs. The kernel check reuses the clean identities and targets but regenerates perturbations.</p>
+<section class="experiment x-story" id="x-x3-adversarial">
+  <h2>At which layer does the wrong class overtake the right one?</h2>
+  <p class="x-answer"><strong>On average, at layer 10 when the attack is turned down to 3/255, and from layer 7 at its full 8/255.</strong> At each layer we count an attacked image’s 15 closest clean images from its original class and from the class the full attack makes the network answer, averaged over all {{fact:x.x3-adversarial.cohort.n}} images, fooled or not.</p>
 
-<p class="x-answer"><strong>For the untargeted attack at 8/255, the median first persistent destination-over-true lead was at {{fact:x.x3-adversarial.switch.u8.median}}, but leads started across depth.</strong> Under Shannon, median attack displacement was close to sign-noise displacement at b6 ({{fact:x.x3-adversarial.disp.u8.b6}} vs {{fact:x.x3-adversarial.disp.n8.b6}} same-class units) and pulled away at b7 ({{fact:x.x3-adversarial.disp.u8.b7}} vs {{fact:x.x3-adversarial.disp.n8.b7}}).</p>
+  <aside class="x-recap">
+    <div class="x-recap-pic" data-op="x1-c10-s0-trunk"><span><i>layer 1</i><i>layer 5</i><i>layer 10</i></span></div>
+    <p><b>The map in one picture.</b> For one network, every test image gets a position at every layer, and images the network treats as alike sit close together. It is built from the network’s activations alone, with no labels. The rings follow the same two images through three layers. <a href="#primer">How the map is built →</a></p>
+  </aside>
 
-<figure class="emb-fig" data-emb="assets/x/x3-adversarial.json#emb_lead">
-  <figcaption><b>Plotted:</b> Attack and sign-noise arrows (grey dashed for noise) on the same probe (class colours), with shared axes at the chosen site. Each arrow runs from a clean image to its perturbed version; both panels show {{fact:x.x3-adversarial.projection.arrows}} of the same {{fact:x.x3-adversarial.sample.n}} held-out images by default. The filmstrip shows the attack panel at selected sites. In site-local view, “Local A÷N” is the ratio of median distances for untargeted 8/255 PGD and sign noise at 8/255, regardless of the attack selected. The noise panel stays at 8/255, so only the two 8/255 attack options match its budget. For the default Shannon attack, projected arrow-length ratios at b6, b7 and b9 are {{fact:x.x3-adversarial.projection.b6.arrows}}, {{fact:x.x3-adversarial.projection.b7.arrows}} and {{fact:x.x3-adversarial.projection.b9.arrows}} before quantisation and clipping; full-cohort {{fact:x.x3-adversarial.metric.k}}-mode ratios are {{fact:x.x3-adversarial.projection.b6.full}}, {{fact:x.x3-adversarial.projection.b7.full}} and {{fact:x.x3-adversarial.projection.b9.full}}.</figcaption>
-</figure>
-
-<div class="x-numbers">
-  <div class="x-num"><b>{{fact:x.x3-adversarial.disp.u8.b9}} vs {{fact:x.x3-adversarial.disp.n8.b9}}</b><span>median b9 distance, attack vs noise, in same-class units</span><small>Seed 0 · Shannon · 8/255</small></div>
-  <div class="x-num"><b>{{fact:x.x3-adversarial.switch.u8.by_b6}}</b><span>had a persistent final-over-true lead by b6</span><small>Seed 0 · Shannon · untargeted 8/255 successes</small></div>
-  <div class="x-num"><b>{{fact:x.x3-adversarial.mass.u8.logits.destination}} vs {{fact:x.x3-adversarial.mass.natural.logits.destination}}</b><span>mean logits kernel mass on final class</span><small>Seed 0 · Shannon · untargeted 8/255 successes vs natural errors</small></div>
-  <div class="x-num"><b>{{fact:x.x3-adversarial.transfer.u8.flip}}</b><span>also changed seed 1's prediction</span><small>Untargeted 8/255 seed 0 successes · no embedding</small></div>
-</div>
-
-<h3 id="x-x3-adversarial-what">What was computed</h3>
-<div class="x-tablewrap">
-<table class="x-defs">
-<thead><tr><th>Quantity</th><th>Definition</th><th>Symbols and choices</th><th>Code</th></tr></thead>
-<tbody>
-<tr><td>Attack and sign noise</td><td>$x^{+}=\Pi_{B_\varepsilon(x)\cap[0,1]^d}(x' + \alpha\,\mathrm{sign}\nabla_{x'}J)$<br>$x_{\rm noise}=\mathrm{clip}_{[0,1]}(x+\varepsilon\,\eta)$</td>
-<td>Projected gradient descent (PGD): start at $x+U[-\varepsilon,\varepsilon]$ per pixel, then clip. Take 50 steps of size $\alpha=2.5\varepsilon/50$ in the $L^\infty$ box. Maximise cross-entropy for the true label $y$ (1, 2, 4, 8 over 255), or its negative for target $(y+r)\bmod 10$ (8/255; $r$ uniform in 1 through 9). Noise uses independent random signs $\eta$, then clips. Success means a label change or, for the targeted attack, a target hit.</td>
-<td><code>xp/stage_x3.py:run</code><br><code>xp/analyze_x3.py:main</code></td></tr>
-<tr><td>Probe walks</td><td>$d_{ij}=1-\hat a_i^\top\hat a_j$<br>$q(j\mid i)\propto e^{-\beta_i d_{ij}}$<br>$\exp[-\sum_j q(j\mid i)\log q(j\mid i)]=100$<br>$P=\mathrm{diag}(v)W\mathrm{diag}(v)$</td>
-<td>At each site, flatten activations, subtract the probe mean and normalise each row to get $\hat a_i$. Shannon sets each width using the conditional distribution over <em>other</em> probe images, not the final walk. $W$ averages the two directed conditionals. For k-NN, $W$ is 1 on the union of 15-neighbour edges and $10^{-6}$ on non-edges. Both zero the diagonal and use symmetric Sinkhorn scaling $v$ to give row and column sums of 1.</td>
-<td><code>xp/xlib.py:probe_gram</code><br><code>xp/dm.py:ea_kernel, knn_kernel, sinkhorn_sym</code></td></tr>
-<tr><td>Joint operator</td><td>$M_l=(I+P_l)/2$<br>$c_l=\mathrm{mean}_{r=1}^{8}(1-\lambda_r(M_l))$<br>$H_l=(I-M_l)/c_l$<br>$\mathcal L_t=H+tD$</td>
-<td>$H$ is block-diagonal in sites; $D$ is the free-end path Laplacian acting along depth. Use the smallest eigenpairs $(\mu_k,f^{(k)})$ on functions with zero mean at each site. $c_l$ excludes the constant mode. Use the first $t$ for which $H+t(D-\tau I)$ is singular on that subspace, with $\tau=4\sin^2(\pi/(2L))$ for $L$ sites. Fit separately by seed and kernel on the same probe.</td>
-<td><code>xp/xlib.py:fit_op</code><br><code>spacetime.py:modes, balance_direct</code></td></tr>
-<tr><td>Row for a new image</td><td>$p_l(x)_j\propto v_j[q(j\mid x)+\tilde q(x\mid j)]$<br>$p_l^{\rm kNN}(x)_j\propto v_jw(x,j)$</td>
-<td>Centre and normalise $x$'s activation with the same probe mean and form its cosine distances to the probe. For Shannon, calibrate $x$'s own conditional and evaluate the reverse term with $j$'s frozen width and normaliser. For k-NN, $w=1$ if $j$ is in $x$'s 15 nearest or $x$ is within $j$'s 15th-neighbour radius; $10^{-6}$ otherwise. Normalise the row, without adding $x$ to the probe.</td>
-<td><code>xp/xlib.py:cross_cos, ea_rows_t, knn_rows_t</code></td></tr>
-<tr><td>Site-local, source and joint coordinates</td><td>$z_{l,r}=p_l\phi_{l,r}/\lambda_{l,r}$<br>$s_{l,k}=p_l f_l^{(k)}$<br>$T_k y_{\cdot,k}=s_{\cdot,k}/(2c)$</td>
-<td>$\phi,\lambda$ are the leading nonconstant eigenpairs of the non-lazy walk $P_l$; $z$ is the Nyström extension of its own modes. A source coordinate uses just this site's row, applied to a joint mode. Joint extension solves along depth: $T_k$ has diagonal $1/(2c_l)+t\deg_l-\mu_k$ and adjacent entries $-t$. On the probe, $z=\phi$, $s=P_l f_l$, $y=f$.</td>
-<td><code>xp/xlib.py:fit_op, Ext.site, Ext.solve</code></td></tr>
-<tr><td>Displacement and activation change</td><td>$\Delta_l=\lVert z_l(x')-z_l(x)\rVert_2/u_l$<br>$\lVert a'-a\rVert_2/\lVert a-\bar a\rVert_2$<br>$\cos(a'-\bar a,a-\bar a)$</td>
-<td>$u_l$ is the median clean distance of the distinct same-class pairs kept from 40,000 uniformly drawn index pairs (seed 0). No diffusion-time weights on the {{fact:x.x3-adversarial.metric.k}} coordinates. Activation checks use the raw flattened activations $a,a'$ and the probe mean $\bar a$. The relative norm denominator is floored at $10^{-12}$.</td>
-<td><code>xp/analyze_x3.py:main</code><br><code>xp/stage_x3.py:run</code></td></tr>
-<tr><td>Class mass and switch site</td><td>$m_l(c)=\sum_{j:y_j=c}p_l(x)_j$<br>$\min\{l:\forall l'\ge l,\ m_{l'}(d)&gt;m_{l'}(s)\}$</td>
-<td>$s$ is the true class and $d$ is the final prediction of the measured seed. An alternative rule requires $m_{l'}(d)\ge\max_c m_{l'}(c)-10^{-12}$ at all later sites, including the chosen site. Both count “never” if there is no such site. Switch histograms condition on success or use held-out natural errors.</td>
-<td><code>xp/xlib.py:Ext.site</code><br><code>xp/analyze_x3.py:switch_site, main</code></td></tr>
-<tr><td>Transfer to seed 1</td><td>$\Pr(\hat y_1\ne y\mid A_0)$<br>$\Pr(\hat y_1=\hat y_0\mid A_0)$</td>
-<td>The inputs crafted on seed 0 are reused unchanged. $A_0$ is attack success on seed 0. For the displacement split on seed 1, group by any label flip there, not by agreement with seed 0's destination.</td>
-<td><code>xp/stage_x3.py:run</code><br><code>xp/analyze_x3.py:main</code></td></tr>
-<tr><td>Arrival (appendix)</td><td>$\#\{i:y_i=d,\ D_i&lt;D'\}/\#\{i:y_i=d\}$</td>
-<td>$D'$ is a successful attack's distance to the final class's probe centroid. $D_i$ uses the same centroid and the clean held-out cohort of that class (more than 10 members). Computed in site-local and joint coordinates; a joint percentile cannot date arrival.</td>
-<td><code>xp/analyze_x3.py:main, pct</code></td></tr>
-</tbody>
-</table>
-</div>
-
-<h3 id="x-x3-adversarial-figures">Supporting figures</h3>
-<div class="x-figs">
-  <figure class="live" data-live="lines" data-src="assets/x/x3-adversarial.json#displacement" data-height="215">
-    <div class="live-body"></div>
-    <figcaption><b>Plotted:</b> Median distance from clean by site, all 8/255 untargeted attempts and sign-noise draws (dashed). Full site-local metric, seed 0, Shannon kernel.</figcaption>
-  </figure>
-  <figure class="live" data-live="lines" data-src="assets/x/x3-adversarial.json#kernel_sensitivity" data-height="215">
-    <h4>Does the result depend on the kernel?</h4>
-    <div class="live-body"></div>
-    <figcaption><b>Plotted:</b> Median distance for untargeted PGD divided by median distance for sign noise, both at 8/255. All three kernels use one matched regenerated cohort, not the archived perturbations in the embedding.</figcaption>
-  </figure>
-</div>
-
-<h3 id="x-x3-adversarial-caveats">Caveats</h3>
-<ul class="x-caveats">
-  <li><span class="x-tag">audit</span> <strong>Joint coordinates mix sites.</strong> Replacing only the logits row gives {{fact:x.x3-adversarial.logits_only.stem}} of the full attack's median joint displacement at stem and {{fact:x.x3-adversarial.logits_only.b9}} at b9 (Shannon, first {{fact:x.x3-adversarial.metric.k}} modes, rather than all fitted modes as in the appendix). Earlier site-local readouts change by {{fact:x.x3-adversarial.logits_only.earlier_site_local}}.</li>
-  <li><span class="x-tag">audit</span> Equal $L^\infty$ budgets do not match $L^2$ size. The median centred-activation cosine already differs at b6 ({{fact:x.x3-adversarial.activation.u8.b6.cosine}} attack vs {{fact:x.x3-adversarial.activation.n8.b6.cosine}} noise). No $L^2$-matched noise control was run.</li>
-  <li><strong>Some walk modes concentrate on very few images.</strong> The archived Shannon maximum is {{fact:x.x3-adversarial.localisation.ea100.site_max}} on two probe images ({{fact:x.x3-adversarial.localisation.ea100.site_at}}, walk mode {{fact:x.x3-adversarial.localisation.ea100.site_mode}}). The matched regenerated cohort gives {{fact:x.x3-adversarial.rerun.concentration.ea100.site}} with Shannon and {{fact:x.x3-adversarial.rerun.concentration.pr100.site}} with participation ratio. The late displacement gap and median switch site survive the kernel change, but agreement per image is weaker (paired rates below). Changing the kernel changes row weights as well as mode localisation.</li>
-  <li><strong>The archived attacks did not regenerate bit-for-bit.</strong> At 8/255, seed 0's final prediction matched the archive on {{fact:x.x3-adversarial.rerun.agreement.u8.predictions}} of untargeted attacks and {{fact:x.x3-adversarial.rerun.agreement.n8.predictions}} of noise inputs. Only {{fact:x.x3-adversarial.rerun.agreement.u8.pixels}} of rounded attack pixel-channel values matched. All kernels in the new comparison use the same regenerated inputs.</li>
-  <li><span class="x-tag">audit</span> A switch is a rule on class mass, not a boundary crossing. The stricter highest-mass rule moves the median to {{fact:x.x3-adversarial.switch.u8.top_median}}. {{fact:x.x3-adversarial.switch.u8.stem_n}} of {{fact:x.x3-adversarial.comparison.u8.n}} archived successes already have a persistent lead at the stem (median stem lead {{fact:x.x3-adversarial.switch.u8.stem_lead}}); no preceding true-class lead is required. For {{fact:x.x3-adversarial.switch.natural.never}} of natural errors there is no persistent lead.</li>
-  <li>One architecture, two training seeds, one probe. No bandwidth sweep, fresh probe or additional architecture in the original X3 run.</li>
-</ul>
-
-<h3>Method concerns from the audit</h3>
-<ul class="x-caveats">
-  <li><span class="x-tag">audit</span> <b>Interpretation limit:</b> Final prediction, success and persistence use later information. The switch site therefore dates a retrospective readout, not when an attack takes effect. Require an earlier true-class lead or a minimum lead as sensitivity checks.</li>
-  <li><b>Control mismatch:</b> Rounded attacks had median pixel $L^2$ {{fact:x.x3-adversarial.pixel.u8.l2}}; under the clipped sign-noise rule, the median per-image RMS $L^2$ is {{fact:x.x3-adversarial.pixel.n8.l2_rms}} (not a measured noise median). Match $L^2$ per image and report paired differences or intervals near b6–b7; similar group medians do not establish equivalence or an onset.</li>
-  <li><b>Interpretation limit:</b> A kernel-row switch does not define a kernel-independent event for an image. Compare paired switches at matched realised row widths; see the <a href="#method/new-images-audit">shared row and numerical checks</a>.</li>
-</ul>
-<details class="x-more">
-  <summary>Decisions made on the owner's behalf <span class="x-count">(10)</span></summary>
-  <div class="x-tablewrap">
-  <table class="x-decisions">
-  <thead><tr><th>#</th><th>Decision</th><th>Chosen</th><th>Alternative</th><th>Why</th><th>Risk</th><th>Check</th></tr></thead>
-  <tbody>
-  <tr><td>1</td><td>Kernel and width</td><td>Shannon 100, not tuned</td><td>Participation ratio; bandwidth sweep</td><td>Smooth rows; middle of the earlier candidate widths</td><td>Some walk modes concentrate on very few images</td><td>Switch mode is {{fact:x.x3-adversarial.switch.u8.mode}} for Shannon and {{fact:x.x3-adversarial.switch.knn15.mode}} for k-NN; total variation is {{fact:x.x3-adversarial.switch.kernel_tv}}. Match final effective widths in a sweep.</td></tr>
-  <tr><td>2</td><td>Reference graph</td><td>Freeze the clean probe</td><td>Add perturbed images and refit</td><td>Clean and attacked copies would become neighbours and could reshape the graph</td><td>The fixed graph may poorly represent atypical inputs</td><td>Check nearest-probe cosine, as in the appendix; repeat on a fresh probe.</td></tr>
-  <tr><td>3</td><td>Dating an effect</td><td>Use site-local readouts; use joint coordinates for pictures and retrospective arrival</td><td>Date from joint displacement</td><td>Joint coordinates include rows from later sites</td><td>Site-local axes differ by site</td><td>Replace only the logits row and check both kinds.</td></tr>
-  <tr><td>4</td><td>Distance unit</td><td>Median clean same-class distance; unweighted modes</td><td>Weight by diffusion time; change the mode count</td><td>Compare to within-class spread at each site</td><td>Units vary by site; a localised low or high mode counts equally</td><td>Recompute with other mode weights and counts.</td></tr>
-  <tr><td>5</td><td>Noise control</td><td>Same $L^\infty$ budget</td><td>Match per-image $L^2$ norms</td><td>Match the constraint used by PGD</td><td>Different perturbation sizes and directions</td><td>Test $L^2$-matched draws.</td></tr>
-  <tr><td>6</td><td>Cohorts</td><td>First eligible test images; all attempts enter displacement and success rates</td><td>Random eligible sample or successes-only displacement</td><td>Fixed list and denominator, no selection on displacement</td><td>Restricts inference to images that both seeds get right; successes-only charts answer a different question</td><td>PGD 8/255 succeeded on {{fact:x.x3-adversarial.success.u8}}; repeat with a fresh cohort and retain failures.</td></tr>
-  <tr><td>7</td><td>Transfer</td><td>Split displacement by any seed 1 flip</td><td>Require the same destination</td><td>Distinguish a changed prediction from destination agreement</td><td>A flip can be to a different class</td><td>Untargeted 8/255: same class {{fact:x.x3-adversarial.transfer.u8.same}}. Targeted 8/255: seed 0 hits {{fact:x.x3-adversarial.success.t8}}; seed 1 flips {{fact:x.x3-adversarial.transfer.t8.flip}} and hits the same target {{fact:x.x3-adversarial.transfer.t8.same}}.</td></tr>
-  <tr><td>8</td><td>Centroid</td><td>Probe-only mean by class</td><td>Include the scored clean images</td><td>Keep test images out of the centroid</td><td>Distance to the mean ignores class shape</td><td>Use per-class held-out distance ranks; compare to a local-density readout.</td></tr>
-  <tr><td>9</td><td>Stem switches</td><td>Count them</td><td>Require an earlier true-class lead</td><td>Apply a fixed rule to every trajectory</td><td>The first site can qualify without any observed transition</td><td>Compare with the highest-mass rule and test a minimum lead margin.</td></tr>
-  <tr><td>10</td><td>Smooth kernel rule</td><td>Shannon perplexity 100</td><td>Participation ratio 100: set $1/\sum_j q(j\mid i)^2=100$ before symmetrising</td><td>Shannon was chosen before the inversion experiment found its concentrated modes</td><td>Concentrated walk modes can distort distances; kernel widths also change distance scale and class masses</td><td>Tested on one matched regenerated cohort with both rules and k-NN. The comparison changes the kernel rule, not just the width.</td></tr>
-  </tbody>
-  </table>
+  <div class="x-slide">
+    <h3>Two altered copies of each image, read through their 15 closest clean images</h3>
+    <figure class="x-counts x-static" data-nb="assets/x/x3-adversarial.json#story" data-kind="setup" data-layer="7" data-tiles="assets/fig/x_x3-adversarial_setup.png">
+      <figcaption>Both patterns are enlarged 12 times. The crafted pattern comes from the saved attack; the random pattern is an illustration, because the actual speckled image was not saved. Both change each pixel channel by at most 8/255.</figcaption>
+    </figure>
+    <p>The attack nudges every pixel a tiny, chosen amount so that the network answers wrong; the speckle nudges by the same cap in random directions. We did this to {{fact:x.x3-adversarial.cohort.n}} test images the network gets right; none is among the {{fact:x.x3-adversarial.probe.n}} images that make the maps.<sup class="x-n"><a href="#experiments/n-x3-2">2</a></sup></p>
   </div>
-  <p>For <a href="#method/new-images-depth">the depth solve</a>, the archived seed-0 maximum condition numbers over the first {{fact:x.x3-adversarial.metric.k}} modes were {{fact:x.x3-adversarial.depth.ea_cond}} (Shannon) and {{fact:x.x3-adversarial.depth.knn_cond}} (k-NN). The recorded maximum absolute joint-coordinate error on masked probe replay of the full fits was about {{fact:x.x3-adversarial.depth.replay}}. This checks these fits, not arbitrary modes or chains.</p>
-  <p>Original setup and audit changes: <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/xp/SPEC.md#x3-adversarial-images-through-depth">specification</a> · <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/xp/FINDINGS.md#x3-adversarial-images-through-depth">findings</a>.</p>
-</details>
 
-<details class="x-more">
-  <summary>More figures and kernel-check values <span class="x-count">(7 figures)</span></summary>
-  <div class="x-tablewrap">
-    <table class="x-decisions">
-      <caption>Matched regenerated cohort: untargeted 8/255 attack and sign noise</caption>
-      <thead><tr><th>Measure</th><th>Shannon 100</th><th>Participation ratio 100</th></tr></thead>
-      <tbody>
-      <tr><td>Attack ÷ noise at b6, b7, b8, b9</td><td>{{fact:x.x3-adversarial.rerun.ratio.ea100.b6}}, {{fact:x.x3-adversarial.rerun.ratio.ea100.b7}}, {{fact:x.x3-adversarial.rerun.ratio.ea100.b8}}, {{fact:x.x3-adversarial.rerun.ratio.ea100.b9}}</td><td>{{fact:x.x3-adversarial.rerun.ratio.pr100.b6}}, {{fact:x.x3-adversarial.rerun.ratio.pr100.b7}}, {{fact:x.x3-adversarial.rerun.ratio.pr100.b8}}, {{fact:x.x3-adversarial.rerun.ratio.pr100.b9}}</td></tr>
-      <tr><td>Switch median and mode, beats true class</td><td>{{fact:x.x3-adversarial.rerun.switch.ea100.pair_median}}, {{fact:x.x3-adversarial.rerun.switch.ea100.pair_mode}}</td><td>{{fact:x.x3-adversarial.rerun.switch.pr100.pair_median}}, {{fact:x.x3-adversarial.rerun.switch.pr100.pair_mode}}</td></tr>
-      <tr><td>Switch median and mode, highest mass</td><td>{{fact:x.x3-adversarial.rerun.switch.ea100.top_median}}, {{fact:x.x3-adversarial.rerun.switch.ea100.top_mode}}</td><td>{{fact:x.x3-adversarial.rerun.switch.pr100.top_median}}, {{fact:x.x3-adversarial.rerun.switch.pr100.top_mode}}</td></tr>
-      <tr><td>Mean final-class mass, pool and logits</td><td>{{fact:x.x3-adversarial.rerun.mass.ea100.pool}}, {{fact:x.x3-adversarial.rerun.mass.ea100.logits}}</td><td>{{fact:x.x3-adversarial.rerun.mass.pr100.pool}}, {{fact:x.x3-adversarial.rerun.mass.pr100.logits}}</td></tr>
-      <tr><td>Largest two-image share, joint and walk modes</td><td>{{fact:x.x3-adversarial.rerun.concentration.ea100.joint}}, {{fact:x.x3-adversarial.rerun.concentration.ea100.site}}</td><td>{{fact:x.x3-adversarial.rerun.concentration.pr100.joint}}, {{fact:x.x3-adversarial.rerun.concentration.pr100.site}}</td></tr>
-      </tbody>
-    </table>
+  <div class="x-slide">
+    <h3>Turn the same attack up, and the wrong class overtakes earlier on average</h3>
+    <figure class="x-counts x-wide" data-nb="assets/x/x3-adversarial.json#story" data-kind="main" data-start="3">
+      <figcaption>Lower amounts are the full attack’s change scaled down, so every amount pushes in the same direction.<sup class="x-n"><a href="#experiments/n-x3-3">3</a></sup> Each layer’s map is built from that layer alone, so a change near the end cannot leak into earlier layers.<sup class="x-n"><a href="#experiments/n-x3-4">4</a></sup></figcaption>
+    </figure>
+    <p>At 3/255, which fools {{fact:x.x3-adversarial.fool.k3}} of the {{fact:x.x3-adversarial.cohort.n}}, the wrong class overtakes only at layer {{fact:x.x3-adversarial.takeover.k3}} on average; at 8/255, from layer {{fact:x.x3-adversarial.takeover.k8}}.<sup class="x-n"><a href="#experiments/n-x3-7">7</a></sup> Random speckle at 8/255 leaves the original class well ahead: {{fact:x.x3-adversarial.count.n8.b9.own}} neighbours against {{fact:x.x3-adversarial.count.n8.b9.dest}} at layer 10.<sup class="x-n"><a href="#experiments/n-x3-5">5</a></sup></p>
   </div>
-  <p>Switch histogram total variation between Shannon 100 and participation ratio 100: {{fact:x.x3-adversarial.rerun.switch.pair_tv}} for the true-class rule and {{fact:x.x3-adversarial.rerun.switch.top_tv}} for the highest-mass rule. Under the final-over-true rule the median is {{fact:x.x3-adversarial.rerun.switch.common_median}} for all three kernels. Yet Shannon and participation ratio give different sites for {{fact:x.x3-adversarial.rerun.switch.pr100.different}} of paired images ({{fact:x.x3-adversarial.rerun.switch.pr100.two_plus}} differ by two or more bins); Shannon vs k-NN gives {{fact:x.x3-adversarial.rerun.switch.knn15.different}} ({{fact:x.x3-adversarial.rerun.switch.knn15.two_plus}}). “Never” is the last bin.</p>
-  <p>No Shannon modes exceeded the 10% two-image threshold at b7 or b8. Dropping {{fact:x.x3-adversarial.rerun.mask.b6.dropped}} modes at b6 changed the ratio from {{fact:x.x3-adversarial.rerun.ratio.ea100.b6}} to {{fact:x.x3-adversarial.rerun.mask.b6.ratio}}; dropping {{fact:x.x3-adversarial.rerun.mask.b9.dropped}} at b9 changed it from {{fact:x.x3-adversarial.rerun.ratio.ea100.b9}} to {{fact:x.x3-adversarial.rerun.mask.b9.ratio}}. The common clean-distance unit cancels in the ratio, but not in individual distances.</p>
-  <p>The largest difference between archived and regenerated Shannon median distances at any site is {{fact:x.x3-adversarial.rerun.archive_delta.u8}} for attack and {{fact:x.x3-adversarial.rerun.archive_delta.n8}} for noise, in same-class units.</p>
-  <div class="x-figs">
-    <figure class="live" data-live="bars" data-src="assets/x/x3-adversarial.json#switches" data-height="206">
-      <div class="live-body"></div>
-      <figcaption><b>Plotted:</b> First persistent switch, including “never”, as a share of each cohort: archived 8/255 untargeted successes and natural errors (outline). Seed 0, Shannon kernel.</figcaption>
-    </figure>
-    <figure class="live" data-live="bars" data-src="assets/x/x3-adversarial.json#switch_checks" data-height="206">
-      <div class="live-body"></div>
-      <figcaption><b>Plotted:</b> Switch histograms by kernel and rule for the same untargeted 8/255 successes, then the other two attack settings on seed 0, Shannon. Their median switches were {{fact:x.x3-adversarial.switch.u2.median}} (untargeted 2/255) and {{fact:x.x3-adversarial.switch.t8.median}} (targeted 8/255).</figcaption>
-    </figure>
-    <figure class="live" data-live="lines" data-src="assets/x/x3-adversarial.json#class_mass" data-height="206">
-      <div class="live-body"></div>
-      <figcaption><b>Plotted:</b> Mean class mass by site for successful attacks and natural errors, with correct clean images as reference (dashed). Seed 0, Shannon kernel. At logits the kernel compares centred, normalised logit vectors; mass sums the row weights by true probe label; it is not classifier probability. At b6 for untargeted 8/255, the final-class mean is {{fact:x.x3-adversarial.mass.u8.b6.destination}}, true-class mean {{fact:x.x3-adversarial.mass.u8.b6.true}}, and clean true-class mean {{fact:x.x3-adversarial.mass.u8.b6.clean_true}}. The median raw top-two logit gap was {{fact:x.x3-adversarial.comparison.u8.margin}} for {{fact:x.x3-adversarial.comparison.u8.n}} attack successes and {{fact:x.x3-adversarial.comparison.natural.margin}} for {{fact:x.x3-adversarial.comparison.natural.n}} natural errors. Matching {{fact:x.x3-adversarial.comparison.matched.pairs}} true→final class pairs and weighting by natural-error counts gives {{fact:x.x3-adversarial.comparison.matched.u8}} vs {{fact:x.x3-adversarial.comparison.matched.natural}} mean final-class mass at logits. Logit margin was not matched.</figcaption>
-    </figure>
-    <figure class="live" data-live="lines" data-src="assets/x/x3-adversarial.json#geometry" data-height="206">
-      <div class="live-body"></div>
-      <figcaption><b>Plotted:</b> At equal pixel $L^\infty$ budget (8/255), median relative $L^2$ change and cosine to clean in centred activation space. All seed 0 attempts; sign noise is dashed. Neither panel uses an embedding or tests an $L^2$-matched control.</figcaption>
-    </figure>
-    <figure class="live" data-live="lines" data-src="assets/x/x3-adversarial.json#displacement_knn" data-height="206">
-      <div class="live-body"></div>
-      <figcaption><b>Plotted:</b> The same displacement calculation in the k-NN site-local metric, seed 0. Attack vs noise is {{fact:x.x3-adversarial.disp.knn15.u8.b6}} vs {{fact:x.x3-adversarial.disp.knn15.n8.b6}} at b6, {{fact:x.x3-adversarial.disp.knn15.u8.b7}} vs {{fact:x.x3-adversarial.disp.knn15.n8.b7}} at b7 and {{fact:x.x3-adversarial.disp.knn15.u8.b9}} vs {{fact:x.x3-adversarial.disp.knn15.n8.b9}} at b9, in k-NN same-class units. This check was computed after the original report.</figcaption>
-    </figure>
-    <figure class="live" data-live="bars" data-src="assets/x/x3-adversarial.json#localisation" data-height="206">
-      <div class="live-body"></div>
-      <figcaption><b>Plotted:</b> The fraction of a mode's squared norm on its two largest probe images, by joint mode (sum over sites before ranking images) and the maximum among walk modes at each site. For the archive, joint mode {{fact:x.x3-adversarial.metric.k}} has a share of {{fact:x.x3-adversarial.localisation.ea100.joint16}} under Shannon and {{fact:x.x3-adversarial.localisation.knn15.joint16}} under k-NN (outlines). The k-NN site-local maximum is {{fact:x.x3-adversarial.localisation.knn15.site_max}} at {{fact:x.x3-adversarial.localisation.knn15.site_at}}, walk mode {{fact:x.x3-adversarial.localisation.knn15.site_mode}}.</figcaption>
-    </figure>
-    <figure class="live" data-live="heatmap" data-src="assets/x/x3-adversarial.json#walk_localisation">
-      <div class="live-body"></div>
-      <figcaption><b>Plotted:</b> Two-image shares for every walk mode used for displacement, by site. Stronger (more saturated) cells mean more of the squared norm lies on two probe images. The kernel selector changes the operator; mode indices do not align across sites or kernels.</figcaption>
-    </figure>
-  </div>
-</details>
 
-<p class="x-links"><a href="reports/xp.html#tab=x3">Full X3 report</a> · <a href="#method/new-images">Placing new images</a> · <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/xp/stage_x3.py">Run code</a> · <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/xp/analyze_x3.py">Analysis code</a> · <a class="x-top" href="#experiments/x-glance-title">At a glance</a></p>
+  <div class="x-slide">
+    <h3>An image can be fooled while its neighbours still favour its own class</h3>
+    <figure class="x-counts x-static" data-nb="assets/x/x3-adversarial.json#story" data-kind="bar">
+      <figcaption>Each image is taken at the first tested amount that fooled it. A lasting lead means more neighbours from the full-strength answer than from the original class at that layer and every later one.</figcaption>
+    </figure>
+    <p>At the first tested amount that fooled each image, {{fact:x.x3-adversarial.firstfool.never_own}} still had more neighbours from the original class than from the full-strength answer at layer 10, and {{fact:x.x3-adversarial.firstfool.never_tie}} were tied. The network does not vote among neighbours: it scores each class from layer 10, averaged over the image.<sup class="x-n"><a href="#experiments/n-x3-1">1</a></sup></p>
+  </div>
+
+  <div class="x-slide">
+    <h3>What this does not show</h3>
+    <ul class="x-limits">
+      <li><strong>Where the attack does its work.</strong> A change that becomes visible at a layer is not shown to be caused there.</li>
+      <li><strong>What the map adds.</strong> We have not shown that the map adds information beyond a simpler readout.<sup class="x-n"><a href="#experiments/n-x3-6">6</a></sup></li>
+      <li><strong>How general it is.</strong> One small network trained on CIFAR-10, one kind of attack, and test images it got right.</li>
+    </ul>
+  </div>
+
+  <details class="x-check">
+    <summary>A check: the same 922 images at 3/255 and at 8/255</summary>
+    <figure class="x-counts" data-nb="assets/x/x3-adversarial.json#story" data-kind="paired">
+      <figcaption>Averages over the {{fact:x.x3-adversarial.paired.n}} images fooled at 3/255, at two amounts of the same attack.</figcaption>
+    </figure>
+    <p>Lower amounts fool fewer images, so the chart’s averages mix fooled and unfooled ones. Restricted to the {{fact:x.x3-adversarial.paired.n}} images already fooled at 3/255, the wrong class still overtakes on average at layer {{fact:x.x3-adversarial.paired.k3}} at 3/255 and from layer {{fact:x.x3-adversarial.paired.k8}} at 8/255.<sup class="x-n"><a href="#experiments/n-x3-7">7</a></sup></p>
+  </details>
+
+  <details class="x-notes-wrap">
+    <summary>Notes</summary>
+    <ol class="x-notes">
+      <li id="n-x3-1"><b>Layer numbers.</b> Layer 1 is the output after the first convolution, batch normalisation and activation. Layers 2–10 are the outputs of the nine residual blocks (the viewer calls them stem and b1–b9). The network’s answer is read from layer 10: it averages the activations over the image, computes a score for each class, and picks the highest. Large changes at layer 10 are therefore expected. There, an unchanged image has on average {{fact:x.x3-adversarial.count.clean.b9.own}} of its 15 neighbours from its own class.</li>
+      <li id="n-x3-2"><b>The images and the attack.</b> The network is the published CIFAR-10 ResNet-20 (first run; {{fact:x.x3-adversarial.acc.c10_s0}} test accuracy). The {{fact:x.x3-adversarial.cohort.n}} images are the first CIFAR-10 test images outside the {{fact:x.x3-adversarial.probe.n}} map images that both this network and a second run classify correctly. The attack is the standard one, projected gradient descent. It starts from the image plus small random speckle and takes 50 small steps. Each step moves every pixel up or down in the direction that most increases the network’s error on the true class. No pixel channel ever moves more than 8/255 from the original or leaves the valid range.</li>
+      <li id="n-x3-3"><b>Amounts, and what "wrong class" means.</b> An amount of k/255 is the image plus k/8 of the full attack’s change. "Wrong class" always means the network’s answer to the full 8/255 copy, even at amounts where it answers something else. The steps are coarse and follow one direction, so the first tested amount that fools an image is not the smallest attack it needs. Attacks optimised separately at 1/255 and 2/255 fool {{fact:x.x3-adversarial.fresh.k1}} and {{fact:x.x3-adversarial.fresh.k2}} images, against {{fact:x.x3-adversarial.fool.k1}} and {{fact:x.x3-adversarial.fool.k2}} here. They also separate late: counted against the same wrong class, their average takeover layers are {{fact:x.x3-adversarial.fresh.takeover.k1}}, {{fact:x.x3-adversarial.fresh.takeover.k2}} and {{fact:x.x3-adversarial.fresh.takeover.k4}} at 1, 2 and 4/255. The first tested amount that fools an image is 1/255 for {{fact:x.x3-adversarial.firstfool.k1}} images, 2/255 for {{fact:x.x3-adversarial.firstfool.k2}}, 3/255 for {{fact:x.x3-adversarial.firstfool.k3}}, 4/255 for {{fact:x.x3-adversarial.firstfool.k4}} and 5/255 for {{fact:x.x3-adversarial.firstfool.k5}}. An 8/255 attack aimed at a randomly chosen class has {{fact:x.x3-adversarial.t8.b7}}, {{fact:x.x3-adversarial.t8.b8}} and {{fact:x.x3-adversarial.t8.b9}} target-class neighbours at layers 8, 9 and 10.</li>
+      <li id="n-x3-4"><b>Each layer’s own map.</b> These are the separate per-layer maps of the primer’s slide 5, not the linked map of the other pages. In the linked map every layer’s positions depend on all layers, so a late change also shows up earlier: there the 8/255 wrong class overtakes at layer {{fact:x.x3-adversarial.linked.takeover.u8}}. In a separate check on the smooth linked map, changing only the output-score row moved an image by {{fact:x.x3-adversarial.logits_only.stem}} of the full attack’s movement at layer 1 and {{fact:x.x3-adversarial.logits_only.b9}} at layer 10 (median movements across images). In per-layer maps it moves nothing before the output.</li>
+      <li id="n-x3-5"><b>What the speckle controls.</b> The speckle is always 8/255, whatever amount is chosen above. Both full-strength changes are capped at 8/255 per channel. From the clean pixels, the estimated root-sum-of-squares size of the random change is {{fact:x.x3-adversarial.pixel.n8.l2_rms}}; the measured median size of the rounded attack is {{fact:x.x3-adversarial.pixel.u8.l2}}. So the two are matched in cap, not in total size. The speckle leaves the original class well ahead on average, but it does change the neighbourhood. At layer 10 it raises the average count from the full-strength answer from {{fact:x.x3-adversarial.count.clean.b9.dest}} (unchanged images) to {{fact:x.x3-adversarial.count.n8.b9.dest}}. It fools the network on {{fact:x.x3-adversarial.fool.n8}} images, and {{fact:x.x3-adversarial.noise.same_dest}} of those get the attack’s answer. Measured only by how far copies move in the maps, attack and speckle look alike up to layer 7 ({{fact:x.x3-adversarial.disp.knn15.u8.b6}} against {{fact:x.x3-adversarial.disp.knn15.n8.b6}}, in units of the typical gap between two clean images of one class). They part afterwards ({{fact:x.x3-adversarial.disp.knn15.u8.b9}} against {{fact:x.x3-adversarial.disp.knn15.n8.b9}} at layer 10). Distance ignores direction.</li>
+      <li id="n-x3-6"><b>Earlier work and simpler readouts.</b> Nearest-neighbour votes at every layer, including for attacked images, are the idea of Deep k-Nearest Neighbors (Papernot &amp; McDaniel, 2018). Link weights taken from the activations show the same broad trend, with the 8/255 takeover at layer {{fact:x.x3-adversarial.links.takeover.u8}}. With smoothly weighted links instead of 15-neighbour links, the averages barely change ({{fact:x.x3-adversarial.smooth.u8.b7.dest}} against {{fact:x.x3-adversarial.count.u8.b7.dest}} wrong-class neighbours at layer 8, at 8/255), and the 4/255 takeover moves to layer {{fact:x.x3-adversarial.smooth.takeover.k4}}. At each image’s first tested fooling amount, the two maps give different lasting-lead layers for {{fact:x.x3-adversarial.maps.switch_differ}} of images.</li>
+      <li id="n-x3-7"><b>How sure.</b> In {{fact:x.x3-adversarial.boot.n}} paired resamples of the {{fact:x.x3-adversarial.cohort.n}} images, the 3/255 takeover was layer 10 every time. The 8/255 one was layer 7 in {{fact:x.x3-adversarial.boot.k8.l7}} resamples, layer 6 in {{fact:x.x3-adversarial.boot.k8.l6}} and layer 8 in {{fact:x.x3-adversarial.boot.k8.l8}}. Single images vary far more. Even at 8/255, only {{fact:x.x3-adversarial.indiv.u8.b6}} images individually have more wrong-class than original-class neighbours at layer 7. At their first tested fooling amount, {{fact:x.x3-adversarial.firstfool.anyearly}} images have the wrong class ahead at some layer before 10. Only {{fact:x.x3-adversarial.firstfool.strict}} have the original class ahead at every layer from 1 to 9 and the wrong class ahead at 10. These resamples cover images, not networks or reference maps.</li>
+      <li id="n-x3-8"><b>How far the full attack overshoots.</b> The median gap between the network’s top two scores is {{fact:x.x3-adversarial.margin.u8}} at the full 8/255 and {{fact:x.x3-adversarial.margin.first}} at each image’s first tested fooling amount. For the {{fact:x.x3-adversarial.nat.n}} test images the network gets wrong on its own, it is {{fact:x.x3-adversarial.margin.nat}}. At layer 10, those natural mistakes have {{fact:x.x3-adversarial.nat.b9.answer}} of their 15 neighbours from the class they are called.</li>
+      <li id="n-x3-9"><b>A second network.</b> The 8/255 attacked copies also fool the second run on {{fact:x.x3-adversarial.transfer.flip}} of the {{fact:x.x3-adversarial.cohort.n}} images, and {{fact:x.x3-adversarial.transfer.same}} of them get the same wrong answer. This uses no map.</li>
+    </ol>
+  </details>
+
+  <details class="x-defs">
+    <summary>Exact definitions</summary>
+    <p><b>Network and images.</b> ResNet-20, the published CIFAR-10 checkpoint (first run, step 64,000), in evaluation mode. Map images: the {{fact:x.x3-adversarial.probe.n}} CIFAR-10 test images of the viewer, 200 per class. Attacked images: the first {{fact:x.x3-adversarial.cohort.n}} CIFAR-10 test images outside them that both published runs classify correctly.</p>
+    <p><b>Attack.</b> With $\varepsilon = 8/255$, $\alpha = 2.5\varepsilon/50$ and $y$ the true label: $$x^{0} = \mathrm{clip}_{[0,1]}\big(x + u\big),\ u \sim U[-\varepsilon,\varepsilon]^d, \qquad x^{t+1} = \Pi_{\{\lVert x'-x\rVert_\infty \le \varepsilon\}\cap[0,1]^d}\big(x^t + \alpha\,\mathrm{sign}\,\nabla_{x}\,\mathrm{CE}(f(x^t), y)\big),$$ 50 steps; $x_{\rm adv} = x^{50}$. Amount $k/255$: $x + \tfrac{k}{8}(x_{\rm adv} - x)$, $k = 1,\dots,8$. Separately optimised attacks use the same recipe with $\varepsilon = k/255$. Aimed: the negative loss for the target $(y + r) \bmod 10$, $r$ uniform on 1…9. Speckle: $\mathrm{clip}_{[0,1]}(x + \varepsilon\eta)$, $\eta_i = \pm 1$ independently.</p>
+    <p><b>Each layer’s map.</b> At layer $l$, flatten the activations of the {{fact:x.x3-adversarial.probe.n}} map images, subtract their mean and scale each to unit length. Each image nominates its 15 nearest by cosine distance. A pair is linked (weight 1) if either nominates the other; other pairs get $10^{-6}$; there are no self-links. Symmetric Sinkhorn scaling gives a walk $P_l$. The {{fact:x.x3-adversarial.metric.k}} coordinates are the walk’s leading non-constant eigenvectors $\phi_{l,1..16}$ (eigenvalues $\lambda_{l,r}$), computed for each layer separately.</p>
+    <p><b>Placing a copy.</b> Its weights to the map images are $p_l(x)_j \propto v_j\,w(x,j)$. Here $w = 1$ if $j$ is among the copy’s 15 nearest or the copy is within $j$’s 15th-neighbour distance, and $10^{-6}$ otherwise; $v$ is the map’s Sinkhorn factor, and the weights are normalised to sum to 1. Then $z_{l,r}(x) = \sum_j p_l(x)_j\,\phi_{l,r}(j)/\lambda_{l,r}$. The copy is not added to the map.</p>
+    <p><b>Counts and leads.</b> $N_l(x, c)$ is the number of the 15 map images nearest to $z_l(x)$ (Euclidean, all {{fact:x.x3-adversarial.metric.k}} coordinates) whose class is $c$. The wrong class $d(x)$ is the class the network gives the full 8/255 copy, fixed for every amount. A lasting lead at layer $l$ means $N_{l'}(x,d) &gt; N_{l'}(x,y)$ for every $l' \ge l$; ties are not leads. The takeover layer of a set of images applies the same rule to the means over the set. Numbers are rounded once from exact values, with halves rounded away from zero.</p>
+  </details>
+
+  <p class="x-links"><a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/xp/FINDINGS.md#x3-adversarial-images-through-depth">Findings, section X3</a> · Code: <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/xp/stage_x3.py">stage_x3.py</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/xp/analyze_x3.py">analyze_x3.py</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/site/xsite/gen_x3.py">gen_x3.py</a> · <a href="assets/x/x3-adversarial.json">Page data</a> · <a href="#embedding">Explore the linked maps in the viewer</a></p>
 </section>
