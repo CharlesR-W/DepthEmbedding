@@ -9,6 +9,5 @@
   {"id":"inv-decode", "group":"inverting", "pending":true, "title":"How much of an activation can K coordinates recover?"},
   {"id":"inv-wavelets", "group":"inverting", "pending":true, "title":"Do diffusion wavelets give a better or more interpretable inverse than harmonics?"},
   {"id":"inv-ood", "group":"inverting", "pending":true, "title":"Where do other datasets, noisy and adversarial images land?"},
-  {"id":"inv-edits", "group":"inverting", "pending":true, "title":"Can an activation be given another image's source coordinates, and does the output follow?"},
-  {"id":"solver", "group":"engineering", "pending":true, "title":"How far can the joint operator's solver scale?"}
+  {"id":"inv-edits", "group":"inverting", "pending":true, "title":"Can an activation be given another image's source coordinates, and does the output follow?"}
 ]

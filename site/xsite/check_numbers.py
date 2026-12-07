@@ -22,7 +22,6 @@ from pathlib import Path
 
 import numpy as np
 from scipy.linalg import orthogonal_procrustes, solveh_banded
-from scipy.sparse import csr_matrix
 from scipy.spatial.distance import cdist
 from scipy.stats import spearmanr
 
@@ -46,7 +45,7 @@ PKG = 'data/sitex/ops'
 X3 = 'xp/out/x3'
 SITES = ('stem', *(f'b{i}' for i in range(1, 10)), 'pool', 'logits')
 ENTRIES = ('inv-kernel', 'inv-sources', 'inv-decode', 'inv-wavelets', 'inv-ood', 'inv-edits',
-           'x1-data', 'x3-adversarial', 'x4-paths', 'solver', 'ae-objective', 'pre-pipelines')
+           'x1-data', 'x3-adversarial', 'x4-paths', 'ae-objective', 'pre-pipelines')
 TOKEN = re.compile(r'\{\{\s*fact:([^}]+?)\s*\}\}')
 STORY_CHECKS = {'ae-objective': audit_ae.story, 'pre-pipelines': audit_pre.story}
 STORY_FIGURES = {'ae-objective': ('maps', 'story_ref', 'story_width'),
@@ -146,12 +145,10 @@ def top_two(path):
     return top_two_shares(path).max()
 
 
-@cache
 def probe_gram_metrics():
-    """Rebuild the experiment's PR walk and count k-NN walk storage separately."""
+    """Rebuild the experiment's PR walk and measure hubness and peak entries."""
     files = [f'data/grams/r20s0b/gram_64000_{l}.npy' for l in range(len(SITES))]
     raw_hubs, pr_hubs, pr_entries = [], [], []
-    dense_bytes = compact_bytes = 0
     for f in files:
         cosine = np.load(ROOT / f, mmap_mode='r', allow_pickle=False)
         n = len(cosine)
@@ -178,12 +175,6 @@ def probe_gram_metrics():
             np.testing.assert_allclose(1 / np.einsum('ij,ij->i', w, w), 300, rtol=1e-7)
             q[rows] = w
         raw_hubs.append(np.bincount(nn.ravel(), minlength=n).max())
-        edge = csr_matrix((np.ones(nn.size, dtype=bool), (np.repeat(np.arange(n), 15), nn.ravel())), shape=(n, n))
-        undirected = edge.maximum(edge.T)
-        # Sparse lazy walk: one f64 + one column int32 per union edge or
-        # diagonal, N+1 int32 CSR offsets and one f64 rank-one vector.
-        dense_bytes += n*n*8
-        compact_bytes += (undirected.nnz + n)*12 + (n + 1)*4 + n*8
         p = (q + q.T) * .5
         del q
         scale = np.ones(n)
@@ -201,7 +192,7 @@ def probe_gram_metrics():
         closest = np.argpartition(-p, 15, axis=1)[:, :15]
         pr_hubs.append(np.bincount(closest.ravel(), minlength=n).max())
         del p
-    return files, raw_hubs, pr_hubs, pr_entries, dense_bytes*1e-6, compact_bytes*1e-6
+    return files, raw_hubs, pr_hubs, pr_entries
 
 
 def kernel(add, note):
@@ -235,7 +226,7 @@ def kernel(add, note):
     peaks = read_json(loc)['P8__ea400__L12']['top2']
     add('top2.p8.ea400', max(peaks[:16]), 'S', loc)
     add('top2.p8.ea400_count', sum(x > .10 for x in peaks), 'S', loc)
-    files, raw_hubs, pr_hubs, pr_entries, _, _ = probe_gram_metrics()
+    files, raw_hubs, pr_hubs, pr_entries = probe_gram_metrics()
     add('hub.raw_max', max(raw_hubs), 'R', *files)
     add('hub.raw_min', min(raw_hubs), 'R', *files)
     add('hub.pr300_max', max(pr_hubs), 'R', *files)
@@ -1256,35 +1247,6 @@ def ae(add, note):
          'cka/joint_* facts are summary reads of compare_ae/c10.npz, not recomputed.')
 
 
-def solver(add, note):
-    p = 'opt/REPORT.md'
-    report = text(p)
-    wanted = {'Walk storage, 12 sites': ('storage.dense', 'storage.sparse'),
-              'Sinkhorn, all sites': ('balance.dense', 'balance.sparse'),
-              '16-mode solve, t = t*': (None, 'k16.sparse_modes')}
-    for row in report.splitlines():
-        if not row.startswith('|'):
-            continue
-        fields = [s.strip() for s in row.strip('|').split('|')]
-        for k, cell in zip(wanted.get(fields[0], ()), fields[1:]):
-            if k is not None:
-                transcription = float(re.match(r'\d+(?:\.\d+)?', cell)[0])
-                if k.startswith('storage.'):
-                    files, _, _, _, dense_mb, compact_mb = probe_gram_metrics()
-                    val, atol = (dense_mb, 0) if k == 'storage.dense' else (compact_mb, .05)
-                    np.testing.assert_allclose(val, transcription, atol=atol, rtol=0)
-                    add(k, val, 'R', p, *files, raw_atol=atol, raw_reason='report already rounded')
-                else:
-                    add(k, transcription, 'S', p)
-    for key, pattern, expected in [('probe_n', r'Measured on the real N = ([\d,]+)', 2000),
-                                   ('walks', r'Walk storage, (\d+) sites', 12),
-                                   ('modes', r'(\d+)-mode solve, t = t\*', 16)]:
-        add('@literal.' + key, int(re.search(pattern, report)[1].replace(',', '')), 'S', p,
-            literal=(f'{expected:,}', expected))
-    note('No benchmark logs archived locally; the three times trace only to opt/REPORT.md. Storage is independently '
-         'derived from the Gram/top-15 union and the CSR plus rank-one layout in opt/sparse_core.py.')
-
-
 # pre-pipelines: re-declared here from pre/SPEC.md, not imported from the generator
 PRE_NETS = {'tv1': 'r50-sup-tv1', 'tv2': 'r50-sup-tv2', 'a1': 'r50-sup-a1', 'rdino': 'r50-dino', 'swav': 'r50-swav',
             'vicreg': 'r50-vicreg', 'rinit': 'r50-init', 'deit': 'vitb-sup-deit', 'augreg': 'vitb-sup-augreg',
@@ -1536,7 +1498,7 @@ def pre(add, note, *, story_keys=()):
             note(f'no independent check for {key}')
 
 
-CHECKS = (kernel, sources, decode, wavelets, ood, edits, x1, x3, x4, solver, ae, pre)
+CHECKS = (kernel, sources, decode, wavelets, ood, edits, x1, x3, x4, ae, pre)
 # Evidence actually consumed by the producer, independently of our own tier.
 # A literal matching a shipped sample is a passing value but not a recomputation
 # by the generator. Keep that warning distinct from a numerical failure.
@@ -1572,7 +1534,6 @@ RAW_WAIVERS = {
     },
     'x3-adversarial': {'depth.replay': 'Original replay discrepancy is recorded in DONE; matching unrounded replay inputs were not archived.'},
     'pre-pipelines': {'cka*': 'CKA needs the Gram matrices (32 GB on the volume), which were not staged; values are read from compare_pre.'},
-    'solver': {'balance.*, k16.sparse_modes': 'Historical timings have no local raw timing log; REPORT.md is the only measurement record.'},
 }
 
 

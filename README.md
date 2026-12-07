@@ -53,7 +53,7 @@ datasets in `data/sitex/`. To regenerate those from the staged raw outputs in `d
 
 ```bash
 uv run --with numpy --with scipy --with pillow python site/xsite/ops.py                 # package data/sitex (--entry <name> for one)
-for g in x1 x3 x4 solver inv_a inv_b ae pre; do uv run --with numpy --with scipy --with pillow --with matplotlib --with fonttools --with brotli python site/xsite/gen_$g.py; done
+for g in x1 x3 x4 inv_a inv_b ae pre; do uv run --with numpy --with scipy --with pillow --with matplotlib --with fonttools --with brotli python site/xsite/gen_$g.py; done
 uv run --with numpy --with scipy --with pytest python -m pytest -q site/xsite/test_opdata.py
 uv run --with numpy --with scipy python site/xsite/check_numbers.py    # independent recomputation of headline facts
 uv run --with pillow python site/check_browser.py http://127.0.0.1:8765/ data/shots/check
