@@ -67,8 +67,8 @@ def story(out, inputs, comp, nets, chain, rots, raw, null, indices, v, test, fac
         type='xmaps', root='x/', k=5, start=n_layers - 1, picks=picks, phoneDefault=2, viewerLink=VIEWER,
         viewerText='Explore related networks in the viewer (it uses a different score) →',
         how='<b>One dot = one test image</b> · colour = what the image shows · score = match to the reference map, not accuracy',
-        view='Each network gets one turn for all ten layers. Only the shared view and zoom change from layer to layer: '
-             'the view is the two directions in which the reference map spreads most at that layer.',
+        view='The same turn aligns each network at all ten layers. At each layer, all panels share the reference map’s '
+             'two widest directions and the same zoom.',
         chooseHint='Compare with:', pickHint='Or pick an image:',
         stripLabel='Closest 5 images in this network’s full map',
         outline='Outlined: the same image is also in the reference’s five.',
@@ -325,8 +325,8 @@ def main():
                  tier='S', digits=2)
     story_pairs = story(out, inputs, comp, nets, chain, rots, raw, null, indices, v, test, fact)
     story_facts(fact, story_pairs, summary)
-    card = dict(answer='On CIFAR-10 test images, networks trained on CIFAR-100 or ImageNet match a CIFAR-10 network’s map much better than '
-                       'a network trained on house numbers does; both matches weaken in the last layers.',
+    card = dict(answer='Networks trained on CIFAR-100 or ImageNet arrange CIFAR-10 test images much like a CIFAR-10 network does. '
+                       'A network trained on house numbers agrees far less.',
                 numbers=[token('pair.c10_c10.b9') + ' two CIFAR-10 runs, last layer', token('pair.c10_c100.b9') + ' CIFAR-10 vs CIFAR-100, last layer',
                          token('pair.c10_in32.b9') + ' CIFAR-10 vs ImageNet, last layer', token('pair.c10_svhn.b9') + ' CIFAR-10 vs SVHN, last layer'])
     thumb = out.fig_path('thumb')

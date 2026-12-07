@@ -33,7 +33,7 @@
     <figure class="x-maps x-wide" data-maps="assets/x/x1-data.json#maps">
       <figcaption>Each panel is one network’s map of the same {{fact:x.x1-data.sample.probe}} CIFAR-10 test images at one layer, after one turn onto the reference. Colours are the images’ true classes and are used only for display. Agreement uses all {{fact:x.x1-data.sample.modes}} dimensions; the two drawn directions can make maps look closer than they are.<sup class="x-n"><a href="#experiments/n-x1-2">2</a></sup></figcaption>
     </figure>
-    <p>Step through the layers,<sup class="x-n"><a href="#experiments/n-x1-3">3</a></sup> or pick an image to see its closest images in each map. Agreement runs from about 0 (unrelated maps) to 1 (the same map); the next section shows how it is scored.</p>
+    <p>Step through the layers,<sup class="x-n"><a href="#experiments/n-x1-3">3</a></sup> or pick an image to see its closest images in each map. A score of 1 means the maps coincide after scaling and alignment. Randomly re-pairing the images gives a score near 0. The next section shows how it is scored.</p>
   </div>
 
   <div class="x-slide">

@@ -1509,7 +1509,9 @@ def main(build=BUILD):
         findings.append(('lede', f'missing fact key {key}'))
     summary = re.compile(r'<div class="xp-sum">(.*?)</div>', re.S)
     source_text, built_text = summary.search(resolved(lede, qualified.get)), summary.search(built)
-    if source_text is None or built_text is None or normalize(source_text[1]) != normalize(built_text[1]):
+    if source_text is None and built_text is None:
+        pass                    # the overview no longer carries a cross-entry summary
+    elif source_text is None or built_text is None or normalize(source_text[1]) != normalize(built_text[1]):
         findings.append(('lede', f'{build}: summary differs from resolved _lede.html source'))
     for entry, check in zip(ENTRIES, CHECKS, strict=True):
         facts = catalog[entry]

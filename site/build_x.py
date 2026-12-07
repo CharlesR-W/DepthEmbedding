@@ -74,6 +74,7 @@ def manifest():
         require(isinstance(e.get("title"), str) and e["title"].strip(), path, f"{xid}: missing title")
         require(e.get("group") in GROUPS, path, f"{xid}: unknown group {e.get('group')!r}")
         require(isinstance(e.get("pending", False), bool), path, f"{xid}: pending must be a boolean")
+        require(isinstance(e.get("story", False), bool), path, f"{xid}: story must be a boolean")
         seen.add(xid)
     return entries
 
@@ -547,6 +548,7 @@ def experiments_html(builder):
         facts.update({f"x.{e['id']}.{k}": v for k, v in (read_json(path) if path.exists() else {}).items()})
     parts = [fact_sub(lede.read_text(encoding="utf-8"), None, facts, lede) if lede.is_file() else ""]
     cards = {group: [] for group in GROUPS}
+    stories = []                    # entries rewritten as short story pages lead the overview; the rest sit in a closed block
     for e, _, _, c in entries:
         if c is None:
             continue
@@ -554,15 +556,24 @@ def experiments_html(builder):
         thumb = c.get("thumb")
         img = f'<img src="{thumb}" alt="" loading="lazy" decoding="async">' if thumb else ""
         nums = "".join(f"<li>{n}</li>" for n in c["numbers"])
-        cards[e["group"]].append(f'<article class="x-card">{img}<h4><a href="{link}">{html.escape(e["title"])}</a></h4>'
+        (stories if e.get("story") else cards[e["group"]]).append(f'<article class="x-card">{img}<h4><a href="{link}">{html.escape(e["title"])}</a></h4>'
                                  f'<p class="x-card-answer"><strong>{c["answer"]}</strong></p>'
                                  f'<ul class="x-card-numbers">{nums}</ul></article>')
-    if any(cards.values()):
-        parts.append('<section class="x-glance" aria-labelledby="x-glance-title"><h2 id="x-glance-title">At a glance</h2>')
+    if stories or any(cards.values()):
+        parts.append('<section class="x-glance" aria-labelledby="x-glance-title"><h2 id="x-glance-title">Experiments</h2>')
+        if stories:
+            parts.append('<section class="x-card-group x-stories"><h3>Short pages</h3><div class="x-cards">'
+                         + "\n".join(stories) + "</div></section>")
+        older = sum(len(v) for v in cards.values())
+        if stories and older:
+            parts.append(f'<details class="x-older"><summary>{older} older write-ups, not yet rewritten</summary>'
+                         '<p class="x-older-note">These are dense and full of jargon. Each will be replaced by a short page.</p>')
         for group, title in GROUPS.items():
             if cards[group]:
                 parts.append(f'<section class="x-card-group"><h3>{title}</h3><div class="x-cards">'
                              + "\n".join(cards[group]) + "</div></section>")
+        if stories and older:
+            parts.append("</details>")
         parts.append("</section>")
     parts.extend(text for _, text, _, _ in entries)
     return re.sub(r"<img\b(?![^>]*\bloading\s*=)", '<img loading="lazy" decoding="async"', "\n".join(parts), flags=re.I)
