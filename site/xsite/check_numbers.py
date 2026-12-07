@@ -9,7 +9,6 @@ import argparse
 import ast
 import base64
 import binascii
-import gzip
 import hashlib
 import html
 import json
@@ -26,6 +25,7 @@ from scipy.spatial.distance import cdist
 from scipy.stats import spearmanr
 
 import audit_ae
+import audit_inv
 import audit_pre
 import audit_x4
 from audit_story import judge_story
@@ -34,24 +34,21 @@ ROOT = Path(__file__).resolve().parents[2]
 ASSETS = 'site/assets/x'
 FRAG = 'site/content/experiments'
 BUILD = 'build/site/index.html'
-INV = 'data/invert'
+
 FETCH = 'data/fetch'
-IV = 'crw-depth-invert-results'
+
 XV = 'crw-depth-xp-results'
-P2 = 'P2__pr300__L12'
-P8 = 'P8__pr400__L12'
-JOINT = f'{IV}/joint/{P2}'
 PKG = 'data/sitex/ops'
 X3 = 'xp/out/x3'
 SITES = ('stem', *(f'b{i}' for i in range(1, 10)), 'pool', 'logits')
-ENTRIES = ('inv-kernel', 'inv-sources', 'inv-decode', 'inv-wavelets', 'inv-ood', 'inv-edits',
-           'x1-data', 'x3-adversarial', 'x4-paths', 'ae-objective', 'pre-pipelines')
+ENTRIES = (audit_inv.ENTRY, 'x1-data', 'x3-adversarial', 'x4-paths', 'ae-objective', 'pre-pipelines')
 TOKEN = re.compile(r'\{\{\s*fact:([^}]+?)\s*\}\}')
 STORY_CHECKS = {'ae-objective': audit_ae.story, 'pre-pipelines': audit_pre.story}
 STORY_FIGURES = {'ae-objective': ('maps', 'story_ref', 'story_width'),
                  'pre-pipelines': ('story_sets', 'maps', 'story_r50'),
-                 'x4-paths': ('walk', 'peaks')}
-STORY_CARD_NUMBERS = {'ae-objective': 4, 'pre-pipelines': 3, 'x4-paths': 3}
+                 'x4-paths': ('walk', 'peaks'),
+                 audit_inv.ENTRY: ('agree', 'explore')}
+STORY_CARD_NUMBERS = {'ae-objective': 4, 'pre-pipelines': 3, 'x4-paths': 3, audit_inv.ENTRY: 3}
 # Newly recomputed facts declare their precision at the calculation. These
 # historical rows are still produced by ae() and pre().
 STORY_LEGACY_PLACES = {
@@ -101,26 +98,6 @@ def first_modes(path, key, k=16):
     return array(path, key)[..., :k].astype(np.float64, copy=True)
 
 
-def packaged_array(meta_path, kind):
-    spec = read_json(meta_path)['kinds'][kind]
-    path = str(Path(meta_path).parent / spec['file'])
-    with gzip.open(ROOT / path, 'rb') as f:
-        a = np.frombuffer(f.read(), dtype={'i16': '<i2', 'i8': 'i1'}[spec['dtype']]).reshape(spec['shape'])
-    scale = np.asarray(spec['scale'])
-    return a * scale.reshape((a.shape[0],) + (1,) * (a.ndim - 2) + (a.shape[-1],)), path
-
-
-def source_constant(path, name):
-    for s in ast.parse(text(path)).body:
-        if isinstance(s, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in s.targets):
-            return ast.literal_eval(s.value)
-    raise ValueError(f'{path}: configuration variable {name} missing')
-
-
-def energy_fraction(delta, plane):
-    return np.linalg.norm(delta @ plane)**2 / np.linalg.norm(delta)**2
-
-
 def depth_metrics(c, t, mu):
     a = .5 / c
     deg = np.r_[1, np.full(len(c)-2, 2), 1]
@@ -143,345 +120,6 @@ def top_two_shares(path):
 
 def top_two(path):
     return top_two_shares(path).max()
-
-
-def probe_gram_metrics():
-    """Rebuild the experiment's PR walk and measure hubness and peak entries."""
-    files = [f'data/grams/r20s0b/gram_64000_{l}.npy' for l in range(len(SITES))]
-    raw_hubs, pr_hubs, pr_entries = [], [], []
-    for f in files:
-        cosine = np.load(ROOT / f, mmap_mode='r', allow_pickle=False)
-        n = len(cosine)
-        if cosine.shape != (n, n):
-            raise ValueError(f'{f}: expected a square Gram')
-        nn = np.empty((n, 15), dtype=np.int32)
-        q = np.empty((n, n), dtype=np.float64)
-        for lo in range(0, n, 128):
-            rows = slice(lo, min(lo + 128, n))
-            d = 1 - np.asarray(cosine[rows])
-            d[np.arange(len(d)), np.arange(lo, rows.stop)] = np.inf
-            nn[rows] = np.argpartition(d, 15, axis=1)[:, :15]
-            d -= np.min(d, axis=1, keepdims=True)
-            # PR beta can be found directly from (sum w)^2 / sum(w^2) = 300.
-            # The nearest allowed point has w=1, so underflow is harmless.
-            low, high = np.zeros((len(d), 1)), np.full((len(d), 1), 512.)
-            for _ in range(36):
-                mid = (low + high) / 2
-                w = np.exp(-mid * d)
-                pr = w.sum(axis=1)**2 / np.einsum('ij,ij->i', w, w)
-                low = np.where(pr[:, None] > 300, mid, low)
-                high = np.where(pr[:, None] > 300, high, mid)
-            w /= w.sum(axis=1, keepdims=True)
-            np.testing.assert_allclose(1 / np.einsum('ij,ij->i', w, w), 300, rtol=1e-7)
-            q[rows] = w
-        raw_hubs.append(np.bincount(nn.ravel(), minlength=n).max())
-        p = (q + q.T) * .5
-        del q
-        scale = np.ones(n)
-        for _ in range(400):
-            row_sums = scale * np.einsum('ij,j->i', p, scale)
-            if np.max(np.abs(row_sums - 1)) < 1e-11:
-                break
-            scale *= row_sums ** -.5
-        else:
-            raise ValueError(f'{f}: PR scaling did not converge')
-        p *= scale[:, None]
-        p *= scale[None, :]
-        pr_entries.append(p.max())
-        np.fill_diagonal(p, -np.inf)
-        closest = np.argpartition(-p, 15, axis=1)[:, :15]
-        pr_hubs.append(np.bincount(closest.ravel(), minlength=n).max())
-        del p
-    return files, raw_hubs, pr_hubs, pr_entries
-
-
-def kernel(add, note):
-    split = staged(f'{IV}/splits.npz')
-    p2, p8, H, lab = arrays(split, 'P2', 'P8', 'H', 'labels')
-    add('probe.p2', p2.size, 'R', split)
-    per_class = np.unique(np.bincount(lab[p2]))
-    assert len(per_class) == 1
-    add('probe.per_class', per_class[0], 'R', split)
-    add('probe.p8_extra', len(set(p8) - set(p2)), 'R', split)
-    add('probe.held', len(H), 'R', split)
-    for name, op_id, rel in [('knn15', 'r20s0-c10-knn15', f'{XV}/x3/op_c10-s0_knn15.npz'),
-                             ('ea300', 'r20s0-p2-ea300', f'{IV}/joint/P2__ea300__L12/modes.npz'),
-                             ('pr300', 'r20s0-p2-pr300', f'{JOINT}/modes.npz')]:
-        source = staged(rel)
-        local = top_two_shares(source)
-        add(f'top2.p2.{name}', local.max(), 'R', source)
-        pkg = f'{PKG}/{op_id}/op.json'
-        plane = np.asarray(read_json(pkg)['axes']['pooled'])[:, :2]
-        add(f'display.{name}', np.vdot(plane[local.argmax()], plane[local.argmax()]), 'R', source, pkg)
-    refit_path = f'{INV}/refit.json'
-    refit = read_json(refit_path)
-    for k in (16, 64):
-        for rule in ('ea300', 'pr300'):
-            held = refit[f'{rule}|{k}']['held']
-            add(f'refit.k{k}.{rule}.min', min(held), 'S', refit_path)
-            add(f'refit.k{k}.{rule}.max', max(held), 'S', refit_path)
-    comparison = np.asarray(refit['ea300|16']['held']) - refit['pr300|16']['held']
-    add('refit.k16.shannon_wins', np.count_nonzero(comparison > 0), 'S', refit_path)
-    loc = f'{INV}/modeloc.json'
-    peaks = read_json(loc)['P8__ea400__L12']['top2']
-    add('top2.p8.ea400', max(peaks[:16]), 'S', loc)
-    add('top2.p8.ea400_count', sum(x > .10 for x in peaks), 'S', loc)
-    files, raw_hubs, pr_hubs, pr_entries = probe_gram_metrics()
-    add('hub.raw_max', max(raw_hubs), 'R', *files)
-    add('hub.raw_min', min(raw_hubs), 'R', *files)
-    add('hub.pr300_max', max(pr_hubs), 'R', *files)
-    add('row.pr300_final_max', max(pr_entries), 'R', *files)
-
-
-def sources(add, note):
-    op = staged(f'{JOINT}/modes.npz')
-    c, t, mu, chain = arrays(op, 'c', 't', 'vals', 'sites')
-    chain = chain.tolist()
-    assert tuple(chain) == SITES
-    cond, gain = depth_metrics(c, t, mu)
-    for k in (16, 64, 256):
-        add(f'depth.k{k}.condition', cond[:k].max(), 'R', op)
-        add(f'depth.k{k}.gain', gain[:k].max(), 'R', op)
-    before = staged(f'{JOINT}/coords_H.npz')
-    after = staged(f'{JOINT}/coords_pgd2.npz')
-    y1, s1 = (first_modes(after, k) for k in ('y', 'onestep'))
-    n = y1.shape[1]
-    y_full, s_full = (first_modes(before, k) for k in ('y', 'onestep'))
-    y0, s0 = y_full[:, :n], s_full[:, :n]
-    source_delta = s1 - s0
-    cut_delta = source_delta.copy()
-    cut_delta[chain.index('b7'):] = 0
-    # Solve the depth system as a symmetric tridiagonal problem, with identity
-    # columns for the filter weights and image columns for the two deltas.
-    a = .5 / c
-    deg = np.r_[1, np.full(len(c) - 2, 2), 1]
-    replay, cut = np.empty_like(y0), np.empty_like(y0)
-    shares = []
-    for k in range(16):
-        band = np.vstack([a + t * deg - mu[k], np.r_[np.full(len(c) - 1, -t), 0]])
-        rhs = np.column_stack((np.diag(a), a[:, None] * source_delta[:, :, k],
-                               a[:, None] * cut_delta[:, :, k]))
-        w, u, v = np.split(solveh_banded(band, rhs, lower=True), [len(c), len(c) + n], axis=1)
-        replay[:, :, k], cut[:, :, k] = u, v
-        shares.append(np.abs(w.diagonal()) / np.abs(w).sum(axis=1))
-    np.testing.assert_allclose(replay, y1 - y0, atol=1e-8, rtol=0)
-
-    def disp(delta, ref, site):
-        i = chain.index(site)
-        return np.square(delta[i] / np.std(ref[i], axis=0)).mean()
-
-    for kind, delta, base, other, sites in [
-        ('joint', y1-y0, y0, y_full, ('b5',)),
-        ('source', source_delta, s0, s_full, ('b5', 'b6', 'b8', 'b9')),
-        ('truncated', cut, y0, y_full, ('b5',)),
-    ]:
-        for site in sites:
-            val = disp(delta, base, site)
-            add(f'attack.{kind}.{site}', val, 'R', before, after, *([op] if kind == 'truncated' else []))
-            if site == 'b5':
-                note(f'{kind} b5 spread: paired clean H = {val:.8g}; all H = {disp(delta, other, site):.8g}. '
-                     'The experiment uses the paired clean reference (invert/adv.py).')
-    add('attack.n', n, 'R', after)
-    root = f'{PKG}/r20s0-p2-pr300'
-    shipped, op_meta = f'{root}/ov/pgd2.json', f'{root}/op.json'
-    plane = np.asarray(read_json(op_meta)['axes']['pooled'])[:, :2]
-    for kind, delta in [('joint', y1-y0), ('source', source_delta)]:
-        add(f'display.pgd2.{kind}', energy_fraction(delta[chain.index('b5')], plane), 'R', before, after, op_meta)
-    src = f'{ASSETS}/inv-sources.json'
-    add('attack.arrows', read_json(src)['emb_lead']['arrows'], 'S', src)
-    add('attack.shown', len(read_json(shipped)['images']['ids']), 'R', shipped)
-    conv = SITES[:SITES.index('pool')]
-    rt_paths = [f'{INV}/rt/{P8}/{s}__K16.json' for s in conv]
-    for tag, weights, paths, tier in [('p2', np.mean(shares, axis=0)[:len(conv)], [op], 'R'),
-                                    ('p8', [read_json(p)['E1|share_ll'] for p in rt_paths], rt_paths, 'S')]:
-        for name, f in [('min', min), ('max', max)]:
-            add(f'share.{tag}.conv_{name}', f(weights), tier, *paths)
-    b5 = rt_paths[conv.index('b5')]
-    add('patch.b5.swap', read_json(b5)['E4|swap|prog_D'], 'S', b5)
-
-
-def decode_summary(add, specs):
-    p = f'{INV}/decode/{P8}/summary.json'
-    j = read_json(p)
-    for fact, site, key in specs:
-        add(fact, j[f'{site}__{site}'][key][0], 'S', p)
-
-
-def decode(add, note):
-    p = staged(f'{IV}/decode/{P2}/b4__b4.npz')
-    cos_raw, cap_raw = arrays(p, 'H|64|krr|cos_raw', 'H|64|krr|cap_raw')
-    add('small.b4', np.mean(cos_raw, dtype=np.float64), 'P', p)
-    hc = staged(f'{JOINT}/coords_H.npz')
-    max_p = array(hc, 'rowmax').max(axis=0)
-    flagged = max_p > .5
-    add('near.count', np.count_nonzero(flagged), 'P', hc)
-    for name, mask in [('flagged', flagged), ('remainder', ~flagged)]:
-        add(f'tail.{name}.n', np.count_nonzero(mask), 'P', hc)
-        for metric, v in [('cosine', cos_raw), ('captured', cap_raw)]:
-            add(f'tail.{name}.{metric}', np.average(v[mask].astype(float)), 'P', p, hc)
-    root = f'{PKG}/r20s0-p2-pr300'
-    package, h_pkg = f'{root}/op.json', f'{root}/ov/H.json'
-    plane = np.asarray(read_json(package)['axes']['pooled'])[:, :2]
-    hp, qfile = packaged_array(h_pkg, 'joint')
-    b4 = hp[SITES.index('b4')]
-    shown = flagged[read_json(h_pkg)['sample']['pos']]
-    add('near.sample', len(b4), 'R', h_pkg, qfile)
-    add('near.shown', shown.sum(), 'R', h_pkg, hc)
-    add('near.projected_energy', energy_fraction(b4, plane), 'R', package, h_pkg, qfile)
-    rad = np.linalg.norm(b4 @ plane, axis=1)
-    add('near.projected_top', shown[np.argsort(rad)[-shown.sum():]].sum() if shown.any() else 0,
-        'R', package, h_pkg, qfile, hc)
-    d = array(hc, 'y')[SITES.index('b4'), :, :64]
-    add('near.top20', flagged[np.argsort(np.linalg.norm(d, axis=1))[-20:]].sum(), 'R', hc)
-    split, image_archive = staged(f'{IV}/splits.npz'), staged(f'{IV}/acts/c10/meta.npz')
-    probes, held = arrays(split, 'P2', 'H')
-    images = array(image_archive, 'images')
-    probe_pixels = {images[j].tobytes() for j in probes}
-    add('tail.identical', sum(images[i].tobytes() in probe_pixels for i in held), 'R', split, image_archive)
-    experiment = 'invert/modal_invert.py'
-    shape = source_constant(experiment, 'SHAPES')
-    for site in ('b4', 'pool', 'logits'):
-        add(f'dimension.{site}', math.prod(shape[site]), 'S', experiment)
-    decode_summary(add, [('large.b4', 'b4', 'H|64|krr|cos_raw'),
-                         ('large.pool', 'pool', 'H|64|krr|cos_raw'),
-                         ('large.pool_pca', 'pool', 'H|64|pca|cos_raw'),
-                         ('large.b4_agree', 'b4', 'H|64|krr|agree'),
-                         ('large.b4_mlp', 'b4', 'H|64|mlp|agree')])
-
-
-def wavelets(add, note):
-    """Diffusion-wavelet inversion: recompute from the per-site stage outputs (the generator reads the collected
-    data/invert/dw_results.json). Means from the float32 per-image exports carry ~1e-7 rounding."""
-    base = f'{INV}/dw/{P8}'
-    js = {s: read_json(f'{base}/{s}.json') for s in SITES}
-    f32 = dict(raw_atol=2e-6, raw_reason='float32 per-image export')
-
-    def mean(npz, key):
-        return float(np.mean(array(npz, key), dtype=np.float64))
-
-    wl, rl, mid = [], [], []
-    for s in SITES:
-        npz = f'{base}/{s}.npz'
-        for cell in ('joint|64', 'source|64'):
-            lead = mean(npz, f'q1|{cell}|lead|None|cos')
-            wl.append(mean(npz, f'q1|{cell}|wbest|None|cos') - lead)
-            d = mean(npz, f'q1|{cell}|ridge|cos') - lead
-            rl.append(d)
-            if cell == 'joint|64' and s in ('b4', 'b5', 'b6', 'b7', 'b8'):
-                mid.append(d)
-    p = f'{base}/<site>.npz'
-    add('q1.wbest.lo', min(wl), 'P', p, **f32)
-    add('q1.wbest.hi', max(wl), 'P', p, **f32)
-    add('q1.ridge.lo', min(rl), 'P', p, **f32)
-    add('q1.ridge.hi', max(rl), 'P', p, **f32)
-    add('q1.ridge.b4b8_lo', min(mid), 'P', p, **f32)
-    add('q1.ridge.b4b8_hi', max(mid), 'P', p, **f32)
-
-    def level(s, A):
-        return next(lv for lv in js[s]['q2']['levels'] if lv['A'] == A)
-    early, conv = SITES[:9], SITES[1:9]
-    pj = f'{base}/<site>.json'
-    ks = [level(s, 2.0)['k'] for s in early]
-    add('q2.a2.k_lo', min(ks), 'S', pj)
-    add('q2.a2.k_hi', max(ks), 'S', pj)
-    cos2 = [mean(f'{base}/{s}.npz', f"q2|{level(s, 2.0)['k']}|cos") for s in early]
-    add('q2.a2.cos_lo', min(cos2), 'P', p, pj, **f32)
-    add('q2.a2.cos_hi', max(cos2), 'P', p, pj, **f32)
-    rt32 = [level(s, 32.0)['rt']['total'] for s in conv]
-    add('q2.a32.rt_lo', min(rt32), 'S', pj)
-    add('q2.a32.rt_hi', max(rt32), 'S', pj)
-
-    def e256(s, key):
-        e = js[s]['q3']['energy'][key]
-        return e['share'][e['n'].index(256)]
-    gap = [e256(s, 'eig|None') - e256(s, 'qr|None') for s in SITES]
-    qr_rand = [e256(s, 'qr|None') - np.mean([e256(s, f'rand{i}|None') for i in range(5)]) for s in SITES]
-    add('q3.eig_wins', sum(g > 0 for g in gap), 'S', pj)
-    add('q3.qr_rand.lo', min(qr_rand), 'S', pj)
-    add('q3.qr_rand.hi', max(qr_rand), 'S', pj)
-    span = max(max(js[s]['checks']['q2_qr_vs_eig_rel'], js[s]['checks']['q2_rand_vs_eig_rel'],
-                   *(v for c in ('joint|64', 'source|64') for v in js[s]['q1'][c]['checks']['complete_band_rel'].values()))
-               for s in SITES)
-    add('ctl.span', span, 'S', pj)
-    n90 = [float(np.median(array(f'{base}/{s}.npz', f'loc|{op}|qr|n90'))) for s in SITES for op in ('site', 'joint|64', 'source|64')]
-    add('loc.qr.lo', min(n90), 'P', p)
-    add('loc.qr.hi', max(n90), 'P', p)
-    note('Q1 differences and Q2 cosines are recomputed from per-image float32 scores; round trips, energy shares, band '
-         'ranks and controls are read from the per-site stage JSON (not the collected dw_results.json the generator uses).')
-
-
-def ood(add, note):
-    decode_summary(add, [('svhn.b4', 'b4', 'svhn|64|krr|cos_raw'), ('h.b4', 'b4', 'H|64|krr|cos_raw'),
-                         ('c100.b9', 'b9', 'c100|64|krr|cos_raw'), ('pgd8.b9', 'b9', 'pgd8|64|krr|cos_raw'),
-                         ('svhn.b4_captured', 'b4', 'svhn|64|krr|cap_raw'), ('h.b4_captured', 'b4', 'H|64|krr|cap_raw'),
-                         ('svhn.b4_agree', 'b4', 'svhn|64|krr|agree'), ('h.b4_agree', 'b4', 'H|64|krr|agree')])
-    root = f'{PKG}/r20s0-p2-pr300'
-    op, svhn = f'{root}/op.json', f'{root}/ov/svhn.json'
-    probe, pf = packaged_array(op, 'source')
-    novel, nf = packaged_array(svhn, 'source')
-    i = SITES.index('b9')
-    plane = np.asarray(read_json(op)['axes']['pooled'])[:, :2]
-    for key, p, s in [('full', probe[i], novel[i]), ('plane', probe[i] @ plane, novel[i] @ plane)]:
-        metric = (np.std(s, axis=0) / np.std(p, axis=0)) ** 2
-        add(f'display.svhn.{key}', metric.mean(), 'R', op, svhn, pf, nf)
-    before = staged(f'{JOINT}/coords_H.npz')
-    for budget in (2, 8):
-        after = staged(f'{JOINT}/coords_pgd{budget}.npz')
-        for key, kind in [('y', 'joint'), ('onestep', 'source')]:
-            attacked = first_modes(after, key)[i]
-            delta = attacked - first_modes(before, key)[i, :len(attacked)]
-            add(f'display.pgd{budget}.{kind}', energy_fraction(delta, plane), 'R', before, after, op)
-    p = f'{ASSETS}/inv-ood.json'
-    add('attack.arrows', read_json(p)['emb_attacks']['arrows'], 'S', p)
-
-
-def edits(add, note):
-    p = f'{INV}/rt/{P8}/b4__K64.json'
-    summary = read_json(p)
-    for k, method, stat in [('residual', 'resid', 'p_b'), ('match', 'resid+match', 'p_b'),
-                            ('miss_before', 'resid', 'miss_S'), ('miss_after', 'resid+match', 'miss_S'),
-                            ('joint_before', 'resid', 'miss_D'), ('joint_after', 'resid+match', 'miss_D'),
-                            ('inferred_miss', 'resid+match_req', 'miss_S'), ('inferred_prob', 'resid+match_req', 'p_b')]:
-        add(f'b4.{k}', summary[f'E4|{method}|{stat}'], 'S', p)
-    root = f'{PKG}/r20s0-p2-pr300'
-    f, op, fig = f'{root}/ov/edit-b4-b.json', f'{root}/op.json', f'{ASSETS}/inv-edits.json'
-    donors = read_json(f)['images']['ids']
-    add('display.b4.n', len(donors), 'R', f)
-    add('display.b4.donors', len(set(donors)), 'R', f)
-    add('display.arrows', read_json(fig)['emb_b4']['arrows'], 'S', fig)
-    plane = np.asarray(read_json(op)['axes']['pooled'])[:, :2]
-    p = f'data/stretch/rt_points/{P2}/b4__K16.npz'
-    before = staged(f'{JOINT}/coords_H.npz')
-    split = staged(f'{IV}/splits.npz')
-    logits = f'{INV}/meta/c10_logits.npy'
-    pred = np.load(ROOT / logits, allow_pickle=False).argmax(axis=1)[array(split, 'H')]
-    methods, se, pb, pairpos, pair_ok, meta = arrays(p, 'methods', 's_edit', 'p_b', 'pair_pos', 'pair_ok', 'meta')
-    meta = json.loads(str(meta))
-    a, b = pairpos.T
-    keep = pred[a] != pred[b]
-    np.testing.assert_array_equal(keep, pair_ok)
-    li = meta['sites'].index('b4')
-    src = first_modes(before, 'onestep')[li]
-    methods = methods.tolist()
-    joint_a, joint_edited = arrays(p, 'y_a', 'y_patched')
-    for kind, delta in [('source', se[methods.index('resid')] - se[methods.index('none')]),
-                        ('joint', joint_edited[methods.index('resid'), li] - joint_a[li])]:
-        add(f'display.b4.{kind}', energy_fraction(delta[keep], plane), 'R', p, op)
-    swap = se[methods.index('swap')]
-    np.testing.assert_allclose(swap, src[b], atol=1e-8, rtol=0)
-    spread = src[:meta['m_full']].std(axis=0, ddof=1)  # torch.std default in stage_rt.py
-    reference = 'data/stretch/ref_rt/b4__K16.npz'
-    for k, method in [('residual', 'resid'), ('match', 'resid+match')]:
-        i = methods.index(method)
-        add(f'replay.b4.{k}', np.mean(pb[i, keep], dtype=float), 'P', p, split, logits)
-        miss = np.mean(((se[i, keep] - swap[keep]) / spread) ** 2)
-        archived = np.nanmean(array(reference, f'E4|{method}|miss_S')[:len(keep)])
-        np.testing.assert_allclose(miss, archived, rtol=1e-6, atol=1e-13)
-        add(f'replay.b4.{k}_miss', miss, 'R', p, before, split, logits, reference)
-        alt = np.mean(((se[i, keep] - src[b[keep]]) / spread) ** 2)
-        note(f'b4 {method} mean source miss: use rerun full swap {miss:.12g}, versus archived clean source '
-             f'{alt:.12g}; both round the same. The full swap matches clean source to 1e-8 absolute per coordinate.')
-    note('The 64 displayed rerun pairs are a prefix of a separate P2/K16 run, not independent evidence for the P8/K64 tiles.')
 
 
 def x1(add, note):
@@ -1148,6 +786,10 @@ def x3_story(add, note, fig, payload):
     add('acc.c10_s0', read_json(summary)['info']['clean_acc']['c10-s0'], 'S', summary, raw_atol=0)
 
 
+def inv(add, note):
+    audit_inv.story(add, note, root=ROOT, staged=staged)
+
+
 def x4(add, note):
     audit_x4.story(add, note, root=ROOT, staged=staged)
 
@@ -1498,32 +1140,16 @@ def pre(add, note, *, story_keys=()):
             note(f'no independent check for {key}')
 
 
-CHECKS = (kernel, sources, decode, wavelets, ood, edits, x1, x3, x4, ae, pre)
-# Evidence actually consumed by the producer, independently of our own tier.
-# A literal matching a shipped sample is a passing value but not a recomputation
-# by the generator. Keep that warning distinct from a numerical failure.
-PRODUCER_TIER_WARNINGS = {
-    ('inv-sources', 'attack.shown'): ('R', 'reads packaged n metadata, rather than counting shipped image IDs'),
-    ('inv-decode', 'near.sample'): ('R', 'reads packaged n metadata, rather than inspecting array length'),
-    **{('inv-edits', f'display.{site}.n'): ('R', 'reads packaged n metadata, rather than counting shipped donor rows')
-       for site in ('b4', 'b6')},
-}
+CHECKS = (inv, x1, x3, x4, ae, pre)
 
-# Explicit waivers of raw re-derivation. The stored values are still checked
-# by the corresponding S rows; these are not waivers of coverage/transcription.
+# Summary values are checked, but archived measurements cannot always be replayed.
 RAW_WAIVERS = {
-    'inv-kernel': {
-        'top2.p8.ea400*': 'P8 Shannon modes were not staged.',
-        'refit.*': 'Refitted operator and paired coordinates are not local; only the archived held-out shares are saved here.',
+    audit_inv.ENTRY: {
+        'kern.shannon.*, PR P8': 'The P8 mode arrays are not staged; counts use archived mode mass shares.',
+        'own.*, rt.*, rt8.*, edit.*': 'The stated runs use archived diagnostics; the viewer edit reruns are not these full paired runs.',
+        'alt.gh.*, alt.lp.*, alt.mlp.*, p8.vs.p2.*': 'Only P8 decode summaries are local; the P8 nearest comparator does use per-image DDM.',
+        'ddm.*': 'The cut experiment has only cut-level aggregates, not its per-image outputs.',
     },
-    'inv-sources': {
-        'share.p8.*': 'P8 depth-system inputs (c, t and eigenvalues) were not staged.',
-        'patch.b5.swap': 'P8 individual patched trajectories and progress scores were not staged.',
-    },
-    'inv-decode': {'large.*': 'Only the P8 decoder summaries are local, not the individual per-image P8 scores.'},
-    'inv-wavelets': {'q2.a2.k_*, q2.a32.rt_*, q3.*, ctl.span': 'Eigendecompositions, coordinate variances and band energies were computed on Modal; only per-site summaries and per-image scores are local.'},
-    'inv-ood': {'svhn.b4*, h.b4*, c100.b9, pgd8.b9': 'No staged per-image scores for these P8 decoder conditions.'},
-    'inv-edits': {'b4.*': 'No staged per-pair P8/K64 source miss, joint miss or donor probabilities; P2/K16 is a separate run.'},
     'x1-data': {
         'stem.*': 'The archived matrix pools images; the cross-training neighbour lists and stem features were not staged.',
         'nn.c10_c100.*': 'CIFAR-100 neighbour lists were not staged; the cited comparison matrix already pools images.',
@@ -1569,6 +1195,11 @@ def story_asset_problems(entry, doc, build):
         files.append((f'site/{audit_x4.SPRITE}', audit_x4.SPRITE))
         yield from built_asset_problems(files, output, build)
         return
+    if entry == audit_inv.ENTRY:
+        files.append((f'site/{audit_inv.SPRITE}', audit_inv.SPRITE))
+        yield from built_asset_problems(files, output, build)
+        yield from audit_inv.sprites(output)
+        return
     maps = doc['maps']
     if maps['root'] != 'x/':
         yield f'{build}: unexpected map asset root {maps["root"]!r}'
@@ -1610,6 +1241,8 @@ def coverage(entry, facts, built, build, lede):
     prefix = f'x.{entry}.'
     required = {k.removeprefix(prefix) for k in TOKEN.findall(' '.join([printed, *card_pieces, lede]))
                 if k.startswith(prefix)}
+    if entry == audit_inv.ENTRY:
+        required.update(audit_inv.REQUIRED)
     problems = [f'printed text refers to missing fact key {key}' for key in sorted(required - facts.keys())]
 
     def resolve(markup):
@@ -1619,7 +1252,8 @@ def coverage(entry, facts, built, build, lede):
     cards = re.findall(r'<article class="x-card">(.*?)</article>', built, flags=re.S)
     card_body = next((v for v in cards if f'href="#experiments/x-{entry}"' in v), '')
     if story:
-        refs = re.findall(r'\bdata-(?:chart|maps|walk)="([^"]+)"', frag)
+        figure_attrs = 'chart|back' if entry == audit_inv.ENTRY else 'chart|maps|walk'
+        refs = re.findall(rf'\bdata-(?:{figure_attrs})="([^"]+)"', frag)
         expected_refs = [f'assets/x/{entry}.json#{key}' for key in STORY_FIGURES[entry]]
         if refs != expected_refs:
             problems.append(f'figure targets differ: {refs!r}, expected {expected_refs!r}')
@@ -1632,6 +1266,10 @@ def coverage(entry, facts, built, build, lede):
     if section is None or not card_body:
         problems.append(f'{build}: missing section or at-a-glance card')
     else:
+        if entry == audit_inv.ENTRY:
+            problems.extend(audit_inv.alias_problems(built))
+            if set(audit_inv.ALIASES) & set(re.findall(r'<section class="experiment[^"]*" id="([^"]+)"', built)):
+                problems.append(f'{build}: a retired inversion page remains in the build')
         if story:
             # The builder inserts lazy loading attributes on fragment images.
             def without_image_loading(markup):
@@ -1730,6 +1368,8 @@ def main(build=BUILD):
                 places = legacy_places.get(key, UNSPECIFIED)
             if literal is not None:
                 ok, why = actual == literal[1], 'exact literal'
+            elif entry == audit_inv.ENTRY:
+                ok, why = audit_inv.judge_fact(actual, record, places, key, raw_atol)
             elif entry == audit_x4.ENTRY and key == 'pace.layers.bound':
                 ok, why = audit_x4.judge_bound(actual, record)
             elif places is not UNSPECIFIED:
@@ -1748,8 +1388,10 @@ def main(build=BUILD):
         if story := STORY_CHECKS.get(entry):
             run(story)
         run(check, **({'story_keys': checked} if check is pre else {}))
-        if entry == audit_x4.ENTRY:
-            findings.extend((entry, f'unchecked X4 catalogue fact {key}')
+        if entry == audit_inv.ENTRY:
+            run(audit_inv.markup, fragment=text(f'{FRAG}/{entry}.html'), root=ROOT)
+        if entry in (audit_x4.ENTRY, audit_inv.ENTRY):
+            findings.extend((entry, f'unchecked {entry} catalogue fact {key}')
                             for key in sorted(facts.keys() - required - checked))
         scope = 'story fragment/card/lede' if entry in STORY_FIGURES else 'headline/lede'
         findings.extend((entry, f'unchecked {scope} token {key}') for key in sorted(required - checked))
@@ -1758,9 +1400,6 @@ def main(build=BUILD):
         val = f'{actual:.12g}' if isinstance(actual, float) else str(actual)
         print('\t'.join((entry, key, shown, val, why, tier, status, '; '.join(dict.fromkeys(paths)))))
     print('\nR = raw-derived / inspected shipped sample; P = saved per-image/step aggregate; S = summary transcription.')
-    for (entry, key), (claimed, warning) in PRODUCER_TIER_WARNINGS.items():
-        if read_json(f'{ASSETS}/{entry}.facts.json').get(key, {}).get('tier') == claimed:
-            print(f'TIER-WARN {entry} {key}: claims {claimed} but {warning}.')
     for entry, msg in notes:
         print(f'NOTE {entry}: {msg}')
     for entry, msg in findings:

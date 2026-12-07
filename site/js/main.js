@@ -2,11 +2,15 @@
 // Experiments tab's lazy figures (embedding figures: js/embfig.js; live charts: js/live.js).
 const TABS = ["primer", "embedding", "experiments", "method"];
 let embedding = null, embInit = null, embJob = Promise.resolve(), current = null, primer = null;
+const ALIAS = (() => { try { return JSON.parse(document.getElementById("x-aliases")?.textContent || "{}"); } catch (e) { return {}; } })();
 
 function resolveHash() {
   const raw = decodeURIComponent(location.hash.slice(1));
   const qi = raw.indexOf("?"), path = qi < 0 ? raw : raw.slice(0, qi), qs = qi < 0 ? "" : raw.slice(qi + 1);
   let [tab, id] = path.split("/");
+  // an entry that was merged into another keeps its old address: the build lists old id -> new target in #x-aliases
+  const to = ALIAS[tab === "experiments" ? id : TABS.includes(tab) ? "" : tab];
+  if (to) { tab = "experiments"; id = to; history.replaceState(null, "", `#experiments/${to}`); }
   if (!TABS.includes(tab)) {       // a bare #id: the tab that holds it, else the viewer
     const e = tab && document.getElementById(tab), p = e && e.closest(".tab-panel");
     id = p ? tab : null; tab = p ? p.dataset.tab : "embedding";
@@ -135,7 +139,7 @@ function figures() {
   io = new IntersectionObserver(es => {
     for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); renderFigure(e.target); }
   }, { rootMargin: "600px 0px" });
-  document.querySelectorAll("#tab-experiments figure.emb-fig, #tab-experiments figure.live, #tab-experiments figure.x-maps, #tab-experiments figure.x-chart, #tab-experiments figure.x-counts, #tab-experiments figure.x-walk, #tab-experiments .x-recap-pic").forEach(f => {
+  document.querySelectorAll("#tab-experiments figure.emb-fig, #tab-experiments figure.live, #tab-experiments figure.x-maps, #tab-experiments figure.x-chart, #tab-experiments figure.x-counts, #tab-experiments figure.x-walk, #tab-experiments figure.x-back, #tab-experiments .x-recap-pic").forEach(f => {
     const d = f.closest("details");
     if (d && !d.open) d.addEventListener("toggle", () => { if (d.open) renderFigure(f); }, { once: true });
     else io.observe(f);
@@ -149,6 +153,7 @@ async function renderFigure(f) {
     else if (f.matches(".x-chart")) await (await import("./xchart.js")).mount(f);
     else if (f.matches(".x-counts")) await (await import("./xnbrs.js")).mount(f);
     else if (f.matches(".x-walk")) await (await import("./xwalk.js")).mount(f);
+    else if (f.matches(".x-back")) await (await import("./xback.js")).mount(f);
     else if (f.matches(".emb-fig")) await (await import("./embfig.js")).mount(f);
     else await (await import("./live.js")).render(f);
   } catch (e) { console.error("figure:", e); }

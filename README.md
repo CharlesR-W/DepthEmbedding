@@ -53,11 +53,15 @@ datasets in `data/sitex/`. To regenerate those from the staged raw outputs in `d
 
 ```bash
 uv run --with numpy --with scipy --with pillow python site/xsite/ops.py                 # package data/sitex (--entry <name> for one)
-for g in x1 x3 x4 inv_a inv_b ae pre; do uv run --with numpy --with scipy --with pillow --with matplotlib --with fonttools --with brotli python site/xsite/gen_$g.py; done
+for g in x1 x3 x4 inv_back ae pre; do uv run --with numpy --with scipy --with pillow --with matplotlib --with fonttools --with brotli python site/xsite/gen_$g.py; done
 uv run --with numpy --with scipy --with pytest python -m pytest -q site/xsite/test_opdata.py
 uv run --with numpy --with scipy python site/xsite/check_numbers.py    # independent recomputation of headline facts
 uv run --with pillow python site/check_browser.py http://127.0.0.1:8765/ data/shots/check
 ```
+
+`gen_inv_back.py` (the inversion page) and its audit also read the controlled length run from `invert/runs/length/`
+(written by `invert/stage_length.py`; git-ignored, so stage it in the checkout first) and the probe sprite from a
+previous build at `build/site/d/sprite.webp`. Both scripts check every input against a pinned hash.
 
 The Primer tab is `site/content/primer.html` (text), `site/css/primer.css` (layout), `site/js/primer.js` and
 `site/css/primer-fig.css` (figures), with data in `site/assets/primer/`. To regenerate that data:

@@ -576,4 +576,20 @@ def experiments_html(builder):
             parts.append("</details>")
         parts.append("</section>")
     parts.extend(text for _, text, _, _ in entries)
+    # Old addresses of entries merged into another: a payload's "aliases" maps an old id (and x-<old id>) to an id inside
+    # its page. The router (js/main.js resolveHash) reads this block, since it finds entries in the page, not in index.json.
+    aliases, live = {}, {f"x-{e['id']}" for e, _, _, _ in entries} | {e["id"] for e, _, _, _ in entries}
+    for e, text, _, _ in entries:
+        path = HERE / "assets" / "x" / f"{e['id']}.json"
+        table = (read_json(path) if path.exists() else {}).get("aliases") or {}
+        require(isinstance(table, dict), path, "aliases must be an object of old id -> target id")
+        ids = set(re.findall(r'\bid="([^"]+)"', text))
+        for old, target in table.items():
+            require(isinstance(old, str) and ID.fullmatch(old) and old not in live and old not in aliases, path,
+                    f"alias {old!r} is not a free lower-case slug")
+            require(target in ids, path, f"alias {old!r}: no element with id {target!r} in the entry")
+            aliases[old] = target
+    if aliases:
+        parts.append('<script type="application/json" id="x-aliases">'
+                     + json.dumps(aliases, sort_keys=True).replace("</", "<\\/") + "</script>")
     return re.sub(r"<img\b(?![^>]*\bloading\s*=)", '<img loading="lazy" decoding="async"', "\n".join(parts), flags=re.I)
