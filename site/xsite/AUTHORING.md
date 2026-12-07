@@ -1,162 +1,222 @@
-# Authoring a Depth Embedding experiment
+# Writing an Experiments page
 
-## Files and workflow
+This guide is for whoever adds or rewrites an entry on the site's Experiments tab, most likely an LLM agent. It
+describes the "story pages" (`x1-data`, `ae-objective`, `pre-pipelines`, `x3-adversarial`, `x4-paths`) that replaced
+the original long entries. Those five are the best reference; read one before writing, and copy
+`site/content/experiments/_template.html` to start. Most of what follows is preference with its reason, so that you
+can judge cases it does not cover.
 
-1. Find your entry in `site/content/experiments/index.json`. The ordered array contains `id` (unique lower-case slug), `title` (the question, exactly the fragment's visible `h2` text), `group` (`inverting`, `probing`, or `engineering`), and optional `pending` (boolean). A `pending: true` entry is skipped **only** when its fragment is absent in a non-strict build; an existing fragment is always checked and shown. Do not change ordering or titles without coordinating.
-2. Write `site/xsite/gen_<name>.py`. Use the stored experiment outputs; do not copy measured results by hand into prose. The generator writes `site/assets/x/<id>.json` (charts, embedding figure specs, `card`) and `site/assets/x/<id>.facts.json`. Static figures are `site/assets/fig/x_<id>_<name>.webp` (or `.png`/`.svg`). Packaged embedding data are owned separately in `data/sitex/`; see `SCHEMA.md` for operators and sets.
-3. Write `site/content/experiments/<id>.html`, using `_template.html`. Add the scope and bolded main answer, then the lead embedding figure if applicable. Name the precise operator and probe wherever results and illustrations use different ones. The entry should be skimmable with details closed.
+## The reader
 
-```html
-<section class="experiment" id="x-example">
-  <h2>The exact question from index.json?</h2>
-  <p class="x-scope">Tested: …</p>
-  <p class="x-answer"><strong>Main answer.</strong> Context with {{fact:x.example.metric.mean}}.</p>
-  <figure class="emb-fig" data-emb="assets/x/example.json#emb_lead">
-    <figcaption><strong>Plotted:</strong> The named operator, probe and overlays; explain these axes.</figcaption>
-  </figure>
-  <div class="x-numbers"><!-- 3–5 tiles: measured values and their operator/probe --></div>
-  <h3>What was computed</h3>
-  <!-- Definition table: quantity · equation · symbols and choices · code -->
-  <h3>Supporting figures</h3>
-  <!-- Named charts with Plotted: captions -->
-  <h3>Caveats</h3>
-  <ul><li>…</li></ul>
-  <details><summary>Decisions made on the owner's behalf (n)</summary>…</details>
-  <details><summary>More figures</summary>…</details>
-  <p><a href="reports/xp.html">Full report</a> · <a href="…">Code</a></p>
-</section>
-```
+The owner found the original entries "literally unreadable … so LLM-y and jargon heavy". What he asked for instead:
+each page should "convey and explore a single idea … giving good visuals and intuition, building up to one main plot
+or interactive, and explaining what it shows and justifying why that relates to the question. Aim to present well,
+like in a paper or at a talk, rather than to be maximally comprehensive; it's fine to sweep extremely minor details
+under to footnotes."
 
-Use `reports/inversion.html` or `reports/xp.html` as appropriate and `#method/new-images` to link to the shared method. External links to code are fine; do not embed anything that fetches from another host. Escape HTML syntax in maths where needed (e.g. `&lt;`).
+The readers are people like the LessWrong audience or Richard Ngo's collaborators who have read the primer (`#primer`).
+They are willing to follow mathematics but are persuaded by a clear argument, not by notation. Assume "text will not
+be read much vs graphics": the page works like a talk, where each figure carries one step and the text is what the
+speaker would say over it. Even the primer, which the owner liked ("okay this is really great wow"), was "a little
+heavy" on text. The body (title, answer, headings, comments and limits, not captions or notes) has been about 300
+words on every page so far.
 
-## Facts and generator API
+Plain words should not become evasive. The owner found the primer "a bit overly elliptical in avoiding math to avoid
+jargon". The footnotes can be fully technical: "if someone gives a shit about my using snekhorn vs knn, we can trust
+that they'll know enough to care." Credit prior work briefly, as inspiration ("we take X mathematical technique as
+used in Y"), rather than under a heading asking whether it has been done before.
 
-```python
-from xlib import Out, PALETTE, SITES, lines, heat, bars, dots, hist
+## The shape of a page, and why
 
-out = Out("example")
-out.fact("metric.mean", measured_value, digits=2, pct=True, tier="P",
-         source="file.npz:key; averaging over the held-out images")
-out.chart("trend", lines(x, [{"name": "Run", "y": y}], "Site", "Mean cosine"))
-out.chart("emb_lead", spec)  # schema v1 spec, not raw embedding arrays
-out.chart("card", card)
-out.write()
-```
+- **Title: a plain question** a reader might ask, with no invented terms. The same words are the manifest `title`
+  (the build fails if the fragment's `h2` differs) and the card's `title` (the number audit compares it).
+- **Answer**, directly under it, bold first and at the strength the measurement supports, then a sentence or two on
+  what was measured and on how many cases. A reader who stops here should not come away believing too much.
+- **Recap strip** (`aside.x-recap`): a picture of one network's map at three layers and two sentences, linking the
+  primer. Use it when the page relies on the map; `x4-paths` does not, so it has none.
+- **Setup figure** with a drawing of the network. The owner: "most of the time it is good to diagram the networks in
+  question … a diagram that one can interpret in 3 seconds". Mark which layers are compared and what was held fixed.
+- **The main figure, early.** A phone reader should reach its marks, not just its heading, within about three screens.
+  Prefer something the reader can point at or step through: hover interaction is "very helpful for intuitions and
+  apparent-polish", and the owner accepts putting some of the justification in it if the premise it relies on is
+  stated.
+- **Headings that state the steps of the argument**, so that skimming the headings gives the argument ("A class
+  probability can fall steeply while no layer moves in a burst", not "Results"). The owner asked that section titles
+  "more clearly orient around the overall intellectual argument".
+- **At most one supporting chart**, usually the aggregate behind the main figure's example.
+- **"What this does not show"**: two or three limits a sceptical reader would raise first, each opening with a bold
+  phrase. Honest limits make the rest credible.
+- **Collapsed check** (`details.x-check`), if there is a control worth showing. Its summary states the result.
+- **Notes** (`details.x-notes-wrap`), numbered in order of first mention: controls, caveats, technical choices,
+  related work. **Exact definitions** (`details.x-defs`): enough to recompute every printed number, with equations.
+- **Links line** (`p.x-links`): findings, code, specification, page data, and the viewer where relevant.
 
-- `Out.fact(name, value, digits=None, pct=False, *, tier, source=None)` records `{value, text, tier, source?}` under the local dotted name. Use lower-case letters, digits and underscores within each segment. `R` = independently recomputable from raw arrays; `P` = aggregate of saved per-image/pair measurements; `S` = transcribed summary. Supply a source (file/key and selection or formula) the number checker can follow. Values are finite scalars or plain strings. `pct=True` formats a fraction as a percentage; integers default to grouped whole numbers, floats to three decimal places, percentages to zero. It returns the formatted text.
-- Insert `{{fact:x.<id>.<name>}}` in the HTML or in a card text field. The build escapes and inserts the record's `text`; unknown, foreign or malformed tokens fail. Quoted depths and thresholds refer to the named full-dimensional metric, not the embedding figure's display projection.
-- `Out.chart(key, obj)` accepts a JSON object, converts NumPy data, and represents non-finite chart cells as `null`. `Out.write()` writes both JSON files. `Out.fig_path(name, suffix=".webp")` creates the parent directory and returns a `Path` for a static figure. `PALETTE` is the site's `palette.json` dictionary, not a separate palette; `SITES` is the usual full-chain site list (always use the packaged `chain` when a figure varies its operator).
-- `card` is `{"answer": "One answer sentence.", "numbers": ["3 to 5 short strings"], "thumb": "assets/fig/x_<id>_thumb.webp"}`. `answer` and the 3–5 `numbers` strings are plain text, optionally with fact tokens. Omit `thumb` until screenshot capture, then set this exact path and re-run the generator. Strict builds require both card and thumbnail.
+Equations belong where a figure has already given their terms meaning, and only the central one or two reach the body.
+Keep the old entries' number tiles, definition tables, caveat lists and decision logs out of the main argument; a
+table inside Exact definitions is fine (`x1-data` has one).
 
-## Markup contract
+## What went wrong before, and how it was caught
 
-The builder inserts `_lede.html`, followed by the at-a-glance card groups, then the authored `section.experiment` elements in manifest order. A card is `.x-glance > .x-card-group > .x-cards > article.x-card`, with an optional decorative lazy `<img>`, `<h4><a href="#experiments/x-<id>">…</a></h4>`, `<p class="x-card-answer"><strong>…</strong></p>`, and `<ul class="x-card-numbers"><li>…</li>…</ul>`. The group has an `h3`. Empty groups are omitted.
+Independent critics and readers caught each of these; plan for them rather than hoping to avoid them.
 
-The authored figures are passed through unchanged except for build-time facts and lazy image attributes:
+- **Overclaiming answers.** On every page the first draft said more than the measurement did: "almost as a second
+  CIFAR-10 network does" where the ranges did not overlap; "the last block does the flipping" when only 155 of 1,000
+  images fit that story. Name the reference, the subset, and whether a statement is about the average or each case.
+- **A default example presented as typical.** The frog → ship walk ranked 128th of 150 by the quantity the reader
+  would compare; an "unusually tidy" truck dominated the adversarial draft. Choose examples by a stated rule, say the
+  rule beside the selector, and put the population figure next to the example. Fixed text written for the default
+  example broke when a reader selected another; make captions follow the selection, or say what they describe.
+- **Marks explained only in the notes.** A reviewer at phone width could not tell whether a grey band was uncertainty
+  or variation across walks; it was neither. Say what every band, dot, shade and dashed line is beside or above the
+  figure, in the reader's terms.
+- **An aggregate read as a single trajectory.** A chart of medians across walks, which rose steeply at its right-hand
+  end on a phone, read as the moment a change happens. Headings and a line above the plot ("Each point summarises 150
+  walks at one stage. Read across stages, not along a walk") prevent this.
+- **Labels colliding or vanishing on phones.** Tick thinning hid the one tick that mattered; rows of buttons did not
+  fit 390 px. Estimates of text width do not count as a check; look at the built page.
+- **Numbers typed or rounded by hand.** Double rounding printed 0.87 for 0.8649719; a rounded maximum became a false
+  bound ("none faster than 3.7" for 3.73655); a note said a gap shrank when it grew. Every printed number comes from
+  the generator, rounded once from the unrounded value.
+- **A measurement that does not separate the explanations.** Before a figure is built, ask what it would look like if
+  the rival explanation were true. If both would look alike, the page needs a control or a weaker claim.
 
-```html
-<figure class="live" data-live="lines" data-src="assets/x/example.json#trend" data-height="280">
-  <div class="live-body"></div>
-  <figcaption><strong>Plotted:</strong> What was measured and what each trace means.</figcaption>
-</figure>
-<figure class="emb-fig" data-emb="assets/x/example.json#emb_lead">
-  <figcaption><strong>Plotted:</strong> Which operator and coordinate kind are shown.</figcaption>
-</figure>
-```
+## Words and layer names
 
-`data-height` is optional for live figures. `data-src` and `data-emb` name an object in the entry's own JSON (`#key` or `#nested.key`). Use `data-live="lines|heatmap|bars|dots|hist"` (one value); JS fills `.live-body`. The embedding component creates its controls, canvas(es) and operator line before the caption. Do not add a live body, operator line or placeholder canvas to the embedding figure.
+Use the primer's words: image, network, layer, map, neighbours or closest images, agreement. Terms such as site,
+probe, operator, joint coordinates, mode, overlay, kernel, k-NN and CKA are fine in notes and definitions but should
+be explained or avoided in the body.
 
-### Embedding figure spec
+The ResNet-20 pages number layers 1–10: layer 1 is the stem and layers 2–10 are resblocks 1–9, so layer 7 is
+resblock 6. The viewer and the data use `stem` and `b1`–`b9`; never print `b6`. Say the correspondence once, in the
+setup caption or a note, and give both names in readouts (the linked maps print "Layer 7 of 10 · resblock 6").
+The ViT page numbers its own layers 1–13 and explains them the same way. Name outputs plainly: "pooled", "scores",
+"class probability".
 
-An embedding object in `site/assets/x/<id>.json` looks like this (use real IDs and available kinds):
+## Figures
 
-```json
-{
-  "type": "emb", "schema": 1,
-  "panels": [{"op": "r20s0-c10-ea100", "label": "Shannon perplexity 100"}],
-  "kinds": ["site", "source", "joint"], "kind": "site", "site": "b6",
-  "K": 16, "dims": 2, "axes": "pooled:0", "norm": "site",
-  "colour": {"by": "class"},
-  "overlays": [{"set": "u8", "draw": "arrows", "from": "clean"}],
-  "overlayMenu": ["u2", "u8", "t8", "n8"], "height": 420
-}
-```
+Story figures are web components that the tab mounts when they come near the screen (`renderFigure` in
+`site/js/main.js`). Each reads one object in the entry's payload, `assets/x/<id>.json#<key>`. The header comment of
+each file lists its core fields; later pages added options, so search the file for `spec.` and copy from the
+generator of the page closest to yours.
 
-`op` names `x/ops/<op>/op.json`; sets are local to that operator. Use `draw: "arrows"` with a paired `from` set, and `style: "control"` for noise/control. `overlayMenu` provides alternate set names (or `{ "set": …, "label": … }` options). `colour: {"by":"scalar", "set":"H", "scalar":"decode_cos_K16"}` reads the named scalar of a drawn overlay. For a probe scalar, use `set: "probe"` (or omit `set`) and supply either `colour.values` in probe order or the name of a packaged `op.scalars` record. `highlight: {"probe":[…]}` rings zero-based positions in the packaged probe order (not dataset IDs). `axes: "viewer"` requires an operator with viewer-matched bases. `viewerLink` can point to a comparable viewer setting.
+- `figure.x-maps[data-maps]` (`js/xmaps.js`): several networks' maps side by side with a layer slider, image picking
+  and nearest-neighbour thumbnails. Add `x-wide` to let it extend past the text column. It reads packaged map data
+  from `data/sitex/ops/` (format in `SCHEMA.md`).
+- `figure.x-chart[data-chart]` (`js/xchart.js`): a line chart labelled at the line ends, with a value readout on
+  hover, tap or arrow keys, optional single-pair lines (`pairsLabel`) and extra series (`extra`). A series' `set`
+  picks its colour from the CSS variable `--x-set-<set>` in `css/xstory.css`; define new ones there as aliases of
+  existing colours so both themes stay right. Put a `div.x-figtitle` (with an optional `span.x-figsub`) inside the
+  figure; `p.x-chart-lead` above the plot and `b.x-chart-annot` in the caption are available.
+- `figure.x-counts[data-nb][data-kind]` (`js/xnbrs.js`) and `figure.x-walk[data-walk]` (`js/xwalk.js`) were written
+  for the adversarial and straight-walk pages; reuse means adapting them.
+- `aside.x-recap` with `div.x-recap-pic[data-op]` draws the recap strip.
+- Static figures are HTML in `figure.x-static`. Networks are drawn with `div.x-net` (one `<i>` per slab; class `on`
+  for compared layers, `res` for a skip-connection arc; `div.x-net-cap` above and `div.x-net-brace` below), or
+  `x-net-mini` for a small unlabelled row; see the setup figures of `x4-paths` and `pre-pipelines`.
 
-For panel swaps, `panelMenu` items have the same shape as `panels`: each item's `R` is its own rotation onto the reference, each `stat: {"label": …, "values": […]}` its own curve on its chain. For suffix switches, supply `switch: [{"label": …, "panels": […], "paths": ["<set>"], "site": …}, …]` rather than `panels`. A switch may override `site`, `kind`, `paths`, `overlays`, `colour` and `highlight`; without an explicit starting site, defaults use the first site of the active chain. Switch by site **name**, never by hard-coded slice index. All selectable operators/sets must support the declared `kinds`. The packaged manifest, operator fingerprint, paths' coordinate grid and every explicit starting site are checked before shipping.
+Every figure needs a non-empty `figcaption`, and colours come from the palette tokens, not literal hex in the
+fragment (the fragment check warns). Note anchors are `id="n-<key>-<k>"` linked as `#experiments/n-<key>-<k>`; the
+link opens the closed Notes. All entries share one page, so ids must be unique across the tab.
 
-### Live chart payloads
+## Numbers
 
-Helpers return plain dictionaries for `Out.chart`. They accept optional renderer fields as keyword arguments. Send missing data as `null` or NumPy non-finite values, not zero. Any chart kind can also be `{"panels": [{"title": …, …chart fields…}, …], "shared": true}` for small multiples sharing an axis range.
+Nothing measured is typed into the page. A generator, `site/xsite/gen_<name>.py`, reads the stored outputs (pinning
+their SHA-256 hashes) and writes `site/assets/x/<id>.json` (figure payloads and the `card`) and
+`site/assets/x/<id>.facts.json`, using `Out` from `xlib.py`. The page refers to a number as `{{fact:x.<id>.<name>}}`;
+the build substitutes the fact's `text` and fails on unknown or malformed tokens. Each fact records its unrounded
+`value`, its `text`, a `source` a checker can follow, and a tier: R (recomputable from raw arrays), P (aggregated from
+saved per-case measurements) or S (a transcribed summary).
 
-| HTML `data-live` | Helper and payload |
-|---|---|
-| `lines` | `lines(x, series, xlabel, ylabel, xscale="linear", yrange=(0,1), colors="categorical", **kw)`; series have `name`, `y`, optional `color`, `dash` (true or `"dot"`), `width`, `dots`, `noline`, `band: [lo, hi]`, `join` (draw the line through `null` cells instead of breaking it, for series measured on a coarser grid than the shared `x`). `xticklabels` label categorical positions; `refline: {"y": …, "label": …}` adds a reference. |
-| `heatmap` | `heat(z, rows, cols, zlabel, rowlabel, collabel, **kw)`; `zrange` defaults to `[0,1]`; optional `slider: {"label": …, "values": […]}`, `diverging` and `fmt`. |
-| `bars` | `bars(categories, series, ylabel, xlabel="", **kw)`; series have `name`, `values`, optional `err: [[lo,hi], …]`, `color`, `control` (hollow dashed outlines). Optional `yrange`, `refline: {"y": …, "label": …}`, `fmt`, `colors`. Use this for binned labels such as sites. |
-| `dots` | `dots(rows, series, xlabel, **kw)`; series have `name`, `values`, optional `lo`, `hi` (interval whiskers), `marker` (`circle`, `diamond`, `triangle`, `square`), `hollow`, `color`. Optional `rowgroups: [{"label": …, "from": …, "to": …}]`, `xrange`, `refline: {"x": …, "label": …}`, `fmt`. |
-| `hist` | `hist(edges, series, xlabel, ylabel, norm="count", **kw)`; B+1 numeric edges, series have `name`, B `counts`, optional `color`, `control`; `norm` is `"share"` or `"count"`; optional `xticklabels`. |
+For new facts, round once from the unrounded value, halves away from zero (`Decimal` with `ROUND_HALF_UP`, as `fmt`
+in `gen_x4.py` or `story_text` in `gen_ae.py`). `Out.fact` formats with Python's float formatting instead, so those
+generators overwrite `text`; `gen_x1.py` still uses `Out.fact` as it is. Never round a value that was already rounded
+for storage. A rounded maximum is "the largest was …", not a bound. Plotted arrays stay unrounded or keep a few
+significant digits.
 
-## Build and check in a private directory
+Before the generator, write a spec with a table of every token: name, decimals, today's value and an exact
+definition. The definitions are what lets someone else recompute the numbers.
 
-From the repository root, replace `example` with your manifest id, and choose your package's output root, loopback port and browser session name:
+The independent audit is `site/xsite/check_numbers.py`. It compares each recomputation an entry's audit submits with
+the stored value and printed text. For registered story pages it also checks that every token used on the page and
+card was recomputed (unused catalogue facts are not checked) and that the built page matches the resolved fragment.
+A new story entry needs:
+
+- an audit module, `audit_<name>.py` (as `audit_x4.py`), that recomputes every fact and also the plotted arrays, since
+  a chart can be wrong while every printed number is right (`agree_figure` in `audit_story.py` compares arrays
+  element by element);
+- registration in `check_numbers.py`: the entry in `ENTRIES` with its checker at the same position in `CHECKS`, its
+  figure keys in `STORY_FIGURES` in the order the fragment uses them, and its card string count in
+  `STORY_CARD_NUMBERS`. Submit newly rounded rows with `places=` (and list percentages and comma-grouped counts in
+  `STORY_PERCENTS` and `STORY_GROUPED`), or the checker falls back to its older rule. Only entries in
+  `STORY_FIGURES` have their whole page audited; for the rest only the text before the first `h3` is. The target
+  scan recognises `data-chart`, `data-maps` and `data-walk` (not `data-nb`), and `story_asset_problems` assumes a
+  `maps` figure except for `x4-paths`, so a page without one needs that function adapted.
+
+The audit must not import the generator or share its code, because a shared bug would then pass; `audit_story.py`
+holds primitives shared between audits only.
+
+## Commands
+
+The raw inputs live in `data/` and builds in `build/`, both outside git; a new worktree needs them linked or staged
+(`SCHEMA.md`, "Packaging from the pinned inputs"). Run from the worktree root, after the entry is in `index.json`. A
+build replaces its `--out` directory entirely, so use your own directory, never the shared `build/site`.
+`--viewer-from` reuses an existing build's viewer data; without it the build exports the viewer from `data/`.
 
 ```sh
-uv run --with numpy --with pillow python site/xsite/gen_example.py
-python3 site/check_fragment.py example
-uv run --with numpy --with pillow python site/build_site.py --out data/build_example --viewer-from build/site
-# Start this in a separate process; stop it after the check.
-python3 -m http.server 8821 --bind 127.0.0.1 -d data/build_example
-uv run --with pillow python site/check_browser.py http://127.0.0.1:8821/ data/shots/example --session example --capture example
+uv run --with numpy --with scipy --with pillow python site/xsite/gen_<name>.py
+uv run --with numpy python site/check_fragment.py <id>
+uv run --with numpy --with scipy --with pillow python site/build_site.py --out <dir> --viewer-from build/site
+uv run --with numpy --with scipy python site/xsite/check_numbers.py <dir>/index.html
+python3 -m http.server <port> --bind 127.0.0.1 -d <dir>      # in another process; stop it afterwards
+uv run --with pillow python site/check_browser.py http://127.0.0.1:<port>/ <shots-dir> --session <name>
 ```
 
-Run `--capture` once to create the thumbnail in `site/assets/fig/`; then add it to `card` and regenerate and rebuild. Without `--capture` the browser checker never edits source files. It checks both viewports and writes Viewer, Method, Experiments overview (when present), each entry and the two full-report appendix screenshots. Inspect the images as well as the test result. `check_fragment.py --strict` upgrades warnings to errors. `build_site.py --strict` requires all fragments, cards, thumbs, packaged data manifest and both report inputs. A non-strict build with no entries may run before packaging, provided it has no partial `data/sitex/ops` or `sprites` files. Non-strict builds also skip absent generated report pages; the browser checker expects both to be present.
+Some generators need more packages; the README lists the full set. `check_fragment.py` warns "missing .x-scope" on
+every story page, a leftover of the old layout, so its `--strict` mode fails on them; read the warnings instead.
+`check_browser.py` visits every tab and entry at 1440 and 390 px and reports console errors, broken images and failed
+requests, but it exercises only the old figure types: it does not touch a story figure's controls. So try the page
+yourself at both widths and in both themes (the theme is stored in `localStorage` under `de-theme`): scroll to the
+marks, change the default selection, and check that marks, caption and readout still agree.
 
-The report build rewrites the two upstream URLs to the pinned npm distributions in `site/vendor/`: `plotly.js-dist-min@2.35.2` and `mathjax@3.2.2` (`es5/tex-chtml.js`, TeX extensions, and its relative CHTML WOFF directory). Each distribution's `LICENSE` is alongside it.
+To finish: make the thumbnail (below), rerun the generator so the card picks it up, build with `--strict` (which
+requires every fragment, card and thumbnail) into your own directory, and run the audit and browser check on that
+build. Release that checked build by the README's route (a single orphan commit on `gh-pages`), from a tree that
+includes the other agents' latest work.
 
-`--out` replaces its entire destination; use your private directory, **not** the shared `build/site`. The destination must be nonexistent, be empty, or contain a previous build's `.nojekyll` marker. `--viewer-from` copies that existing build's `d/` without changing its bytes or reusing its HTML, JS, experiment data or reports.
+## How a page is made, and who reviews it
 
-## Figure spec (what `site/js/embfig.js` reads; authoritative)
+1. A candid judgement of the experiment before any design: is it a smart experiment, what does it establish, what is
+   an artefact of the method, what would a sceptic ask first. Some entries deserve a merge, an appendix or a cut.
+2. A spec: the one idea, each slide's heading, figure and comment, and the token table.
+3. An independent critic recomputes the numbers from the raw files with its own code and challenges the claims,
+   iterated until no material objection remains. This is where overclaims and wrong numbers were caught cheaply.
+4. The generator writes the payload and facts; then the figure code and the fragment, with text revised against the
+   finished figures so that captions describe what is on screen.
+5. An independent reader reviews the built page at desktop and phone widths in both themes, asked where they get lost
+   and what the figure does not show, without being told what to conclude. Problems of the reader's path (a band
+   read as uncertainty, a median read as a trajectory) surfaced only here.
+6. An adversarial code review of the generator, figure code and fragment.
+7. The independent numbers audit, written by someone who did not write the generator.
+8. Build, audit, browser check, commit, deploy.
 
-This section is the single source of truth for embedding-figure fields; the summary under "Embedding figure spec" above is an overview. Field names are exact. Anything not listed is ignored.
+Each reviewer is separate because each catches what the author, having seen the intended reading, cannot: the critic
+the claims, the reader the page, the code reviewer the code, the auditor the numbers.
 
-**Top level**
+## Listing the entry
 
-| Field | Type, default | Meaning |
-|---|---|---|
-| `type`, `schema` | `"emb"`, `1` | required; any other schema shows "Figure not drawn". |
-| `root` | string, `"x/"` | where `ops/<op>/…` live, relative to the page (fixtures and demos only). |
-| `panels` | list of panel objects | the panels shown (ignored while a `switch` item is active). |
-| `panelMenu` | list of panel objects or null | extra items for the network menu that replaces panels 2… (each item brings its own `R` and `stat`). |
-| `switch` | list or null | `[{label, panels, paths?, overlays?, site?, kind?, colour?, highlight?, filmstrip?}]`; a segmented control picks one. An item's fields override the top level while it is active. `switchLabel` (default `"Start"`) titles the control. |
-| `kinds`, `kind` | list of `joint`/`source`/`site`, first | coordinate kinds offered, and the initial one. A kind missing from a panel's operator is shown disabled. |
-| `site` | site name, first site of the chain | initial site. On a switch the current site name is kept if the new chain has it, else the item's `site`, else the first site. |
-| `K` | integer or omitted | if given, must equal the operator's `K` (error otherwise). |
-| `dims` | `2` | only 2 is supported. |
-| `axes` | `"pooled"` (default), `"pooled:0"`, `"viewer"` | joint/source axes: each panel's operator's pooled probe PCA (`op.axes.pooled`, columns 0 and 1); `pooled:0` uses panel 0's axes for every panel (use with `R`); `viewer` uses `op.axes.viewer` and `op.viewer_signs`. Site-local coordinates always use each site's own walk modes 1 and 2 (signs chosen to agree with the previous site), whatever `axes` says. |
-| `norm` | `"site"` (default) or `"none"` | `site` divides every site by the probe's Frobenius norm there (`op.site_norm[kind]`), overlays and paths by the same number. |
-| `overlays` | list | `[{set, draw: "arrows"|"points", from?, style?: "control", label?, verb?}]`. `from` (or the set's `pairs.set`) is the paired set an arrow starts from; both sets must hold the same sampled images in the same order (`sample.pos`). The first non-control overlay is the *main* overlay. `label` replaces the set's label in legend, captions and tooltips; `verb` replaces "attacked"/"noised" in the legend ("arrow from each clean image to its *verb* version"). |
-| `overlayMenu` | list of set ids or `{set, label?, style?}` | a select (titled `overlayMenuLabel`, default "Overlay") that replaces the main overlay's set; an object item's `style`/`label` apply while it is chosen. The choice persists across `switch` items. |
-| `control` | `{set, label?, from?, draw?, mode?: "side"|"over"|"off", title?}` or null | a noise/control set with a three-way control (titled `title`, default "Noise control"): hidden, overlaid (grey dashed arrows on the same panel), or side by side (two panels, same operator, same axes and limits, one slider). `mode` is the initial state (default `"side"`). Side by side needs a single base panel. |
-| `arrows` | number, `60`; `null` = all | arrows drawn per set by default (a fixed, spread-out subset); the reader can pick 60 / 150 / all. With one class isolated from the legend, all of that class's arrows are drawn. |
-| `arrowColour` | `"one"` (default) or `"pred"` | initial arrow colour: the accent, or the class the network predicts for the perturbed image (`meta.pred`). The reader can switch when `meta.pred` exists. Control arrows stay grey. |
-| `colour` | `{by: "class"}` (default) or scalar, below | |
-| `highlight` | `{probe?: [positions], overlay?: {set, positions: [positions]}, label?, total?}` | rings probe images (positions in the operator's probe order) and/or overlay points (positions within that set, 0…n−1). `label` is the legend text; `total` (how many images meet the ringed criterion in all, when the drawn sample holds fewer) adds "n shown of total flagged". |
-| `filmstrip` | list of site names (or chain indices), or `{sites, stat?: {label, values}}` | small static frames of the first panel at those sites (same limits; the same axes except for site-local), under the panel; clicking one moves the slider. `stat.values` has one value per chain site and is printed under each frame; `stat.kind` (a kind or list of kinds) prints it only while those coordinates are shown. |
-| `layout` | `"grid"` (default) or `"row"` | `grid`: 2 panels side by side, 3 in a row, 4 as 2 × 2. `row`: all panels in one row with the legend below, whenever each panel gets at least 250 px; on screens ≥ 1120 px the figure may extend beyond the text column (up to 1360 px). Both fall back to 2 × 2 or one column on narrow screens (below 560 px, more than two panels show one at a time with a Panel select). |
-| `height` | px, `520` | maximum height of a single panel (the panel's shape otherwise follows the data's aspect ratio). |
-| `viewerLink` | hash or null | "Open the matching view in the viewer" link. |
-| `note` | string or null | the entry's own sentence, appended to the operator line, on which metric (modes, operator) its quoted distances use. Without it, a figure with arrows or paths says only that lengths in the picture are 2-D. |
+Add an object to `site/content/experiments/index.json`: `id` (a lower-case slug; the fragment's section id is
+`x-<id>`), `title`, `group` (`inverting`, `probing` or `engineering`), `"story": true`, and `"pending": true` if a
+non-strict build may skip the fragment while it is missing. Story entries are listed first on the overview, under
+"Short pages", in manifest order. The card is the payload's `card`: `title` (the same question), `answer`, three to
+five `numbers` strings (fact tokens allowed) and `thumb`, which must be `assets/fig/x_<id>_thumb.webp`. The
+generator should add `thumb` only when that file exists. `check_browser.py --capture <id>` makes thumbnails only for
+the old figure types, so for a story page take a screenshot of the main figure in the light theme and pass it through
+`make_thumb` in `check_browser.py`, which trims it and centres it at 800 × 400 on white, as the existing ones are.
+Files in `site/content/experiments/` whose names start with `_` (`_lede.html`, the overview's introduction, and
+`_template.html`) are never entries.
 
-**Panel objects** (`panels`, `panelMenu`, `switch[].panels`): `{op, label, R?: [[K x K]] | null, stat?: {label, values: [one per chain site]} | null, highlight?: {probe?, overlay?, label?}}`. `R` turns the panel's joint/source rows onto the first panel: displayed row = y · R (R[k][c]); use with `axes: "pooled:0"`. `stat` is shown under the panel label at the current site with a sparkline. A panel's own `highlight` replaces the top-level one for that panel.
+## Older entries
 
-**Scalar colouring**: `colour: {by: "scalar", set: "<overlay id>" | "probe", scalar?: "<name>", values?: [n] | [L x n], label?, range?: [lo, hi], options?: [{label, scalar? | values?}], title?}`. For an overlay, `scalar` names `meta.scalars[<name>]` of that set (`{values, label, range}`); for the probe, `op.scalars[<name>]` or inline `values` in probe order. Values are `[n]` (one per image) or `[L x n]` (per site; follows the slider). With `options`, a segmented control (titled `title`, default "Colour") offers each; the colour range is fixed across sites and options (`colour.range`, else the union of all options' values) and the legend says so. `fit: [lo, hi]` (percentiles, e.g. `[2, 98]`) instead fixes the range at those percentiles of every option's values at every site, with values beyond drawn at the end colours; the legend states it. The legend names the quantity by the packaged scalar's own `label` (else `colour.label`); an option's `label` only names the choice in the selector. While a scalar colours an overlay, the probe is drawn grey.
-
-**Labels and flags of overlay and path sets** (read from the set descriptor): `labels: {space: "cifar10" | "cifar100" | "svhn" | …, names: [..] | null}` is the space of `meta.label` (paths: `meta.label_a`, `meta.label_b`). Tooltips name a true label from `names`, else "<space> class <id>"; without `labels` the space is unknown and the label is not named. The class key's filter applies to a set only when its space is `cifar10` (the probe's); the legend lists the sets it leaves unfiltered. Predictions (`meta.adv_pred`, else `meta.pred`) are always the network's CIFAR-10 outputs. Optional per-image flags shown in the tooltip with exactly these meanings: `clean_correct` (correct on the clean image), `misclassified` (wrong on this input), `changed` (prediction differs from the clean one), `success` (X3: correct on the clean image for both seeds and wrong on this input). `meta.pair` (integer pair ids shared by the sets of one experiment): while a class is isolated, the main overlay is filtered by its own label and every other set with `pair` keeps the same pairs (so rings follow their arrows). `rowmax` is shown per site when it is `[L x n]`, else as the maximum over sites.
-
-**Display conventions**: limits are the pooled 0.3–99.7% extent of probe, overlays and paths over all sites, padded 4%. Nothing is moved to stay inside a panel: arrows and paths that leave it are cut at its edge, arrowheads and endpoint markers outside it are not drawn, and the panel states how many were cut. While playing in joint or source coordinates the frames between sites are interpolated for display. Filmstrip frames print the share of each site's squared probe norm that lies in the plotted plane. Paths are coloured by s (light at a, dark at b), different-class paths solid and wider, same-class paths dashed, with an arrowhead at s = ½; a "Paths shown" control picks either kind and pointing at a path picks it out.
-
-**Data checks in the browser**: `schema` of spec, operator and sets; an overlay or path set whose `op`/`op_fp` differ from its panel's operator, a pair whose `sample.pos` differ, a path set whose `chain` differs from its operator's, or any shape mismatch makes that panel show "Not drawn: data mismatch" (or "Not drawn") and log to the console; nothing is drawn in that panel.
-
-**What every figure shows by itself**: the site slider (play, site labels), the class key (also a filter: point at a class to show it alone, click to keep it), the legend for each overlay, path and ramp, hover/tap tooltips (thumbnail, true and predicted class, image id, scalar), and the operator line naming network, step, kernel, probe, sites, coordinate kind, projection, and whether panels share axes.
+Entries without `"story": true` use the old long layout, with `figure.emb-fig` (`js/embfig.js`) and `figure.live`
+(`js/live.js`, fed by the `lines`, `heat`, `bars`, `dots` and `hist` helpers in `xlib.py`). They still build. Their
+full field reference was in this file before the story pages; see `git show 7f68d6e:site/xsite/AUTHORING.md`.
