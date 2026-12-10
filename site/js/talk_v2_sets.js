@@ -10,13 +10,14 @@
 //                               through training (one layer, checkpoints running down, ties to the next checkpoint) → the
 //                               same 𝓛 and k-means → clusters on inputs × layers / inputs × checkpoints. Inset: Coherent
 //                               Modes (a bracket of layers → their walks averaged → clusters of inputs, constant over it).
-//   seba-supra  (t-seba-supra)  data (round 7): one band per k-means cluster (k = 12) of the through-depth supra-Laplacian,
-//                               a ring swatch + leader + framed typical images per cluster, the scatter (rings in the
-//                               cluster palette, not class colours) under a depth cursor, and the χ² strip at the bottom.
-//   seba-train  (t-seba-train)  data: block 5 and block 9 side by side, checkpoints running down, one Play / slider for
+//   seba-supra  (t-seba-supra)  data (round 8): one band per k-means cluster (k = 12) of the through-depth supra-Laplacian,
+//                               each with a ring and four framed typical images beside it (early clusters left, late
+//                               right), the scatter (rings in the cluster palette, not class colours) under a depth
+//                               cursor, and the χ² chart under the scatter.
+//   seba-train  (t-seba-train)  data: block 5 | block 9 with a divider, checkpoints running down, one Play / slider for
 //                               both scatters; no χ².
-//   cm-sets     (t-cm)          data: Coherent Modes, three brackets: network + bracket, the bracketed Laplacians averaged
-//                               (L̄), k = 10 clusters of inputs as tiles; one χ² strip with a segment per bracket.
+//   cm-sets     (t-cm)          data: Coherent Modes, three brackets (stem – b5, b6 – logits, all layers): network +
+//                               bracket tagged L̄, k = 10 clusters of inputs as tiles; a χ² chart under each column.
 // Data: assets/talk/sets/ (format: its README.md). A missing file gives a quiet "result pending" state, never invented sets.
 import { s, el, rng, tx, cls, SIGN, resnet } from "./talk_v2_common.js";
 
@@ -276,7 +277,7 @@ function kHead(svg, x, y, anchor = "start") {
 // ---- one clock (one Play button, one slider) driving any number of scatters
 function makeClock(bar, { L, label, name, timing = { lead: 1, dur: 9, hold: 6 }, watch }) {
   const btn = el("button", "pf-btn pf-play", "Pause"), rg = el("input", "pf-range"), where = el("span", "st-where", "");
-  Object.assign(rg, { type: "range", min: 0, max: L - 1, step: 0.01, value: 0 }); rg.setAttribute("aria-label", label);
+  Object.assign(rg, { type: "range", min: 0, max: L - 1, step: 0.01, value: 0 }); rg.setAttribute("aria-label", label); rg.setAttribute("data-scrub", "");
   btn.type = "button"; bar.classList.add("st-pbar"); bar.append(btn, rg, where);
   let t = 0, playing = !REDUCED(), clock = 0, last = null, vis = false;
   const fs = [], total = timing.lead + timing.dur + timing.hold;
@@ -334,8 +335,8 @@ function makeScatter(cv) {
   return { load, draw, pending: (w = "result pending") => { D = null; word = w; draw(); } };
 }
 
-// ---- the χ² strip: the same place and style on t-seba-supra and t-cm (a dashed, unfilled box, so it does not read as
-// the projector-distance chart on t-lineup). Legend in the left column; one or more segments of k = 2…16 along the box.
+// ---- χ² information kept (round 8): one small chart per walk, in a plot box, beside the figure rather than under a
+// depth axis; k = 2…16 along x, labelled "number of clusters k", 0…1 up. The legend is drawn separately (chi2Legend).
 const YF = ["frac_bound", "frac", "retained_frac"];
 function chi2Curves(C, match) {
   const out = {};
@@ -345,106 +346,122 @@ function chi2Curves(C, match) {
   }
   return out;
 }
-const CURVES = [["random", "st-c-rand"], ["fiedler", "st-c-fied"], ["kmeans", "st-c-seba"]];
-function chi2Strip(svg, C, { x, y, w, h, lx = 0, segs }) {
-  svg.append(tx(x, y - 14, "st-t", "χ² information between a point’s cluster and one walk step from it"),
-    tx(x + w, y - 14, "st-s", "1 = the most any k clusters can keep", "end"));
-  svg.append(s("rect", { x, y, width: w, height: h, rx: 6, class: "st-strip" }));
-  // legend
-  const LG = [["kmeans", "k-means clusters"], ["fiedler", "Fiedler cuts"], ["random", "random groups", "(same sizes)"], ["class", "grouping by", "class label"]];
-  let ly = y + 20;
-  LG.forEach(([key, a, b]) => {
+const CURVES = [["random", "st-c-rand"], ["kmeans", "st-c-seba"]];
+function chi2Chart(svg, C, { x, y, w, h, match, ring }) {
+  svg.append(s("rect", { x, y, width: w, height: h, rx: 6, class: "st-box" }));
+  const cv = C ? chi2Curves(C, match) : {};
+  if (!Object.keys(cv).length) { svg.append(tx(x + w / 2, y + h / 2, "st-quiet-t", "result pending", "middle")); return; }
+  const px = x + 38, pw = w - 62, py = y + 20, ph = h - 20 - 64;
+  const kmin = 2, kmax = 16, X = k => px + pw * (k - kmin) / (kmax - kmin), Y = v => py + ph * (1 - v);
+  [0, 1].forEach(v => svg.append(s("line", { x1: px, y1: Y(v), x2: px + pw, y2: Y(v), class: "st-grid" }), tx(px - 10, Y(v) + 6, "st-col", String(v), "end")));
+  [2, 4, 8, 12, 16].forEach(k => svg.append(tx(X(k), py + ph + 24, "st-col", String(k), "middle")));
+  svg.append(tx(px + pw / 2, py + ph + 52, "st-s st-axl", "number of clusters k", "middle"));
+  for (const [key, c] of CURVES) {
+    const cu = cv[key]; if (!cu) continue;
+    const pts = cu.k.map((k, i) => [k, cu.y[i]]).filter(([k]) => k >= kmin && k <= kmax);
+    svg.append(s("path", { d: "M" + pts.map(([k, v]) => `${X(k)},${Y(v)}`).join(" L"), class: "st-cur " + c }));
+    if (key === "kmeans") pts.forEach(([k, v]) => svg.append(s("circle", { cx: X(k), cy: Y(v), r: 3.2, class: "st-curd " + c })));
+  }
+  const km = cv.kmeans, ri = km ? km.k.indexOf(ring) : -1;
+  if (ri >= 0) svg.append(s("circle", { cx: X(ring), cy: Y(km.y[ri]), r: 9, class: "st-km-ring" }), tx(X(ring) + (ring > 12 ? -14 : 14), Y(km.y[ri]) + 28, "st-s st-acc", "shown", ring > 12 ? "end" : "start"));
+  const cl = cv.class; if (cl) svg.append(s("circle", { cx: X(cl.k[0]), cy: Y(cl.y[0]), r: 6.5, class: "st-c-class" }));
+}
+function chi2Legend(svg, x, y, row) {
+  let lx = x, ly = y;
+  [["kmeans", "k-means clusters"], ["random", "random groups"], ["class", "class labels"]].forEach(([key, a]) => {
     if (key === "class") svg.append(s("circle", { cx: lx + 12, cy: ly - 6, r: 6, class: "st-c-class" }));
-    else { const c = CURVES.find(q => q[0] === key)[1]; svg.append(s("line", { x1: lx, y1: ly - 6, x2: lx + 24, y2: ly - 6, class: "st-cur " + c })); if (key !== "random") svg.append(s("circle", { cx: lx + 12, cy: ly - 6, r: 3, class: "st-curd " + c })); }
-    svg.append(tx(lx + 32, ly, "st-s st-leg", a)); if (b) { ly += 18; svg.append(tx(lx + 32, ly, "st-s st-leg", b)); }
-    ly += 24;
-  });
-  segs.forEach(sg => {
-    const cv = C ? chi2Curves(C, sg.match) : {};
-    const px = sg.x + 30, pw = sg.w - 60, py = y + (sg.head ? 34 : 18), ph = h - (sg.head ? 34 : 18) - 34;
-    if (sg.head) svg.append(tx(sg.x + 10, y + 22, "st-s st-seghead", sg.head));
-    if (!Object.keys(cv).length) { svg.append(tx(sg.x + sg.w / 2, y + h / 2, "st-quiet-t", "result pending", "middle")); return; }
-    const kmin = 2, kmax = 16, X = k => px + pw * (k - kmin) / (kmax - kmin), Y = v => py + ph * (1 - v);
-    [0, 1].forEach(v => svg.append(s("line", { x1: px, y1: Y(v), x2: px + pw, y2: Y(v), class: "st-grid" }), tx(px - 8, Y(v) + 6, "st-col", String(v), "end")));
-    [2, 4, 8, 12, 16].forEach(k => svg.append(tx(X(k), py + ph + 22, "st-col", String(k), "middle")));
-    svg.append(tx(px + pw + 14, py + ph + 22, "st-m st-kvar", "k"));
-    for (const [key, c] of CURVES) {
-      const cu = cv[key]; if (!cu) continue;
-      const pts = cu.k.map((k, i) => [k, cu.y[i]]).filter(([k]) => k >= kmin && k <= kmax);
-      svg.append(s("path", { d: "M" + pts.map(([k, v]) => `${X(k)},${Y(v)}`).join(" L"), class: "st-cur " + c }));
-      if (key !== "random") pts.forEach(([k, v]) => svg.append(s("circle", { cx: X(k), cy: Y(v), r: key === "kmeans" ? 3.2 : 2.4, class: "st-curd " + c })));
-    }
-    const km = cv.kmeans, ri = km ? km.k.indexOf(sg.ring) : -1;
-    if (ri >= 0) svg.append(s("circle", { cx: X(sg.ring), cy: Y(km.y[ri]), r: 9, class: "st-km-ring" }), tx(X(sg.ring) + (sg.ring > 12 ? -14 : 14), Y(km.y[ri]) + 26, "st-s st-acc", "shown", sg.ring > 12 ? "end" : "start"));
-    const cl = cv.class; if (cl) svg.append(s("circle", { cx: X(cl.k[0]), cy: Y(cl.y[0]), r: 6.5, class: "st-c-class" }));
+    else { const c = CURVES.find(q => q[0] === key)[1]; svg.append(s("line", { x1: lx, y1: ly - 6, x2: lx + 24, y2: ly - 6, class: "st-cur " + c })); if (key === "kmeans") svg.append(s("circle", { cx: lx + 12, cy: ly - 6, r: 3, class: "st-curd " + c })); }
+    svg.append(tx(lx + 32, ly, "st-s st-leg", a));
+    if (row) lx += 30 + a.length * 8 + 16; else ly += 26;
   });
 }
 
-// ---- t-seba-supra: through depth (bands + typical images, the scatter, the χ² strip)
+// up to n typical images of a cluster: the one nearest its centre (at its peak slice) from each of its main classes
+// (at least 10% of it there, largest first), then the next nearest; so a mixed cluster shows its mix
+function picks(q, n, SP) {
+  const tp = topOf(q); if (!tp) return [];
+  const cand = tp.images ?? [], row = classRows(q)?.[tp.slice ?? q.peak_slice] ?? [], out = [];
+  row.map((f, c) => [f, c]).filter(([f]) => f >= 0.1).sort((a, b) => b[0] - a[0]).slice(0, n)
+    .forEach(([, c]) => { const i = cand.find(im => SP.labels?.[im] === c && !out.includes(im)); if (i != null) out.push(i); });
+  for (const im of cand) { if (out.length >= n) break; if (!out.includes(im)) out.push(im); }
+  return out.slice(0, n);
+}
+
+// ---- t-seba-supra: through depth. Bands in a box under the network; each cluster's images beside its own band (early
+// clusters on the left, late ones on the right); the scatter and, under it, the χ² chart.
 async function supraFigure(body) {
   const [D, SP, C] = await Promise.all([getJSON(SETS + "supra_sets_kmeans_k12.json"), sprite(), getJSON(SETS + "chi2.json")]);
-  const W = 1500, H = 742;
-  const { st, svg, place } = stage(body, W, H, "ResNet-20 drawn across the top, layers left to right. Beneath, one band per k-means cluster of the (image, layer) pairs: a band's thickness at a layer is the number of images in the cluster there, its colours the classes of those images (colour = class). Six clusters run from the stem to about block 5, six from about block 6 to the logits. Beside each band, a ring in the cluster's colour and its two most typical probe images. Right: the probe images at the layer under the orange cursor, each a ring coloured by its k-means cluster (not its class). Bottom: chi-squared information kept against the number of clusters, for k-means clusters, Fiedler cuts, random groups of the same sizes and the grouping by class label.");
-  if (!D || !SP) { svg.append(quiet(0, 40, 980, 500)); return; }
+  const W = 1500, H = 800;
+  const { st, svg, place } = stage(body, W, H, "ResNet-20 drawn across the top, layers left to right, the layer under the orange cursor lit. Beneath, one band per k-means cluster of the (image, layer) pairs: a band's thickness at a layer is the number of images in the cluster there, its colours the classes of those images (colour = class). Six clusters run from the stem to about block 5, with their typical images on the left; six run from about block 6 to the logits, with their typical images on the right. Each cluster's four images (the nearest to its centre from each of its main classes) sit in a frame in the cluster's colour beside a ring of the same colour. Right: the probe images at the layer under the cursor, each a ring coloured by its k-means cluster (not its class). Under it: chi-squared information kept against the number of clusters k, for k-means clusters, random groups of the same sizes and the grouping by class label.");
+  if (!D || !SP) { svg.append(quiet(0, 40, 1020, 700)); return; }
   const sets = keepSets(D), L = D.slices.length, n = sets.length;
-  const x0 = 40, x1 = 586, top = 60, rowH = 480 / n, X = l => x0 + (x1 - x0) * l / (L - 1), pitch = (x1 - x0) / (L - 1);
-  const bi = D.slices.indexOf("b1");
-  resnet(svg, { x: X(bi >= 0 ? bi : 1) - pitch / 2, y: 44, pitch, stages: [[3, 1], [3, 2], [3, 4]] });
-  svg.append(tx(626, 30, "st-s", "colour = class", "end"));
-  svg.append(box(0, top - 6, 626, rowH * n + 12));
-  const maxMass = Math.max(...sets.flatMap(massOf)), z = Math.min(76, 2 * rowH - 6);
-  sets.forEach((st, k) => {
-    const cy = top + rowH * (k + 0.5), m = massOf(st), cr = classRows(st);
-    band(svg, L, X, () => cy, l => rowH * 0.96 * m[l] / maxMass, l => cr?.[l]);
-    const ix = k % 2 ? 826 : 664, tp = topOf(st);
-    svg.append(s("line", { x1: 646, y1: cy, x2: ix - 4, y2: cy, class: "st-klead", stroke: kcol(k) }), s("circle", { cx: 640, cy, r: 6, class: "st-kring", stroke: kcol(k) }));
-    if (tp) {
-      tp.images.slice(0, 2).forEach((im, j) => svg.append(img(im, ix + j * (z + 2), cy - z / 2, z, SP)));
-      svg.append(s("rect", { x: ix - 2, y: cy - z / 2 - 2, width: 2 * z + 6, height: z + 4, rx: 3, class: "st-kframe", stroke: kcol(k) }));
-    }
+  const z = 50, NI = 4, FW = NI * z + (NI - 1) * 3 + 4;                 // one cluster's images: four in a frame
+  const bx = FW + 30, BW = 534, top = 64, rowH = 720 / n;
+  const x0 = bx + 22, x1 = bx + BW - 22, X = l => x0 + (x1 - x0) * l / (L - 1), pitch = (x1 - x0) / (L - 1);
+  // the network over all sites: stem (square), the 9 blocks, pool and logits (circles); the site under the cursor lit
+  const gy = 40;
+  svg.append(s("line", { x1: X(0), y1: gy, x2: X(L - 1), y2: gy, class: "v2-net-s st-netline" }));
+  const net = resnet(svg, { x: X(1) - pitch / 2, y: gy, pitch, stages: [[3, 1], [3, 2], [3, 4]] });
+  const stem = s("rect", { x: X(0) - 6, y: gy - 6, width: 12, height: 12, rx: 2, class: "st-site" });
+  const ends = [L - 2, L - 1].map(l => s("circle", { cx: X(l), cy: gy, r: 6, class: "st-site" }));
+  svg.append(stem, ...ends);
+  const sites = [stem, ...net.g.querySelectorAll("rect.v2-net-b"), ...ends];
+  svg.append(s("rect", { x: bx, y: top - 6, width: BW, height: rowH * n + 12, rx: 8, class: "st-box" }));
+  svg.append(tx(bx + BW - 14, top + 22, "st-s", "colour = class", "end"));
+  const maxMass = Math.max(...sets.flatMap(massOf)), mid = (L - 1) / 2;
+  sets.forEach((q, k) => {
+    const cy = top + rowH * (k + 0.5), m = massOf(q), cr = classRows(q);
+    band(svg, L, X, () => cy, l => rowH * 0.94 * m[l] / maxMass, l => cr?.[l]);
+    const early = centre(q) <= mid, fx = early ? 2 : bx + BW + 28;
+    svg.append(s("circle", { cx: early ? bx - 14 : bx + BW + 14, cy, r: 6, class: "st-kring", stroke: kcol(k) }));
+    const ims = picks(q, NI, SP);
+    if (!ims.length) return;
+    ims.forEach((im, j) => svg.append(img(im, fx + 2 + j * (z + 3), cy - z / 2, z, SP)));
+    svg.append(s("rect", { x: fx, y: cy - z / 2 - 2, width: FW, height: z + 4, rx: 3, class: "st-kframe", stroke: kcol(k) }));
   });
-  const cur = s("line", { x1: X(0), x2: X(0), y1: top - 12, y2: top + rowH * n + 12, class: "st-cursor" }); svg.append(cur);
-  // the scatter
-  const SX = 1040, SY = 54, SW = 460;
-  kHead(svg, SX, 36);
-  svg.append(s("rect", { x: SX, y: SY, width: SW, height: SW, rx: 8, class: "v2-plot" }));
-  const cv = place(el("canvas", "st-cv"), SX, SY, SW, SW), bar = place(el("div"), SX, SY + SW + 6, SW);
+  const cur = s("line", { x1: X(0), x2: X(0), y1: top - 6, y2: top + rowH * n + 6, class: "st-cursor" }); svg.append(cur);
+  // the scatter, its layer readout, and the χ² chart under it
+  const SX = W - 452, SY = top - 6, SW = 452;
+  kHead(svg, SX, SY - 18);
+  svg.append(s("rect", { x: SX, y: SY, width: SW, height: SW, rx: 8, class: "st-box" }));
+  const cv = place(el("canvas", "st-cv"), SX, SY, SW, SW), bar = place(el("div", "st-rbar"), SX + SW - 160, SY - 40, 160);
   const sc = makeScatter(cv);
-  const K = makeClock(bar, { L, label: "Layer", name: l => D.slices[l], watch: st });
-  K.listen(v => { cur.setAttribute("x1", X(v)); cur.setAttribute("x2", X(v)); sc.draw(v); });
+  const K = makeClock(bar, { L, label: "Layer", name: l => `layer ${D.slices[l]}`, watch: st });
+  K.listen(v => { cur.setAttribute("x1", X(v)); cur.setAttribute("x2", X(v)); sc.draw(v); const r = Math.round(v); sites.forEach((e, l) => e.classList.toggle("on", l === r)); });
   svg.addEventListener("click", e => { const m = svg.getScreenCTM(); if (!m) return; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
     if (p.x > x0 - 20 && p.x < x1 + 20 && p.y > top - 10 && p.y < top + rowH * n + 10) { K.play(false); K.setT(Math.round((p.x - x0) / pitch)); } });
-  chi2Strip(svg, C, { x: 180, y: 604, w: W - 180, h: 136, segs: [{ x: 180, w: W - 180, match: op => op === "supra_tstar", ring: 12 }] });
+  const cy0 = SY + SW + 40;
+  svg.append(tx(SX, cy0, "st-t", "χ² information kept"), tx(SX + SW, cy0, "st-s", "1 = the most k clusters can keep", "end"));
+  chi2Chart(svg, C, { x: SX, y: cy0 + 14, w: SW, h: 186, match: op => op === "supra_tstar", ring: 12 });
+  chi2Legend(svg, SX + 4, H - 6, true);
   const [xy, w] = await Promise.all([gunzip(SETS + "supra_coords.bin.gz"), gunzip(SETS + (D.weights?.file ?? "supra_weights_kmeans_k12.bin.gz"))]);
   if (!xy || !w || xy.length !== L * D.n * 3) return sc.pending();
   sc.load({ L, N: D.n, xy, w, K: D.weights?.shape?.[0] ?? n, rank: Object.fromEntries(sets.map((q, k) => [q.id, k])) });
   sc.draw(K.t);
 }
 
-// ---- t-seba-train: block 5 and block 9 side by side, checkpoints running down, one clock for both
-const FIND = { 5: ["class-mixed throughout", "(about 40% in the main class)", "4 clusters end by step 33k", "7 begin between 15k and 32k"],
-  9: ["3 mixed clusters split into 9", "from step 31k to 40k", "images in their cluster’s", "main class: 32% → 81%"] };
+// ---- t-seba-train: block 5 and block 9 side by side (a divider between them), checkpoints running down, one clock for both
 async function trainFigure(body) {
   const [SP, ...Ds] = await Promise.all([sprite(), ...[5, 9].map(b => getJSON(`${SETS}train_sets_b${b}_lin_kmeans_k12.json`))]);
-  const W = 1500, H = 752;
-  const { st, svg, place } = stage(body, W, H, "ResNet-20 across the top with two blocks lit: block 5 and the last block, block 9. Beneath each, its k-means clusters of (image, checkpoint) pairs: training checkpoints run down the page, one vertical band per cluster, its width at a checkpoint the number of images in the cluster then, its colours the classes of those images (colour = class); a ring in the cluster's colour above each band and its most typical probe image below. Beside each, the probe images at the checkpoint under the orange cursor, each a ring coloured by its k-means cluster. One Play button and one slider step both through training.");
+  const W = 1500, H = 800;
+  const { st, svg, place } = stage(body, W, H, "ResNet-20 across the top with two blocks lit: block 5 and the last block, block 9; a divider between their two halves. In each half, its k-means clusters of (image, checkpoint) pairs: training checkpoints run down the page, one vertical band per cluster, its width at a checkpoint the number of images in the cluster then, its colours the classes of those images (colour = class); a ring in the cluster's colour above each band and two typical probe images below it (the nearest to its centre from its main classes). Beside the bands, that block's probe images at the checkpoint under the orange cursor, each a ring coloured by its k-means cluster. One Play button and one slider step both through training.");
   const net = resnet(svg, { x: 600, y: 40, w: 300, stages: [[3, 1], [3, 2], [3, 4]], on: [4, 8] });
   const HW = 740, halves = [5, 9].map((b, j) => ({ b, x: j * (W - HW), D: Ds[j] }));
-  const PW = 420, Y0 = 156, Y1 = 556, ax = 58, z = 54, top = 130;
+  const PW = 400, Y0 = 156, Y1 = 556, ax = 76, z = 44, top = 130;
   const steps = Ds.find(Boolean)?.steps ?? [], L = steps.length || 51, Yl = l => Y0 + (Y1 - Y0) * l / (L - 1);
   const at = v => { let l = steps.findIndex(q => q >= v); if (l <= 0) return Yl(Math.max(0, l < 0 ? L - 1 : 0)); return Yl(l - 1 + (v - steps[l - 1]) / ((steps[l] - steps[l - 1]) || 1)); };
   const fmt = v => v >= 1000 ? `${Math.round(v / 1000)}k` : String(v);
   const curs = [], scs = [];
+  svg.append(s("line", { x1: W / 2, y1: 104, x2: W / 2, y2: H - 2, class: "st-div" }));
   halves.forEach(hf => {
     const tcx = hf.x + HW / 2;
     svg.append(s("path", { d: `M${net.block(hf.b - 1)},${46} V${56} H${tcx} V${64}`, class: "st-drop" }), tx(tcx, 88, "st-t", hf.b === 9 ? "block 9 (last)" : `block ${hf.b}`, "middle"));
     svg.append(tx(hf.x + PW, 116, "st-s", "colour = class", "end"));
-    svg.append(box(hf.x, top - 6, PW, Y1 - top + 14));
-    const SX = hf.x + PW + 28, SW = HW - PW - 28;
+    svg.append(s("rect", { x: hf.x, y: top - 6, width: PW, height: Y1 - top + 14, rx: 8, class: "st-box" }));
+    const SX = hf.x + PW + 22, SW = HW - PW - 22;
     kHead(svg, SX, 116);
-    svg.append(s("rect", { x: SX, y: top - 6, width: SW, height: SW, rx: 8, class: "v2-plot" }));
+    svg.append(s("rect", { x: SX, y: top - 6, width: SW, height: SW, rx: 8, class: "st-box" }));
     const cv = place(el("canvas", "st-cv"), SX, top - 6, SW, SW), sc = makeScatter(cv); scs.push(sc); hf.sc = sc;
-    (FIND[hf.b] ?? []).forEach((line, i) => svg.append(tx(SX + 4, top + SW + 34 + i * 26 + (i > 1 ? 12 : 0), i % 2 ? "st-s" : "st-s st-find", line)));
     if (!hf.D || !SP) { svg.append(tx(hf.x + PW / 2, (Y0 + Y1) / 2, "st-quiet-t", "result pending", "middle")); return; }
     const sets = keepSets(hf.D), n = sets.length, cw = (PW - ax - 8) / n, cx = k => hf.x + ax + cw * (k + 0.5);
     hf.sets = sets;
@@ -453,16 +470,18 @@ async function trainFigure(body) {
       const m = massOf(q), cr = classRows(q);
       band(g, L, Yl, () => cx(k), l => cw * 0.86 * m[l] / maxMass, l => cr?.[l]);
       svg.append(s("circle", { cx: cx(k), cy: top + 9, r: 6, class: "st-kring", stroke: kcol(k) }));
-      const tp = topOf(q), iy = k % 2 ? Y1 + 76 : Y1 + 18;
+      const ims = picks(q, 2, SP), iy = k % 2 ? Y1 + 126 : Y1 + 22;
       svg.append(s("line", { x1: cx(k), y1: Y1 + 8, x2: cx(k), y2: iy - 3, class: "st-klead", stroke: kcol(k) }));
-      if (tp) svg.append(img(tp.images[0], cx(k) - z / 2, iy, z, SP), s("rect", { x: cx(k) - z / 2 - 2, y: iy - 2, width: z + 4, height: z + 4, rx: 3, class: "st-kframe", stroke: kcol(k) }));
+      if (!ims.length) return;
+      ims.forEach((im, j) => svg.append(img(im, cx(k) - z / 2, iy + j * (z + 3), z, SP)));
+      svg.append(s("rect", { x: cx(k) - z / 2 - 2, y: iy - 2, width: z + 4, height: ims.length * (z + 3) + 1, rx: 3, class: "st-kframe", stroke: kcol(k) }));
     });
     [0, 16000, 32000, 48000, 64000].filter(v => v <= (steps.at(-1) ?? 0)).forEach(v => svg.append(tx(hf.x + ax - 12, at(v) + 6, "st-col", fmt(v), "end")));
     [32000, 48000].forEach(v => svg.append(s("line", { x1: hf.x + ax - 4, y1: at(v), x2: hf.x + PW - 6, y2: at(v), class: "st-grid st-lrdrop" }), tx(hf.x + ax - 12, at(v) + 25, "st-s st-dim", "lr ↓", "end")));
-    svg.append(tx(hf.x + ax - 12, top + 15, "st-s", "step ↓", "end"));
+    svg.append(tx(hf.x + ax - 12, top + 17, "st-s st-axl", "step ↓", "end"));
     const c = s("line", { x1: hf.x + ax - 4, x2: hf.x + PW - 6, y1: Y0, y2: Y0, class: "st-cursor" }); svg.append(c); curs.push(c);
   });
-  const bar = place(el("div"), 450, H - 44, 600);
+  const bar = place(el("div", "st-rbar st-cbar"), W / 2 - 110, 58, 220);
   const K = makeClock(bar, { L, label: "Training step", name: l => steps[l] == null ? "" : `step ${steps[l].toLocaleString("en-GB")}`, watch: st });
   K.listen(v => { curs.forEach(c => { c.setAttribute("y1", Yl(v)); c.setAttribute("y2", Yl(v)); }); scs.forEach(q => q.draw(v)); });
   svg.addEventListener("click", e => { const m = svg.getScreenCTM(); if (!m) return; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
@@ -476,49 +495,50 @@ async function trainFigure(body) {
   }));
 }
 
-// ---- t-cm: Coherent Modes. Per bracket: the network with the bracket over its layers, the bracketed layers' Laplacians
-// averaged into one L̄ (a fan of hairlines into one node), and the k = 10 clusters of INPUTS as tiles (three typical images,
-// a class bar, a name). One χ² strip with a segment per bracket underneath.
-const BRK = [["all", "all layers", [0, 11]], ["early", "stem – b5", [0, 5]], ["late", "b6 – logits", [6, 11]]];
+// ---- t-cm: Coherent Modes. Three columns (stem – b5, b6 – logits, all layers), dividers between them. Per bracket: the
+// network with the bracket over its layers, tagged L̄ (the bracketed layers' Laplacians averaged; key in the left column),
+// the k = 10 clusters of INPUTS as tiles (three typical images with class rings, a class bar, and the class name in its
+// colour only where the cluster is clearly one class), and that bracket's χ² chart underneath.
+const BRK = [["early", "stem – b5", [0, 5]], ["late", "b6 – logits", [6, 11]], ["all", "all layers", [0, 11]]];
 const CLS = ["airplane", "automobile", "bird", "cat", "deer", "dog", "frog", "horse", "ship", "truck"];
+const NAMED = 0.7;                                                 // a tile is named only when at least this share is one class
 async function cmFigure(body) {
   const [D, C, SP] = await Promise.all([getJSON(SETS + "cm_kmeans_sets.json"), getJSON(SETS + "chi2.json"), sprite()]);
-  const W = 1500, H = 818;
-  const { svg } = stage(body, W, H, "Coherent Modes on ResNet-20 for three brackets of layers: all layers, stem to block 5, block 6 to the logits. For each bracket the Laplacians of its layers are averaged into one, L-bar, and k-means on that gives 10 clusters of input images, the same at every layer of the bracket. Each cluster is a tile with three typical images, a bar of its class make-up (colour = class) and its main class, or 'mixed'. All layers and the late bracket give clusters that are mostly one class; the early bracket gives class-mixed clusters. Bottom: chi-squared information kept against the number of clusters for each bracket's averaged walk.");
-  const CG = 25, C0 = 180, CW = (W - C0 - 2 * CG) / 3, cls10 = D?.classes ?? CLS;
-  // left column: what is averaged, and what a cluster is here
-  svg.append(tx(0, 60, "st-m st-big", "L̄ = mean of L_{ℓ}"), tx(0, 92, "st-s", "over the layers ℓ"), tx(0, 114, "st-s", "under the bracket"));
-  ["clusters of inputs,", "the same at every", "bracketed layer"].forEach((t, i) => svg.append(tx(0, 196 + i * 22, i ? "st-s" : "st-s st-find", t)));
-  svg.append(tx(0, 288, "st-s", "bar: colour = class"));
+  const W = 1500, H = 812;
+  const { svg } = stage(body, W, H, "Coherent Modes on ResNet-20 for three brackets of layers, left to right: stem to block 5, block 6 to the logits, all layers. For each bracket the Laplacians of its layers are averaged into one, L-bar, and k-means on that gives 10 clusters of input images, the same at every layer of the bracket. Each cluster is a tile with three typical images (rings: colour = class) and a bar of its class make-up; a tile is named, in its class's colour, only where at least 70% of its images are one class. The early bracket gives class-mixed clusters; the late bracket and all layers give clusters that are mostly one class. Under each column: chi-squared information kept against the number of clusters k for that bracket's averaged walk.");
+  const CG = 40, C0 = 190, CW = (W - C0 - 2 * CG) / 3, cls10 = D?.classes ?? CLS, gy = 80, ty0 = 106, TH = 94, cy0 = 614;
+  // left column: the key to L̄ and the colours; the χ² title and legend beside the charts
+  svg.append(tx(0, 32, "st-m st-lbar", "L̄"), tx(19, 30, "st-s", "= mean of the"), tx(0, 54, "st-s", "bracketed layers’ L"));
+  svg.append(tx(0, ty0 + 20, "st-s", "colour = class"));
+  svg.append(tx(0, cy0 + 22, "st-t", "χ² information"), tx(0, cy0 + 46, "st-t", "kept"), tx(0, cy0 + 76, "st-s", "1 = the most k"), tx(0, cy0 + 96, "st-s", "clusters can keep"));
+  chi2Legend(svg, 0, cy0 + 132, false);
+  [1, 2].forEach(j => { const x = C0 + j * (CW + CG) - CG / 2; svg.append(s("line", { x1: x, y1: 0, x2: x, y2: H, class: "st-div" })); });
   BRK.forEach(([key, nm, [a, b]], j) => {
-    const cx0 = C0 + j * (CW + CG), pitch = 32, X = l => cx0 + (CW - 11 * pitch) / 2 + pitch * l, gy = 84;
+    const cx0 = C0 + j * (CW + CG), pitch = 32, X = l => cx0 + (CW - 11 * pitch) / 2 + pitch * l;
     // the network over all 12 sites: stem (square), 9 blocks, pool and logits (circles); the bracketed sites lit
     svg.append(s("line", { x1: X(0), y1: gy, x2: X(11), y2: gy, class: "v2-net-s st-netline" }));
     resnet(svg, { x: X(1) - pitch / 2, y: gy, pitch, stages: [[3, 1], [3, 2], [3, 4]], on: Array.from({ length: 9 }, (_, q) => q).filter(q => q + 1 >= a && q + 1 <= b) });
     svg.append(s("rect", { x: X(0) - 6, y: gy - 6, width: 12, height: 12, rx: 2, class: "st-site" + (a <= 0 ? " on" : "") }));
     [10, 11].forEach(l => svg.append(s("circle", { cx: X(l), cy: gy, r: 6, class: "st-site" + (l <= b ? " on" : "") })));
     svg.append(s("path", { d: `M${X(a) - 10},${gy - 38} V${gy - 46} H${X(b) + 10} V${gy - 38}`, class: "st-bracket" }), tx((X(a) + X(b)) / 2, gy - 56, "st-t", nm, "middle"));
-    // the average: one hairline from each bracketed site into one node
-    const ny = 128, nx = (X(a) + X(b)) / 2;
-    for (let l = a; l <= b; l++) svg.append(s("line", { x1: X(l), y1: gy + 10, x2: nx, y2: ny - 7, class: "st-fan" }));
-    svg.append(s("circle", { cx: nx, cy: ny, r: 7, class: "st-avgnode" }), tx(nx + 14, ny + 7, "st-m", "L̄"));
+    svg.append(tx(X(b) + 16, gy - 34, "st-m st-lbar", "L̄"));
+    chi2Chart(svg, C, { x: cx0, y: cy0, w: CW, h: H - cy0 - 4, match: op => op === `cm_avg_${key}`, ring: 10 });
     // tiles
     const R = D?.ranges?.[`${key}_k10`];
     if (!R || !SP) { svg.append(tx(cx0 + CW / 2, 380, "st-quiet-t", "result pending", "middle")); return; }
     const sets = R.sets.filter(q => q.kept !== false).sort((u, v) => classIdx(u.top_class, cls10) - classIdx(v.top_class, cls10) || v.size - u.size);
-    const TW = (CW - 12) / 2, TH = 94, ty0 = 152;
+    const TW = (CW - 12) / 2;
     sets.forEach((q, i) => {
       const x = cx0 + (i % 2) * (TW + 12), y = ty0 + Math.floor(i / 2) * (TH + 4), row = q.class ?? [];
-      const main = row.indexOf(Math.max(...row)), name = (q.purity ?? Math.max(...row)) >= 0.6 ? cls10[main] : "mixed";
+      const main = row.indexOf(Math.max(...row)), pure = (q.purity ?? Math.max(...row)) >= NAMED;
       svg.append(s("rect", { x, y, width: TW, height: TH, rx: 5, class: "st-tile" }));
-      svg.append(tx(x + 8, y + 19, name === "mixed" ? "st-s st-tname st-dim" : "st-s st-tname", name));
+      if (pure) { const t = tx(x + 8, y + 20, "st-s st-tname", cls10[main]); t.setAttribute("style", `fill: ${cls(main)}`); svg.append(t); }
       let bx = x + 116; const bw = TW - 124;
       row.forEach((f, c) => { if (f > 0.004) { svg.append(s("rect", { x: bx, y: y + 8, width: f * bw, height: 12, fill: cls(c), class: "st-strat" })); bx += f * bw; } });
-      const zz = (TW - 16 - 8) / 3;
-      (q.top?.[0]?.images ?? []).slice(0, 3).forEach((im, m) => svg.append(img(im, x + 8 + m * (zz + 4), y + 28, Math.min(zz, TH - 34), SP)));
+      const zz = Math.min((TW - 16 - 12) / 3, TH - 38);
+      (q.top?.[0]?.images ?? []).slice(0, 3).forEach((im, m) => svg.append(thumb(im, x + 8 + m * (zz + 6), y + 30, zz, SP)));
     });
   });
-  chi2Strip(svg, C, { x: C0, y: 682, w: W - C0, h: 136, segs: BRK.map(([key, nm], j) => ({ x: C0 + j * (CW + CG), w: CW, match: op => op === `cm_avg_${key}`, ring: 10, head: nm })) });
 }
 
 export const V2SETS = {

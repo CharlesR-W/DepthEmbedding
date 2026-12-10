@@ -35,9 +35,11 @@ function cellsMeasure(body) {
   const W = 1440, H = 572;
   const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "v2c-svg", role: "img",
     "aria-label": "Schematic, not data. A language model with two blocks marked: layer l, where an activation is moved, and a later layer l-prime, where the result is read off. Left box, activation space at layer l: two activations h1 and h2 joined by a straight segment; a point moves from h1 to h2; one solid cell wall crosses the segment; dashed fragments of other possible walls are marked with question marks. Middle box, activation space at layer l-prime: the moving point's image stays at f(h1), then jumps to f(h2) when the wall is crossed. Right box: change at layer l-prime against alpha: a plateau, a jump, a plateau." });
-  const N = transformer(svg, { x: 90, y: 44, w: 900, blocks: 9, tokens: 3, gap: 14, kind: "lm", on: [1, 6], words: ["the", "cat", "sat"] });
-  T(svg, N.right + 30, 58, "LLM", "v2c-net");
-  const PY = 150, PH = 400, PW = 420, A = { x: N.block(1) - PW / 2 }, B = { x: N.block(6) - PW / 2 }, C = { x: 1030, w: 390 };
+  // round 8: the name sits to the left of the glyph ("transformer / LLM", right-aligned); the glyph starts further
+  // right and is a little narrower, so blocks 1 and 6 still fall inside the two activation-space boxes below.
+  const N = transformer(svg, { x: 290, y: 44, w: 710, blocks: 9, tokens: 3, gap: 14, kind: "lm", on: [1, 6], words: ["the", "cat", "sat"] });
+  T(svg, 226, 39, "transformer", "v2c-net", "end"); T(svg, 226, 73, "LLM", "v2c-net", "end");
+  const PY = 150, PH = 400, PW = 420, A = { x: 30 }, B = { x: 530 }, C = { x: 1030, w: 390 };
   for (const [x, t] of [[N.block(1), "move here · layer ℓ"], [N.block(6), "read off · layer ℓ′"]]) { lead(svg, x, N.bottom + 8, PY - 4); T(svg, x + 14, 116, t, "v2c-lab v2c-acc"); }
   box(svg, A.x, PY, PW, PH, "activation space at ℓ");
   box(svg, B.x, PY, PW, PH, "activation space at ℓ′");

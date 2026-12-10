@@ -640,15 +640,41 @@ export async function mount(root) {
   const PLAYSEL = "[data-playall], button.pf-play, button.v2c-play, button.fr-pplay";
   const slot = el("button", "t-play"); slot.type = "button"; slot.hidden = true; slot.title = "Play / pause (space)";
   slot.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><path class="t-play-i" d="M5,3 L17,10 L5,17 Z"/><path class="t-pause-i" d="M4,3 H8 V17 H4 Z M12,3 H16 V17 H12 Z"/></svg><span>Play</span>`;
-  root.append(slot);
-  let src = null, slotRaf = 0;
+  // round 8: the scrub slot beside it stands in for the slide's own slider (input[type=range][data-scrub], hidden with
+  // class t-ssrc): it mirrors that input's min / max / step / value every frame and writes user moves back, with
+  // input and change events, so the figure's own listener does the work.
+  const scrub = el("input", "t-scrub"); scrub.type = "range"; scrub.hidden = true; scrub.setAttribute("aria-label", "scrub the animation");
+  const footL = el("div", "t-footl"); footL.append(slot, scrub);
+  // round 8: the slide's citations (a direct child p.t-cites) shown in the footer at the bottom right
+  const cites = el("div", "t-footcites");
+  root.append(footL, cites);
+  let src = null, slotRaf = 0, ssrc = null, scrubRaf = 0, scrubbing = false;
   const pickSrc = sl => {
     const all = [...(sl?.querySelectorAll(PLAYSEL) ?? [])];
     return all.find(b => b.classList.contains("t-psrc")) || all.find(b => b.matches("[data-playall]") && b.checkVisibility?.()) || all.find(b => b.checkVisibility?.() ?? b.offsetParent);
   };
+  const pickScrub = sl => {
+    const all = [...(sl?.querySelectorAll("input[type=range][data-scrub]") ?? [])];
+    return all.find(r => r.classList.contains("t-ssrc")) || all.find(r => r.checkVisibility?.() ?? r.offsetParent) || null;
+  };
+  const mirror = () => {
+    scrubRaf = 0;
+    if (!ssrc?.isConnected) { syncSlot(); return; }
+    for (const a of ["min", "max", "step"]) { const v = ssrc.getAttribute(a) ?? ""; if ((scrub.getAttribute(a) ?? "") !== v) v ? scrub.setAttribute(a, v) : scrub.removeAttribute(a); }
+    if (!scrubbing && scrub.value !== ssrc.value) scrub.value = ssrc.value;
+    scrubRaf = requestAnimationFrame(mirror);
+  };
+  const toSrc = type => { if (!ssrc) return; ssrc.value = scrub.value; ssrc.dispatchEvent(new Event(type, { bubbles: true })); };
+  scrub.addEventListener("input", () => { scrubbing = true; toSrc("input"); });
+  scrub.addEventListener("change", () => { toSrc("change"); scrubbing = false; scrub.blur(); });
+  scrub.addEventListener("pointerup", () => { scrubbing = false; });
   const syncSlot = () => {
     slotRaf = 0;
     const sl = slides[cur];
+    if (!ssrc?.isConnected || !sl?.contains(ssrc)) {
+      ssrc = pickScrub(sl); ssrc?.classList.add("t-ssrc"); scrub.hidden = !ssrc;
+      cancelAnimationFrame(scrubRaf); scrubRaf = 0; if (ssrc) mirror();
+    }
     if (!src?.isConnected || !sl?.contains(src)) { src = pickSrc(sl) || null; src?.classList.add("t-psrc"); }
     slot.hidden = !src;
     if (!src) return;
@@ -657,7 +683,17 @@ export async function mount(root) {
   };
   const slotSoon = () => { if (!slotRaf) slotRaf = requestAnimationFrame(syncSlot); };
   const slotObs = new MutationObserver(slotSoon);
-  const watchSlot = () => { slotObs.disconnect(); src = null; if (slides[cur]) slotObs.observe(slides[cur], { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["aria-pressed", "class", "style", "hidden"] }); syncSlot(); setTimeout(syncSlot, 400); };
+  const showCites = () => {
+    const c = slides[cur]?.querySelector(":scope > .t-cites");
+    cites.innerHTML = c ? c.innerHTML : ""; cites.hidden = !c; cites.style.fontSize = "";
+    // one line: if it is too long for its room, a size or two smaller (down to 12 px), then the ellipsis
+    for (let f = 14.5; c && f > 12 && cites.scrollWidth > cites.clientWidth + 1; f -= 0.5) cites.style.fontSize = `${f - 0.5}px`;
+  };
+  const watchSlot = () => {
+    slotObs.disconnect(); src = null; ssrc = null; scrub.hidden = true; cancelAnimationFrame(scrubRaf); scrubRaf = 0;
+    if (slides[cur]) slotObs.observe(slides[cur], { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["aria-pressed", "class", "style", "hidden"] });
+    syncSlot(); setTimeout(syncSlot, 400); showCites();
+  };
   const togglePlay = () => { syncSlot(); if (!src) return false; src.click(); requestAnimationFrame(syncSlot); return true; };
   slot.addEventListener("click", () => { togglePlay(); slot.blur(); });
 

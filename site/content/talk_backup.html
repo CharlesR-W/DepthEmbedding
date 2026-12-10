@@ -328,3 +328,14 @@
   <details class="t-how"><summary>How these are drawn</summary><p>One ResNet-20 trained on CIFAR-10; 2,000 CIFAR-10 test images. PCA: principal components 1 and 2 of the activations at each layer, fitted at that layer alone. UMAP: a 2-dimensional UMAP fitted at each layer alone. For both, each layer's picture is orthogonally aligned (Procrustes) to the one before, so that the animation does not jump by rotations or reflections. SLaTE: embedding coordinates 1 and 2 of 8, $\Phi(i,\ell)$, from one supra-Laplacian over all layers; no alignment between layers is applied.</p></details>
 </section>
 
+
+<section class="tslide" id="b-compare" data-part="backup" data-title="PCA and SLaTE on two toy networks">
+  <p class="t-kicker">Backup · method</p>
+  <h2>Putting It All Together: SLaTE</h2>
+  <figure class="tfig" data-tfig="cmp-overlay"><div class="tfig-body"></div></figure>
+  <details class="t-how"><summary>How the pictures are made</summary>
+    <p>Network 2: the same 240 points and flow as network 1, read at network 1's layers 1, 4, 7 and 10, each layer turned by a random angle and bent by $z\mapsto e^{1.4z}$. Between 90% and 93% of the 15 nearest neighbours agree with network 1; distances between far-apart points do not.</p>
+    <p>PCA: each layer's two principal components, centred and scaled to unit root-mean-square; network 2's picture is turned onto network 1's by the best rotation, separately at every layer, which favours PCA. SLaTE: each network's coupled embedding is computed on its own; network 2's is turned onto network 1's by one rotation for all its layers <a class="p-cite" href="https://doi.org/10.1007/BF02289451">(orthogonal Procrustes; Schönemann 1966)</a>. Remaining gap, root-mean-square over points: PCA 0.43 to 0.54, SLaTE 0.09 to 0.12. More in the <a href="#talk/b-fit">backup</a>.</p>
+    <p>The player moves through the four shared depths; between them the points glide along straight lines (drawing only). PCA fixes its axes only up to a turn, so each depth's PCA pair is turned onto the depth before for display.</p>
+  </details>
+</section>

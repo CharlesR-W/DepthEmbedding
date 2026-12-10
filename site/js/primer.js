@@ -186,6 +186,7 @@ class Player extends Fig {
     this.playBtn.addEventListener("click", () => { if (!this.v) return; this.userPaused = this.playing; if (!this.playing && (!this.moved || this.depth >= this.v.La - 1 - 1e-6)) this.depth = 0; this.moved = true; this.play(!this.playing); });
     const sw = el("div", "pf-slide");
     this.range = el("input", "pf-range"); Object.assign(this.range, { type: "range", min: 0, step: 0.01, value: 0 }); this.range.setAttribute("aria-label", "Layer");
+    if (this.minimal) this.range.setAttribute("data-scrub", "");   // talk: the deck's footer scrub slot stands in for it (talk.js)
     this.ticks = el("div", "pf-ticks");
     sw.append(this.range, this.ticks); bar.append(sw);
     this.where = el("div", "pf-where"); bar.append(this.where);

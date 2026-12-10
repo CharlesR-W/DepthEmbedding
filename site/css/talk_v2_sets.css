@@ -164,3 +164,15 @@
 .talk .st-svg .st-site.on { fill: var(--accent); stroke: var(--accent); }
 .talk .st-svg .st-lrdrop { stroke-dasharray: 5 4; }
 .talk .st-stage .st-svg .st-col { font-size: 16px; }
+
+/* round 8: projector-weight boxes and dividers (rule 4), axis labels, readouts on the figure, coloured tile names */
+.talk .st-svg .st-box { fill: color-mix(in srgb, var(--fg) 3%, transparent); stroke: var(--t-box); stroke-width: var(--t-box-w); }
+.talk .st-svg .st-div { stroke: var(--t-box); stroke-width: var(--t-box-w); }
+.talk .st-svg .st-tile { stroke: var(--t-box); stroke-width: var(--t-box-w); }
+.talk .st-svg .st-axl { font-size: 18px; fill: var(--ink-2); }
+.talk .st-svg .st-lbar { font-size: 22px; fill: var(--accent); }
+.talk .st-svg .st-tname { font-size: 18px; }
+.talk .st-stage > .st-rbar { display: flex; justify-content: flex-end; align-items: center; }
+.talk .st-stage > .st-rbar.st-cbar { justify-content: center; }
+.talk .st-stage > .st-rbar .st-where { font-size: 18px; min-width: 0; text-align: inherit; }
+.talk .st-stage .t-ssrc { display: none !important; }   /* talk.js mirrors it in the footer */

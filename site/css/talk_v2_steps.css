@@ -3,7 +3,7 @@
 .talk .tfig-body svg.v2s-svg { font-family: var(--sans); touch-action: none; }
 .talk #t-modes .tfig-body svg.v2s-svg,
 .talk #t-graph .tfig-body svg.v2s-svg, .talk #t-compare .tfig-body svg.v2s-svg { max-height: calc(100vh - 300px); }
-.talk .v2s-frame { fill: none; stroke: var(--line); stroke-width: 1.4; }
+.talk .v2s-frame { fill: none; stroke: var(--t-box); stroke-width: var(--t-box-w); }
 .talk .v2s-tiny { stroke: none; }
 .talk .v2s-arrow { fill: none; stroke: var(--ink-2); stroke-width: 2; }
 .talk .v2s-arhead { fill: var(--ink-2); }
@@ -34,10 +34,10 @@
 .talk .v2s-amark { stroke: var(--accent); stroke-width: 3; fill: none; }
 .talk .v2s-drop { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 4 4; }
 .talk .v2s-zero { fill: none; stroke: var(--line); stroke-width: 1; }
-.talk .v2s-sheet { fill: var(--bg); fill-opacity: .82; stroke: var(--mute); stroke-width: 1.2; }
+.talk .v2s-sheet { fill: var(--bg); fill-opacity: .82; stroke: var(--t-box); stroke-width: var(--t-box-w); }
 .talk .v2s-tie { fill: none; stroke: var(--v2s-cpl); stroke-width: 1.2; stroke-opacity: .8; }
 .talk .v2s-tie-a { fill: none; stroke: var(--accent); stroke-width: 3; }
-.talk .v2s-mat { fill: none; stroke: var(--mute); stroke-width: 1.2; }
+.talk .v2s-mat { fill: none; stroke: var(--t-box); stroke-width: var(--t-box-w); }
 .talk .v2s-matd { fill: var(--mute); fill-opacity: .55; }
 .talk .v2s-mato { fill: none; stroke: var(--accent); stroke-width: 1.6; }
 .talk .v2s-trk { stroke: var(--fg); stroke-width: 1.4; }
@@ -58,7 +58,7 @@
 .talk .v2s-rel2 { font: 400 34px var(--sans); fill: var(--fg); }
 .talk .v2s-matoff { fill: var(--mute); }
 .talk .v2s-matdia { fill: var(--fg); }
-.talk .v2s-colbox { fill: none; stroke: var(--mute); stroke-width: 1; }
+.talk .v2s-colbox { fill: none; stroke: var(--t-box); stroke-width: var(--t-box-w); }
 .talk .v2s-rowA { fill: none; stroke: var(--accent); stroke-width: 1.6; }
 .talk .v2s-blk { fill: color-mix(in srgb, var(--mute) 30%, transparent); stroke: none; }
 .talk .v2s-blk-dots { fill: color-mix(in srgb, var(--mute) 14%, transparent); }
@@ -72,3 +72,15 @@
 .talk .v2s-colh2 { font-size: 21px; }
 .talk .v2s-vs { font: 500 22px var(--sans); fill: var(--ink-2); }
 .talk .v2s-phiA-lead { fill: none; stroke: var(--accent); stroke-width: 1.2; opacity: .7; }
+/* Round 8: the stages light up left to right (talk_v2_steps.js wrap/lit): a stage not yet reached is grey and faint */
+.talk .v2s-st { transition: opacity .45s ease, filter .45s ease; }
+.talk .v2s-st.off { opacity: .22; filter: grayscale(1); }
+/* Round 8: t-modes, the muted side drawing by the Why line (two networks' planes, cats and dogs at 90 vs 150 degrees) */
+.talk #t-modes .t-why { display: flex; align-items: center; gap: 0 .2em; max-width: none; }
+.talk #t-modes .t-why > b { flex: none; }
+.talk #t-modes .t-why .v2s-why { flex: none; width: 322px; height: auto; margin-left: 2.2em; opacity: .7; }
+.talk .v2s-why-box { fill: none; stroke: var(--t-box); stroke-width: var(--t-box-w); }
+.talk .v2s-why-o { fill: var(--ink-2); }
+.talk .v2s-why-v { fill: none; stroke: var(--ink-2); stroke-width: 1.8; }
+.talk .v2s-why-lab { font: 600 17px var(--sans); }
+.talk .v2s-why-name { font: 500 17px var(--sans); fill: var(--ink-2); }

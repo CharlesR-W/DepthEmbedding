@@ -29,4 +29,4 @@
 .talk .v2-net-tok { font: italic 400 11.5px var(--serif); fill: var(--ink-2); }
 .talk .v2-net-leg { fill: none; stroke: var(--ink-2); stroke-width: 1; stroke-opacity: .55; }
 .talk .v2-dim .v2-net-leg { stroke: var(--mute); }
-.talk .v2-plot { fill: color-mix(in srgb, var(--fg) 3%, transparent); stroke: var(--line); stroke-width: 1; rx: 6; }
+.talk .v2-plot { fill: color-mix(in srgb, var(--fg) 3%, transparent); stroke: var(--t-box); stroke-width: var(--t-box-w); rx: 6; }

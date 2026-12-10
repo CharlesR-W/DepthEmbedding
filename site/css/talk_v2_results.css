@@ -19,7 +19,8 @@
 .talk #t-lineup .pfig.rs-player .pf-panels, .talk #t-objective .pfig.rs-player .pf-panels { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 .talk #t-data .pfig.rs-player .pf-panels { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
 /* one panel height on all three slides (4 or 6 columns), so the rows below line up */
-.talk .pfig.rs-player .pf-panel > canvas.pf-cv { aspect-ratio: auto !important; height: 210px !important; }
+.talk .pfig.rs-player .pf-panel > canvas.pf-cv { aspect-ratio: auto !important; height: 210px !important;
+  border: var(--t-box-w) solid var(--t-box); }
 
 .talk .rs-head-svg { display: block; overflow: visible; font-family: var(--sans); }
 .talk .rs-head-svg text, .talk .rs-svg text { fill: var(--fg); }
@@ -28,13 +29,15 @@
 .talk .rs-strip-lab { font: 500 16px var(--sans); fill: var(--ink-2) !important; }
 .talk .rs-name { font: 650 20px var(--sans); }
 .talk .rs-name-sub { font: 400 16px var(--sans); fill: var(--ink-2) !important; }
-.talk .rs-net-name { font: 650 18px var(--sans); fill: var(--accent) !important; }
-/* network glyphs lit in the accent colour: the networks are what the eye should find first in the head */
-.talk .rs-hot .v2-net-b { fill: color-mix(in srgb, var(--accent) 32%, var(--bg)); stroke: var(--accent); stroke-width: 1.5; }
-.talk .rs-hot .v2-net-b.att { fill: color-mix(in srgb, var(--accent) 18%, var(--bg)); }
-.talk .rs-hot .v2-net-s { stroke: var(--accent); stroke-width: 2; }
-.talk .rs-hot .v2-net-s.cls { stroke-width: 3.2; }
-.talk .rs-hot .v2-net-leg { stroke: var(--accent); stroke-opacity: .8; stroke-width: 1.3; }
+.talk .rs-net-name { font: 650 18px var(--sans); fill: var(--fg) !important; }
+/* network glyphs in the deck's ink colour, drawn large and a little heavier; only the active layer is orange */
+.talk .rs-big .v2-net-b { stroke-width: 2; }
+.talk .rs-big .v2-net-s { stroke-width: 2.2; }
+.talk .rs-big .v2-net-s.cls { stroke-width: 3; }
+.talk .rs-big .v2-net-leg { stroke-width: 1.4; stroke-opacity: .75; }
+.talk .rs-big .v2-net-b.on { fill: var(--accent); stroke: var(--accent); }
+.talk .rs-stub { stroke: var(--accent); stroke-width: 5; stroke-linecap: round; opacity: 0; }
+.talk .rs-stub.on { opacity: 1; }
 .talk .rs-uline { stroke-width: 4; stroke-linecap: round; }
 .talk .rs-tframe { fill: none; stroke: var(--line); stroke-width: 1; }
 .talk .rs-empty { fill: none; stroke: var(--mute); stroke-width: 1.2; stroke-dasharray: 4 4; }
@@ -61,7 +64,7 @@
 .talk .rs-lab.rs-lab-q { font-weight: 450; font-size: 16px; }
 .talk .rs-cline { stroke: var(--accent); stroke-width: 2; }
 .talk .rs-dot { stroke: var(--bg); stroke-width: 2; }
-.talk .rs-box { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+.talk .rs-box { fill: var(--surface); stroke: var(--t-box); stroke-width: var(--t-box-w); }
 .talk .rs-rim { fill: none; stroke-width: 3; }
 .talk .rs-px image { image-rendering: pixelated; }
 .talk .rs-cls-lab { font: 500 16px var(--sans); fill: var(--accent) !important; }

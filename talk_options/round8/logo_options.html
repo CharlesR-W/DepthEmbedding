@@ -1,0 +1,26 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SLaTE logo options</title>
+<style>
+  body { margin: 0; background: #888; font: 600 16px Inter, Helvetica, Arial, sans-serif; }
+  #grid { display: grid; grid-auto-flow: column; grid-template-rows: auto auto auto; gap: 6px; padding: 6px; width: max-content; }
+  .lab { text-align: center; font-size: 64px; line-height: 1; padding: 10px 0 6px; color: #111; }
+  .lab small { display: block; font-size: 20px; font-weight: 500; margin-top: 4px; }
+  .cell { width: 320px; padding: 22px 0 18px; display: flex; flex-direction: column; align-items: center; gap: 26px; }
+  .dark { background: #0f1218; color: #e8eaf0; }
+  .light { background: #fafaf8; color: #16161a; }
+  .big svg { width: 270px; display: block; }
+  .small svg { width: 60px; display: block; }
+</style></head>
+<body><div id="grid"></div>
+<script type="module">
+  import { logo } from "../../site/js/talk_logo.js";
+  const show = (new URLSearchParams(location.search).get("v") || "b,d,e,f,g,h").split(",");
+  const g = document.getElementById("grid");
+  for (const v of show) {
+    g.insertAdjacentHTML("beforeend", `<div class="lab">${v.toUpperCase()}${v === "b" ? "<small>current</small>" : "<small>&nbsp;</small>"}</div>`);
+    for (const t of ["dark", "light"])
+      g.insertAdjacentHTML("beforeend", `<div class="cell ${t}"><div class="big">${logo(v, { word: true })}</div><div class="small">${logo(v)}</div></div>`);
+  }
+  document.body.dataset.ready = "1";
+</script>
+</body></html>

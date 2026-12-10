@@ -9,9 +9,10 @@
 //              in the band motif) and a dashed box "towards this for LLMs" (Pythia-1b and OLMo-1B, lm-depth at layer 8).
 //   future     (t-future) two sketches of choosing the probe set to ask one question: animals only, for a ResNet (left);
 //              one language model (a robot) writing aligned and unaligned rollouts, both fed back through it (right). The
-//              list of further directions is plain HTML in talk.html and becomes the third, smaller column.
-//   leave-up   (t-final) "Thank you" (the slide's h2), then one strip through the talk: problem → cells → SLaTE → a
-//              comparison (looping player) → clusters (real data); links underneath.
+//              list of further directions is plain HTML in talk.html (a box headed "Also") and becomes the third block,
+//              a full-width row under the two sketches.
+//   leave-up   (t-final) "Thank you" (the slide's h2), then one quiet strip through the talk: problem → cells → SLaTE →
+//              results (comparisons, clusters, Coherent Modes, transformer LLMs: the summary slide's pictures, small); links.
 import { s, el, tx, rng, cls, resnet, transformer } from "./talk_v2_common.js";
 import { picto } from "./talk_v2_frame.js";
 
@@ -156,10 +157,8 @@ function spriteTile(g, T, row, col, x, y, z) {
     s("image", { href: SPRITE, x: 0, y: 0, width: t * cols, height: t * rows, preserveAspectRatio: "none" })),
     s("rect", { x, y, width: z, height: z, rx: 2, class: "tcl-tframe" }));
 }
-const feed = (g, x1, x2, y) => g.append(s("path", { d: `M${x1},${y} H${x2 - 6}`, class: "tcl-feed" }), s("path", { d: `M${x2},${y} l-7,-4 v8 z`, class: "tcl-feedh" }));
 const PITCH = 4.2;                                           // one pitch for the three architectures, so depth compares
 const R20 = [[3, 1], [3, 2], [3, 4]];
-const VIT = (g, x, y) => transformer(g, { x, y, w: 58, blocks: 4, tokens: 3, gap: 10, kind: "vit" });
 
 // the three objectives as tiny pictures, in a 40 x 40 box at (x, y)
 const OBJ = {
@@ -182,37 +181,34 @@ const OBJ = {
 };
 
 const TILES = [
-  { head: "architectures", view: "depth-modes", site: "b9", nets: [
+  { head: "across architectures", view: "depth-modes", site: "b9", nets: [
     { id: "r20s0", name: "ResNet-20", draw: (g, cx, y) => { const n = 9; resnet(g, { x: cx - n * PITCH / 2, y, stages: R20, pitch: PITCH, h: 18 }); } },
     { id: "r56s0", name: "ResNet-56", draw: (g, cx, y) => { const n = 27; resnet(g, { x: cx - n * PITCH / 2, y, stages: [[9, 1], [9, 2], [9, 4]], pitch: PITCH, h: 18 }); } },
     { id: "v16s0", name: "VGG-16", draw: (g, cx, y) => { const n = 14; resnet(g, { x: cx - n * PITCH / 2, y: y - 12, stages: [[2, 1], [2, 2], [3, 4], [3, 8], [3, 8], [1, 8]], pitch: PITCH, h: 18, skip: false }); } },
   ] },
-  { head: "training data", view: "x1-data", site: "b9", nets: [
+  // same architecture in the next two: only what was varied is drawn (the data / the objective), no network glyph
+  { head: "across training data", view: "x1-data", site: "b9", nets: [
     { id: "c10-s0", name: "CIFAR-10", row: "c10", pick: [3, 7] },
     { id: "in32-s0", name: "ImageNet", row: "in32", pick: [1, 2] },
     { id: "svhn-s0", name: "SVHN", row: "svhn", pick: [0, 4] },
   ].map(d => ({ ...d, draw: (g, cx, y, T) => {
-    const z = 27, x0 = cx - 66, r = T?.rows?.[d.row] ?? 0;
-    d.pick.forEach((c, k) => spriteTile(g, T, r, c, x0 + k * (z + 3), y - 28, z));
-    feed(g, x0 + 2 * z + 8, x0 + 2 * z + 22, y - 14);
-    resnet(g, { x: x0 + 2 * z + 30, y, stages: R20, pitch: PITCH, h: 18 });
+    const z = 38, gp = 5, r = T?.rows?.[d.row] ?? 0;
+    d.pick.forEach((c, k) => spriteTile(g, T, r, c, cx - z - gp / 2 + k * (z + gp), y - z, z));
   } })) },
-  { head: "training objectives", view: "vitb-modes", site: "b12", nets: [
+  { head: "across training objectives", view: "vitb-modes", site: "b12", nets: [
     { id: "vitb-sup-deit", name: "DeiT", sub: "(supervised)", obj: "sup" },
     { id: "vitb-dino", name: "DINO", sub: "(self-distillation)", obj: "dino" },
     { id: "vitb-mae", name: "MAE", sub: "(masked autoencoder)", obj: "mae" },
   ].map(d => ({ ...d, draw: (g, cx, y) => {
-    const x0 = cx - 66;
-    OBJ[d.obj](g, x0, y - 40);
-    feed(g, x0 + 44, x0 + 60, y - 20);
-    VIT(g, x0 + 72, y - 20);
+    const k = 1.15, p = s("g", { transform: `translate(${cx - 20 * k} ${y - 40 * k}) scale(${k})` }); g.append(p);
+    OBJ[d.obj](p, 0, 0);
   } })) },
 ];
 const REL = ["≈", "≠"];
 const PADX = 18;                                             // side margin in each tile, so a long sub-label stays inside its box
 
 async function tile(t) {
-  const S = 108, G = 54, W = 3 * S + 2 * G, Y0 = 108, H = Y0 + S + (t.nets.some(n => n.sub) ? 58 : 38);
+  const S = 108, G = 54, W = 3 * S + 2 * G, Y0 = 108, H = Y0 + S + 58;
   const svg = s("svg", { viewBox: `${-PADX} 0 ${W + 2 * PADX} ${H}`, class: "tcl-tile", role: "img",
     "aria-label": `${t.head}: ${t.nets[0].name} similar to ${t.nets[1].name}, ${t.nets[2].name} different. The same 2,000 CIFAR-10 probe images at the last block, colour = class.` });
   svg.append(tx(W / 2, 22, "tcl-th", t.head, "middle"));
@@ -326,24 +322,25 @@ function lmPanel(g, { meta, data }, j, a, x0, y0, W, H) {
   }
 }
 
-const Y2 = 118, H2 = Y2 + CH + 62;                            // the second row's pictures: top of the plots, total height
+const Y2 = 150, H2 = Y2 + CH + 62;                            // the second row's pictures: top of the plots, total height
 async function clusterTile() {
-  const G = 56, W = CW + CT + CW + 2 * G, X = [0, CW + G, CW + G + CT + G];
+  const G = 56, W = CW + CW + CT + 2 * G, X = [0, CW + G, 2 * CW + 2 * G];   // through depth, Coherent Modes, through training
   const svg = s("svg", { viewBox: `${-PADX - 10} 0 ${W + 2 * PADX + 10} ${H2}`, class: "tcl-tile", role: "img",
-    "aria-label": "Optimal coarse-grainings of the computation: the k-means clusters of ResNet-20 (the same 2,000 CIFAR-10 probe images), drawn as bands, thickness = number of images, colour = class. Through depth: one row per cluster, layers left to right. Through training: one column per cluster at the last block, training running downward. Coherent Modes: the walks of all layers averaged, one flat band per cluster." });
-  svg.append(tx(W / 2, 22, "tcl-th", "optimal coarse-grainings of the computation", "middle"));
+    "aria-label": "Optimal coarse-grainings: the k-means clusters of ResNet-20 (the same 2,000 CIFAR-10 probe images), drawn as bands, thickness = number of images, colour = class. Of the computation (through depth): one row per cluster, layers left to right. Of a subcomputation (Coherent Modes): the walks of all layers averaged, one flat band per cluster. Through training: one column per cluster at the last block, training running downward." });
+  svg.append(tx(W / 2, 22, "tcl-th", "optimal coarse-grainings", "middle"));
   const D = await clusterData();
   const g = s("g", { class: "tcl-what" }); svg.append(g);
-  depthPic(g, D.depth, X[0], Y2); trainPic(g, D.train, X[1], Y2); cmPic(g, D.cm, X[2], Y2);
-  [["through depth", X[0] + CW / 2], ["through training", X[1] + CT / 2], ["Coherent Modes", X[2] + CW / 2]].forEach(([w, x]) => svg.append(tx(x, Y2 + CH + 28, "tcl-pn", w, "middle")));
+  depthPic(g, D.depth, X[0], Y2); cmPic(g, D.cm, X[1], Y2); trainPic(g, D.train, X[2], Y2);
+  [["of the computation", X[0] + CW / 2], ["of a subcomputation", X[1] + CW / 2], ["through training", X[2] + CT / 2]].forEach(([w, x]) => svg.append(tx(x, 62, "tcl-sh", w, "middle")));
+  [["through depth", X[0] + CW / 2], ["Coherent Modes", X[1] + CW / 2]].forEach(([w, x]) => svg.append(tx(x, Y2 + CH + 28, "tcl-pn tcl-pn-m", w, "middle")));
   svg.append(tx(W, Y2 + CH + 54, "tcl-ps", "(colour = class)", "end"));
   return svg;
 }
 async function lmTile() {
   const PW = 176, G = 34, W = 2 * PW + G;
   const svg = s("svg", { viewBox: `${-PADX} 0 ${W + 2 * PADX} ${H2}`, class: "tcl-tile", role: "img",
-    "aria-label": `Towards this for LLMs: the same probe texts through Pythia-1b and OLMo-1B, their joint embedding at ${LM_SITE}, one dot per token, colour = text.` });
-  svg.append(tx(W / 2, 22, "tcl-th", "towards this for LLMs", "middle"));
+    "aria-label": `Towards SLaTE for LLMs: the same probe texts through Pythia-1b and OLMo-1B, their joint embedding at ${LM_SITE}, one dot per token, colour = text.` });
+  svg.append(tx(W / 2, 22, "tcl-th", "towards SLaTE for LLMs", "middle"));
   const v = await view("lm-depth").catch(() => null);
   const g = s("g", { class: "tcl-what" }); svg.append(g);
   [["pythia", "Pythia-1b"], ["olmo", "OLMo-1B"]].forEach(([id, name], k) => {
@@ -377,7 +374,7 @@ async function summary2(body) {
 // Both sketches read the same way: the chosen probe set (left) → the network (top right) → its SLaTE embedding
 // (boxed, under the network) → what we would look at (label under the plot).
 const ALN = 1, MIS = 3;                                      // aligned / unaligned rollouts: teal / crimson
-const FW = 620, FH = 530, PB = { x: 262, y: 118, w: 340, h: 340 };   // the plot box, shared by both sketches
+const FW = 620, FH = 530, FVB = `24 4 ${FW - 24} ${FH - 24}`, PB = { x: 262, y: 118, w: 340, h: 340 };   // the plot box, shared by both sketches
 const down = (g, x, y1, y2) => g.append(s("path", { d: `M${x},${y1} V${y2 - 6}`, class: "tcl-feed" }), s("path", { d: `M${x},${y2} l-4.5,-8 h9 z`, class: "tcl-feedh" }));
 const lead = (g, x1, y1, x2, y2, c) => g.append(s("path", { d: `M${x1},${y1} C${x1 + 40},${y1} ${x2 - 40},${y2} ${x2},${y2}`, class: "tcl-lead", ...(c != null ? { stroke: cls(c) } : {}) }));
 
@@ -427,7 +424,7 @@ function arm(g, R, pts, n, c, spread) {
 // A: one language model (the robot) produces aligned rollouts and unaligned rollouts; both go back through that same
 // model → their embedding; look at where the computation went differently
 function behaviourFig() {
-  const svg = s("svg", { viewBox: `0 0 ${FW} ${FH}`, class: "tcl-fut", role: "img",
+  const svg = s("svg", { viewBox: FVB, class: "tcl-fut", role: "img",
     "aria-label": "One language model (a robot) produces two sets of rollouts: aligned rollouts and unaligned rollouts. Both go through that same model as the probe set. Their SLaTE embedding: two clouds of points, one per set, overlapping in a band and apart above and below; a bracket spans the separation, labelled: analyse the difference." });
   const defs = s("defs"); svg.append(defs);
   defs.append(s("marker", { id: "tcl-fk", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, markerUnits: "userSpaceOnUse", orient: "auto" }, s("path", { d: "M0,0 L10,5 L0,10 z", class: "tcl-feedh" })));
@@ -450,14 +447,14 @@ function behaviourFig() {
   // the embedding: two clouds, one per set of rollouts, overlapping in a band and apart above / below (no order, no path)
   const R = rng(23), g = s("g"); svg.append(g);
   const gauss = () => Math.sqrt(-2 * Math.log(1 - R() * 0.999)) * Math.cos(2 * Math.PI * R());
-  const cx = PB.x + 128, cyA = PB.y + 112, cyM = PB.y + 228, pts = [];
+  const cx = PB.x + 108, cyA = PB.y + 112, cyM = PB.y + 228, pts = [];
   for (let i = 0; i < 80; i++) for (const [c, cy] of [[ALN, cyA], [MIS, cyM]]) {
     const x = cx + 44 * gauss(), y = cy + 36 * gauss();
-    if (x > PB.x + 8 && x < PB.x + 232 && y > PB.y + 8 && y < PB.y + PB.h - 8) pts.push([x, y, c, R()]);
+    if (x > PB.x + 8 && x < PB.x + 200 && y > PB.y + 8 && y < PB.y + PB.h - 8) pts.push([x, y, c, R()]);
   }
   pts.sort((p, q) => p[3] - q[3]).forEach(([x, y, c]) => g.append(s("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: 3.4, fill: cls(c), class: "tcl-fdot" })));
   // the thing pointed at: the separation between the two clouds, marked by a bracket (not an arrow) and named beside it
-  const bx = PB.x + 246;
+  const bx = PB.x + 214;                                    // the label sits inside the plot box
   svg.append(s("path", { d: `M${bx - 8},${cyA} H${bx} V${cyM} H${bx - 8}`, class: "tcl-diffl" }));
   [["analyse the", -4], ["difference", 20]].forEach(([w, dy]) => svg.append(tx(bx + 12, (cyA + cyM) / 2 + dy, "tcl-aim tcl-aim-hot", w)));
   return svg;
@@ -474,7 +471,7 @@ function probeTile(g, M, i, x, y, z, extra = "") {
     s("rect", { x, y, width: z, height: z, rx: 2, class: "tcl-tframe" + (extra ? " " + extra : "") }));
 }
 function animalsFig() {
-  const svg = s("svg", { viewBox: `0 0 ${FW} ${FH}`, class: "tcl-fut", role: "img",
+  const svg = s("svg", { viewBox: FVB, class: "tcl-fut", role: "img",
     "aria-label": "A probe set of animal photographs only (bird, cat, deer, dog, frog, horse; no vehicles) fed to a ResNet. Their SLaTE embedding, coloured by class. Label: “how it processes animals”." });
   resnet(svg, { x: 292, y: 72, w: 280, stages: R20, h: 30 });
   svg.append(tx(PB.x + PB.w, 26, "tcl-netn", "ResNet-20", "end"));
@@ -503,7 +500,7 @@ function future(body, figure) {
   const box = (head, svg) => { const b = el("div", "tcl-fbox"); b.append(el("div", "tcl-fh", head), svg); return b; };
   root.append(box("Class-specific probe sets", animalsFig()), box("Behaviour-specific probe sets", behaviourFig()));
   body.replaceChildren(root);
-  // the list of further directions lives in talk.html under the figure; it becomes the third, smaller column
+  // the list of further directions lives in talk.html under the figure; it becomes the third block, under the two sketches
   const more = figure?.closest(".tslide")?.querySelector(".tcl-more");
   if (more) root.append(more);
 }
@@ -534,55 +531,73 @@ function cellsGlyph() {
   return svg;
 }
 
-// the clusters station: the through-depth clusters (real data), glyph above
-async function clustersGlyph() {
-  const svg = s("svg", { viewBox: `-6 52 ${CW + 12} ${Y2 + CH - 46}`, class: "tcl-gl tcl-gl-cl", role: "img", "aria-label": "The k-means clusters of ResNet-20 through depth: one band per cluster, thickness = number of images, colour = class" });
-  const D = await clusterData();
-  const g = s("g", { class: "tcl-what" }); svg.append(g);
-  depthPic(g, D.depth, 0, Y2);
-  return svg;
+// the results stations reuse the summary slide's pictures, cropped to the drawing (no heads, no names)
+const crop = (svg, pad = 4) => { const bb = svg.getBBox(); svg.setAttribute("viewBox", `${bb.x - pad} ${bb.y - pad} ${bb.width + 2 * pad} ${bb.height + 2 * pad}`); };
+const pic = (aria, cl = "") => s("svg", { class: "tcl-gl tcl-gl-r" + cl, role: "img", "aria-label": aria, viewBox: "0 0 10 10" });
+// comparisons: ResNet-20 ≈ ResNet-56 ≠ VGG-16 at the last block, as on the summary slide
+async function cmpGlyph(holder) {
+  const svg = pic("Comparisons: the embeddings of three networks at the last block, two similar and one different (colour = class)", " tcl-gl-cmp");
+  holder.append(svg);
+  const [v, cl] = await Promise.all([view("depth-modes"), labels()]), S = 108, G = 44;
+  TILES[0].nets.forEach((n, c) => {
+    panel(svg, v, n.id, "b9", cl, c * (S + G), 0, S);
+    if (c < 2) svg.append(tx(c * (S + G) + S + G / 2, S / 2 + 14, "tcl-rel", REL[c], "middle"));
+  });
+  crop(svg);
+}
+// clusters: through depth and through training, side by side
+async function clGlyph(holder) {
+  const svg = pic("Clusters of ResNet-20: through depth (one band per cluster, layers left to right) and through training (one column per cluster, training running downward); colour = class");
+  holder.append(svg);
+  const D = await clusterData(), g = s("g", { class: "tcl-what" }); svg.append(g);
+  depthPic(g, D.depth, 0, Y2); trainPic(g, D.train, CW + 48, Y2);
+  crop(svg);
+}
+// Coherent Modes: the walks of all layers averaged, one flat band per cluster
+async function cmGlyph(holder) {
+  const svg = pic("Coherent Modes: one flat band per cluster; colour = class");
+  holder.append(svg);
+  const D = await clusterData(), g = s("g", { class: "tcl-what" }); svg.append(g);
+  cmPic(g, D.cm, 0, Y2);
+  crop(svg);
+}
+// transformer LLMs: Pythia-1b and OLMo-1B at one middle layer
+async function lmGlyph(holder) {
+  const svg = pic(`Transformer LLMs: Pythia-1b and OLMo-1B at ${LM_SITE}, one dot per token, colour = text`);
+  holder.append(svg);
+  const v = await view("lm-depth").catch(() => null), PW = 150, G = 24, g = s("g", { class: "tcl-what" }); svg.append(g);
+  ["pythia", "olmo"].forEach((id, k) => {
+    const x0 = k * (PW + G);
+    transformer(g, { x: x0 + 12, y: Y2 - 30, w: PW - 24, blocks: 6, tokens: 3, gap: 7, kind: "lm" });
+    const j = v?.meta.nets.findIndex(n => n.id === id) ?? -1, a = v?.meta.sites.indexOf(LM_SITE) ?? -1;
+    if (j >= 0 && a >= 0) lmPanel(g, v, j, a, x0, Y2, PW, CH); else g.append(s("rect", { x: x0, y: Y2, width: PW, height: CH, rx: 8, class: "tcl-panel" }));
+  });
+  crop(svg);
 }
 
+// Thank you: the talk's structure as one quiet strip, Problem → Cells → SLaTE → Results (four small pictures); links under it.
 function leaveUp(body) {
   const root = el("div", "tcl-final");
   const strip = el("div", "tcl-strip");
-  const station = (name, ...kids) => { const st = el("div", "tcl-st"); st.append(el("div", "tcl-sth", name)); const b = el("div", "tcl-stb"); b.append(...kids); st.append(b); return st; };
+  const station = (name, cl, ...kids) => { const st = el("div", "tcl-st" + cl); st.append(el("div", "tcl-sth", name)); const b = el("div", "tcl-stb"); b.append(...kids); st.append(b); return st; };
   const arr = () => el("span", "tcl-sarr");
-  const hold = el("div", "tcl-play"), clu = el("div", "tcl-clu");
+  const res = el("div", "tcl-res"), jobs = [];
+  [["Comparisons", cmpGlyph], ["Clusters", clGlyph], ["Coherent Modes", cmGlyph], ["Transformer LLMs", lmGlyph]].forEach(([nm, f]) => {
+    const c = el("div", "tcl-rc"), h = el("div", "tcl-rp");
+    c.append(el("div", "tcl-rh", nm), h); res.append(c); jobs.push([nm, f, h]);
+  });
   strip.append(
-    station("Problem", coarseGlyph()), arr(),
-    station("Cells", cellsGlyph()), arr(),
-    station("SLaTE", pipe(52, "tcl-grid")), arr(),
-    station("Comparisons", hold), arr(),
-    station("Clusters", clu));
+    station("Problem", "", coarseGlyph()), arr(),
+    station("Cells", "", cellsGlyph()), arr(),
+    station("SLaTE", "", pipe(52, "tcl-grid")), arr(),
+    station("Results", " tcl-st-res", res));
   const links = el("div", "tcl-links",
     `<a href="#primer">Primer</a><a href="#embedding">Viewer</a>` +
-    `<a href="${BLOG}What-if-not-Circuits/" target="_blank" rel="noopener">What if not Circuits?</a>` +
-    `<a href="${BLOG}Gradients-and-Circuits/" target="_blank" rel="noopener">Slouching Towards Interpretability</a>`);
+    `<a href="${BLOG}What-if-not-Circuits/" target="_blank" rel="noopener">Essay: What if not Circuits?</a>` +
+    `<a href="${BLOG}Gradients-and-Circuits/" target="_blank" rel="noopener">Essay: Slouching Towards Interpretability</a>`);
   root.append(strip, links);
   body.replaceChildren(root);
-  clustersGlyph().then(v => clu.append(v)).catch(e => console.error("leave-up clusters:", e));
-  // the comparison: two networks side by side, one looping player (primer.js), mounted on our own holder as in method-four
-  (async () => {
-    try {
-      const m = await import("./primer.js");
-      await new Promise(r => setTimeout(r, 0));
-      const fig = el("figure", "pfig tcl-pfig");
-      Object.assign(fig.dataset, { fig: "player", view: "depth-modes", nets: "r20s0,r56s0", size: "small", autoplay: "", minimal: "", minimalNote: "none" });
-      fig.append(el("div", "pfig-body"));
-      hold.append(fig);
-      const names = ["ResNet-20", "ResNet-56"], stages = [R20, [[9, 1], [9, 2], [9, 4]]];
-      const rename = () => fig.querySelectorAll(".pf-ptitle").forEach((t, i) => {
-        const b = t.querySelector("b"); if (names[i] && b && b.textContent !== names[i]) b.textContent = names[i];
-        if (stages[i] && !t.querySelector(".tcl-netg")) {           // the network, drawn above its panel (same pitch for both)
-          const n = stages[i].reduce((a, [k]) => a + k, 0), g = s("svg", { viewBox: "0 0 130 34", class: "tcl-netg", "aria-hidden": "true" });
-          resnet(g, { x: 65 - n * 2.2, y: 28, stages: stages[i], pitch: 4.4, h: 18 }); t.prepend(g);
-        }
-      });
-      new MutationObserver(rename).observe(fig, { childList: true, subtree: true });
-      m.mount(hold);
-    } catch (err) { console.error("talk figure leave-up:", err); }
-  })();
+  jobs.forEach(([nm, f, h]) => f(h).catch(e => console.error(`leave-up ${nm}:`, e)));
 }
 
 export const V2CLOSE = { agenda2, summary2, future, "leave-up": leaveUp };

@@ -59,26 +59,27 @@
 .fr-strip .fr-sarrow::before { content: ""; position: absolute; left: 0; right: 6px; top: 50%; border-top: 1.5px solid var(--mute); }
 .fr-strip .fr-sarrow::after { content: ""; position: absolute; right: 0; top: 50%; transform: translateY(-50%); border-left: 8px solid var(--mute); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
 /* preview: one labelled box; a gutter for the network names, three method columns, the slider beneath */
-.fr-four .fr-preview { align-self: center; max-width: 100%; position: relative; border: 1.5px solid color-mix(in srgb, var(--mute) 55%, transparent); border-radius: 14px; padding: 20px 24px 14px;
+.fr-four .fr-preview { align-self: center; max-width: 100%; position: relative; border: var(--t-box-w) solid var(--t-box); border-radius: 14px; padding: 20px 24px 14px;
   background: color-mix(in srgb, var(--fg) 2.5%, transparent); }
-.fr-four .fr-ptag { position: absolute; top: -12px; left: 18px; padding: 2px 10px; border-radius: 6px; background: var(--bg); border: 1.5px solid color-mix(in srgb, var(--mute) 55%, transparent);
+.fr-four .fr-ptag { position: absolute; top: -12px; left: 18px; padding: 2px 10px; border-radius: 6px; background: var(--bg); border: var(--t-box-w) solid var(--t-box);
   font: 700 clamp(13px, .85vw, 16px)/1.2 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
-.fr-four .fr-pgrid { position: relative; display: grid; grid-template-columns: 130px repeat(3, minmax(0, 1fr)); column-gap: 14px; align-items: stretch;
-  width: min(100%, calc(130px + 3 * ((100vh - 590px) / 2 + 18px) + 42px)); margin: 0 auto; padding-right: 40px; }
+/* round 8: a gutter on the left holds each network's name and glyph (the depth axis), clear of the three method columns */
+.fr-four .fr-pgrid { --fr-gut: 250px; --fr-pan: calc((100vh - 560px) / 2); position: relative; display: grid; grid-template-columns: var(--fr-gut) repeat(3, minmax(0, 1fr)); column-gap: 14px; align-items: stretch;
+  width: min(100%, calc(var(--fr-gut) + 3 * (var(--fr-pan) + 18px) + 42px)); margin: 0 auto; }
 .fr-four .fr-mbox { grid-row: 1; border-radius: 10px; padding: 4px 9px 9px; display: flex; flex-direction: column; min-width: 0; }
 .fr-four .fr-mbox:nth-child(1) { grid-column: 2; } .fr-four .fr-mbox:nth-child(2) { grid-column: 3; } .fr-four .fr-mbox:nth-child(3) { grid-column: 4; }
-.fr-four .fr-mbox.lit { background: color-mix(in srgb, var(--accent) 8%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent); }
+.fr-four .fr-mbox.lit { background: color-mix(in srgb, var(--accent) 8%, transparent); box-shadow: inset 0 0 0 var(--t-box-w) color-mix(in srgb, var(--accent) 75%, transparent); }
 .fr-four .fr-mname { font: 650 clamp(16px, 1.15vw, 22px)/1.2 var(--sans); color: var(--ink-2); text-align: center; }
 .fr-four .fr-mbox.lit .fr-mname { color: var(--accent); }
-.fr-four .fr-mhold { padding-top: 46px; }
+.fr-four .fr-mhold { padding-top: 8px; }
 .fr-four .fr-pfig { margin: 0; }
 .talk .fr-four .fr-mhold .pf-bar, .talk .fr-four .fr-mhold .pf-foot, .talk .fr-four .fr-mhold .pf-ptitle, .talk .fr-four .fr-mhold .pf-seg { display: none !important; }
-.fr-four.fr-rows .fr-mhold .pf-panels { grid-template-columns: minmax(0, 1fr); gap: 50px; }
+.fr-four.fr-rows .fr-mhold .pf-panels { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.fr-four .fr-mhold .pf-panel > canvas.pf-cv { border: var(--t-box-w) solid var(--t-box); }
 .talk .tfig-body .fr-four svg.fr-pnetsvg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; max-height: none; overflow: visible; pointer-events: none; z-index: 1; }
-.fr-four .fr-pnetname { position: absolute; left: 0; width: 120px; text-align: right; font: 600 clamp(15px, 1vw, 19px)/1.2 var(--sans); color: var(--ink-2); white-space: nowrap; }
-.fr-four .fr-pbar { position: relative; grid-column: 1 / -1; justify-self: start; display: flex; align-items: center; gap: 14px; margin: 12px 0 0; }
+.fr-four .fr-pnetname { position: absolute; left: 0; text-align: left; font: 600 clamp(16px, 1.05vw, 20px)/1.2 var(--sans); color: var(--ink-2); white-space: nowrap; }
+.fr-four .fr-pbar { position: relative; grid-column: 2 / -1; display: flex; align-items: center; gap: 14px; margin: 12px 9px 0; }
 .fr-four .fr-pbar .pf-range { flex: 1; }
-.fr-four .fr-pwhere { position: absolute; right: 100%; margin-right: 14px; white-space: nowrap; text-align: right; font: 600 clamp(15px, 1vw, 19px) var(--sans); color: var(--accent); }
 
 /* ---------- projections: fit brackets under the three players ---------- */
 .talk .tfig.t-fitmarks { margin-top: 6px; }

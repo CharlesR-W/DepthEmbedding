@@ -2,10 +2,12 @@
 // site/primer/make_toys.py). Both slides read left to right.
 //   step-embed   (t-modes) one layer's activations (the network glyph above, that layer lit) -> its nearest-neighbour
 //                graph -> the graph Laplacian L and L phi = lambda phi (one line) -> phi_1, phi_2 painted on the graph
-//                -> the embedding at (phi_1, phi_2). Static: this slide is about one layer.
+//                -> the embedding at (phi_1, phi_2). One layer; the stages light up in turn.
 //   step-couple  (t-graph) layer sheets with the coupling ties (violet) and the glyph underneath -> the supra-Laplacian
 //                (coupling blocks violet) -> spectral embedding each layer separately (net.own) vs all layers jointly
 //                (net.joint), paths growing (own loop with the slide's one Play/Pause button)
+//   Round 8: both slides light up left to right, stage by stage (grey -> lit), then hold and repeat; on t-graph the
+//   paths then play twice in each cycle. The orange A chain through the sheets and the Phi(A, l) tag are gone.
 // The toy = toys.json `net` (10 layers, 240 points, 4 groups). The graph drawn here is the project's rule (union k-NN,
 // symmetric Sinkhorn: invert/dm.py:knn_kernel) with k = 10 so the drawing stays legible; eigenvectors are solved in
 // the browser. A, the input pointed at, is in the blue group (class 0), so the orange highlight never sits on orange dots.
@@ -159,6 +161,11 @@ const dots = (g, M, P, G, r, extra = "") => P.forEach((p, i) => { const [x, y] =
 // nearest point of P (in screen units of M) to the pointer, within a radius
 const svgRoot = (H, label) => s("svg", { viewBox: `0 0 ${W} ${H}`, class: "v2s-svg", role: "img", "aria-label": label });
 
+// Round 8: both slides light up left to right. wrap() moves everything drawn since child `from` into one stage group;
+// lit(groups, k) shows the first k stages lit and the rest grey (CSS .v2s-st.off).
+const wrap = (svg, from) => { const g = s("g", { class: "v2s-st" }); g.append(...[...svg.childNodes].slice(from)); svg.append(g); return g; };
+const lit = (groups, k) => groups.forEach((g, q) => g.classList.toggle("off", q >= k));
+
 const smooth = u => u * u * (3 - 2 * u);
 const clamp01 = u => Math.max(0, Math.min(1, u));
 const NET1 = [2, 3, 4, 5, 5, 4, 4, 3, 3, 2];     // the toy network's glyph (2-D in and out)
@@ -177,7 +184,8 @@ function player(host, frame, { dur = 7, hold = 6, lead = 1 } = {}) {
   };
   btn.addEventListener("click", () => { playing = !playing; btn.textContent = playing ? "Pause" : "Play"; });
   if (!playing) { clock = lead + dur; btn.textContent = "Play"; }
-  new IntersectionObserver(es => es.forEach(e => vis = e.isIntersecting)).observe(host);
+  // arriving on the slide restarts the cycle, so it is always seen from the start
+  new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !vis && playing) clock = 0; vis = e.isIntersecting; })).observe(host);
   draw(); requestAnimationFrame(tick);
   return btn;
 }
@@ -188,18 +196,22 @@ function player(host, frame, { dur = 7, hold = 6, lead = 1 } = {}) {
 // pictures -> phi_1, phi_2 painted on the graph ("a number at each point") -> the points placed at (phi_1, phi_2).
 async function stepEmbed(body) {
   const D = await load(), E = eigen(D), { G, X, nn1, A, n } = D, H = 452;
+  const stages = []; let st0;
   const svg = svgRoot(H, "One layer of the toy network: its activations as points; the nearest-neighbour graph on them; the graph Laplacian L, drawn as a grid with one row and one column per point, and the eigenvalue equation L phi = lambda phi; the two lowest eigenfunctions phi 1 and phi 2 painted on the graph, blue negative and red positive, a number at each point; and the points placed at (phi 1, phi 2), which is the spectral embedding of the layer.");
   const amp = Math.max(...[1, 2].flatMap(k => Array.from(E.vec[k], Math.abs))) * 1.04, mid = 252, HY = 44;
   const edges = undirected(nn1);
+  defs(svg);                                               // first, so the stage groups below are the only other children
   const ringA = (M, r = 7) => { const [x, y] = M(X[A]); return s("circle", { cx: x, cy: y, r, class: "v2s-ring-a" }); };
   const head = (x, str) => svg.append(tx(x, HY, "v2s-colh", str, "middle"));
   // stage 1: the activations at one layer, the network glyph above with that layer lit
+  st0 = svg.childNodes.length;
   const S = 190, xa = 2, ya = mid - S / 2;
   head(xa + S / 2, "activations");
   net(svg, { x: xa + 14, y: ya - 42, w: S - 28, h: 34, layers: NL, nodes: NET1, on: [LAYER], r: 3 });
   frame(svg, xa, ya, S, S);
   const Ma = fit(X, xa, ya, S, S, 12), ga = s("g"); dots(ga, Ma, X, G, 3); svg.append(ga);
   // stage 2: the neighbour graph, A's own neighbours lit
+  stages.push(wrap(svg, st0)); st0 = svg.childNodes.length;
   const xg = xa + S + 72;
   arrow(svg, xa + S + 12, mid, xg - 12);
   head(xg + S / 2, "neighbour graph");
@@ -207,6 +219,7 @@ async function stepEmbed(body) {
   const Mg = fit(X, xg, ya, S, S, 12);
   svg.append(s("path", { d: edgePath(Mg, X, edges), class: "v2s-edge" }), s("path", { d: edgePath(Mg, X, nn1[A].map(j => [A, j])), class: "v2s-edge-on" }));
   const gg = s("g"); dots(gg, Mg, X, G, 3); svg.append(gg, ringA(Mg));
+  stages.push(wrap(svg, st0)); st0 = svg.childNodes.length;
   // stage 3: L (one row and one column per point; inputs ordered by group, then by phi_1) times phi = lambda phi;
   // the equation is one line of symbols under the pictures, each symbol under the picture it names
   const MS = 172, xm = xg + S + 76, ym = mid - MS / 2, cw = 15, c1 = xm + MS + 14, c2 = c1 + cw + 58, u = MS / n;
@@ -230,10 +243,11 @@ async function stepEmbed(body) {
   const ey0 = ym + MS + 42, gap = (c1 + cw + c2) / 2;          // the equation's one baseline
   svg.append(tx(xm + MS / 2, ey0, "v2s-eq", "L", "middle"), tx(c1 + cw / 2, ey0, "v2s-eq", "φ", "middle"),
     tx(gap - 12, ey0, "v2s-eq v2s-eq-rel", "=", "middle"), tx(gap + 13, ey0, "v2s-eq", "λ", "middle"), tx(c2 + cw / 2, ey0, "v2s-eq", "φ", "middle"));
+  stages.push(wrap(svg, st0)); st0 = svg.childNodes.length;
   // stage 4: the eigenfunctions phi_1 and phi_2 painted on the graph; under them, what an eigenfunction is
   const Q = 140, xp = c2 + cw + 70, ys = [mid - Q - 10, mid + 10];
   arrow(svg, c2 + cw + 14, mid, xp - 12);
-  head(xp + Q / 2 + 16, "eigenfunctions");
+  head(xp + Q / 2 + 16, "graph eigenfunctions");
   [1, 2].forEach((k, q) => {
     frame(svg, xp, ys[q], Q, Q);
     const M = fit(X, xp, ys[q], Q, Q, 8);
@@ -242,6 +256,7 @@ async function stepEmbed(body) {
     svg.append(g, ringA(M, 6), tx(xp + Q + 10, ys[q] + Q / 2 + 12, "v2s-phi", `φ_{${k}}`));
   });
   svg.append(tx(xp + Q / 2 + 16, ys[1] + Q + 34, "v2s-lab", "a number at each point", "middle"));
+  stages.push(wrap(svg, st0)); st0 = svg.childNodes.length;
   // stage 5: the embedding, axes phi_1 and phi_2 (still: this slide is about one layer)
   const ES = 290, ex = W - ES - 4, ey = mid - ES / 2 - 8, bar = 8;
   arrow(svg, xp + Q + 50, mid, ex - 34);
@@ -255,7 +270,37 @@ async function stepEmbed(body) {
   svg.append(s("path", { d: `M${f1(axx)},${f1(ayy)}V${ey + ES + 6}M${f1(axx)},${f1(ayy)}H${ex - 6}`, class: "v2s-drop" }));
   const ge = s("g"); P.forEach((p, i) => ge.append(s("circle", { cx: f1(p[0]), cy: f1(p[1]), r: 3.2, fill: cls(G[i]), class: "v2s-dot" })));
   svg.append(ge, s("circle", { cx: f1(axx), cy: f1(ayy), r: 7, class: "v2s-ring-a" }));
+  stages.push(wrap(svg, st0));
   body.replaceChildren(svg);
+  whyAngles(body);
+  // the five stages light up left to right (one every 1.2 s), hold, then go grey and start again
+  const DUR = 6.6;
+  body.append(player(svg, u => lit(stages, u >= 1 ? 5 : Math.floor((u * DUR + 0.4) / 1.2)), { dur: DUR, hold: 5, lead: 0 }));
+}
+
+// The side drawing by the Why line on t-modes (muted): two networks' planes, the same two clusters ("cats", "dogs")
+// at the ends of two vectors from the origin, 90 degrees apart in network A and 150 degrees apart in network B.
+// Locally the same, globally different. Colours are the deck's class colours (CIFAR-10: cat 3, dog 5).
+function whyAngles(body) {
+  const why = body.closest(".tslide")?.querySelector(".t-why"); if (!why) return;
+  why.querySelector(".v2s-why")?.remove();
+  const PW = 150, PH = 96, gap = 22, svg = s("svg", { viewBox: `0 0 ${2 * PW + gap} ${PH + 30}`, class: "v2s-why", role: "img",
+    "aria-label": "Two planes, network A and network B. In each, two vectors from the origin point to a cluster of cats and a cluster of dogs; the clusters are the same in both, but the vectors are 90 degrees apart in network A and 150 degrees apart in network B." });
+  const blob = [[0, 0], [5, -3], [-4, -4], [3, 5], [-5, 3], [7, 3], [-1, -8], [0, 7]];      // one cluster's dots, the same everywhere
+  [["network A", 90], ["network B", 150]].forEach(([name, ang], q) => {
+    const x0 = q * (PW + gap), ox = x0 + PW / 2, oy = PH - 14, R = 52;
+    svg.append(s("rect", { x: x0 + 1, y: 1, width: PW - 2, height: PH - 2, rx: 6, class: "v2s-why-box" }));
+    svg.append(s("circle", { cx: ox, cy: oy, r: 2.4, class: "v2s-why-o" }));
+    [[3, "cats", 90 + ang / 2], [5, "dogs", 90 - ang / 2]].forEach(([c, word, deg]) => {
+      const a = deg * Math.PI / 180, ux = Math.cos(a), uy = -Math.sin(a), tx0 = ox + R * ux, ty0 = oy + R * uy;
+      svg.append(s("path", { d: `M${ox},${oy}L${f1(ox + (R - 9) * ux)},${f1(oy + (R - 9) * uy)}`, class: "v2s-why-v" }));
+      blob.forEach(([dx, dy]) => svg.append(s("circle", { cx: f1(tx0 + dx), cy: f1(ty0 + dy), r: 2.6, fill: cls(c) })));
+      svg.append(tx(tx0 - 8 * Math.sign(ux), ty0 - 15, "v2s-why-lab", word, "middle"));
+      svg.lastChild.setAttribute("fill", cls(c));
+    });
+    svg.append(tx(ox, PH + 24, "v2s-why-name", name, "middle"));
+  });
+  why.append(svg);
 }
 
 // ------------------------------------------------------------------ 3 · coupling the layers (t-graph)
@@ -265,15 +310,18 @@ async function stepEmbed(body) {
 // layer separately vs all layers jointly, as paths through depth that grow (Play/Pause): layer by layer, then a rest.
 async function stepCouple(body) {
   const D = await load(), { N, G, A } = D, own = N.own, joint = N.joint[1], H = 520;
-  const svg = svgRoot(H, "Layers 6 to 10 of the toy network as sheets from left to right, each with its neighbour graph, every input tied to itself on the next sheet (the coupling), the network drawn underneath; the supra-Laplacian, a block matrix with each layer's Laplacian L1, L2, ... on the diagonal and the coupling blocks beside them; then paths through depth of four inputs: spectral embedding of each layer separately, whose paths flip and cross, against all layers jointly (the supra-Laplacian), whose paths are smooth.");
+  const svg = svgRoot(H, "Layers 2, 4, 6, 8 and 10 of the toy network as sheets from left to right, each with its neighbour graph, every input tied to itself on the next sheet (the coupling), the network drawn underneath; the supra-Laplacian, a block matrix with each layer's Laplacian L1, L2, ... on the diagonal and the coupling blocks beside them; then paths through depth of four inputs: spectral embedding of each layer separately, whose paths flip and cross, against all layers jointly (the supra-Laplacian), whose paths are smooth.");
   // tracked inputs: A and, in each other group, the input nearest its group's centre in the joint picture at the last layer
   const trk = [A];
   for (let g = 0; g < 4; g++) if (g !== G[A]) {
     const I = G.map((x, i) => x === g ? i : -1).filter(i => i >= 0), c = [0, 1].map(k => I.reduce((a, i) => a + joint[NL - 1][i][k], 0) / I.length);
     trk.push(I.reduce((b, i) => d2(joint[NL - 1][i], c) < d2(joint[NL - 1][b], c) ? i : b, I[0]));
   }
-  // stage 1: five consecutive layers as sheets, left to right; a few inputs per group, their graph, ties to the next sheet
-  const sheets = [5, 6, 7, 8, 9], PITCH = 88, SW = 54, SK = 32, SH = 270, SY = 64, X1 = 24, sx = q => X1 + q * PITCH, mid = SY + SK / 2 + SH / 2;
+  const stages = []; let st0; defs(svg);
+  // stage 1: five equally spaced layers (2, 4, 6, 8, 10) as sheets, left to right; a few inputs per group, their graph,
+  // ties to the next sheet
+  st0 = svg.childNodes.length;
+  const sheets = [1, 3, 5, 7, 9], PITCH = 88, SW = 54, SK = 32, SH = 270, SY = 64, X1 = 24, sx = q => X1 + q * PITCH, mid = SY + SK / 2 + SH / 2;
   const sub = [A]; for (let g = 0; g < 4; g++) { const I = G.map((x, i) => x === g && i !== A ? i : -1).filter(i => i >= 0); for (let q = 0; q < 6; q++) sub.push(I[Math.floor(q * I.length / 6)]); }
   const allP = sheets.flatMap(l => sub.map(i => N.x[l][i])), lo = [0, 1].map(k => Math.min(...allP.map(p => p[k]))), hi = [0, 1].map(k => Math.max(...allP.map(p => p[k])));
   const pos = (q, i) => { const p = N.x[sheets[q]][i], u = 0.12 + 0.76 * (p[1] - lo[1]) / (hi[1] - lo[1]), v = 0.08 + 0.84 * (p[0] - lo[0]) / (hi[0] - lo[0]);
@@ -284,20 +332,17 @@ async function stepCouple(body) {
     gq.append(s("path", { d: `M${x},${SY + SK}L${x + SW},${SY}V${SY + SH}L${x},${SY + SK + SH}Z`, class: "v2s-sheet" }));
     const P = sub.map(i => N.x[l][i]), nn = knn(P, 3);
     gq.append(s("path", { d: undirected(nn).map(([a, b]) => seg(pos(q, sub[a]), pos(q, sub[b]))).join(""), class: "v2s-edge v2s-edge-sheet" }));
-    if (q < sheets.length - 1) gq.append(s("path", { d: sub.filter(i => i !== A).map(i => seg(pos(q, i), pos(q + 1, i))).join(""), class: "v2s-tie" }));
+    if (q < sheets.length - 1) gq.append(s("path", { d: sub.map(i => seg(pos(q, i), pos(q + 1, i))).join(""), class: "v2s-tie" }));
     for (const i of sub) { const [x2, y2] = pos(q, i); gq.append(s("circle", { cx: f1(x2), cy: f1(y2), r: 4, fill: cls(G[i]), class: "v2s-dot" })); }
     svg.append(gq);
   });
-  const chain = sheets.map((_, q) => pos(q, A));
-  svg.append(s("path", { d: "M" + chain.map(p => p.map(f1).join(",")).join("L"), class: "v2s-tie-a" }));
-  chain.forEach(([x, y]) => svg.append(s("circle", { cx: x, cy: y, r: 6.5, class: "v2s-ring-a" })));
-  { const [x, y] = chain[0]; svg.append(tx(x - 11, y + 7, "v2s-tag v2s-acc", "A", "end")); }
-  // the network underneath the sheets, its last five layers led up to the sheets they are; the current layer lit
+  // the network underneath the sheets, the layers shown led up to their sheets; the current layer lit
   const gy = SY + SK + SH + 64, gx0 = X1 + 4, gx1 = sx(sheets.length - 1) + SW / 2;
   const gl = net(svg, { x: gx0, y: gy, w: gx1 - gx0, h: 34, layers: NL, nodes: NET1, r: 3.2 });
   sheets.forEach((l, q) => svg.append(s("path", { d: `M${f1(gl.layer(l))},${gy - 24}L${f1(sx(q) + SW / 2)},${SY + SK + SH + 8}`, class: "v2s-toylead" })));
   const gnodes = [...gl.g.querySelectorAll(".v2-net-n")];                // each node carries data-k = its layer
   const layLab = tx(gx1 + 22, gy + 8, "v2s-lay", ""); svg.append(layLab);
+  stages.push(wrap(svg, st0)); st0 = svg.childNodes.length;
   // stage 2: the supra-Laplacian: a block matrix, one block row and column per layer (each block nodes x nodes);
   // the layers' own Laplacians on the diagonal, the coupling (the identity: each input to itself) beside them
   const MS = 230, nb = 5, bs = MS / nb, xm = sx(sheets.length - 1) + SW + 96, ym = mid - MS / 2, mat = s("g");
@@ -318,6 +363,7 @@ async function stepCouple(body) {
   // "coupling", pointing at the lowest off-diagonal block, in the coupling colour
   const cbx = xm + 3.5 * bs, cby = ym + 5 * bs;
   svg.append(s("path", { d: `M${cbx},${cby - 8}V${cby + 16}`, class: "v2s-lead v2s-cpll" }), tx(cbx, cby + 40, "v2s-lab v2s-cplw", "coupling", "middle"));
+  stages.push(wrap(svg, st0)); st0 = svg.childNodes.length;
   // stage 3: spectral embedding, each layer separately  vs  all layers jointly; paths through depth that grow
   const PS = 250, pg = 66, px0 = xm + MS + 92, PY = mid - PS / 2;
   arrow(svg, xm + MS + 16, mid, px0 - 16);
@@ -329,7 +375,7 @@ async function stepCouple(body) {
     R.lab.forEach((str, k) => svg.append(tx(R.x + PS / 2, PY + PS + 34 + 28 * k, k ? "v2s-lab" : "v2s-colh v2s-colh2", str, "middle")));
     // scale. Separately: one box for all layers. Jointly: the picture grows ~6x through depth, so a camera follows it
     // (fits the tracked paths at the current layer, never zooming in more than 2.4x; outliers are clipped)
-    const J = R.Y === joint, cx0 = R.x + PS / 2, cy0 = PY + PS / 2;
+    const J = R.Y === joint;
     const ampAll = Math.max(...R.Y.flat(2).map(Math.abs)) * 1.04;
     const ampL = R.Y.map(Ly => Math.max(ampAll / 2.4, Math.max(...trk.flatMap(i => Ly[i].map(Math.abs))) * 1.12));
     const ampAt = f => { if (!J) return ampAll; const l = Math.min(NL - 2, Math.floor(f)), w = clamp01(f - l); return ampL[l] + (ampL[l + 1] - ampL[l]) * w; };
@@ -340,53 +386,33 @@ async function stepCouple(body) {
     const order = [...trk.slice(1), A];
     const lines = order.map(i => { const p = s("polyline", { class: i === A ? "v2s-path v2s-path-a" : "v2s-path", ...(i === A ? {} : { stroke: cls(G[i]) }) }); g.append(p); return p; });
     const heads = order.map(i => { const c = s("circle", { r: i === A ? 6 : 4.5, fill: cls(G[i]), class: i === A ? "v2s-trk v2s-trk-a" : "v2s-trk" }); g.append(c); return c; });
-    // the tag rides out along A's final direction, always beyond the cloud, so it never sits on the clump
-    const tag = J ? tx(0, 0, "v2s-tag v2s-acc v2s-phiA", "Φ(A, ℓ)") : null; if (tag) svg.append(tag);
-    let tagK = 0; const leader = J ? s("path", { class: "v2s-phiA-lead" }) : null; if (leader) svg.insertBefore(leader, tag);
-    const fA = M(R.Y[NL - 1][A]), uA = (([dx, dy]) => { const n = Math.hypot(dx, dy) || 1; return [dx / n, dy / n]; })([fA[0] - cx0, fA[1] - cy0]);
     const at = (i, f) => { const l = Math.min(NL - 2, Math.floor(f)), w = smooth(clamp01(f - l)), a = R.Y[l][i], b = R.Y[l + 1][i]; return M([a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w]); };
     return { g, draw(f) {                                                    // f in [0, NL-1]: fractional layer
       if (J) M = centred(R.x, PY, PS, PS, ampAt(f), 10);
-      const rr = [], P = [];
-      cloud.forEach((c, i) => { const [x, y] = at(i, f); c.setAttribute("cx", f1(x)); c.setAttribute("cy", f1(y)); rr.push(Math.hypot(x - cx0, y - cy0)); P.push([x, y]); });
-      const rc = rr.sort((a, b) => a - b)[Math.floor(rr.length * 0.92)];   // the cloud's radius, ignoring the few strays
+      cloud.forEach((c, i) => { const [x, y] = at(i, f); c.setAttribute("cx", f1(x)); c.setAttribute("cy", f1(y)); });
       order.forEach((i, q) => {
         const pts = []; for (let l = 0; l <= Math.floor(f) && l < NL; l++) pts.push(M(R.Y[l][i]));
         const e = at(i, f); pts.push(e);
         lines[q].setAttribute("points", pts.map(p => p.map(f1).join(",")).join(" "));
         heads[q].setAttribute("cx", f1(e[0])); heads[q].setAttribute("cy", f1(e[1]));
-        if (tag && i === A) {
-          // first choice: the panel corner A heads for (a thin leader to the head); else beside the head. Each candidate is
-          // the tag's box (x, baseline y, anchor 0/0.5/1); keep the first that stays in the panel, off the head and (nearly)
-          // off the cloud, else the one covering fewest points
-          const W = 74, Hh = 20, m = 8;
-          const corner = [uA[0] > 0 ? R.x + PS - m : R.x + m, uA[1] > 0 ? PY + PS - m - 4 : PY + m + Hh + 18, uA[0] > 0 ? 1 : 0];
-          const cands = [corner, [e[0] - 14, e[1] + 6, 1], [e[0] + 14, e[1] + 6, 0], [e[0], e[1] - 14, 0.5], [e[0], e[1] + 26, 0.5]];
-          const box = ([x, y, a]) => [x - a * W, y - Hh + 4, x - a * W + W, y + 4];
-          const covers = c => { const [l, tp, r, b] = box(c); return P.filter(([x, y]) => x > l - 3 && x < r + 3 && y > tp - 3 && y < b + 3).length; };
-          const inside = c => { const [l, tp, r, b] = box(c); return l >= R.x + m - 1 && r <= R.x + PS - m + 1 && tp >= PY + m && b <= PY + PS - m && !(e[0] > l - 5 && e[0] < r + 5 && e[1] > tp - 5 && e[1] < b + 5); };
-          const good = c => inside(c) && covers(c) <= 2;                       // stay with the last choice while it works (no flicker)
-          let k = good(cands[tagK]) ? tagK : cands.findIndex(good);
-          if (k < 0) { const ok = cands.map((c, q) => q).filter(q => inside(cands[q])); k = ok.length ? ok.reduce((a, q) => covers(cands[q]) < covers(cands[a]) ? q : a) : 0; }
-          tagK = k; const pick = cands[k], [l, tp, r, b] = box(pick);
-          const lx = Math.max(l, Math.min(r, e[0])), ly = Math.max(tp, Math.min(b, e[1])), far = Math.hypot(e[0] - lx, e[1] - ly) > 26;
-          leader.setAttribute("d", far ? `M${f1(lx + Math.sign(e[0] - lx) * 3)},${f1(ly + Math.sign(e[1] - ly) * 3)}L${f1(e[0])},${f1(e[1])}` : "");
-          tag.setAttribute("x", f1(pick[0])); tag.setAttribute("y", f1(pick[1])); tag.setAttribute("text-anchor", ["start", "middle", "end"][pick[2] * 2]);
-        }
       });
     } };
   });
+  stages.push(wrap(svg, st0));
   function show(f, op) {
     for (const r of dyn) { r.draw(f); r.g.style.opacity = op; }
     const L = Math.round(f); gnodes.forEach(c => c.classList.toggle("on", +c.dataset.k === L));
     layLab.textContent = `layer ${L + 1}`;
   }
-  // one pass (16 s): fade in at layer 1, glide through the ten layers (8.5 s, easing into every layer), hold the
-  // finished paths (6 s), fade out; then the next pass
-  const T = 16, sched = t => t < 0.6 ? [0, t / 0.6] : t < 9.1 ? [(NL - 1) * (t - 0.6) / 8.5, 1] : t < 15.1 ? [NL - 1, 1] : [NL - 1, 1 - (t - 15.1) / 0.9];
+  // one cycle (28.8 s): the three stages light up left to right (at 0.8, 2.0, 3.2 s; the paths wait at layer 1), then
+  // the paths play twice: glide through the ten layers (8.5 s, easing into every layer), hold (2 s), fade out (0.6 s),
+  // fade in at layer 1 (0.6 s), glide again, hold (5 s); then everything goes grey and the cycle starts again
+  const glide = (t, hold) => t < 8.5 ? [(NL - 1) * t / 8.5, 1] : t < 8.5 + hold ? [NL - 1, 1] : [NL - 1, 1 - (t - 8.5 - hold) / 0.6];
+  const T = 28.8, sched = t => t < 3.6 ? [0, 1, Math.floor((t + 0.4) / 1.2)]
+    : t < 14.7 ? [...glide(t - 3.6, 2), 3] : t < 15.3 ? [0, (t - 14.7) / 0.6, 3] : [...glide(t - 15.3, 5), 3];
   show(NL - 1, 1);
   body.replaceChildren(svg);
-  body.append(player(svg, u => { const [f, op] = u >= 1 ? [NL - 1, 1] : sched(u * T); show(f, clamp01(op)); }, { dur: T, hold: 0, lead: 0 }));
+  body.append(player(svg, u => { const [f, op, k] = u >= 1 ? [NL - 1, 1, 3] : sched(u * T); show(f, clamp01(op)); lit(stages, k); }, { dur: T, hold: 0, lead: 0 }));
 }
 
 export const V2STEPS = { "step-embed": stepEmbed, "step-couple": stepCouple };

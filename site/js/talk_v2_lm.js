@@ -1,10 +1,10 @@
 // Talk tab, round 7: the language-model slides (two slides, in this order).
-//   lm-point  (t-lm-ext)  "What About Transformer Language Models (LMs)?", static. Left, "Vision classifier": probe image ->
+//   lm-point  (t-lm-ext)  "What About Transformer LLMs?", static. Left, "Vision classifier": probe image ->
 //                         4 patches + CLS as the bottom row -> ViT-B -> "horse"; at every block the patches write into
-//                         the CLS row; filled purple dots on the CLS row = the activations we use. Right, "Problems with
-//                         this method for transformer LMs": 1 no canonical token (the same glyph for an LM, hollow purple
-//                         dots on every row, its last row level with CLS); 2 different lengths (a prompt's activations as
-//                         one long vector: 3 tokens vs 5 tokens, R^{3d} vs R^{5d}).
+//                         the CLS row; filled purple dots on the CLS row = the activations we use. Right, "Transformer
+//                         LLMs": 1 no canonical token (the same glyph, the present token "on" in purple with filled dots,
+//                         the context tokens' dots hollow, -> "the"); 2 different lengths (a prompt's activations as one
+//                         long vector: 3 tokens vs 5 tokens, "vector 1" vs "vector 2"; context cells hollow, present filled).
 //   lm-head   (t-lm)      over the real two-model player, in CSS px over its panels: the probe set (8 texts, 2,048
 //                         tokens, colour = text) -> a causal transformer centred over each panel; names underlined in
 //                         their chart colour at the panels' left edges (as on the image results slides).
@@ -31,7 +31,7 @@ function crop(g, x, y, z, [cx, cy, cz] = [192, 128, 32]) {      // a square crop
     s("image", { href: THUMBS, x: 0, y: 0, width: 256, height: 160, preserveAspectRatio: "none" })));
 }
 
-// ------------------------------------------------------------------ t-lm-ext: What About Transformer LMs?
+// ------------------------------------------------------------------ t-lm-ext: What About Transformer LLMs?
 // Both columns draw a transformer the same way: one residual stream per token, the last row at the bottom, and at every
 // block the rows above write into the bottom row (thin arrows). Purple (--lm-act) marks activations: filled on the ViT's
 // CLS stream (the ones we use), hollow on every stream of the LM (no canonical token; how to use them is open).
@@ -75,38 +75,46 @@ function vision(g, { x, yb }) {                                    // yb = heigh
   return T;
 }
 
-// right, 1: no canonical token. The same glyph for a causal LM; hollow dots on every stream
+// right, 1: no canonical token. The same glyph for a causal transformer LLM: the present token "on" (bottom row, level
+// with CLS) in purple with filled dots, the context tokens' dots hollow; its prediction "the" as the ViT's "horse"
 function tokenProblem(g, { x, y, yb }) {
   head(g, x, y, 1, "No canonical token");
   const words = ["The", "cat", "sat", "on"], n = words.length, cy = yb - (n - 1) * GAP / 2, nx = x + 70;
   const T = transformer(g, { x: nx, y: cy, w: TW, blocks: P, tokens: n, gap: GAP, kind: "lm" });
-  words.forEach((wd, j) => g.append(word(nx - 16, T.stream(j) + 6, wd, "lm-word sm")));
+  T.g.querySelectorAll(".v2-net-s")[n - 1]?.classList.add("lm-clsline");
+  words.forEach((wd, j) => g.append(word(nx - 16, T.stream(j) + 6, wd, "lm-word sm" + (j === n - 1 ? " lm-now" : ""))));
   writes(g, T, [0, 1, 2], n - 1);
-  acts(g, T, [0, 1, 2, 3], false);
-  g.append(tx(nx + TW / 2, T.top - 16, "lm-name", "LM", "middle"));
+  acts(g, T, [0, 1, 2], false);
+  acts(g, T, [n - 1], true);
+  g.append(tx(nx + TW / 2, T.top - 16, "lm-name", "transformer LLM", "middle"));
+  const ax = T.right + 14, oy = T.stream(n - 1);
+  g.append(arrow(ax, oy, ax + 34, oy), tx(ax + 44, oy + 8, "lm-out", "“the”"));
   return T;
 }
 
-// right, 2: different lengths. A prompt's activations (one layer) written as one long vector, the tokens' vectors side by side
-function longVec(g, x, y, words, seg, seed) {
+// right, 2: different lengths. A prompt's activations (one layer) written as one long vector, the tokens' vectors side by
+// side; the context tokens' cells hollow purple, the present (last) token's filled, as the dots in 1
+function longVec(g, x, y, words, seg, seed, label) {
   const cells = 4, cw = seg / cells, h = 18, vy = y + 40, sh = [0.85, 0.35, 0.6, 0.2, 0.75, 0.45, 0.3, 0.9, 0.55, 0.15];
   words.forEach((w, i) => {
     g.append(s("rect", { x: x + i * seg + 3, y, width: seg - 6, height: 28, rx: 4, class: "lm-seg" }));
-    g.append(tx(x + i * seg + seg / 2, y + 20, "lm-word xs", w, "middle"));
+    const now = i === words.length - 1;
+    g.append(tx(x + i * seg + seg / 2, y + 20, "lm-word xs" + (now ? " lm-now" : ""), w, "middle"));
     for (let c = 0; c < cells; c++)
-      g.append(s("rect", { x: x + i * seg + c * cw + 1, y: vy + 1, width: cw - 2, height: h - 2, class: "lm-vec", "fill-opacity": sh[(seed + i * cells + c) % sh.length] }));
+      g.append(s("rect", { x: x + i * seg + c * cw + 2, y: vy + 2, width: cw - 4, height: h - 4, rx: 1.5, class: now ? "lm-vec" : "lm-vec lm-hollow",
+        ...(now ? { "fill-opacity": 0.45 + 0.55 * sh[(seed + i * cells + c) % sh.length] } : {}) }));
     if (i) g.append(s("line", { x1: x + i * seg, x2: x + i * seg, y1: vy - 3, y2: vy + h + 3, class: "lm-vsep" }));
   });
   const W = words.length * seg;
   g.append(s("rect", { x: x - 2, y: vy - 2, width: W + 4, height: h + 4, rx: 2, class: "lm-vecbox" }));
-  g.append(tx(x + W + 16, vy + h - 2, "lm-dim", `ℝ^{${words.length}d}`));
+  g.append(tx(x + W + 16, vy + h - 1, "lm-note", label));
   return vy + h;
 }
 function lengthProblem(g, { x, y }) {
   head(g, x, y, 2, "Different length sequences cannot be compared");
   const seg = 76, bx = x + 26;
-  const y1 = longVec(g, bx, y + 26, ["The", "cat", "sat"], seg, 0);
-  longVec(g, bx, y1 + 22, ["The", "dog", "sat", "on", "it"], seg, 3);
+  const y1 = longVec(g, bx, y + 26, ["The", "cat", "sat"], seg, 0, "vector 1");
+  longVec(g, bx, y1 + 22, ["The", "dog", "sat", "on", "it"], seg, 3, "vector 2");
 }
 function head(g, x, y, n, title) {
   g.append(tx(x, y, "lm-pnum", String(n)), tx(x + 26, y, "lm-ph", title));
@@ -114,20 +122,20 @@ function head(g, x, y, n, title) {
 
 function lmPoint(body) {
   const W = 1240, H = 540, dx = 606, rx = dx + 40, yb = 232;
-  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "lm-svg lm-what", role: "img", "aria-label": "Left, a vision classifier (ViT-B): the image patches write into the CLS token's stream at every block, and we use only the CLS token's activations. Right, problems for transformer language models: 1, no canonical token, so every token has activations and it is open how to use them; 2, a prompt's activations written as one long vector have different lengths for prompts of 3 and 5 tokens." });
+  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "lm-svg lm-what", role: "img", "aria-label": "Left, a vision classifier (ViT-B): the image patches write into the CLS token's stream at every block, and we use only the CLS token's activations; it predicts horse. Right, transformer LLMs: 1, no canonical token: the present token, on, has its own activations, and it is open how to incorporate the activations from the context; it predicts the; 2, a prompt's activations written as one long vector have different lengths for prompts of 3 and 5 tokens." });
   defs(svg);
   const g = s("g"); svg.append(g);
   // column headings, centred over their columns
   g.append(tx(dx / 2, 34, "lm-side", "Vision classifier", "middle"));
-  g.append(tx((rx + W) / 2, 34, "lm-side", "Problems with this method for transformer LMs", "middle"));
+  g.append(tx((rx + W) / 2, 34, "lm-side", "Transformer LLMs", "middle"));
   g.append(s("line", { x1: dx, y1: 4, x2: dx, y2: H, class: "lm-divline" }));
-  // left: the ViT, its bottom (CLS) row level with the LM's last row; the key under it
+  // left: the ViT, its bottom (CLS) row level with the LLM's last row; the key under it
   vision(g, { x: 0, yb });
   const t1 = s("text", { x: 0, y: yb + 62, class: "lm-note" }, s("tspan", { class: "lm-clsw" }, "CLS"), s("tspan", {}, " = the canonical classification token"));
-  g.append(t1, ...actKey(0, yb + 98, true, "we use only its activations"));
+  g.append(t1);
   // right: 1 no canonical token (same height as the ViT), 2 different lengths
   tokenProblem(g, { x: rx, y: 92, yb });
-  g.append(...actKey(rx + 26, yb + 62, false, "every token’s activations: how to use them?"));
+  g.append(...actKey(rx + 26, yb + 62, false, "how to incorporate activations from context?"));
   lengthProblem(g, { x: rx, y: 372 });
   body.replaceChildren(svg);
 }
@@ -146,7 +154,7 @@ function panelsX(host, player) {
 function drawHead(body, player) {
   const P = panelsX(body, player); if (!P) return;
   const { W, cols } = P, H = 196;
-  const svg = s("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, class: "lm-svg lm-headsvg", role: "img", "aria-label": "The probe set, 8 texts and 2,048 tokens, goes through two language models, Pythia-1b and OLMo-1B, one above each panel" });
+  const svg = s("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, class: "lm-svg lm-headsvg", role: "img", "aria-label": "The probe set, 8 texts and 2,048 tokens, goes through two transformer LLMs, Pythia-1b and OLMo-1B, one above each panel" });
   defs(svg);
   // 1 the probe set: one box, colour = which text, grouped by kind
   const bw = 1000, bx = (W - bw) / 2, by = 4, bh = 56;
@@ -164,20 +172,27 @@ function drawHead(body, player) {
     put(k, 7 + ks.length * 15 + kw[name] + 22);
   });
   row.setAttribute("transform", `translate(${bx + (bw - x + 22) / 2},0)`);
-  // 2 per panel: an arrow from the probe set into a causal transformer centred over the panel; the name under it
-  const gw = 300, gy = 118, ny = H - 14;
+  // 2 per panel: a causal transformer centred over the panel, its name at the panel's left edge. The feed is routed as
+  // the probe-images fan on the image results slides: down from the probe set's centre to a bus, along it, down to each
+  // glyph's level, round corner, arrow into the glyph's input end
+  const gw = 300, gy = 118, ny = H - 14, r = 8, fy = by + bh, bus = fy + 18, ins = [];
   MODELS.forEach(([, name, col], j) => {
     const c = cols[j]; if (!c) return;
     const gx = (c.x0 + c.x1) / 2 - gw / 2;
     const T = transformer(svg, { x: gx, y: gy, w: gw, blocks: 6, tokens: 4, gap: 11, kind: "lm" });
-    svg.append(s("path", { d: `M${gx - 18},${by + bh + 2} V${gy} H${gx - 10}`, class: "lm-arrow", "marker-end": "url(#lm-ah)" }));
-    void T;
+    ins.push([gx - 40, T.left - 10]);
     const t = tx(c.x0 + 2, ny, "rs-name lm-mname", name); svg.append(t);
     requestAnimationFrame(() => {
       let w = 0; try { w = t.getComputedTextLength(); } catch { w = name.length * 10; }
       svg.append(s("line", { x1: c.x0 + 2, x2: c.x0 + 2 + w, y1: ny + 7, y2: ny + 7, class: "rs-uline", style: `stroke: ${col}` }));
     });
   });
+  if (ins.length === 2) {
+    const [[a0, e0], [a1, e1]] = ins;
+    svg.append(s("path", { d: `M${W / 2},${fy} V${bus} M${a0 + r},${bus} H${a1 - r}`, class: "lm-arrow" }));
+    svg.append(s("path", { d: `M${a0 + r},${bus} Q${a0},${bus} ${a0},${bus + r} V${gy - r} Q${a0},${gy} ${a0 + r},${gy} H${e0}`, class: "lm-arrow", "marker-end": "url(#lm-ah)" }));
+    svg.append(s("path", { d: `M${a1 - r},${bus} Q${a1},${bus} ${a1},${bus + r} V${gy - r} Q${a1},${gy} ${a1 + r},${gy} H${e1}`, class: "lm-arrow", "marker-end": "url(#lm-ah)" }));
+  }
   body.replaceChildren(svg);
 }
 function lmHead(body, figure) {

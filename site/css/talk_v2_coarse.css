@@ -33,7 +33,7 @@
 .talk .cg-svg .cg-head .cg-var { font: italic 500 26px var(--serif); }
 .talk .cg-svg .cg-row { font: 400 20px var(--sans); fill: var(--ink-2); }
 .talk .cg-svg .cg-out { font: 600 20px var(--sans); fill: var(--accent); }
-.talk .cg-svg .cg-box { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.talk .cg-svg .cg-box { fill: none; stroke: var(--t-box); stroke-width: var(--t-box-w); }
 .talk .cg-svg .cg-cut { stroke: var(--ink-2); stroke-width: 1.6; stroke-dasharray: 7 6; stroke-opacity: .85; }
 .talk .cg-svg .cg-dot { fill: var(--mute); fill-opacity: .9; }
 .talk .cg-svg .cg-dot.on { fill: var(--accent); fill-opacity: 1; }
@@ -58,24 +58,32 @@
 .talk .cg-lump .cg-in-x .cg-dot:not(.on) { fill: var(--cg-x); fill-opacity: .8; }
 .talk .cg-lump .cg-in-y .cg-dot:not(.on) { fill: var(--cg-y); fill-opacity: .8; }
 
-/* theorem column */
-.talk #t-coarse .cg-thm { border-left: 1.5px solid var(--line); padding: 0 0 0 24px; font: 400 19.5px/1.36 var(--serif); color: var(--fg); }
+/* theorem column (round 8): fills the column's height with the dropdown closed. The identity is one line with
+   underbraced labels; the "Precise statement" dropdown sits at the foot and, when opened, overlays the column
+   (it reserves no space); the data-processing line and the dropdown sit at the foot,
+   and in presenting mode the spare height is shared between the gaps (auto margins). Label colour sentinel #8a8f99 (rgb 138, 143, 153) is swapped for --ink-2 below. */
+.talk #t-coarse .katex [style*="138, 143, 153"] { color: var(--ink-2) !important; }
+.talk #t-coarse .cg-grid { align-items: stretch; }
+.talk #t-coarse .cg-thm { position: relative; display: flex; flex-direction: column; border-left: var(--t-box-w) solid var(--t-box); padding: 0 0 0 28px; font: 400 21px/1.42 var(--serif); color: var(--fg); }
 .talk #t-coarse .cg-thm > * { margin: 0; }
-.talk #t-coarse .cg-thm > .cg-h { margin-bottom: 14px; }
+.talk #t-coarse .cg-thm > .cg-h { margin-bottom: 18px; }
 .talk #t-coarse .cg-thm b { font-weight: 650; }
-.talk #t-coarse .cg-eq1, .talk #t-coarse .cg-eq2 { font-size: 22px; white-space: nowrap; margin-top: 8px; }
-.talk #t-coarse .cg-eq2 { margin: 2px 0 0 18px; }
-.talk #t-coarse .cg-lab { font: 400 17px/1.25 var(--sans); color: var(--ink-2); margin: 0 0 0 14px; }
-.talk #t-coarse .cg-eq2 + .cg-lab { margin-left: 70px; }
-.talk #t-coarse .cg-where { margin-top: 10px; font-size: 17.5px; color: var(--ink-2); }
-.talk #t-coarse .cg-so { margin-top: 12px; }
-.talk #t-coarse .cg-it { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); font: 400 18px/1.4 var(--sans); color: var(--fg); }
-.talk #t-coarse .cg-it > span { font-weight: 600; margin-right: 6px; }
-.talk #t-coarse .cg-it small { display: block; font-size: 16px; color: var(--mute); }
+.talk #t-coarse .cg-eq { font-size: 25px; white-space: nowrap; margin: 20px 0 6px; }
+.talk #t-coarse .cg-where { margin-top: 14px; font-size: 18px; color: var(--ink-2); }
+.talk #t-coarse .cg-so { margin-top: 24px; }
+.talk #t-coarse .cg-it { margin-top: auto; padding-top: 16px; border-top: var(--t-box-w) solid var(--t-box); font: 400 20px/1.4 var(--sans); color: var(--fg); }
+.talk #t-coarse .cg-it > span { font-weight: 600; margin-right: 8px; }
+.talk #t-coarse .cg-it small { display: block; margin-top: 2px; font-size: 17px; color: var(--mute); }
 .talk #t-coarse .cg-it .katex { font-size: 1.12em; }
-.talk #t-coarse details.t-how { margin-top: 10px; font-size: 15px; }
-.talk #t-coarse details.t-how > p { margin: 6px 0 0; }
-/* presenting (wider slide, more height): the theorem a little larger */
-body.t-present .talk #t-coarse .cg-thm { font-size: 23px; }
-body.t-present .talk #t-coarse .cg-eq1, body.t-present .talk #t-coarse .cg-eq2 { font-size: 27px; }
-body.t-present .talk #t-coarse .cg-where { font-size: 19px; } body.t-present .talk #t-coarse .cg-lab { font-size: 18px; } body.t-present .talk #t-coarse .cg-it { font-size: 20px; }
+.talk #t-coarse details.t-how { margin-top: 0; padding-top: 14px; font-size: 16px; max-width: none; }
+.talk #t-coarse details.t-how > p { margin: 8px 0 0; }
+.talk #t-coarse details.t-how[open] { position: absolute; left: 28px; right: 0; top: 0; bottom: 0; overflow: auto; z-index: 5;
+  padding: 16px 20px; background: var(--bg); border: var(--t-box-w) solid var(--t-box); border-radius: 8px; }
+/* presenting (wider slide, more height): the theorem larger, using the room */
+body.t-present .talk #t-coarse .cg-thm { font-size: 28px; }
+body.t-present .talk #t-coarse .cg-eq { font-size: 32px; margin: 40px 0 10px; }
+body.t-present .talk #t-coarse .cg-so { margin-top: auto; padding-top: 30px; }
+body.t-present .talk #t-coarse .cg-it { margin-top: auto; }
+body.t-present .talk #t-coarse .cg-where { font-size: 23px; margin-top: 20px; }
+body.t-present .talk #t-coarse .cg-it { font-size: 26px; padding-top: 20px; } body.t-present .talk #t-coarse .cg-it small { font-size: 19px; }
+body.t-present .talk #t-coarse details.t-how { font-size: 18px; } body.t-present .talk #t-coarse details.t-how[open] { font-size: 20px; }

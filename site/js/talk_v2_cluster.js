@@ -1,16 +1,17 @@
-// Talk tab, round 7: the two concept slides of step 4 (t-seba "Clustering", t-seba-build "Through Depth, Through Training").
-// Figure names: "cluster-intro", "cluster-build". (The round-6b versions, sebaIntro / sebaBuild in talk_v2_sets.js, stay
-// there unused.) Colour = class in the deck's toy palette (classes 0-3: airplane, car, bird, cat = blue, teal, amber, red,
-// as on "Coupling the Layers"); the input followed through the figure is drawn in the foreground colour, not orange.
-//   cluster-intro (t-seba)        cartoon: the joint embedding Φ(x, ℓ) with each input's points joined along depth (its
-//                                 trajectory) → k-means → dashed cluster outlines around bundles of trajectory SEGMENTS
-//                                 (input x passes from one cluster to the next) → the clusters along depth as bands, one
-//                                 row each, thickness = points at that layer, strata = class, labelled with class names.
+// Talk tab, round 8: the two concept slides of step 4 (t-seba "Clustering", t-seba-build "Through Depth, Through Training").
+// Figure names: "cluster-intro", "cluster-build". Colour = class in the deck's toy palette (classes 0-3: airplane, car,
+// bird, cat = blue, teal, amber, red); cluster = a ring in the data slides' k-means palette (--st-k*); accent orange only
+// for what is pointed at (the lit layer, the followed input).
+//   cluster-intro (t-seba)        cartoon, one cycle (Play/Pause): a network across the top, its layer lit as the
+//                                 joint embedding's paths are drawn layer by layer (colour = class) → k-means → the same
+//                                 paths recoloured by cluster, layer by layer → one band per cluster ("cluster 1" … "cluster
+//                                 5"), layers left to right, strata = class; a bar under the clusters: the χ² information
+//                                 they keep | lose, computed from the cartoon's own coordinates.
 //   cluster-build (t-seba-build)  through depth (layers →) and through training (one layer, checkpoints ↓) → the same 𝓛
-//                                 → k-means → clusters as bands over a range of layers / of checkpoints. Aside, boxed:
-//                                 Coherent Modes (a bracket of layers, L̄ = mean of their Laplacians, clusters = sets of
-//                                 inputs, the same at every layer of the bracket).
-import { s, rng, tx, cls, net, resnet } from "./talk_v2_common.js";
+//                                 → k-means → clusters as bands over a range of layers / of checkpoints. Aside, boxed,
+//                                 left to right on the divider: ResNet, a bracket of layers and their graphs → L̄ → one
+//                                 graph on the inputs, nodes ringed by cluster.
+import { s, el, rng, tx, cls, net, resnet, cycle } from "./talk_v2_common.js";
 
 const SPRITE = "assets/talk/sets/";
 const NAMES = ["airplane", "car", "bird", "cat"];
@@ -51,118 +52,168 @@ function band(parent, L, X, cy, th, classAt) {
 // class fractions of a list of class indices
 const fracs = cs => { const v = Array(10).fill(0); cs.forEach(c => v[c] += 1 / cs.length); return v; };
 
-// a padded, rounded outline around a set of points
-const hull = pts => {
-  const P = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const lo = [], up = [];
-  for (const p of P) { while (lo.length > 1 && cr(lo.at(-2), lo.at(-1), p) <= 0) lo.pop(); lo.push(p); }
-  for (const p of P.slice().reverse()) { while (up.length > 1 && cr(up.at(-2), up.at(-1), p) <= 0) up.pop(); up.push(p); }
-  return lo.slice(0, -1).concat(up.slice(0, -1));
-};
-const blob = (P, pad) => {
-  if (P.length < 3) return "";
-  const H = hull(P), c = [H.reduce((a, p) => a + p[0], 0) / H.length, H.reduce((a, p) => a + p[1], 0) / H.length];
-  const Q = H.map(p => { const dx = p[0] - c[0], dy = p[1] - c[1], n = Math.hypot(dx, dy) || 1; return [p[0] + dx / n * pad, p[1] + dy / n * pad]; });
-  const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-  let d = `M${m(Q.at(-1), Q[0]).join(",")}`;
-  Q.forEach((p, i) => { d += ` Q${p.join(",")} ${m(p, Q[(i + 1) % Q.length]).join(",")}`; });
-  return d + " Z";
-};
-// a smooth path through points (Catmull-Rom as cubic Béziers)
-const smooth = P => {
-  let d = `M${P[0][0]},${P[0][1]}`;
-  for (let i = 0; i + 1 < P.length; i++) {
-    const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
-    d += ` C${p1[0] + (p2[0] - p0[0]) / 6},${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6},${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]},${p2[1]}`;
-  }
-  return d;
-};
-
 // ================================================================== t-seba: clustering the joint embedding (cartoon)
 // 12 inputs (3 airplanes, 3 cars, 3 birds, 3 cats) × 8 layers = 96 points of the joint embedding. Early layers: every
-// input near the middle, all together (cluster E). Then vehicles (V) and animals (A) part; later the animals split into
-// birds (B) and cats (C). Each input leaves a cluster at its own layer, so the bands change thickness.
+// input near the middle, all together (cluster E). Then vehicles (V, to the left) and animals (A, to the right) part;
+// later the animals split into birds (B, up) and cats (C, down). Each input keeps its own direction (no crossings), and
+// leaves a cluster at its own layer, so the bands change thickness.
 const NI = 12, NL = 8, ICL = [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3];
 const T1 = [3, 4, 3, 3, 3, 4, 3, 2, 3, 3, 3, 4];             // first layer (0-based) outside the early cluster
 const T2 = [9, 9, 9, 9, 9, 9, 5, 6, 6, 5, 6, 6];             // first layer in the bird / cat cluster (animals only)
-const FX = 9;                                                // the input followed: a cat, E → A → C
+const LANE = [203, 213, 223, 137, 147, 157, 12, 22, 32, -12, -22, -32];   // each input's own direction (degrees)
 const E = 0, V = 1, A = 2, B = 3, C = 4;
 const KC = (i, l) => l < T1[i] ? E : ICL[i] < 2 ? V : l < T2[i] ? A : ICL[i] === 2 ? B : C;
 const PHI = (() => {
-  const r = rng(23), rad = d => d * Math.PI / 180;
-  const J = Array.from({ length: NI }, (_, i) => ({ a0: (i * 137.5 + 40 * r()) % 360, r0: 0.08 + 0.17 * Math.sqrt(r()), ja: r() - 0.5, jr: r() - 0.5 }));
+  const rad = d => d * Math.PI / 180;
   return Array.from({ length: NI }, (_, i) => Array.from({ length: NL }, (_, l) => {
-    const k = KC(i, l), { a0, r0, ja, jr } = J[i], c = ICL[i];
+    const k = KC(i, l), a = LANE[i], c = ICL[i];
     let th, R;
-    if (k === E) { th = a0 + 7 * l * (i % 2 ? 1 : -1); R = r0 + 0.012 * l; }                  // mixed, near the middle
-    else if (k === V) { th = (c ? 197 : 163) + ja * 14 + 4 * (l - T1[i]) * (c ? 1 : -1); R = 0.46 + 0.1 * (l - T1[i]) + jr * 0.08; }
-    else if (k === A) { th = (c === 2 ? 10 : -10) + ja * 16; R = 0.44 + 0.07 * (l - T1[i]) + jr * 0.06; }
-    else { th = (c === 2 ? 52 : -52) + ja * 14 + 5 * (l - T2[i]) * (c === 2 ? -1 : 1); R = 0.74 + 0.08 * (l - T2[i]) + jr * 0.06; }
+    if (k === E) { th = a; R = 0.05 + 0.035 * l; }
+    else if (k === V) { th = 180 + (a - 180) * 0.8; R = 0.36 + 0.1 * (l - T1[i]); }
+    else if (k === A) { th = a * 0.55; R = 0.36 + 0.06 * (l - T1[i]); }
+    else { th = (c === 2 ? 50 : -50) + (a - (c === 2 ? 22 : -22)) * 0.7; R = 0.64 + 0.09 * (l - T2[i]); }
     return [R * Math.cos(rad(th)), R * Math.sin(rad(th))];
   }));
 })();
+// χ² information kept by the five clusters: for uniform weights, the between-cluster share of the variance of the
+// embedding coordinates (the coarse-graining identity: lost = π-weighted within-cluster spread of Φ)
+const KEPT = (() => {
+  const all = PHI.flat(), mean = Q => [0, 1].map(d => Q.reduce((a, p) => a + p[d], 0) / Q.length);
+  const ss = (Q, m) => Q.reduce((a, p) => a + (p[0] - m[0]) ** 2 + (p[1] - m[1]) ** 2, 0);
+  let within = 0;
+  for (let k = 0; k < 5; k++) { const Q = []; for (let i = 0; i < NI; i++) for (let l = 0; l < NL; l++) if (KC(i, l) === k) Q.push(PHI[i][l]); within += ss(Q, mean(Q)); }
+  return 1 - within / ss(all, mean(all));
+})();
+// cluster colours: the data slides' k-means ring palette (--st-k*), never the class palette
+const KCOL = [2, 0, 10, 5, 4].map(j => `var(--st-k${j})`);
+// one segment (point i to i+1) of the Catmull-Rom curve through P
+const segD = (P, i) => {
+  const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)], f = v => v.toFixed(1);
+  return `M${f(p1[0])},${f(p1[1])} C${f(p1[0] + (p2[0] - p0[0]) / 6)},${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)},${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])},${f(p2[1])}`;
+};
+const clamp01 = v => Math.max(0, Math.min(1, v));
+
+// one Play/Pause button (talk.js places it); runs by itself while on screen, pauses on the current frame
+function player(body, host, frame, opts) {
+  const b = el("button", "pf-btn pf-play", "Pause"); b.type = "button"; body.append(b);
+  let run = cycle(host, frame, opts);
+  b.addEventListener("click", () => {
+    if (run) { run.stop(); run = null; b.textContent = "Play"; }
+    else { run = cycle(host, frame, opts); b.textContent = "Pause"; }
+  });
+}
 
 function clusterIntro(body) {
-  const W = 1500, H = 470;
-  const svg = svgRoot(W, H, "Cartoon, not data. The joint embedding: every input at every layer is one point Phi(x, layer); an input's points, joined in layer order, trace its path through the network. k-means cuts all the points into clusters; each cluster holds pieces of many paths, and the followed input x passes from an early cluster that holds every input, to an animals cluster, to a cats cluster. Right: the clusters along depth, one band per cluster, thickness = its number of points at each layer, coloured by class (airplane, car, bird, cat).");
-  const Z = 330, TOP = 78, X1 = 10, X2 = 480, mid = TOP + Z / 2;
-  const P = (x0, p) => [x0 + Z / 2 + p[0] * Z * 0.47, TOP + Z / 2 - p[1] * Z * 0.47];
-  const paths = x0 => {
-    const g = s("g");
-    for (let i = 0; i < NI; i++) if (i !== FX) g.append(s("path", { d: smooth(PHI[i].map(p => P(x0, p))), stroke: cls(ICL[i]), class: "cl-traj" }));
-    for (let i = 0; i < NI; i++) if (i !== FX) PHI[i].forEach(p => { const [x, y] = P(x0, p); g.append(s("circle", { cx: x, cy: y, r: 4.6, fill: cls(ICL[i]), class: "cl-pt" })); });
-    g.append(s("path", { d: smooth(PHI[FX].map(p => P(x0, p))), class: "cl-traj-x-halo" }), s("path", { d: smooth(PHI[FX].map(p => P(x0, p))), stroke: cls(ICL[FX]), class: "cl-traj-x" }));
-    PHI[FX].forEach(p => { const [x, y] = P(x0, p); g.append(s("circle", { cx: x, cy: y, r: 6, fill: cls(ICL[FX]), class: "cl-pt-x" })); });
-    const [ex, ey] = P(x0, PHI[FX][NL - 1]);
-    g.append(tx(ex + 12, ey + 22, "cl-x", "x"));
-    svg.append(g);
-  };
-  // ---- the joint embedding
-  svg.append(tx(X1 + Z / 2, TOP - 50, "cl-h", "joint embedding", "middle"), box(X1, TOP, Z, Z));
-  paths(X1);
-  svg.append(tx(X1 + Z / 2, TOP + Z + 40, "cl-m", "Φ(x, ℓ)", "middle"));
-  // ---- k-means
-  svg.append(arrow(X1 + Z + 18, mid, X2 - 18, mid), tx((X1 + Z + X2) / 2, mid - 16, "cl-t", "k-means", "middle"));
-  // ---- the clusters
-  svg.append(tx(X2 + Z / 2, TOP - 50, "cl-h", "clusters", "middle"), box(X2, TOP, Z, Z));
-  for (const k of [E, V, A, B, C]) {
-    const pts = []; for (let i = 0; i < NI; i++) for (let l = 0; l < NL; l++) if (KC(i, l) === k) pts.push(P(X2, PHI[i][l]));
-    svg.append(s("path", { d: blob(pts, 13), class: "cl-outline" }));
-  }
-  paths(X2);
-  svg.append(tx(X2 + Z / 2, TOP + Z + 40, "cl-m", "C_{1}, …, C_{k} ⊂ inputs × layers", "middle"));
+  const W = 1500, H = 560;
+  const svg = svgRoot(W, H, "Cartoon, not data. A network across the top. Left, the joint embedding: every input at every layer is one point; each input's points, joined in layer order, trace its path, drawn layer by layer, coloured by class. Middle: k-means cuts all the points into five clusters; the same paths are recoloured by cluster, so one path can pass from one cluster to another. Under it, one bar: the chi-squared information this clustering keeps and loses. Right: one band per cluster, cluster 1 to cluster 5, layers left to right, thickness = its number of points at each layer, coloured by class.");
+  const Z = 320, TOP = 150, X1 = 10, X2 = 470, mid = TOP + Z / 2;
+  // fit the embedding into a panel (same scale on both axes)
+  const all = PHI.flat(), lo = [0, 1].map(d => Math.min(...all.map(p => p[d]))), hi = [0, 1].map(d => Math.max(...all.map(p => p[d])));
+  const sc = (Z - 56) / Math.max(hi[0] - lo[0], hi[1] - lo[1]), off = [0, 1].map(d => (Z - sc * (hi[d] - lo[d])) / 2);
+  const P = (x0, p) => [x0 + off[0] + (p[0] - lo[0]) * sc, TOP + off[1] + (hi[1] - p[1]) * sc];
 
-  // ---- the clusters along depth: one band per cluster (rows), thickness = its points at each layer, strata = class
-  const BX0 = 1000, P4 = 54, bX = l => BX0 + l * P4, SC = 6.5, ROWS = [E, A, C, B, V];
+  // ---- the network, across the top: the source of all three panels; its active layer lit in step with the drawing
+  const NW = 420, nx = W / 2 - NW / 2, ny = 46;
+  const gl = net(svg, { x: nx, y: ny, w: NW, h: 36, layers: NL, nodes: 3, r: 4 });
+  svg.append(tx(nx - 22, ny + 7, "cl-netlab", "network", "end"));
+  const layLab = tx(nx + NW + 24, ny + 7, "cl-lay", ""); svg.append(layLab);
+  const gnodes = [...gl.g.querySelectorAll(".v2-net-n")];
+
+  // ---- panel 1: the joint embedding, paths drawn layer by layer (colour = class)
+  const drawPaths = (x0, colourOf, ringOf) => {
+    const g = s("g"), segs = [], pts = [];
+    for (let i = 0; i < NI; i++) {
+      const Q = PHI[i].map(p => P(x0, p));
+      for (let l = 0; l + 1 < NL; l++) { const e = s("path", { d: segD(Q, l), stroke: colourOf(i, l), pathLength: 1, class: "cl-seg" }); g.append(e); segs.push({ e, l, i }); }
+    }
+    for (let i = 0; i < NI; i++) PHI[i].forEach((p, l) => {
+      const [x, y] = P(x0, p);
+      const e = ringOf ? s("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: 5, stroke: ringOf(i, l), class: "cl-ring" })
+                       : s("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: 5, fill: colourOf(i, l), class: "cl-pt" });
+      g.append(e); pts.push({ e, l, i });
+    });
+    svg.append(g);
+    return { g, segs, pts };
+  };
+  svg.append(tx(X1 + Z / 2, TOP - 24, "cl-h", "joint embedding", "middle"), box(X1, TOP, Z, Z));
+  const p1 = drawPaths(X1, i => cls(ICL[i]));
+  // colour = class legend, under the panel that introduces the class colours
+  { const ly = TOP + Z + 40, g = s("g");
+    g.append(tx(X1, ly, "cl-key", "colour = class"));
+    let x = X1; NAMES.forEach((nm, c) => { g.append(s("circle", { cx: x + 7, cy: ly + 28, r: 6, fill: cls(c) })); const t = tx(x + 18, ly + 34, "cl-key", nm); g.append(t); x += 18 + nm.length * 9.6 + 22; });
+    svg.append(g); }
+
+  // ---- k-means → panel 2: the same paths, then recoloured by cluster (segments and rings take the cluster's colour)
+  svg.append(arrow(X1 + Z + 16, mid, X2 - 16, mid), tx((X1 + Z + X2) / 2, mid - 16, "cl-t", "k-means", "middle"));
+  svg.append(tx(X2 + Z / 2, TOP - 24, "cl-h", "clusters", "middle"), box(X2, TOP, Z, Z));
+  const p2a = drawPaths(X2, i => cls(ICL[i]));
+  const p2b = drawPaths(X2, (i, l) => KC(i, l) === KC(i, l + 1) ? KCOL[KC(i, l)] : "var(--mute)", (i, l) => KCOL[KC(i, l)]);
+  p2b.segs.forEach(({ e, i, l }) => { if (KC(i, l) !== KC(i, l + 1)) e.classList.add("cl-seg-x"); });
+
+  // χ² information kept | lost by these clusters: one bar under the clusters panel
+  const cy0 = TOP + Z + 30, bw = Z, bh = 30, kw = bw * KEPT, gchi = s("g", { class: "cl-chi" });
+  gchi.append(tx(X2, cy0 + 4, "cl-key", "χ^{2} information kept"));
+  gchi.append(s("rect", { x: X2, y: cy0 + 16, width: kw, height: bh, class: "cl-kept" }),
+              s("rect", { x: X2, y: cy0 + 16, width: bw, height: bh, class: "cl-chibox" }),
+              tx(X2 + 10, cy0 + 16 + bh / 2 + 6, "cl-kept-t", "kept"),
+              tx(X2 + bw + 10, cy0 + 16 + bh / 2 + 6, "cl-key", "lost"));
+  svg.append(gchi);
+
+  // ---- panel 3: one band per cluster (rows), layers left to right, thickness = its points at each layer, strata = class
+  const BOXX = 930, BOXW = W - 6 - BOXX, BX0 = BOXX + 36, P4 = 50, bX = l => BX0 + l * P4, SC = 5.6, ROWS = [E, V, A, B, C];
   const mem = (k, l) => { const m = []; for (let i = 0; i < NI; i++) if (KC(i, l) === k) m.push(i); return m; };
   const thick = k => l => mem(k, l).length * SC;
   const maxT = k => Math.max(...Array.from({ length: NL }, (_, l) => thick(k)(l)));
-  const GAP = 20, tot = ROWS.reduce((a, k) => a + maxT(k), 0) + GAP * (ROWS.length - 1);
-  const BOXX = BX0 - 40, BOXW = W - 8 - BOXX;
-  svg.append(arrow(X2 + Z + 18, mid, BOXX - 14, mid));
-  svg.append(tx(BOXX + BOXW / 2, TOP - 50, "cl-h", "clusters through depth", "middle"), box(BOXX, TOP, BOXW, Z));
-  net(svg, { x: bX(0), y: TOP - 18, w: bX(NL - 1) - bX(0), h: 22, layers: NL, nodes: 3, r: 3.2 });
-  let y = mid - tot / 2; const cyOf = {}, cuts = {};
-  for (const k of ROWS) { const cy = y + maxT(k) / 2; cyOf[k] = cy; y += maxT(k) + GAP;
-    cuts[k] = band(svg, NL, bX, () => cy, thick(k), l => { const m = mem(k, l); return m.length ? fracs(m.map(i => ICL[i])) : null; }); }
-  // class names on the strata, at the right end of the bands that reach the last layer
-  const Ll = NL - 1;
-  for (const k of [C, B, V]) { const cut = cuts[k][Ll];
-    for (let c = 0; c < 4; c++) if (cut[c + 1] - cut[c] > 1) {
-      const t = tx(bX(Ll) + 14, cyOf[k] + (cut[c] + cut[c + 1]) / 2 + 6, "cl-cname", NAMES[c]); t.setAttribute("fill", cls(c)); svg.append(t);
-    }
-  }
-  // input x through the bands: one point per layer, in its own cluster's row, inside its class stratum
-  const hx = Array.from({ length: NL }, (_, l) => { const k = KC(FX, l), cut = cuts[k][l], c = ICL[FX]; return [bX(l), cyOf[k] + (cut[c] + cut[c + 1]) / 2]; });
-  svg.append(s("path", { d: "M" + hx.map(p => p.join(",")).join(" L"), class: "cl-hop" }));
-  hx.forEach(([x, y]) => svg.append(s("circle", { cx: x, cy: y, r: 4.4, class: "cl-hop-pt" })));
-  svg.append(tx(hx[0][0] - 14, hx[0][1] + 8, "cl-x", "x", "end"));
+  const GAP = 18, tot = ROWS.reduce((a, k) => a + maxT(k), 0) + GAP * (ROWS.length - 1);
+  svg.append(arrow(X2 + Z + 16, mid, BOXX - 16, mid));
+  svg.append(tx(BOXX + BOXW / 2, TOP - 24, "cl-h", "clusters", "middle"), box(BOXX, TOP, BOXW, Z));
+  const clipR = s("rect", { x: BOXX, y: TOP, width: 0, height: Z });
+  svg.querySelector("defs").append(s("clipPath", { id: "cl-reveal" }, clipR));
+  const gB = s("g", { "clip-path": "url(#cl-reveal)" }), gL = s("g", { class: "cl-fade" });
+  let y = mid - 14 - tot / 2;
+  ROWS.forEach((k, n) => {
+    const cy = y + maxT(k) / 2; y += maxT(k) + GAP;
+    band(gB, NL, bX, () => cy, thick(k), l => { const m = mem(k, l); return m.length ? fracs(m.map(i => ICL[i])) : null; });
+    let last = NL - 1; while (!mem(k, last).length) last--;
+    const lx = bX(Math.min(NL - 1, last + 1)) + 22;
+    gL.append(s("circle", { cx: lx, cy, r: 6.5, stroke: KCOL[k], class: "cl-ring" }), tx(lx + 14, cy + 6, "cl-cl", `cluster ${n + 1}`));
+  });
+  svg.append(gB, gL);
+  // depth axis under the bands
+  const ay = TOP + Z - 26;
+  svg.append(arrow(bX(0), ay, bX(NL - 1), ay), tx(bX(NL - 1) + 12, ay + 6, "cl-key", "layer"));
+
+  // ---- one cycle: paths draw → recolour by cluster → bands and χ² appear → hold
+  const DUR = 14, uneased = u => u < 0.5 ? Math.sqrt(u / 2) : 1 - Math.sqrt((1 - u) / 2);
+  const phase = (t, a, b) => clamp01((t - a) / (b - a));
+  const light = l => { gnodes.forEach(n => n.classList.toggle("on", l != null && +n.dataset.k === l)); layLab.textContent = l == null ? "" : `layer ${l + 1}`; };
+  const grow = (P, lam) => {
+    P.segs.forEach(({ e, l }) => { const f = clamp01(lam - l); e.style.strokeDashoffset = (1 - f).toFixed(3); e.style.opacity = f > 0 ? "" : 0; });
+    P.pts.forEach(({ e, l }) => { e.style.opacity = lam >= l - 0.02 ? "" : 0; });
+  };
+  const frame = u => {
+    const t = uneased(u) * DUR;
+    const lam = phase(t, 0.3, 5.3) * (NL - 1);                // paths grow, both panels
+    const rho = phase(t, 6.0, 9.6) * NL;                      // recolour, layer by layer
+    const beta = phase(t, 10.2, 12.8);                        // bands revealed left to right
+    const chi = phase(t, 12.6, 13.6);
+    grow(p1, lam); grow(p2a, lam);
+    p2a.pts.forEach(({ e, l }) => { if (lam >= l - 0.02) e.style.opacity = (1 - clamp01(rho - l)).toFixed(3); });
+    p2a.segs.forEach(({ e, l }) => { if (lam > l) e.style.opacity = (1 - clamp01(rho - l - 0.5)).toFixed(3); });
+    p2b.pts.forEach(({ e, l }) => { e.style.opacity = clamp01(rho - l).toFixed(3); });
+    p2b.segs.forEach(({ e, l }) => { e.style.opacity = clamp01(rho - l - 0.5).toFixed(3); });
+    clipR.setAttribute("width", (beta >= 1 ? BOXW : bX(0) - BOXX + beta * (NL - 1) * P4).toFixed(1));
+    gL.style.opacity = phase(t, 12.2, 12.9).toFixed(3);
+    gchi.style.opacity = chi.toFixed(3);
+    light(t < 5.4 && t > 0.3 ? Math.round(lam) : t > 6 && t < 9.7 ? Math.min(NL - 1, Math.floor(rho)) : t > 10.2 && t < 12.9 ? Math.round(beta * (NL - 1)) : null);
+  };
   body.replaceChildren(svg);
+  player(body, svg, frame, { dur: DUR, hold: 7, lead: 0.8 });
 }
 
 // ================================================================== t-seba-build: two constructions, one 𝓛, k-means (+ Coherent Modes)
 function clusterBuild(body) {
-  const W = 1500, H = 640;
+  const W = 1640, H = 640;
   const svg = svgRoot(W, H, "Two constructions, one method. Through depth: one trained ResNet-20, its layers as sheets from left to right, each input tied to itself at the next layer; the supra-Laplacian; k-means; clusters that each occupy a range of layers. Through training: one fixed layer of the same network, its training checkpoints as sheets running down the page, each input tied to itself at the next checkpoint; the same supra-Laplacian and k-means; clusters that each occupy a range of checkpoints. Aside, Coherent Modes: a chosen bracket of layers, their graph Laplacians averaged into one, L-bar; its clusters are sets of inputs, the same at every layer of the bracket.");
   const r = rng(7), NIn = 8, IC = [0, 0, 1, 1, 2, 2, 3, 3], grp = { 0: 0.12, 1: 0.37, 2: 0.63, 3: 0.88 }, HI = 2;
   const U = Array.from({ length: NIn }, () => [r(), r()]);
@@ -172,9 +223,13 @@ function clusterBuild(body) {
     svg.append(s("rect", { x: cx - z / 2, y: cy - z / 2, width: z, height: z, class: "cl-mat" }));
     for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) if (Math.abs(i - j) <= 1) svg.append(s("rect", { x: cx - z / 2 + j * b + 1, y: cy - z / 2 + i * b + 1, width: b - 2, height: b - 2, class: i === j ? "cl-matd" : "cl-mato" }));
   };
+  // the followed input (HI) as on "Coupling the Layers": its ties and a ring round each of its dots in the accent
+  // colour, drawn last so that no other dot covers it; ring and dot share one centre
   const dots = (pos, n) => {
-    for (let i = 0; i < NIn; i++) for (let q = 0; q + 1 < n; q++) { const a = pos(q, i), b = pos(q + 1, i); svg.append(s("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "cl-tie" + (i === HI ? " on" : "") })); }
-    for (let i = 0; i < NIn; i++) for (let q = 0; q < n; q++) { const [x, y] = pos(q, i); svg.append(s("circle", { cx: x, cy: y, r: i === HI ? 5.5 : 4.2, fill: cls(IC[i]), class: "cl-sdot" + (i === HI ? " on" : "") })); }
+    const order = [...Array(NIn).keys()].filter(i => i !== HI).concat(HI);
+    for (const i of order) for (let q = 0; q + 1 < n; q++) { const a = pos(q, i), b = pos(q + 1, i); svg.append(s("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "cl-tie" + (i === HI ? " on" : "") })); }
+    for (const i of order) for (let q = 0; q < n; q++) { const [x, y] = pos(q, i); svg.append(s("circle", { cx: x, cy: y, r: 4.2, fill: cls(IC[i]), class: "cl-sdot" })); }
+    for (let q = 0; q < n; q++) { const [x, y] = pos(q, HI); svg.append(s("circle", { cx: x, cy: y, r: 7, class: "cl-ring-a" })); }
   };
   // three cartoon clusters (the same in both rows): early, all inputs; then vehicles; then animals. counts[q] per class.
   const KL = [
@@ -184,12 +239,12 @@ function clusterBuild(body) {
   ];
   const kBand = (parent, n, X, cys, sc) => KL.forEach((f, k) => band(parent, n, X, () => cys[k], q => (f(q) ?? [0]).reduce((a, b) => a + b, 0) * sc,
     q => { const v = f(q); if (!v) return null; const t = v.reduce((a, b) => a + b, 0), o = Array(10).fill(0); v.forEach((x, c) => o[c] = x / t); return o; }));
-  const lab = 24, LX = 690, BX = 820;
+  const lab = 24, LX = 640, BX = 760;
   // ---------------- row A: through depth (layers left to right)
   const yA = 170;
   svg.append(tx(lab, yA - 6, "cl-h", "through depth"), tx(lab, yA + 24, "cl-s", "layers →"));
   const nS = 5, SX = q => 240 + q * 66, SW = 36, SK = 20, SH = 118, SY = yA - SH / 2 - SK / 2;
-  resnet(svg, { x: SX(0) + SW / 2 - 33, y: SY - 22, w: 66 * nS, stages: [[2, 1], [2, 2], [1, 4]], h: 16 });
+  resnet(svg, { x: SX(0) + SW / 2 - 33, y: SY - 22, w: 66 * nS, stages: [[2, 1], [2, 2], [1, 4]], h: 16, label: "ResNet" });
   const posA = (q, i) => { const v = 0.1 + 0.8 * u(i, q / (nS - 1)), w = 0.2 + 0.6 * U[i][1]; return [SX(q) + SW * w, SY + SK * (1 - w) + SH * v]; };
   for (let q = 0; q < nS; q++) svg.append(s("path", { d: `M${SX(q)},${SY + SK}L${SX(q) + SW},${SY}V${SY + SH}L${SX(q)},${SY + SK + SH}Z`, class: "cl-sheet" }));
   dots(posA, nS);
@@ -202,10 +257,10 @@ function clusterBuild(body) {
 
   // ---------------- row B: through training (one layer; checkpoints run DOWN the page)
   const yB0 = 330;
-  svg.append(s("line", { x1: 20, y1: yB0 - 28, x2: 1040, y2: yB0 - 28, class: "cl-rule" }));
+  svg.append(s("line", { x1: 20, y1: yB0 - 28, x2: 975, y2: yB0 - 28, class: "cl-rule" }));
   svg.append(tx(lab, yB0 + 96, "cl-h", "through training"), tx(lab, yB0 + 126, "cl-s", "one layer,"), tx(lab, yB0 + 150, "cl-s", "checkpoints ↓"));
   const nC = 4, CH = 24, CK = 20, CW = 256, CX = 240, CY = q => yB0 + 52 + q * 64;
-  const netB = resnet(svg, { x: CX + 10, y: yB0 + 8, w: CW - 10, stages: [[2, 1], [2, 2], [2, 4]], h: 16, on: [3] });
+  const netB = resnet(svg, { x: CX + 10, y: yB0 + 8, w: CW - 10, stages: [[2, 1], [2, 2], [2, 4]], h: 16, on: [3], label: "ResNet" });
   svg.append(s("line", { x1: netB.block(3), y1: yB0 + 12, x2: netB.block(3), y2: CY(0) - 4, class: "cl-drop" }));
   const posB = (q, i) => { const v = 0.06 + 0.88 * u(i, q / (nC - 1)), w = 0.25 + 0.5 * U[i][1]; return [CX + CK * (1 - w) + CW * v, CY(q) + CH * w]; };
   for (let q = 0; q < nC; q++) svg.append(s("path", { d: `M${CX + CK},${CY(q)}H${CX + CK + CW}L${CX + CW},${CY(q) + CH}H${CX}Z`, class: "cl-sheet" }));
@@ -219,42 +274,41 @@ function clusterBuild(body) {
   kBand(gB, nC, q => VT + q * VP, [BX + 30, BX + 76, BX + 116], 3.6); svg.append(gB);
   svg.append(tx(BX + 76, VT - 44, "cl-m", "C ⊂ inputs × checkpoints", "middle"));
 
-  // ---------------- aside: Coherent Modes (boxed; its own network glyph on top)
-  const IX = 1100, IW = W - IX - 6, ic = IX + IW / 2;
-  svg.append(s("rect", { x: IX, y: 18, width: IW, height: H - 30, rx: 14, class: "cl-aside" }));
-  svg.append(tx(IX + 22, 56, "cl-h", "Coherent Modes"), tx(IX + IW - 20, 56, "cl-tag", "aside", "end"));
-  const nG = 5, gp = 62, gw = 28, gk = 14, gh = 76, gx = k => ic - (nG - 1) * gp / 2 + k * gp - gw / 2, gy = 140, br = [1, 3];
-  resnet(svg, { x: gx(0) + gw / 2 - gp / 2, y: 104, w: gp * nG, stages: [[2, 1], [2, 2], [1, 4]], h: 16, on: [1, 2, 3] });
+  // ---------------- aside: Coherent Modes (boxed), read left to right and centred on the divider between the rows:
+  // the ResNet with a bracket of layers and their graphs → L̄ (on the arrow) → one graph on the inputs, nodes ringed
+  // in the colour of their cluster (rings = cluster, as on the data slides)
+  const IX = 990, IW = W - IX - 6, YD = yB0 - 28, AT = YD - 178, AH = 280;
+  svg.append(s("rect", { x: IX, y: AT, width: IW, height: AH, rx: 14, class: "cl-aside" }));
+  svg.append(tx(IX + 22, AT + 38, "cl-h", "Coherent Modes"), tx(IX + IW - 20, AT + 38, "cl-tag", "aside", "end"));
+  const gp = 40, gw = 26, gk = 12, gh = 84, g0 = IX + 24, gx = k => g0 + k * gp + (gp - gw) / 2, gy = YD - gh / 2 - gk / 2 + 14, br = [1, 3], nG = 5;
+  const gnet = resnet(svg, { x: g0, y: gy - 32, w: gp * nG, stages: [[2, 1], [2, 2], [1, 4]], h: 14, on: [1, 2, 3] });
+  svg.append(tx(g0 - 4, gnet.top - 4, "v2-net-lab", "ResNet"));
   const sheet = (x, y, w, h, k, cl) => svg.append(s("path", { d: `M${x},${y + k}L${x + w},${y}V${y + h}L${x},${y + k + h}Z`, class: "cl-sheet" + (cl ? " " + cl : "") }));
   // inputs that stay together over the bracket: each keeps its place, give or take a little, at every layer
   const V0 = [0.10, 0.22, 0.34, 0.44, 0.58, 0.70, 0.80, 0.90], SETOF = [0, 0, 0, 0, 1, 1, 1, 1];
   const posG = (x, y, w, h, k, kk, i) => { const v = V0[i] + 0.05 * Math.sin(2.1 * i + 1.7 * kk), q = 0.25 + 0.5 * U[i][1]; return [x + w * q, y + k * (1 - q) + h * v]; };
+  const knn = (P, m) => { const E = new Set(); P.forEach((p, i) => P.map((q, j) => [j, (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2]).filter(([j]) => j !== i).sort((a, b) => a[1] - b[1]).slice(0, m).forEach(([j]) => E.add(i < j ? `${i},${j}` : `${j},${i}`))); return [...E].map(e => e.split(",").map(Number)); };
   for (let k = 0; k < nG; k++) {
-    const inB = k >= br[0] && k <= br[1]; sheet(gx(k), gy, gw, gh, gk, inB ? "" : "cl-faint");
-    for (let i = 0; i < NIn; i++) { const [x, y] = posG(gx(k), gy, gw, gh, gk, k, i); svg.append(s("circle", { cx: x, cy: y, r: 3.2, fill: cls(IC[i]), class: "cl-sdot" + (inB ? "" : " cl-faint") })); }
+    const inB = k >= br[0] && k <= br[1], f = inB ? "" : " cl-faint"; sheet(gx(k), gy, gw, gh, gk, inB ? "" : "cl-faint");
+    const P = Array.from({ length: NIn }, (_, i) => posG(gx(k), gy, gw, gh, gk, k, i));
+    knn(P, 2).forEach(([a, b]) => svg.append(s("line", { x1: P[a][0], y1: P[a][1], x2: P[b][0], y2: P[b][1], class: "cl-gedge" + f })));
+    P.forEach(([x, y], i) => svg.append(s("circle", { cx: x, cy: y, r: 3.2, fill: cls(IC[i]), class: "cl-sdot" + f })));
   }
-  svg.append(s("path", { d: `M${gx(br[0]) - 8},${gy - 2} V${gy - 10} H${gx(br[1]) + gw + 8} V${gy - 2}`, class: "cl-bracket" }));
-  // averaged Laplacian
-  const fy0 = gy + gh + gk + 10;
-  svg.append(arrow(ic, fy0, ic, fy0 + 36));
-  svg.append(tx(ic, fy0 + 74, "cl-m cl-big", "L̄ = ⅓ (L_{2} + L_{3} + L_{4})", "middle"));
-  svg.append(arrow(ic, fy0 + 90, ic, fy0 + 126), tx(ic + 14, fy0 + 114, "cl-s", "k-means"));
-  // clusters: sets of inputs, the same at every layer of the bracket (states, layer to layer)
-  const cy0 = fy0 + 142, cw = 50, ch = 132, ck = 16, cp = 100, cx = k => ic - 16 - cp + k * cp - cw / 2;
-  const hulls = [[], []], PP = [0, 1, 2].map(k => Array.from({ length: NIn }, (_, i) => posG(cx(k), cy0, cw, ch, ck, k + 1, i)));
-  PP.forEach((_, k) => sheet(cx(k), cy0, cw, ch, ck, ""));
-  [0, 1].forEach(sg => PP.forEach(P => hulls[sg].push(P.filter((_, i) => SETOF[i] === sg))));
-  // ribbons: each set joined to itself at the next layer of the bracket
-  [0, 1].forEach(sg => { for (let k = 0; k < 2; k++) {
-    const a = hulls[sg][k], b = hulls[sg][k + 1], ya = a.map(p => p[1]), yb = b.map(p => p[1]), xa = Math.max(...a.map(p => p[0])) + 9, xb = Math.min(...b.map(p => p[0])) - 9;
-    svg.append(s("path", { d: `M${xa},${Math.min(...ya) - 4} L${xb},${Math.min(...yb) - 4} L${xb},${Math.max(...yb) + 4} L${xa},${Math.max(...ya) + 4} Z`, class: "cl-ribbon" }));
-  } });
-  [0, 1].forEach(sg => hulls[sg].forEach(pts => svg.append(s("path", { d: blob(pts, 9), class: "cl-outline cl-set" + sg }))));
-  PP.forEach(P => P.forEach(([x, y], i) => svg.append(s("circle", { cx: x, cy: y, r: 4.6, fill: cls(IC[i]), class: "cl-sdot" }))));
-  const lx = cx(2) + cw + 16;
-  [0, 1].forEach(sg => { const pts = hulls[sg][2], my = pts.reduce((a, p) => a + p[1], 0) / pts.length; svg.append(tx(lx, my + 7, "cl-m", `C_{${sg + 1}}`)); });
-  svg.append(tx(ic, cy0 + ch + ck + 34, "cl-m", "C ⊂ inputs", "middle"));
-  svg.append(tx(ic, cy0 + ch + ck + 60, "cl-s", "the same inputs at every layer", "middle"));
+  svg.append(s("path", { d: `M${gx(br[0]) - 6},${gy - 2} V${gy - 9} H${gx(br[1]) + gw + 6} V${gy - 2}`, class: "cl-bracket" }));
+  // L̄ on the arrow (the bar drawn as a line over the L, so it sits where it should)
+  const ax0 = g0 + gp * nG + 14, ax1 = ax0 + 215;
+  svg.append(arrow(ax0, YD, ax1, YD));
+  { const ex = ax0 + 6, ey = YD - 16, t = tx(ex + 4, ey, "cl-m cl-big", "L"); svg.append(t, s("line", { x1: ex + 6, y1: ey - 22, x2: ex + 19, y2: ey - 22, class: "cl-lbar" }));
+    svg.append(tx(ex + 24, ey, "cl-m cl-big", "= (L_{2} + L_{3} + L_{4} ) / 3")); }
+  // one graph on the inputs (the bracket's averaged graph), nodes ringed by cluster
+  const RX = ax1 + 16, RW = IX + IW - 20 - RX, RH = 180, RY = YD - RH / 2 + 4;
+  const PR = Array.from({ length: NIn }, (_, i) => { const a = (i % 4) * Math.PI / 2 + 0.6 + 0.25 * U[i][0], sgn = SETOF[i]; return [RX + RW * (0.5 + 0.24 * Math.cos(a)), RY + RH * (sgn ? 0.77 : 0.23) + RH * 0.13 * Math.sin(a)]; });
+  // two communities: dense inside each cluster, one weak edge between them
+  const GE = [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2]].flatMap(([a, b]) => [[a, b], [a + 4, b + 4]]);
+  GE.forEach(([a, b]) => svg.append(s("line", { x1: PR[a][0], y1: PR[a][1], x2: PR[b][0], y2: PR[b][1], class: "cl-gedge cl-gedge-big" })));
+  { let best = [0, 4], bd = 1e9; for (let a = 0; a < 4; a++) for (let b = 4; b < 8; b++) { const d = (PR[a][0] - PR[b][0]) ** 2 + (PR[a][1] - PR[b][1]) ** 2; if (d < bd) { bd = d; best = [a, b]; } }
+    svg.append(s("line", { x1: PR[best[0]][0], y1: PR[best[0]][1], x2: PR[best[1]][0], y2: PR[best[1]][1], class: "cl-gedge cl-gedge-weak" })); }
+  PR.forEach(([x, y], i) => svg.append(s("circle", { cx: x, cy: y, r: 9, stroke: KCOL[SETOF[i] ? 2 : 0], class: "cl-ring" }), s("circle", { cx: x, cy: y, r: 4.6, fill: cls(IC[i]), class: "cl-sdot" })));
   body.replaceChildren(svg);
 }
 

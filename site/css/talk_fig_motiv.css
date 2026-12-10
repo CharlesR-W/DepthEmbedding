@@ -3,7 +3,7 @@
 .talk .tm-root { position: relative; display: grid; grid-template-columns: 0.95fr 1fr 1fr; grid-template-rows: auto repeat(3, minmax(108px, auto)); column-gap: 100px; row-gap: 30px; align-items: center; margin-top: 34px; }
 .talk .tm-head { font: 650 25px var(--sans); color: var(--ink-2); align-self: end; margin-bottom: -6px; }
 .talk .tm-head.tm-c2 { color: var(--c-set-0); }
-.talk .tm-box { position: relative; z-index: 1; font: 600 29px/1.25 var(--sans); color: var(--fg); padding: 20px 24px; border-radius: 10px; background: var(--surface); border: 2px solid var(--mute); }
+.talk .tm-box { position: relative; z-index: 1; font: 600 29px/1.25 var(--sans); color: var(--fg); padding: 20px 24px; border-radius: 10px; background: var(--surface); border: var(--t-box-w) solid var(--t-box); }
 .talk .tm-box small { display: block; margin-top: 6px; font: 400 20px/1.25 var(--sans); color: var(--ink-2); }
 .talk .tm-box.tm-q { font-weight: 500; font-size: 26px; }
 .talk .tm-box.tm-c2 { color: var(--c-set-0); border-color: var(--c-set-0); background: color-mix(in srgb, var(--c-set-0) 9%, var(--surface)); }

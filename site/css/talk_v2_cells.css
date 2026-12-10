@@ -12,7 +12,7 @@
 .talk .v2c-lead { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 3 5; }
 .talk .v2c-ptr { fill: none; stroke: var(--ink-2); stroke-width: 1.4; }
 .talk .v2c-ptr-acc { stroke: var(--accent); }
-.talk .v2c-box { fill: color-mix(in srgb, var(--fg) 3%, transparent); stroke: var(--line); stroke-width: 1.5; }
+.talk .v2c-box { fill: color-mix(in srgb, var(--fg) 3%, transparent); stroke: var(--t-box); stroke-width: var(--t-box-w); }
 .talk .v2c-h { stroke: var(--bg); stroke-width: 2; }
 
 /* cells-measure */
@@ -31,7 +31,7 @@
 .talk .v2c-link { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 4 6; }
 
 /* mesoscale (round 7): layer sheets, cells thin grey (the picked-out cat cells in the accent), class-coloured paths */
-.talk .v2c-sheet { fill: color-mix(in srgb, var(--fg) 4%, var(--bg)); fill-opacity: .9; stroke: var(--line); stroke-width: 1.5; }
+.talk .v2c-sheet { fill: color-mix(in srgb, var(--fg) 4%, var(--bg)); fill-opacity: .9; stroke: var(--t-box); stroke-width: var(--t-box-w); }
 .talk .v2c-meso .v2c-cell { fill: none; stroke: var(--mute); stroke-width: 1.2; stroke-opacity: .8; }
 .talk .v2c-meso .v2c-cell.on { stroke: var(--accent); stroke-width: 2.6; stroke-opacity: 1; fill: color-mix(in srgb, var(--accent) 10%, transparent); }
 .talk .v2c-traj line { stroke-width: 1.2; }
@@ -41,7 +41,7 @@
 .talk .v2c-meso .v2c-ring { stroke-width: 3; }
 
 /* Charles's note under the plateaus figure */
-.talk #t-plateaus .t-note { margin: 10px 0 0; font: 400 17px/1.45 var(--sans); color: var(--ink-2); max-width: 110ch; }
+.talk #t-plateaus .t-note { margin: 22px 0 0; font: 400 23px/1.45 var(--sans); color: var(--fg); max-width: 58ch; text-wrap: pretty; }
 
 /* round 7: the network's name, large; hypothesised cells as closed dashed walls with a faint fill */
 .talk .v2c-net { font: 700 36px var(--sans); fill: var(--fg); letter-spacing: .02em; }

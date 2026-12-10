@@ -2,7 +2,10 @@
 //   strip row   : one strip of real CIFAR-10 test images (probe10.png), each with a rim in its class colour (the dots'
 //                 colour), centred over the panels and the same on all three slides; right of it, t-lineup: its only
 //                 label and a fan into every network; t-data / t-objective: an arrow into the one shared network
-//                 (ResNet-20 / ViT-B), drawn once. Network glyphs are lit in the accent orange.
+//                 (ResNet-20 / ViT-B), drawn once. Network glyphs in the ink colour, drawn large; each lights its
+//                 active layer in the accent orange in step with the player (lightGlyphs: on t-lineup each network
+//                 at the layer the depth matching (the view's per-net "map", the same pairing the chart uses) pairs
+//                 with the reference's; the stem / pool and logits sites light the stream's input / output end)
 //   picture row : what differs per column: the network (t-lineup), two training images the size of the probe tiles
 //                 (t-data), the training recipe as input -> target (t-objective)
 //   name row    : the column's name under its picture, underlined in its chart colour, one quiet line under it
@@ -119,27 +122,60 @@ const defs = () => s("defs", {}, s("marker", { id: "rs-ah", viewBox: "0 0 10 10"
 // land at the same place on every slide):
 //   strip row : the probe strip, ZT-px tiles, centred over the panels (identical on the three slides). To its right:
 //               t-lineup: its label (the only slide that names it), and the fan from it into every network below;
-//               t-data / t-objective: an arrow into the one network they share, drawn once, lit in accent orange.
-//   picture row : what differs, one per column: t-lineup the network (orange), t-data two training images (same ZT
+//               t-data / t-objective: an arrow into the one network they share, drawn once.
+//   picture row : what differs, one per column: t-lineup the network, t-data two training images (same ZT
 //               tiles as the strip), t-objective the training recipe (input -> target, same tiles).
 //   name row  : the column's name, centred under its picture, underlined in its chart colour; one quiet line under it.
 const ZT = 64, ZG = 8;                               // tile side and gap, probe strip and training pictures alike
 const Y_STRIP = 6, Y_PIC = 104, Y_NAME = Y_PIC + ZT + 30, Y_SUB = Y_NAME + 23, HEAD_H = Y_SUB + 16;
-function drawHead(head, kind, cfg, ids, T, layout) {
+function drawHead(head, kind, cfg, ids, T, layout, view) {
   const player = head.closest(".pf-player"), panels = [...player.querySelectorAll(".pf-panels .pf-panel")];
-  const W = head.clientWidth; if (!W || !panels.length) return;
+  const W = head.clientWidth; if (!W || !panels.length) return null;
   const r0 = head.getBoundingClientRect(), k = r0.width / W || 1;
   const colsX = panels.map(p => { const r = p.getBoundingClientRect(); return { x0: (r.left - r0.left) / k, x1: (r.right - r0.left) / k }; });
   const svg = s("svg", { class: "rs-head-svg", width: W, height: HEAD_H, viewBox: `0 0 ${W} ${HEAD_H}`, "aria-hidden": "true" });
   svg.append(defs());
   const sw = 10 * ZT + 9 * ZG, sx = (colsX[0].x0 + colsX.at(-1).x1) / 2 - sw / 2, se = strip(svg, T, sx, Y_STRIP, ZT, ZG);
   const G = { sx, se, sw, sy: Y_STRIP, sm: Y_STRIP + ZT / 2, pc: Y_PIC + ZT / 2 };
-  if (kind === "lineup") headLineup(svg, cfg, ids, T, colsX, G);
-  else if (kind === "data") headData(svg, cfg, ids, T, colsX, G);
-  else headObjective(svg, cfg, ids, T, colsX, G);
+  const glyphs = kind === "lineup" ? headLineup(svg, cfg, ids, T, colsX, G, view)
+    : kind === "data" ? headData(svg, cfg, ids, T, colsX, G) : headObjective(svg, cfg, ids, T, colsX, G);
   names(svg, cfg, ids, colsX);
   head.dataset.ready = "1";
   head.replaceChildren(svg);
+  return glyphs;
+}
+
+// ------------------------------------------------------------------------------------------- the active layer
+// A glyph record: { parts: [element groups, one per lit unit], at: depth -> index into parts }. Units: the glyph's
+// rectangles (a residual block, two VGG convolutions, a transformer block), plus the stream's input end ("in", the
+// stem) and output end ("out", pool and logits / the ViT's final output) drawn as short orange stubs when lit.
+function glyphParts(svg, N, kind, tokens = 3) {
+  const rects = [...N.g.querySelectorAll("rect.v2-net-b")], per = kind === "tf" ? 1 + tokens : 1, parts = [];
+  rects.forEach((r, i) => (parts[Math.floor(i / per)] ??= []).push(r));
+  const ys = kind === "tf" ? Array.from({ length: tokens }, (_, j) => N.stream(j)) : [N.y];
+  const stub = (x1, x2) => ys.map(y => { const l = s("line", { x1, x2, y1: y, y2: y, class: "rs-stub" }); svg.append(l); return l; });
+  return { parts, in: stub(N.left - 12, N.left - 2), out: kind === "tf" ? stub(N.right + 2, N.right + 7) : stub(N.right + 2, N.right + 12) };
+}
+// own site index (rounded) -> the unit to light: ResNet sites [stem, b1..bn, (pool, logits)];
+// VGG-16 sites [c1, c2, c4, c6, c7, c9, c10, c12, c13, pool, logits] on 7 rectangles of two layers each (the last
+// holds c13 and the linear layer, so pool and logits light it); ViT sites [b1..b12, out]
+const VGG_RECT = [0, 0, 1, 2, 3, 4, 4, 5, 6, 6, 6];
+function unitOf(kind, nb, si) {
+  if (kind === "vgg") return VGG_RECT[Math.max(0, Math.min(VGG_RECT.length - 1, si))];
+  if (kind === "tf") return si < nb ? si : "out";
+  return si <= 0 ? "in" : si <= nb ? si - 1 : "out";
+}
+function lightGlyphs(st) {
+  for (const G of st.glyphs ?? []) {
+    const m = G.map, a = Math.max(0, Math.min(st.data.sites.length - 1, st.depth));
+    let own = a;
+    if (m) { const i = Math.min(m.length - 2, Math.floor(a)), t = a - i; own = m[i] + (m[i + 1] - m[i]) * t; }
+    const u = unitOf(G.kind, G.nb, Math.round(own));
+    if (u === G.lit) continue;
+    G.lit = u;
+    G.P.parts.forEach((els, k) => els.forEach(e => e.classList.toggle("on", k === u)));
+    G.P.in.forEach(e => e.classList.toggle("on", u === "in")); G.P.out.forEach(e => e.classList.toggle("on", u === "out"));
+  }
 }
 
 // each column's name centred in its column, underlined in its chart colour (the reference in the foreground colour);
@@ -155,19 +191,22 @@ function names(svg, cfg, ids, colsX) {
     });
   });
 }
-const hot = N => { N.g.classList.add("rs-hot"); return N; };      // a network glyph lit in the accent colour
+const big = N => { N.g.classList.add("rs-big"); return N; };      // a network glyph drawn a little heavier
 
 // t-lineup: the strip fans into the input end of every network; the networks drawn at one pitch (relative depth shows)
-function headLineup(svg, cfg, ids, T, colsX, G) {
+function headLineup(svg, cfg, ids, T, colsX, G, view) {
   svg.append(tx(G.se + 18, G.sm + 6, "rs-strip-lab", "probe images (2,000 CIFAR-10)"));
-  const cw = Math.min(...colsX.map(c => c.x1 - c.x0)), gy = Y_PIC + ZT - 4, h = 40;
+  const cw = Math.min(...colsX.map(c => c.x1 - c.x0)), gy = Y_PIC + ZT - 2, h = 52;
   const most = Math.max(...ids.map(id => (cfg.panels[id]?.stages ?? R20).reduce((a, [b]) => a + b, 0)));
-  const pitch = Math.min(16, (cw - 56) / most), ins = [];
+  // the deepest network may reach past its column into the gap (its neighbours are much shorter)
+  const pitch = Math.min(17, (cw + 36) / most), ins = [], glyphs = [];
   ids.forEach((id, j) => {
     const P = cfg.panels[id] ?? { stages: R20 }, nb = P.stages.reduce((a, [b]) => a + b, 0), cx = (colsX[j].x0 + colsX[j].x1) / 2;
     const ly = P.skip === false ? gy - h / 2 + 2 : gy;            // a plain chain is centred on its line: same bottom
-    const N = hot(resnet(svg, { x: cx - nb * pitch / 2, y: ly, w: nb * pitch, pitch, stages: P.stages, skip: P.skip !== false, h }));
+    const N = big(resnet(svg, { x: cx - nb * pitch / 2, y: ly, w: nb * pitch, pitch, stages: P.stages, skip: P.skip !== false, h, mini: false }));
     ins.push([N.left - (P.skip === false ? 20 : 26), ly]);
+    const map = view?.nets?.find(n => n.id === id)?.map;
+    glyphs.push({ kind: P.skip === false ? "vgg" : "res", nb, map, P: glyphParts(svg, N, "res") });
   });
   // the fan, routed at right angles with round corners: down from the strip to a bus, along it, down to each input
   const r = 8, fx = G.sx + G.sw / 2, fy = G.sy + ZT + 6, by = fy + 14, bx0 = Math.min(...ins.map(i => i[0])), bx1 = Math.max(...ins.map(i => i[0]));
@@ -176,35 +215,38 @@ function headLineup(svg, cfg, ids, T, colsX, G) {
     const turn = j === 0 ? `M${x + r},${by} Q${x},${by} ${x},${by + r}` : j === ins.length - 1 ? `M${x - r},${by} Q${x},${by} ${x},${by + r}` : `M${x},${by}`;
     svg.append(s("path", { d: `${turn} V${gy - r} Q${x},${gy} ${x + r},${gy} H${x + 14}`, class: "rs-fan", "marker-end": "url(#rs-ah)" }));
   });
+  return glyphs;
 }
 
-// the one network t-data / t-objective share, right of the strip: arrow in, glyph (orange), its name above its left end
+// the one network t-data / t-objective share, right of the strip: arrow in, glyph, its name above its left end
 function shared(svg, G, draw, name) {
-  const vx = G.se + 46; svg.append(arrow(G.se + 10, G.sm, vx - 12, G.sm));
-  const N = hot(draw(vx)); svg.append(tx(vx - 4, N.top - 10, "rs-net-name", name));
+  const vx = G.se + 46; svg.append(arrow(G.se + 10, G.sm, vx - 16, G.sm));
+  const N = big(draw(vx)); svg.append(tx(vx - 4, N.top - 10, "rs-net-name", name));
   return N;
 }
 
 // t-data: one ResNet-20 (drawn once); per column two training images, the same size as the probe tiles
 function headData(svg, cfg, ids, T, colsX, G) {
-  shared(svg, G, x => resnet(svg, { x, y: G.sm + 15, w: 9 * 17, pitch: 17, stages: R20, h: 30 }), "ResNet-20");
+  const N = shared(svg, G, x => resnet(svg, { x, y: G.sm + 21, w: 9 * 20, pitch: 20, stages: R20, h: 40, mini: false }), "ResNet-20");
   ids.forEach((id, j) => {
     const P = cfg.panels[id] ?? {}, cx = (colsX[j].x0 + colsX[j].x1) / 2, x0 = Math.round(cx - ZT - ZG / 2);
     if (P.train) { const r = T?.rows?.[P.train] ?? 0; (P.pick ?? [0, 1]).forEach((c, q) => svg.append(tile(T, r, c, x0 + q * (ZT + ZG), Y_PIC, ZT))); }
     else none(svg, cx, ZT * 2 + ZG);
   });
+  return [{ kind: "res", nb: 9, map: null, P: glyphParts(svg, N, "res") }];
 }
 const none = (svg, cx, w) => svg.append(s("rect", { x: cx - w / 2, y: Y_PIC, width: w, height: ZT, rx: 3, class: "rs-empty" }), tx(cx, Y_PIC + ZT / 2 + 6, "rs-empty-lab", "none", "middle"));
 
 // t-objective: one ViT-B (drawn once, its class token marked); per column the training recipe as a pictogram
 function headObjective(svg, cfg, ids, T, colsX, G) {
-  const V = shared(svg, G, x => transformer(svg, { x, y: G.sm, w: 168, blocks: 12, tokens: 3, gap: 13, kind: "vit" }), "ViT-B");
+  const V = shared(svg, G, x => transformer(svg, { x, y: G.sm, w: 180, blocks: 12, tokens: 3, gap: 16, kind: "vit", mini: false }), "ViT-B");
   const cy = V.stream(0);
-  svg.append(arrow(V.right + 10, cy, V.right + 30, cy, "rs-arrow rs-arrow-cls"), tx(V.right + 36, cy + 5, "rs-cls-lab", "class token"));
+  svg.append(arrow(V.right + 13, cy, V.right + 33, cy, "rs-arrow rs-arrow-cls"), tx(V.right + 39, cy + 5, "rs-cls-lab", "class token"));
   ids.forEach((id, j) => {
     const P = cfg.panels[id] ?? {}, cx = (colsX[j].x0 + colsX[j].x1) / 2;
     if (P.obj) pictogram(svg, T, P.obj, cx, G.pc); else none(svg, cx, ZT * 2 + ZG);
   });
+  return [{ kind: "tf", nb: 12, map: null, P: glyphParts(svg, V, "tf", 3) }];
 }
 
 // a training recipe without the network: input -> arrow -> target, centred on (cx, y); tiles the probe-tile size
@@ -319,16 +361,16 @@ function make(kind) {
     new ResizeObserver(() => drawChart(st)).observe(box);
     if (!player) { drawChart(st); return; }
     player.classList.add("rs-player");
-    player.addEventListener("pf-depth", e => { st.depth = e.detail.depth; cursor(st); });
+    player.addEventListener("pf-depth", e => { st.depth = e.detail.depth; cursor(st); lightGlyphs(st); });
     // the head: inserted into the player once its panels exist; redrawn when they move
     let head = null;
     const place = () => {
       const pp = player.querySelector(".pf-player"), grid = pp?.querySelector(".pf-panels");
       if (!grid || !grid.children.length) return;
       if (!head || !head.isConnected) { head = document.createElement("div"); head.className = "rs-head"; pp.insertBefore(head, grid); }
-      drawHead(head, kind, cfg, ids, T, figure.dataset.layout ?? "");
+      const gl = drawHead(head, kind, cfg, ids, T, figure.dataset.layout ?? "", view); if (gl) st.glyphs = gl;
       const rng = player.querySelector(".pf-range"); if (rng && rng.value !== "") st.depth = +rng.value;
-      drawChart(st);
+      drawChart(st); lightGlyphs(st);
     };
     new MutationObserver(() => { if (!head?.isConnected) place(); }).observe(player.querySelector(".pfig-body") ?? player, { childList: true, subtree: false });
     new ResizeObserver(place).observe(player);
