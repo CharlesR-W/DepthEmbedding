@@ -583,9 +583,9 @@ export async function mount(root) {
   // round 6: the logo (large on the title slide, [data-logo]; small in the bottom-left corner of every other slide),
   // and a quiet line of the sections at the bottom edge of content slides (off with class "t-noprog" on .talk).
   // the logo is interchangeable: L cycles through the options on the sheet and the choice is remembered in this browser
-  // (localStorage "talk-logo"); ?logo=g sets it by URL; otherwise the title slide's data-logo is the default.
-  const LOGO_CYCLE = ["b", "d", "e", "f", "g", "h"].filter(v => LOGO_VARIANTS.includes(v));
-  const savedLogo = () => { try { const v = localStorage.getItem("talk-logo"); return LOGO_VARIANTS.includes(v) ? v : null; } catch { return null; } };
+  // (localStorage "talk-logo-2"); ?logo=g sets it by URL; otherwise the title slide's data-logo is the default.
+  const LOGO_CYCLE = ["i", "b", "d", "e", "f", "g", "h"].filter(v => LOGO_VARIANTS.includes(v));
+  const savedLogo = () => { try { const v = localStorage.getItem("talk-logo-2"); return LOGO_VARIANTS.includes(v) ? v : null; } catch { return null; } };
   let LOGO = new URLSearchParams(location.search).get("logo") || savedLogo() || root.querySelector("[data-logo]")?.dataset.logo || "a";
   // mock-up pages preview a layout option by URL: ?talkopt=t-noprog,t-secword,t-preview-cols adds those classes to .talk
   for (const c of (new URLSearchParams(location.search).get("talkopt") || "").split(",")) if (/^t-[\w-]+$/.test(c)) root.classList.add(c);
@@ -594,11 +594,11 @@ export async function mount(root) {
   root.append(mark, prog);
   const setLogo = (v, save = true) => {
     if (!LOGO_VARIANTS.includes(v)) return;
-    LOGO = v; if (save) { try { localStorage.setItem("talk-logo", v); } catch {} }
+    LOGO = v; if (save) { try { localStorage.setItem("talk-logo-2", v); } catch {} }
     root.querySelectorAll("[data-logo]").forEach(h => { h.innerHTML = logo(v, { word: true }); });
     mark.innerHTML = logo(v);
   };
-  addEventListener("storage", e => { if (e.key === "talk-logo" && e.newValue) setLogo(e.newValue, false); });   // the presenting frame and this page stay in step
+  addEventListener("storage", e => { if (e.key === "talk-logo-2" && e.newValue) setLogo(e.newValue, false); });   // the presenting frame and this page stay in step
   // each main slide belongs to the section of the divider before it (dividers carry data-at on their path figure)
   const secOf = new Map(); let at = 0;
   for (const x of slides) {

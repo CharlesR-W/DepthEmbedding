@@ -49,6 +49,13 @@ const MARKS = {
     return prism(3.4) + line(PIN, PS, 2.6) + ex.map(p => line(PS, p, 1.8)).join("") +
       ex.map((p, i) => line(p, ends[i], 2.2)).join("") + clus.join("");
   },
+  i() {   // chosen 10 Dec: E, but three trajectories come in apart, run close together inside the Δ, leave apart, each to one point
+    const S = [.49, .55, .61], on = (q, t) => [PA[0] + t * (q[0] - PA[0]), PA[1] + t * (q[1] - PA[1])];
+    const en = S.map(t => on(PBL, t)), ex = S.map(t => on(PBR, t)), start = [[1, 45], [1, 60], [1, 75]];
+    const ang = [-18, 9, 36], ends = ex.map((q, k) => polar(q, ang[k], 22));
+    return prism(3.4) + start.map((q, k) => line(q, en[k], 2.2)).join("") + en.map((q, k) => line(q, ex[k], 1.7)).join("") +
+      ex.map((q, k) => line(q, ends[k], 2.2)).join("") + ends.map(q => dot(q, 3.6)).join("");
+  },
   f() {   // layers: the beam passes through two nodes inside the Δ, then splits into three trajectories through layers
     const ins = [[34, 48.5], [50, 48.5]];
     const tr = [-20, 6, 32].map(dy => [PE, [72, 48.5], [78, 48.5 + dy * .55], [92, 48.5 + dy]]);
