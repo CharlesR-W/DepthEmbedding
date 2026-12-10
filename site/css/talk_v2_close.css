@@ -1,13 +1,14 @@
 /* Talk tab, closing slides: agenda2 (t-agenda), summary2 (t-end), future (t-future), leave-up (t-final). js/talk_v2_close.js */
 
-/* ---- agenda on a time axis */
-.talk .tcl-ag { display: block; width: 100%; height: auto; max-height: calc(100vh - 290px); overflow: visible; }
+/* ---- agenda: earlier (grey) / active (green) / SLaTE (accent) / future (blue) */
+.talk #t-agenda { --ag-act: var(--c-set-2); --ag-fut: var(--c-set-0); }
+.talk .tcl-ag { display: block; width: 100%; height: auto; max-height: calc(100vh - 230px); overflow: visible; }
 .talk .tcl-ag text { font-family: var(--sans); }
 .talk .tcl-n rect { fill: var(--surface); stroke-width: 2; }
 .talk .tcl-nt { font-size: 27px; font-weight: 600; fill: var(--fg); }
 .talk .tcl-e0 rect { stroke: var(--mute-2); }
 .talk .tcl-e0 .tcl-nt { fill: var(--mute); font-weight: 500; }
-.talk .tcl-e1 rect, .talk .tcl-e2 rect { stroke: var(--ink-2); }
+.talk .tcl-e1 rect { stroke: var(--ag-act); stroke-width: 3; fill: color-mix(in srgb, var(--ag-act) 13%, var(--surface)); }
 .talk .tcl-here rect { stroke: var(--accent); stroke-width: 4.5; fill: var(--surface); }
 .talk .tcl-here .tcl-nt { font-size: 33px; font-weight: 700; fill: var(--accent); }
 .talk .tcl-ns { font-size: 25px; font-weight: 500; fill: var(--accent); opacity: .85; }
@@ -18,42 +19,32 @@
 .talk .tcl-ed-hot { stroke: var(--accent); stroke-width: 3.6; }
 .talk .tcl-ah { fill: var(--mute-2); }
 .talk .tcl-ah-hot { fill: var(--accent); }
-.talk .tcl-ah-dir { fill: var(--ink-2); }
-.talk .tcl-dir { fill: none; stroke: var(--ink-2); stroke-width: 2.6; }
-.talk .tcl-dir-fade { stroke-dasharray: 3 7; marker-end: none; opacity: .6; }
-.talk .tcl-dl { font-size: 26px; font-style: italic; fill: var(--ink-2); }
+.talk .tcl-ah-fut { fill: var(--ag-fut); }
+.talk .tcl-fut-ar { fill: none; stroke: var(--ag-fut); stroke-width: 3.4; }
+.talk .tcl-fn { font-size: 30px; font-weight: 700; fill: var(--ag-fut); }
+.talk .tcl-fu { stroke: var(--ag-fut); stroke-width: 2.4; }
+.talk .tcl-fs { font-size: 24px; font-weight: 500; fill: var(--ag-fut); }
 .talk .tcl-axl { fill: none; stroke: var(--mute-2); stroke-width: 2; }
 .talk .tcl-axt { font-size: 24px; fill: var(--mute); letter-spacing: .02em; }
-/* miniature (leave-up slide) */
-.talk .tcl-ag-mini { max-height: none; }
-.talk .tcl-ag-mini .tcl-n rect { stroke-width: 4; }
-.talk .tcl-ag-mini .tcl-here rect { stroke-width: 7; }
-.talk .tcl-ag-mini .tcl-here .tcl-nt { font-size: 64px; }
-.talk .tcl-ag-mini .tcl-ed { stroke-width: 4.5; }
-.talk .tcl-ag-mini .tcl-ed-hot { stroke-width: 6; }
-.talk .tcl-ag-mini .tcl-dir { stroke-width: 4.5; }
-.talk .tcl-ag-mini .tcl-axl { stroke-width: 4; }
-.talk .tcl-ag-mini .tcl-axt { font-size: 56px; }
+.talk .tcl-lt { font-size: 22px; fill: var(--mute); }
+.talk .tcl-leg .tcl-n rect { stroke-width: 2.4; }
 
 /* ---- summary */
-.talk .tcl-sum { display: flex; flex-direction: column; gap: clamp(18px, 4vh, 44px); }
+.talk .tcl-sum { display: flex; flex-direction: column; gap: clamp(12px, 2vh, 22px); }
 .talk .tcl-sec { display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2vh, 20px); }
 .talk .tcl-pipe { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; }
 .talk .tcl-pst { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.talk .tcl-pipe .fr-pic { width: clamp(64px, 10vh, 96px); height: auto; }
+.talk .tcl-pipe .fr-pic { width: clamp(52px, 6.4vh, 72px); height: auto; }
 .talk .tcl-plab { font: 600 clamp(17px, 1.5vw, 21px)/1 var(--sans); color: var(--fg); white-space: nowrap; }
 .talk .tcl-plab b { color: var(--mute); font-weight: 600; margin-right: .1em; }
 .talk .tcl-arr { flex: 0 1 110px; min-width: 28px; height: 10px; position: relative; margin-bottom: 28px; }
 .talk .tcl-arr::before { content: ""; position: absolute; left: 0; right: 6px; top: 50%; border-top: 1.5px solid var(--mute); }
 .talk .tcl-arr::after { content: ""; position: absolute; right: 0; top: 50%; transform: translateY(-50%); border: 5px solid transparent; border-left: 8px solid var(--mute); border-right: 0; }
-.talk .tcl-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 24px); }
-.talk .tcl-grp { border: 1.5px solid var(--line); border-radius: 14px; padding: clamp(10px, 1.6vh, 16px) clamp(12px, 1.3vw, 20px) clamp(6px, 1vh, 10px); min-width: 0; }
-.talk .tcl-tband { fill-opacity: .85; }
-.talk .tcl-groups.tcl-g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: clamp(10px, 1.6vh, 18px); }
-.talk .tcl-g4 .tcl-grp { display: flex; justify-content: center; align-items: flex-start; }
-.talk .tcl-g4 { --g4h: min(calc((100vh - 560px) / 2), 340px); }
-body.t-present .talk .tcl-g4 { --g4h: min(calc((100vh - 430px) / 2), 340px); }
-.talk .tcl-g4 .tcl-tile { margin: 0 auto; width: auto; max-width: 100%; }
+.talk .tcl-row { display: flex; gap: clamp(14px, 1.4vw, 22px); align-items: stretch; }
+.talk .tcl-grp { border: 1.5px solid var(--line); border-radius: 14px; padding: clamp(8px, 1.3vh, 14px) clamp(10px, 1vw, 16px) clamp(4px, .8vh, 8px); min-width: 0; display: flex; align-items: center; }
+.talk .tcl-grp-lm { border-style: dashed; }
+.talk .tcl-strat { stroke: none; }
+.talk .tcl-brk { fill: none; stroke: var(--ink-2); stroke-width: 1.6; }
 .talk .tcl-tile { display: block; width: 100%; height: auto; overflow: visible; }
 .talk .tcl-tile text, .talk .tcl-gl text, .talk .tcl-fut text { font-family: var(--sans); }
 .talk .tcl-th { font-size: 23px; font-weight: 650; fill: var(--fg); }
@@ -89,6 +80,7 @@ body.t-present .talk .tcl-g4 { --g4h: min(calc((100vh - 430px) / 2), 340px); }
 .talk .tcl-aim { font-size: 22px; font-weight: 600; fill: var(--fg); }
 .talk .tcl-diffl { fill: none; stroke: var(--accent); stroke-width: 2.4; }
 .talk .tcl-diffh { fill: var(--accent); }
+.talk .tcl-same { fill: none; stroke: var(--mute); stroke-width: 1.4; stroke-dasharray: 3 5; }
 .talk .tcl-aim-hot { fill: var(--accent); font-size: 20px; }
 .talk .tcl-out { opacity: .5; }
 .talk .tcl-strike { stroke: var(--fg); stroke-width: 2.2; stroke-linecap: round; opacity: .75; }
@@ -103,35 +95,41 @@ body.t-present .talk .tcl-g4 { --g4h: min(calc((100vh - 430px) / 2), 340px); }
 .talk .tcl-more { list-style: none; display: flex; flex-direction: column; justify-content: center; gap: clamp(12px, 2.2vh, 22px); margin: 0; padding: 0 0 0 clamp(12px, 1.2vw, 20px); border-left: 1.5px solid var(--line); font: 500 clamp(15px, 1.3vw, 19px)/1.3 var(--sans); color: var(--ink-2); min-width: 0; }
 .talk .tcl-more .tcl-mh { color: var(--mute); font-weight: 600; }
 .talk .tcl-more .p-cite { display: block; font-size: .78em; margin-top: 3px; }
+.talk .tcl-more .tcl-par { display: block; font-size: .8em; color: var(--mute); margin-top: 4px; }
+.talk .tcl-more .tcl-par .p-cite { display: inline; font-size: 1em; margin: 0; }
 .talk .tcl-more .tcl-ell { color: var(--mute); letter-spacing: .1em; }
 
-/* ---- leave-up */
+/* ---- leave-up: "Thank you" (the h2) in the middle, the recap strip under it, links at the bottom */
+.talk #t-final { justify-content: center; }
+.talk #t-final > .tfig { margin-top: 0; margin-bottom: clamp(20px, 4vh, 48px); }   /* the deck pushes figures to the middle; here h2 + strip are centred together */
+.talk #t-final > h2 { max-width: none; text-align: center; font-size: clamp(56px, 7vw, 112px); line-height: 1; margin: auto 0 clamp(28px, 6vh, 64px); }
 .talk .tcl-final { display: flex; flex-direction: column; gap: clamp(18px, 4vh, 40px); }
-.talk .tcl-strip { display: grid; grid-template-columns: 1fr auto 1fr auto .9fr auto 1.1fr auto 1.5fr; align-items: stretch; column-gap: 10px; }
+.talk .tcl-strip { display: grid; grid-template-columns: .8fr auto .8fr auto .7fr auto 1.25fr auto 1fr; align-items: stretch; column-gap: 12px; }
 .talk .tcl-st { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.talk .tcl-sth { font: 650 clamp(16px, 1.4vw, 20px)/1.1 var(--sans); color: var(--fg); text-align: center; white-space: nowrap; }
+.talk .tcl-sth { font: 650 clamp(16px, 1.4vw, 21px)/1.1 var(--sans); color: var(--fg); text-align: center; white-space: nowrap; }
 .talk .tcl-stb { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; }
 .talk .tcl-sarr { align-self: center; width: 26px; height: 10px; position: relative; margin-top: 30px; }
 .talk .tcl-sarr::before { content: ""; position: absolute; left: 0; right: 6px; top: 50%; border-top: 1.5px solid var(--mute); }
 .talk .tcl-sarr::after { content: ""; position: absolute; right: 0; top: 50%; transform: translateY(-50%); border: 5px solid transparent; border-left: 8px solid var(--mute); border-right: 0; }
-.talk .tcl-gl { width: 100%; max-width: 220px; height: auto; overflow: visible; }
+.talk .tcl-gl { width: 100%; max-width: 190px; height: auto; overflow: visible; }
+.talk .tcl-gl-cl { max-width: 300px; }
+.talk .tcl-clu { width: 100%; display: flex; justify-content: center; }
 .talk .tcl-blob { fill: none; stroke: var(--ink-2); stroke-width: 2.2; }
 .talk .tcl-dot { stroke: var(--bg); stroke-width: 1.2; }
 .talk .tcl-gax { fill: none; stroke: var(--mute); stroke-width: 2; }
 .talk .tcl-gcurve { fill: none; stroke: var(--fg); stroke-width: 4; stroke-linejoin: round; }
 .talk .tcl-gl-t { font-size: 22px; fill: var(--ink-2); }
-.talk .tcl-netg { display: block; width: 100%; max-width: 150px; height: auto; margin: 0 auto 2px; }
-.talk .tcl-grid { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.talk .tcl-grid .fr-pic { width: clamp(44px, 7vh, 64px); height: auto; }
-.talk .tcl-grid .tcl-plab { font-size: clamp(14px, 1.2vw, 17px); }
-.talk .tcl-grid .tcl-pst { gap: 6px; }
+.talk .tcl-netg { display: block; width: 100%; max-width: 130px; height: auto; margin: 0 auto 2px; }
+.talk .tcl-grid { display: grid; grid-template-columns: auto auto; justify-items: center; gap: 10px 14px; }
+.talk .tcl-grid .fr-pic { width: clamp(40px, 5vh, 56px); height: auto; }
+.talk .tcl-grid .tcl-plab { font-size: clamp(14px, 1.1vw, 17px); }
+.talk .tcl-grid .tcl-pst { gap: 5px; }
 .talk .tcl-play { width: 100%; }
 .talk .tcl-play .tcl-pfig { margin: 0; }
-.talk .tcl-play .pf-bar, .talk .tcl-play .pf-foot, .talk .tcl-play .pf-where, .talk .tcl-play .pf-psubs { display: none; }
-.talk .tcl-play .pf-panels { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.talk .tcl-play .pf-bar > :not(.pf-play), .talk .tcl-play .pf-foot, .talk .tcl-play .pf-where, .talk .tcl-play .pf-psubs { display: none; }
+.talk .tcl-play .pf-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .talk .tcl-play .pf-ptitle { font-size: 15px; justify-content: center; text-align: center; }
 .talk .tcl-play .pfig-body { min-height: 0; }
-.talk .tcl-agmini { display: block; width: 100%; }
-.talk .tcl-links { display: flex; justify-content: center; gap: 14px 34px; flex-wrap: wrap; font: 500 clamp(15px, 1.25vw, 18px)/1.3 var(--sans); padding-top: clamp(12px, 2.5vh, 24px); border-top: 1.5px solid var(--line); }
+.talk .tcl-links { display: flex; justify-content: center; gap: 14px 34px; flex-wrap: wrap; font: 500 clamp(16px, 1.25vw, 19px)/1.3 var(--sans); padding-top: clamp(12px, 2.5vh, 24px); border-top: 1.5px solid var(--line); }
 .talk .tcl-links a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--mute) 60%, transparent); }
 .talk .tcl-links a:hover { color: var(--accent); border-color: var(--accent); }

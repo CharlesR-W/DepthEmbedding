@@ -6,7 +6,7 @@
 //                      (the real two-network player, primer.js "player", each panel headed by its network glyph)
 //   fit-brackets       under the PCA / UMAP / SLaTE players: one fit per layer against one fit for all layers
 //   tally              the closing scorecard: click a row to add a stroke, shift-click to take one away
-import { s, el, tx, rng, cls, marker, resnet } from "./talk_v2_common.js";
+import { s, el, tx, rng, cls, resnet } from "./talk_v2_common.js";
 
 const STEPS = ["Graph", "Embed", "Couple", "Cluster"];     // the four method steps (round 6b: Cluster joined the method)
 const NSTEP = 4;
@@ -75,15 +75,18 @@ export function picto(step, { size = 56, lit = true, frame = true } = {}) {
 const label = (step, cl = "fr-lab") => { const e = el("span", cl); e.append(el("b", null, String(step)), " " + STEPS[step - 1]); return e; };
 
 // ------------------------------------------------------------------ orientation strip on the method slides
-// Compact and centred: each pictogram with its number and name beneath it, this slide's step lit.
+// Compact and centred: each pictogram with its number and name beneath it, this slide's step(s) lit.
+// `step` is a number, an array, or the data-mstep text ("2", or "1,2" for a slide that covers two steps).
 export const orientStrip = step => {
-  if (!(step >= 1 && step <= NSTEP)) return null;
-  const nav = el("div", "fr-strip"); nav.setAttribute("aria-label", `Step ${step} of ${NSTEP}: ${STEPS[step - 1]}`);
+  const on = new Set(String(Array.isArray(step) ? step.join(",") : step).split(/[\s,+]+/).map(Number).filter(k => k >= 1 && k <= NSTEP));
+  if (!on.size) return null;
+  const nav = el("div", "fr-strip"), lit = [...on].sort();
+  nav.setAttribute("aria-label", `Step${lit.length > 1 ? "s" : ""} ${lit.join(" and ")} of ${NSTEP}: ${lit.map(k => STEPS[k - 1]).join(", ")}`);
   for (let k = 1; k <= NSTEP; k++) {
-    const item = el("div", "fr-si" + (k === step ? " on" : ""));
-    item.append(picto(k, { size: 40, lit: k === step }), label(k));
+    const item = el("div", "fr-si" + (on.has(k) ? " on" : ""));
+    item.append(picto(k, { size: 40, lit: on.has(k) }), label(k));
     nav.append(item);
-    if (k < NSTEP) nav.append(el("span", "fr-sarrow"));
+    if (k < NSTEP) nav.append(el("span", "fr-sarrow" + (on.has(k) && on.has(k + 1) ? " on" : "")));
   }
   return nav;
 };
@@ -107,80 +110,73 @@ function path(body, figure) {
 
 // the same stations, small and quiet, for the bottom edge of content slides (talk.js places it; CSS can switch it off)
 export function progressLine(at) {
-  const n = SECTIONS.length, W = 74 * (n - 1) + 60, x0 = 30, y = 7, X = k => x0 + 74 * k;
-  const svg = s("svg", { viewBox: `0 0 ${W} 26`, width: W, height: 26, class: "fr-prog", role: "img", "aria-label": `Part ${at} of ${n}: ${SECTIONS[at - 1]}` });
+  const n = SECTIONS.length, D = 110, W = D * (n - 1) + 90, x0 = 45, y = 8, X = k => x0 + D * k;
+  const svg = s("svg", { viewBox: `0 0 ${W} 34`, width: W, height: 34, class: "fr-prog", role: "img", "aria-label": `Part ${at} of ${n}: ${SECTIONS[at - 1]}` });
   svg.append(s("line", { x1: X(0), y1: y, x2: X(n - 1), y2: y, class: "fr-rail" }));
   if (at > 1) svg.append(s("line", { x1: X(0), y1: y, x2: X(at - 1), y2: y, class: "fr-rail done" }));
   SECTIONS.forEach((name, k) => {
     const st = k + 1 < at ? "done" : k + 1 === at ? "now" : "next";
-    svg.append(s("circle", { cx: X(k), cy: y, r: st === "now" ? 3.6 : 2.6, class: `fr-st ${st}` }));
-    svg.append(tx(X(k), y + 16, `fr-stn ${st}`, name, "middle"));
+    svg.append(s("circle", { cx: X(k), cy: y, r: st === "now" ? 5 : 3.6, class: `fr-st ${st}` }));
+    svg.append(tx(X(k), y + 23, `fr-stn ${st}`, name, "middle"));
   });
   return svg;
 }
 
 // ------------------------------------------------------------------ method overview: the outline of the steps, then a boxed preview
-// Outline: the four pictograms, unboxed and quiet, names beneath. Preview (boxed, labelled): probe images into
-// ResNet-20 and ResNet-56 (resnet(), one pitch), then three boxed panels PCA | UMAP | SLaTE, each showing both
-// networks (the real primer.js players, their own bars hidden), one shared play button and layer slider.
-// Layout "rows" (default): one row per network, one column per method. Layout "cols" (class t-preview-cols on .talk,
-// Choice 4 option b): the networks drawn once above, each method box holds both networks side by side.
+// Outline: the four pictograms, large, names beneath. Preview (boxed, labelled): three method columns PCA | UMAP |
+// SLaTE (the real primer.js players, their own bars hidden), one row per network. Each network's glyph runs across the
+// full width directly above its row, and the one layer slider below spans the same width, so the lit block, the
+// slider's thumb and the plots move together (depth runs left to right). One play button (talk.js moves it to the slot).
 const PNETS = [{ id: "r20s0", name: "ResNet-20", stages: [[3, 1], [3, 2], [3, 4]] }, { id: "r56s0", name: "ResNet-56", stages: [[9, 1], [9, 2], [9, 4]] }];
 const PMETHODS = [{ view: "depth-pca", name: "PCA" }, { view: "depth-umap", name: "UMAP" }, { view: "depth-modes", name: "SLaTE", lit: true }];
-const PITCH = 8;
-function probeStack(svg, x, y, sz = 22) {                   // three small image tiles, fanned: "probe images"
-  for (let i = 2; i >= 0; i--) svg.append(s("rect", { x: x + i * 5, y: y - sz / 2 - i * 5, width: sz, height: sz, rx: 3, class: "fr-probe", fill: cls([0, 3, 1][i]) }));
-  return { right: x + sz + 10, y: y - 5 };
-}
+const LMAX = 11;                                            // the players' layers run 0 (input) .. 11 (output)
 async function methodFour(body, figure) {
-  const cols = !!figure.closest(".talk")?.classList.contains("t-preview-cols");
-  const root = el("div", "fr-four" + (cols ? " fr-cols" : " fr-rows"));
+  const root = el("div", "fr-four fr-rows");
   // outline
   const outline = el("div", "fr-outline"), pipe = el("div", "fr-pipe");
   outline.append(el("div", "fr-seclab", "<span>Outline</span>"));
   for (let k = 1; k <= NSTEP; k++) {
-    const st = el("div", "fr-pst"); st.append(picto(k, { size: 56, lit: true }), label(k, "fr-plab"));
+    const st = el("div", "fr-pst"); st.append(picto(k, { size: 112, lit: true }), label(k, "fr-plab"));
     pipe.append(st); if (k < NSTEP) pipe.append(el("span", "fr-parrow"));
   }
   outline.append(pipe);
   // preview
   const preview = el("div", "fr-preview"), tag = el("div", "fr-ptag", "Preview");
-  const grid = el("div", "fr-pgrid"), nets = el("div", "fr-pnets"), netSvg = s("svg", { class: "fr-pnetsvg", "aria-hidden": "true" });
-  nets.append(netSvg); grid.append(nets);
+  const grid = el("div", "fr-pgrid"), netSvg = s("svg", { class: "fr-pnetsvg", "aria-hidden": "true" });
+  const names = PNETS.map(n => el("div", "fr-pnetname", n.name));
   const boxes = PMETHODS.map(m => { const b = el("div", "fr-mbox" + (m.lit ? " lit" : "")), h = el("div", "fr-mname", m.name), hold = el("div", "fr-mhold"); b.append(h, hold); grid.append(b); return { ...m, b, hold }; });
+  grid.append(netSvg, ...names);
   const bar = el("div", "fr-pbar"), play = el("button", "pf-btn pf-play fr-pplay", "Play"), range = el("input", "pf-range fr-prange"), where = el("span", "fr-pwhere");
-  play.type = "button"; Object.assign(range, { type: "range", min: 0, max: 11, step: 0.01, value: 0 }); range.setAttribute("aria-label", "layer");
-  bar.append(play, range, where);
-  preview.append(tag, grid, bar);
+  play.type = "button"; Object.assign(range, { type: "range", min: 0, max: LMAX, step: 0.01, value: 0 }); range.setAttribute("aria-label", "layer");
+  bar.append(play, range, where); grid.append(bar);
+  preview.append(tag, grid);
   root.append(outline, preview);
   body.replaceChildren(root);
 
-  // the network column: drawn to the measured height of the panels so each network sits level with its row
+  // the networks: one glyph per row, across the three columns, in the band above that row's panels
   let glyphs = [];
   const drawNets = () => {
-    const r = nets.getBoundingClientRect(); if (!r.width) return;
-    const W = r.width, H = r.height; netSvg.setAttribute("viewBox", `0 0 ${W} ${H}`); netSvg.setAttribute("width", W); netSvg.setAttribute("height", H);
-    netSvg.replaceChildren(); marker(netSvg, "fr-par", "var(--mute)");
-    const cv = [...boxes[0].hold.querySelectorAll("canvas")].map(c => c.getBoundingClientRect());
-    const ys = cols ? [H * 0.3, H * 0.74] : cv.length === 2 ? cv.map(c => c.top + c.height / 2 - r.top + 10) : [H * 0.28, H * 0.72];
-    const px = 4, p = probeStack(netSvg, px, (ys[0] + ys[1]) / 2 + 16);
-    const ly = (ys[0] + ys[1]) / 2 + 46;
-    netSvg.append(tx(px + 18, ly, "fr-plabel", "probe", "middle"), tx(px + 18, ly + 16, "fr-plabel", "images", "middle"));
-    const x0 = p.right + 30, nw = PITCH * 27;
+    const G = grid.getBoundingClientRect(); if (!G.width) return;
+    const z = G.width / grid.offsetWidth || 1;              // talk.js may zoom the figure; draw in its own px
+    netSvg.setAttribute("viewBox", `0 0 ${grid.offsetWidth} ${grid.offsetHeight}`);
+    netSvg.replaceChildren();
+    const cv = [...boxes[0].hold.querySelectorAll("canvas.pf-cv")].map(c => c.getBoundingClientRect());
+    if (cv.length !== 2) return;
+    const L = (boxes[0].b.getBoundingClientRect().left - G.left) / z, Rr = (boxes[2].b.getBoundingClientRect().right - G.left) / z;
+    const x0 = L + 14, w = Rr - L - 28;
     glyphs = PNETS.map((n, i) => {
-      netSvg.append(s("path", { d: `M${p.right},${p.y} H${p.right + 12} C${p.right + 30},${p.y} ${x0 - 30},${ys[i]} ${x0 - 12},${ys[i]}`, class: "fr-pfeed", "marker-end": "url(#fr-par)" }));
-      const R = resnet(netSvg, { x: x0, y: ys[i], w: nw, stages: n.stages, pitch: PITCH, h: 18 });
-      netSvg.append(tx(x0, ys[i] + 24, "fr-pnetname", n.name));
-      if (!cols) netSvg.append(s("line", { x1: R.right + 14, y1: ys[i], x2: W - 4, y2: ys[i], class: "fr-pfeed", "marker-end": "url(#fr-par)" }));
+      const y = (cv[i].top - G.top) / z - 15;
+      const R = resnet(netSvg, { x: x0, y, w, stages: n.stages, h: 22 });
+      names[i].style.top = `${y - 14}px`;
       return R;
     });
+    Object.assign(bar.style, { marginLeft: `${x0 - 9}px`, width: `${w + 18}px` });
     lightBlocks(+range.value);
   };
-  const lightBlocks = d => glyphs.forEach(R => R.g.querySelectorAll("rect").forEach((e, k) => e.classList.toggle("on", Math.round(d / 11 * (R.n + 1)) - 1 === k)));
+  const lightBlocks = d => glyphs.forEach(R => R.g.querySelectorAll(".v2-net-b").forEach((e, k) => e.classList.toggle("on", d > 0.05 && Math.min(R.n - 1, Math.ceil(d / LMAX * R.n) - 1) === k)));
   new ResizeObserver(() => requestAnimationFrame(drawNets)).observe(grid);
 
   // the three real players, driven by the one slider
-  let players = [];
   try {
     const m = await import("./primer.js");
     await new Promise(r => setTimeout(r, 0));
@@ -195,20 +191,20 @@ async function methodFour(body, figure) {
   const set = d => {
     range.value = d; lightBlocks(d);
     for (const r of ranges()) { r.value = d; r.dispatchEvent(new Event("input")); }
-    const k = Math.round(d); where.textContent = k === 0 ? "input" : k >= 11 ? "output" : `layer ${k}`;
+    const k = Math.round(d); where.textContent = k === 0 ? "input" : k >= LMAX ? "output" : `layer ${k}`;
   };
   range.addEventListener("input", () => { stop(); set(+range.value); });
   // play: one slow pass through depth, rest at the output, repeat while on screen
   let raf = 0, t0 = 0, vis = false, on = false;
   const DUR = 9000, HOLD = 3000;
-  const tick = now => { if (!on) return; if (!t0) t0 = now - (+range.value / 11) * DUR; const t = (now - t0) % (DUR + HOLD); set(Math.min(11, 11 * t / DUR)); raf = requestAnimationFrame(tick); };
+  const tick = now => { if (!on) return; if (!t0) t0 = now - (+range.value / LMAX) * DUR; const t = (now - t0) % (DUR + HOLD); set(Math.min(LMAX, LMAX * t / DUR)); raf = requestAnimationFrame(tick); };
   const start = () => { if (on) return; on = true; t0 = 0; play.textContent = "Pause"; raf = requestAnimationFrame(tick); };
   function stop() { on = false; cancelAnimationFrame(raf); play.textContent = "Play"; }
   let userStop = false;
-  play.addEventListener("click", () => { if (on) { userStop = true; stop(); } else { userStop = false; if (+range.value >= 11) range.value = 0; start(); } });
+  play.addEventListener("click", () => { if (on) { userStop = true; stop(); } else { userStop = false; if (+range.value >= LMAX) range.value = 0; start(); } });
   // the players need a moment to load their views; then start once on screen
   const ready = () => ranges().length === boxes.length;
-  new IntersectionObserver(es => { vis = es.some(e => e.isIntersecting); if (!vis) stop(); else if (!userStop) (function wait() { if (ready()) { set(+range.value); start(); requestAnimationFrame(drawNets); } else setTimeout(wait, 150); })(); }).observe(root);
+  new IntersectionObserver(es => { vis = es.some(e => e.isIntersecting); if (!vis) stop(); else if (!userStop) (function wait() { if (ready()) { set(+range.value); start(); requestAnimationFrame(drawNets); setTimeout(drawNets, 600); } else setTimeout(wait, 150); })(); }).observe(root);
 }
 
 // ------------------------------------------------------------------ projections: one fit per layer vs one fit for all
@@ -281,7 +277,7 @@ function tally(body) {
   TALLY.forEach(([what, n0], row) => {
     const r = el("button", "fr-trow"); r.type = "button";
     r.title = "click: one more · shift-click: one fewer";
-    const t = el("span", "fr-tq"); t.append(el("span", "fr-tpre", "Times I didn't say "), el("span", "fr-twhat", what));
+    const t = el("span", "fr-tq"); t.append(el("span", "fr-tpre", "Times I didn\u2019t say "), el("span", "fr-twhat", `\u201C${what}\u201D`));
     const svg = s("svg", { class: "fr-marks", "aria-hidden": "true" });
     r.append(t, svg);
     let n = n0;

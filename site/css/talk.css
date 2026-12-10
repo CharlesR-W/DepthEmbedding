@@ -410,19 +410,19 @@ body.t-present .talk .t-mini { top: clamp(12px, 2.6vh, 30px); }
 .talk .t-logo svg { display: block; width: 100%; height: auto; }
 @media (max-width: 900px) { .talk .t-title { display: flex; } .talk .t-title > .t-logo { width: 120px; margin-bottom: 18px; } }
 /* every other slide: the mark only, small, bottom-left (the counter and buttons sit bottom-right) */
-.talk .t-mark { position: fixed; left: 18px; bottom: 12px; z-index: 29; width: 30px; color: var(--mute); opacity: .75; pointer-events: none; }
+.talk .t-mark { position: fixed; left: 20px; bottom: 12px; z-index: 29; width: 44px; color: var(--mute); opacity: .85; pointer-events: none; }
 .talk .t-mark svg { display: block; width: 100%; height: auto; }
 .talk[data-slide="title"] .t-mark { display: none; }
 /* the parts of the talk as small stations at the bottom edge of content slides; add class "t-noprog" to .talk to remove */
-.talk .t-prog { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 29; pointer-events: none; opacity: .8; }
+.talk .t-prog { position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 29; pointer-events: none; opacity: .8; }
 .talk .t-prog svg { display: block; }
 .talk:not([data-slide="content"]) .t-prog, .talk.t-noprog .t-prog { display: none; }
-.fr-prog .fr-rail { stroke: color-mix(in srgb, var(--mute) 35%, transparent); stroke-width: 1; }
+.fr-prog .fr-rail { stroke: color-mix(in srgb, var(--mute) 40%, transparent); stroke-width: 1.5; }
 .fr-prog .fr-rail.done { stroke: color-mix(in srgb, var(--mute) 70%, transparent); }
 .fr-prog .fr-st.done { fill: color-mix(in srgb, var(--mute) 80%, transparent); }
 .fr-prog .fr-st.now { fill: var(--accent); }
 .fr-prog .fr-st.next { fill: var(--bg); stroke: color-mix(in srgb, var(--mute) 55%, transparent); stroke-width: 1; }
-.fr-prog .fr-stn { font: 500 10.5px var(--sans); letter-spacing: .03em; fill: color-mix(in srgb, var(--mute) 65%, transparent); }
+.fr-prog .fr-stn { font: 500 16px var(--sans); letter-spacing: .02em; fill: color-mix(in srgb, var(--mute) 80%, transparent); }
 .fr-prog .fr-stn.now { fill: color-mix(in srgb, var(--accent) 85%, transparent); font-weight: 650; }
 /* option: the section's name as a small grey word beside the counter (class "t-secword" on .talk) */
 .t-hud .t-secname { display: none; color: var(--mute); letter-spacing: .02em; }
@@ -434,3 +434,36 @@ body:has(.talk.t-secword[data-slide="content"]) .t-hud .t-secname:not(:empty) { 
 .talk .tslide[data-part="main"]:not(.t-title):not(.t-divider) { justify-content: flex-start; }
 .talk .tslide[data-part="main"]:not(.t-title):not(.t-divider) > h2 + * { margin-top: auto; }
 .talk .tslide[data-part="main"]:not(.t-title):not(.t-divider)::after { content: ""; flex: 0 0 0; margin-top: auto; }
+
+/* ---------- round 7: presenting at any screen size (talk.js). Off the design size (1920 x 1080), presenting mode
+   shows the deck in a 1920 x 1080 iframe scaled to fit and letterboxed; the page underneath is hidden. ---------- */
+.t-stage { position: fixed; inset: 0; z-index: 2147483000; background: var(--bg); overflow: hidden; }
+.t-stage iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; background: var(--bg); }
+body.t-staged > :not(.t-stage) { visibility: hidden; }
+html:has(body.t-staged) { overflow: hidden; }
+
+/* ---------- round 7: the play slot, bottom left beside the logo mark (talk.js); the figure's own button is hidden */
+.talk .t-psrc { display: none !important; }
+.talk .t-play {
+  position: fixed; left: 84px; bottom: 14px; z-index: 31; display: inline-flex; align-items: center; gap: 9px;
+  padding: 7px 16px 7px 13px; border-radius: 99px; border: 1.5px solid color-mix(in srgb, var(--mute) 60%, transparent);
+  background: color-mix(in srgb, var(--surface) 92%, transparent); color: var(--ink-2); cursor: pointer;
+  font: 600 17px/1 var(--sans); letter-spacing: .01em;
+}
+.talk .t-play[hidden] { display: none; }
+.talk .t-play:hover { color: var(--fg); border-color: var(--fg); }
+.talk .t-play:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.talk .t-play svg { width: 15px; height: 15px; display: block; fill: currentColor; }
+.talk .t-play .t-pause-i, .talk .t-play.on .t-play-i { display: none; }
+.talk .t-play.on .t-pause-i { display: inline; }
+.talk .t-play span { min-width: 3.1em; }
+@media print { .talk .t-play { display: none; } }
+
+/* ---------- round 7: title slide hierarchy: title, then author, collaborators, thanks; seminar line small above */
+.talk .t-title > .t-kicker { font-size: clamp(15px, 1.1vw, 21px); letter-spacing: .12em; margin-bottom: clamp(14px, 1.4vw, 26px); }
+.talk .t-title > h1 { font-size: clamp(40px, 4.7vw, 90px); line-height: 1.04; max-width: 13em; margin-bottom: clamp(26px, 2.6vw, 50px); }
+.talk .t-title .t-credits { margin-top: 0; max-width: none; }
+.talk .t-title .t-credits.t-author { font: 600 clamp(20px, 1.7vw, 32px)/1.3 var(--sans); color: var(--fg); margin-bottom: 6px; }
+.talk .t-title .t-credits:not(.t-author):not(.t-thanks) { font-size: clamp(16px, 1.25vw, 24px); color: var(--ink-2); }
+.talk .t-title .t-credits.t-thanks { margin-top: clamp(20px, 1.8vw, 34px); font-size: clamp(14px, 1vw, 19px); color: var(--mute); }
+.talk .t-title > .t-logo { width: clamp(150px, 15.5vw, 300px); }

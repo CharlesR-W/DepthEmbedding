@@ -13,50 +13,50 @@
 .talk .lm-ahead { fill: var(--ink-2); }
 .talk .lm-ahead.on { fill: var(--accent); }
 
-/* t-lm: the probe set and the two models over the player */
-.talk #t-lm .tfig[data-tfig="lm-head"] { margin-top: 6px; }
-.talk #t-lm .pfig { margin-top: 6px; max-width: 100%; }
+/* t-lm: the probe set and the two models over the player's panels; the slider under the panels; the chart under it.
+   Row labels and the chart's label sit in a 150px left gutter, as on the image results slides. */
+.talk #t-lm .tfig[data-tfig="lm-head"] { margin: 0; }
+.talk #t-lm .pfig { margin-top: 0; max-width: 100%; }
+.talk #t-lm .pf-player { display: flex; flex-direction: column; }
+.talk #t-lm .pf-panels { order: 1; gap: 64px; }
+.talk #t-lm .pf-bar { order: 2; margin: 6px 150px 0 200px; flex-wrap: nowrap; }
+.talk #t-lm .pf-foot { display: none; }
 .talk #t-lm .pf-min-note { display: none; }
-.talk #t-lm .pf-panels { gap: 64px; }
-.talk #t-lm .pf-panel > canvas.pf-cv { aspect-ratio: 2.05 !important; }
+.talk #t-lm .pf-panel > canvas.pf-cv { aspect-ratio: 2.3 !important; }
 .talk #t-lm .pf-ptitle { display: none; }
+.talk #t-lm .tfig[data-tfig="lm-chart"] { margin: 4px 0 0; }
 .talk #t-lm .lm-caveat { margin: 10px 0 0; max-width: 92ch; font: 400 15px/1.4 var(--sans); color: var(--mute); }
 .talk #t-lm .lm-caveat a { color: var(--mute); margin-left: .5em; white-space: nowrap; }
+.talk .lm-headsvg { overflow: visible; }
 .talk .lm-probe { fill: color-mix(in srgb, var(--fg) 4%, transparent); stroke: var(--ink-2); stroke-width: 1.4; }
-.talk .lm-probe-t { font: 700 23px var(--sans); fill: var(--fg) !important; }
-.talk .lm-probe-n { font: 500 20px var(--sans); fill: var(--fg) !important; }
-.talk .lm-mname { font: 650 22px var(--sans); fill: var(--fg) !important; }
-.talk .lm-dot { fill: var(--mute); }
-.talk .lm-dotnote { font: 400 16px var(--sans); fill: var(--mute) !important; }
+.talk .lm-probe-t { font: 700 24px var(--sans); fill: var(--fg) !important; }
+.talk .lm-probe-n { font: 500 21px var(--sans); fill: var(--fg) !important; }
+.talk .lm-headsvg .lm-key { font-size: 20px; }
+.talk .lm-headsvg .lm-mname { font: 650 22px var(--sans); fill: var(--fg) !important; }
+.talk .lm-chart .lm-measure { fill: var(--ink-2) !important; }
 
-/* t-lm-ext: What About Transformer LMs? (vision classifier | problems) */
-.talk .lm-side { font: 700 27px var(--sans); fill: var(--fg) !important; }
-.talk .lm-side.lm-prob { fill: var(--accent) !important; }
-.talk .lm-sidebar { stroke: var(--fg); stroke-width: 4; stroke-linecap: round; }
-.talk .lm-sidebar.lm-prob { stroke: var(--accent); }
+/* t-lm-ext: What About Transformer LMs? (vision classifier | problems). Purple = activations (filled: used; hollow: open) */
+.talk .lm-what { --lm-act: #7b3fe0; }
+:root[data-theme="dark"] .talk .lm-what { --lm-act: #a66ef5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .talk .lm-what { --lm-act: #a66ef5; } }
+.talk .lm-side { font: 650 25px var(--sans); fill: var(--fg) !important; }
+.talk .lm-act { fill: var(--lm-act); stroke: var(--bg); stroke-width: 1.5; }
+.talk .lm-act.lm-hollow { fill: var(--bg); stroke: var(--lm-act); stroke-width: 2.4; }
+.talk .v2-net-s.lm-clsline { stroke: var(--lm-act); stroke-width: 2.2; }
+.talk .lm-att { fill: none; stroke: var(--ink-2); stroke-width: 1.3; stroke-opacity: .75; }
+.talk .lm-note { font: 400 20px var(--sans); fill: var(--ink-2) !important; }
+.talk .lm-clsw { font-weight: 700; fill: var(--lm-act) !important; }
+.talk .lm-cls { font: 700 16px var(--sans); fill: var(--lm-act) !important; letter-spacing: .04em; }
 .talk .lm-vec { fill: var(--fg); }
-.talk .lm-vecbox { fill: none; stroke: var(--ink-2); stroke-width: 1.2; }
-.talk .lm-tick { stroke: var(--line); stroke-width: 1.2; }
-.talk .lm-h { font: italic 400 21px var(--serif); fill: var(--fg) !important; }
-.talk .lm-clsnote { font: 400 19px var(--sans); fill: var(--ink-2) !important; }
-.talk .lm-clsw { font-weight: 700; fill: var(--accent); }
-.talk .lm-what .lm-col { font-size: 24px; }
+.talk .lm-vecbox { fill: none; stroke: var(--ink-2); stroke-width: 1.4; }
+.talk .lm-vsep { stroke: var(--ink-2); stroke-width: 2; }
+.talk .lm-dim { font: italic 400 22px var(--serif); fill: var(--fg) !important; }
 .talk .lm-grid { stroke: var(--bg); stroke-width: 1.6; }
-.talk .lm-cls { font: 700 15px var(--sans); fill: var(--accent) !important; letter-spacing: .04em; }
 .talk .lm-name { font: 600 18px var(--sans); fill: var(--ink-2) !important; }
 .talk .lm-out { font: 650 24px var(--sans); fill: var(--fg) !important; }
-.talk .lm-pulse { fill: var(--accent); }
-.talk .lm-divline { stroke: var(--ink-2); stroke-width: 1.4; }
-.talk .lm-div { font: 650 25px var(--sans); fill: var(--fg) !important; }
+.talk .lm-divline { stroke: var(--line); stroke-width: 1.4; }
 .talk .lm-pnum { font: 700 23px var(--sans); fill: var(--fg) !important; }
 .talk .lm-ph { font: 600 22px var(--sans); fill: var(--fg) !important; }
-.talk .lm-word.xs { font-size: 16px; }
-.talk .lm-word.on { fill: var(--accent) !important; font-weight: 600; }
-.talk .lm-kv { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-dasharray: 1 1; }
-.talk .lm-kv-lab { font: 600 19px var(--sans); fill: var(--accent) !important; }
+.talk .lm-word.xs { font-size: 17px; }
 .talk .lm-tframe { fill: none; stroke: var(--line); stroke-width: 1; }
-.talk .lm-drop { stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 3 4; }
-.talk .lm-traj { fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-opacity: .7; }
-.talk .lm-pt { stroke: var(--bg); stroke-width: 1.4; }
 .talk .lm-seg { fill: var(--surface); stroke: var(--mute); stroke-width: 1.3; }
-

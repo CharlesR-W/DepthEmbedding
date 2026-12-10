@@ -9,14 +9,14 @@
 .talk #t-coarse .katex [style*="245, 158, 91"] { color: var(--accent) !important; }
 .talk #t-coarse .cg-xc { color: var(--cg-x); } .talk #t-coarse .cg-yc { color: var(--cg-y); } .talk #t-coarse .cg-bc { color: var(--accent); }
 
-/* three stages left to right: why | lump | theorem, joined by arrows */
-.talk #t-coarse .cg-grid { display: grid; grid-template-columns: minmax(0, 280px) 30px minmax(0, 350px) 30px minmax(0, 1fr); column-gap: 14px; align-items: start; margin-top: 22px; }
+/* two stages left to right: the step drawn as a lumping (network above) | theorem, joined by an arrow */
+.talk #t-coarse .cg-grid { display: grid; grid-template-columns: minmax(0, 560px) 40px minmax(0, 1fr); column-gap: 22px; align-items: start; margin-top: 22px; }
 .talk #t-coarse .cg-col > .tfig { margin: 0; }
 .talk #t-coarse .cg-h { font: 650 23px/1.25 var(--sans); color: var(--fg); margin: 0 0 14px; min-height: 29px; }
 .talk #t-coarse .cg-to { align-self: center; height: 12px; position: relative; margin-top: 40px; }
 .talk #t-coarse .cg-to::before { content: ""; position: absolute; left: 0; right: 6px; top: 50%; border-top: 2px solid var(--ink-2); }
 .talk #t-coarse .cg-to::after { content: ""; position: absolute; right: 0; top: 50%; transform: translateY(-50%); border: 7px solid transparent; border-left: 10px solid var(--ink-2); border-right: 0; }
-.talk #t-coarse .tfig-body svg.cg-svg { width: 100%; max-height: calc(100vh - 290px); font-family: var(--sans); }
+.talk #t-coarse .tfig-body svg.cg-svg { width: 100%; max-height: calc(100vh - 250px); font-family: var(--sans); display: block; margin: 0 auto; }
 
 /* picture */
 .talk .cg-svg .v2-net-n.cg-x { fill: var(--cg-x); stroke: var(--cg-x); }
@@ -52,6 +52,12 @@
 .talk .cg-svg .cg-mean { fill: var(--bg); stroke: var(--ink-2); stroke-width: 2.2; }
 .talk .cg-svg .cg-mean.on { stroke: var(--accent); }
 
+.talk .cg-svg .cg-lead { fill: none; stroke-width: 1.6; stroke-dasharray: 3 5; }
+.talk .cg-svg .cg-lead.cg-xs { stroke: var(--cg-x); } .talk .cg-svg .cg-lead.cg-ys { stroke: var(--cg-y); }
+/* tinted: the points at layer ℓ purple, at ℓ+1 green (the X / Y colours), the block orange */
+.talk .cg-lump .cg-in-x .cg-dot:not(.on) { fill: var(--cg-x); fill-opacity: .8; }
+.talk .cg-lump .cg-in-y .cg-dot:not(.on) { fill: var(--cg-y); fill-opacity: .8; }
+
 /* theorem column */
 .talk #t-coarse .cg-thm { border-left: 1.5px solid var(--line); padding: 0 0 0 24px; font: 400 19.5px/1.36 var(--serif); color: var(--fg); }
 .talk #t-coarse .cg-thm > * { margin: 0; }
@@ -70,5 +76,6 @@
 .talk #t-coarse details.t-how { margin-top: 10px; font-size: 15px; }
 .talk #t-coarse details.t-how > p { margin: 6px 0 0; }
 /* presenting (wider slide, more height): the theorem a little larger */
-body.t-present .talk #t-coarse .cg-thm { font-size: 21px; }
-body.t-present .talk #t-coarse .cg-eq1, body.t-present .talk #t-coarse .cg-eq2 { font-size: 24px; }
+body.t-present .talk #t-coarse .cg-thm { font-size: 23px; }
+body.t-present .talk #t-coarse .cg-eq1, body.t-present .talk #t-coarse .cg-eq2 { font-size: 27px; }
+body.t-present .talk #t-coarse .cg-where { font-size: 19px; } body.t-present .talk #t-coarse .cg-lab { font-size: 18px; } body.t-present .talk #t-coarse .cg-it { font-size: 20px; }

@@ -1,17 +1,16 @@
-// Talk tab, round 6: the three image-results slides (t-lineup, t-data, t-objective). Each reads top to bottom in rows,
-// each row named by a short noun in the left gutter:
-//   probe images : one strip of real CIFAR-10 test images, each with a rim in its class colour (the dots' colour);
-//                  on t-lineup lines fan from the strip into every network (the protocol, shown once); on the next two
-//                  slides the strip is a quiet reminder
-//   networks     : t-lineup: resnet() pictures of ResNet-20/32/56 and VGG-16 at one pitch (relative depth is visible);
-//                  t-data: the training data (two large thumbnails per set) above a ResNet-20 each;
-//                  t-objective: one ViT-B drawn once, then per column the training recipe as input -> arrow -> target
-//   embeddings   : the player of site/js/primer.js (unchanged; its own titles hidden, names drawn here in their chart colour)
-//   chart        : each network's distance from the reference at each layer, cursor following the player's depth
-//                  (the player's opt-in "pf-depth" event, data-emit-depth), x axis aligned with the player's slider;
-//                  a selector in the gutter picks the measure (an option is offered only if its array is in the JSON)
+// Talk tab, rounds 6-7: the three image-results slides (t-lineup, t-data, t-objective), one shared grid (see drawHead):
+//   strip row   : one strip of real CIFAR-10 test images (probe10.png), each with a rim in its class colour (the dots'
+//                 colour), centred over the panels and the same on all three slides; right of it, t-lineup: its only
+//                 label and a fan into every network; t-data / t-objective: an arrow into the one shared network
+//                 (ResNet-20 / ViT-B), drawn once. Network glyphs are lit in the accent orange.
+//   picture row : what differs per column: the network (t-lineup), two training images the size of the probe tiles
+//                 (t-data), the training recipe as input -> target (t-objective)
+//   name row    : the column's name under its picture, underlined in its chart colour, one quiet line under it
+//   embeddings  : the player of site/js/primer.js (unchanged; its own titles hidden), one panel height on all slides
+//   chart       : each network's distance from the reference at each layer, cursor following the player's depth
+//                 (the player's opt-in "pf-depth" event, data-emit-depth), x axis aligned with the player's slider;
+//                 a selector in the gutter picks the measure (an option is offered only if its array is in the JSON)
 // Figures: res-lineup, res-data, res-objective (each a tfig placed after its slide's player).
-//   res-objective with data-layout="words" on the figure: recipe names and objectives only, no pictograms (Choice 1b).
 // Numbers: assets/talk/results_curves.json, written by site/primer/talk_results_curves/ (curves2.py: data, objective;
 // lineup_curves.py + add_r20s1.py: lineup). Per line object, arrays over layers l (A, B = the two networks' embedding
 // rows at layer l, 2,000 images x K, each divided by its Frobenius norm):
@@ -114,121 +113,111 @@ function strip(svg, T, x, y, z, gap) {
 }
 const arrow = (x1, y1, x2, y2, cls = "rs-arrow") => s("line", { x1, y1, x2, y2, class: cls, "marker-end": "url(#rs-ah)" });
 const defs = () => s("defs", {}, s("marker", { id: "rs-ah", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto" }, s("path", { d: "M0,1 L10,5 L0,9 z", class: "rs-ahead" })));
-const rowLab = (svg, y, str) => svg.append(tx(0, y + 6, "rs-stage", str));
 
 // ------------------------------------------------------------------------------------------- the head over the panels
+// One grid for all three slides (head-local y; the head is the same height everywhere, so the panels, slider and chart
+// land at the same place on every slide):
+//   strip row : the probe strip, ZT-px tiles, centred over the panels (identical on the three slides). To its right:
+//               t-lineup: its label (the only slide that names it), and the fan from it into every network below;
+//               t-data / t-objective: an arrow into the one network they share, drawn once, lit in accent orange.
+//   picture row : what differs, one per column: t-lineup the network (orange), t-data two training images (same ZT
+//               tiles as the strip), t-objective the training recipe (input -> target, same tiles).
+//   name row  : the column's name, centred under its picture, underlined in its chart colour; one quiet line under it.
+const ZT = 64, ZG = 8;                               // tile side and gap, probe strip and training pictures alike
+const Y_STRIP = 6, Y_PIC = 104, Y_NAME = Y_PIC + ZT + 30, Y_SUB = Y_NAME + 23, HEAD_H = Y_SUB + 16;
 function drawHead(head, kind, cfg, ids, T, layout) {
   const player = head.closest(".pf-player"), panels = [...player.querySelectorAll(".pf-panels .pf-panel")];
   const W = head.clientWidth; if (!W || !panels.length) return;
   const r0 = head.getBoundingClientRect(), k = r0.width / W || 1;
   const colsX = panels.map(p => { const r = p.getBoundingClientRect(); return { x0: (r.left - r0.left) / k, x1: (r.right - r0.left) / k }; });
-  const H = kind === "data" ? 224 : kind === "objective" ? (layout === "words" ? 170 : 234) : 150;
-  const svg = s("svg", { class: "rs-head-svg", width: W, height: H, viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
+  const svg = s("svg", { class: "rs-head-svg", width: W, height: HEAD_H, viewBox: `0 0 ${W} ${HEAD_H}`, "aria-hidden": "true" });
   svg.append(defs());
-  // the panels' row (drawn below this svg, which does not clip): its row label
-  { const r = panels[0].getBoundingClientRect(); rowLab(svg, (r.top - r0.top) / k + r.height / k / 2, "embeddings"); }
-  const nameY = H - 12;
-  if (kind === "lineup") headLineup(svg, cfg, ids, T, colsX);
-  else if (kind === "data") headData(svg, cfg, ids, T, colsX);
-  else headObjective(svg, cfg, ids, T, colsX, layout, nameY);
-  if (kind !== "objective") names(svg, cfg, ids, colsX, nameY);
+  const sw = 10 * ZT + 9 * ZG, sx = (colsX[0].x0 + colsX.at(-1).x1) / 2 - sw / 2, se = strip(svg, T, sx, Y_STRIP, ZT, ZG);
+  const G = { sx, se, sw, sy: Y_STRIP, sm: Y_STRIP + ZT / 2, pc: Y_PIC + ZT / 2 };
+  if (kind === "lineup") headLineup(svg, cfg, ids, T, colsX, G);
+  else if (kind === "data") headData(svg, cfg, ids, T, colsX, G);
+  else headObjective(svg, cfg, ids, T, colsX, G);
+  names(svg, cfg, ids, colsX);
   head.dataset.ready = "1";
   head.replaceChildren(svg);
 }
 
-// each column's name, underlined in its chart colour (the reference in the foreground colour); sub = a quiet word after it
-function names(svg, cfg, ids, colsX, y) {
+// each column's name centred in its column, underlined in its chart colour (the reference in the foreground colour);
+// P.sub / P.what: one quiet line under it
+function names(svg, cfg, ids, colsX) {
   ids.forEach((id, j) => {
-    const P = cfg.panels[id] ?? { name: id, col: C.base }, x = colsX[j].x0 + 2;
-    const t = tx(x, y, "rs-name", P.name); svg.append(t);
-    const sub = P.sub ? tx(x, y, "rs-name-sub", P.sub) : null; if (sub) svg.append(sub);
+    const P = cfg.panels[id] ?? { name: id, col: C.base }, cx = (colsX[j].x0 + colsX[j].x1) / 2;
+    const t = tx(cx, Y_NAME, "rs-name", P.name, "middle"); svg.append(t);
+    const sub = P.sub ?? P.what; if (sub) svg.append(tx(cx, Y_SUB, "rs-name-sub", sub, "middle"));
     requestAnimationFrame(() => {
-      let w = 0; try { w = t.getComputedTextLength(); } catch { w = P.name.length * 9; }
-      svg.append(s("line", { x1: x, x2: x + w, y1: y + 7, y2: y + 7, class: "rs-uline", style: `stroke: ${P.col}` }));
-      if (sub) sub.setAttribute("x", x + w + 8);
+      let w = 0; try { w = t.getComputedTextLength(); } catch { w = P.name.length * 10; }
+      svg.append(s("line", { x1: cx - w / 2, x2: cx + w / 2, y1: Y_NAME + 7, y2: Y_NAME + 7, class: "rs-uline", style: `stroke: ${P.col}` }));
     });
   });
 }
+const hot = N => { N.g.classList.add("rs-hot"); return N; };      // a network glyph lit in the accent colour
 
-// t-lineup: the strip fans into the input end of every network; the networks drawn at one pitch
-function headLineup(svg, cfg, ids, T, colsX) {
-  const z = 34, gap = 6, n = 10, sw = n * z + (n - 1) * gap, sx = (colsX[0].x0 + colsX.at(-1).x1) / 2 - sw / 2, sy = 3;
-  strip(svg, T, sx, sy, z, gap);
-  svg.append(tx(sx + sw + 16, sy + z / 2 + 6, "rs-strip-lab", "2,000 CIFAR-10 images"));
-  rowLab(svg, sy + z / 2, "probe images");
-  const gy = 104, cw = Math.min(...colsX.map(c => c.x1 - c.x0));
+// t-lineup: the strip fans into the input end of every network; the networks drawn at one pitch (relative depth shows)
+function headLineup(svg, cfg, ids, T, colsX, G) {
+  svg.append(tx(G.se + 18, G.sm + 6, "rs-strip-lab", "probe images (2,000 CIFAR-10)"));
+  const cw = Math.min(...colsX.map(c => c.x1 - c.x0)), gy = Y_PIC + ZT - 4, h = 40;
   const most = Math.max(...ids.map(id => (cfg.panels[id]?.stages ?? R20).reduce((a, [b]) => a + b, 0)));
-  const pitch = Math.min(12, (cw - 40) / most);
-  rowLab(svg, gy - 12, "networks");
-  // the fan, routed at right angles with round corners: down from the strip to a bus, along it, down to each input
-  const fx = sx + sw / 2, fy = sy + z + 6, by = fy + 14, ins = [];
+  const pitch = Math.min(16, (cw - 56) / most), ins = [];
   ids.forEach((id, j) => {
     const P = cfg.panels[id] ?? { stages: R20 }, nb = P.stages.reduce((a, [b]) => a + b, 0), cx = (colsX[j].x0 + colsX[j].x1) / 2;
-    const N = resnet(svg, { x: cx - nb * pitch / 2, y: gy, w: nb * pitch, pitch, stages: P.stages, skip: P.skip !== false, h: 24 });
-    ins.push(N.left - (P.skip === false ? 22 : 30));
+    const ly = P.skip === false ? gy - h / 2 + 2 : gy;            // a plain chain is centred on its line: same bottom
+    const N = hot(resnet(svg, { x: cx - nb * pitch / 2, y: ly, w: nb * pitch, pitch, stages: P.stages, skip: P.skip !== false, h }));
+    ins.push([N.left - (P.skip === false ? 20 : 26), ly]);
   });
-  const r = 8, bx0 = Math.min(...ins), bx1 = Math.max(...ins);
+  // the fan, routed at right angles with round corners: down from the strip to a bus, along it, down to each input
+  const r = 8, fx = G.sx + G.sw / 2, fy = G.sy + ZT + 6, by = fy + 14, bx0 = Math.min(...ins.map(i => i[0])), bx1 = Math.max(...ins.map(i => i[0]));
   svg.append(s("path", { d: `M${fx},${fy} V${by}`, class: "rs-fan" }), s("path", { d: `M${bx0 + r},${by} H${bx1 - r}`, class: "rs-fan" }));
-  ins.forEach((x, j) => {
+  ins.forEach(([x, gy], j) => {
     const turn = j === 0 ? `M${x + r},${by} Q${x},${by} ${x},${by + r}` : j === ins.length - 1 ? `M${x - r},${by} Q${x},${by} ${x},${by + r}` : `M${x},${by}`;
-    svg.append(s("path", { d: `${turn} V${gy - r} Q${x},${gy} ${x + r},${gy} H${x + 16}`, class: "rs-fan", "marker-end": "url(#rs-ah)" }));
+    svg.append(s("path", { d: `${turn} V${gy - r} Q${x},${gy} ${x + r},${gy} H${x + 14}`, class: "rs-fan", "marker-end": "url(#rs-ah)" }));
   });
 }
 
-// t-data: the probe strip (quiet), then per column two large training images above a ResNet-20
-function headData(svg, cfg, ids, T, colsX) {
-  const z0 = 26, sx = colsX[0].x0, sy = 2, se = strip(svg, T, sx, sy, z0, 4);
-  svg.append(tx(se + 14, sy + z0 / 2 + 6, "rs-strip-lab", "2,000 CIFAR-10 images"));
-  rowLab(svg, sy + z0 / 2, "probe images");
-  const cw = Math.min(...colsX.map(c => c.x1 - c.x0)), g = 6, z = Math.min(96, Math.floor((cw - g - 4) / 2)), ty = 46, gy = ty + z + 38;
-  rowLab(svg, ty + z / 2, "training data"); rowLab(svg, gy - 10, "ResNet-20");
-  const pitch = Math.min(11, (cw - 30) / 9);
+// the one network t-data / t-objective share, right of the strip: arrow in, glyph (orange), its name above its left end
+function shared(svg, G, draw, name) {
+  const vx = G.se + 46; svg.append(arrow(G.se + 10, G.sm, vx - 12, G.sm));
+  const N = hot(draw(vx)); svg.append(tx(vx - 4, N.top - 10, "rs-net-name", name));
+  return N;
+}
+
+// t-data: one ResNet-20 (drawn once); per column two training images, the same size as the probe tiles
+function headData(svg, cfg, ids, T, colsX, G) {
+  shared(svg, G, x => resnet(svg, { x, y: G.sm + 15, w: 9 * 17, pitch: 17, stages: R20, h: 30 }), "ResNet-20");
   ids.forEach((id, j) => {
-    const P = cfg.panels[id] ?? {}, cx = (colsX[j].x0 + colsX[j].x1) / 2, tx0 = Math.round(cx - z - g / 2);   // 96 px = 3x the 32 px sources: the pixels are meant to show
-    if (P.train) { const r = T?.rows?.[P.train] ?? 0; (P.pick ?? [0, 1]).forEach((c, q) => svg.append(tile(T, r, c, tx0 + q * (z + g), ty, z))); }
-    else svg.append(s("rect", { x: tx0, y: ty, width: 2 * z + g, height: z, class: "rs-empty" }), tx(cx, ty + z / 2 + 5, "rs-empty-lab", "none", "middle"));
-    resnet(svg, { x: cx - 4.5 * pitch, y: gy, w: 9 * pitch, pitch, stages: R20, h: 20 });
+    const P = cfg.panels[id] ?? {}, cx = (colsX[j].x0 + colsX[j].x1) / 2, x0 = Math.round(cx - ZT - ZG / 2);
+    if (P.train) { const r = T?.rows?.[P.train] ?? 0; (P.pick ?? [0, 1]).forEach((c, q) => svg.append(tile(T, r, c, x0 + q * (ZT + ZG), Y_PIC, ZT))); }
+    else none(svg, cx, ZT * 2 + ZG);
   });
 }
+const none = (svg, cx, w) => svg.append(s("rect", { x: cx - w / 2, y: Y_PIC, width: w, height: ZT, rx: 3, class: "rs-empty" }), tx(cx, Y_PIC + ZT / 2 + 6, "rs-empty-lab", "none", "middle"));
 
-// t-objective: probe strip -> one ViT-B (class token marked); then per column the recipe (pictogram, name, objective)
-function headObjective(svg, cfg, ids, T, colsX, layout, nameY) {
-  const z0 = 24, sx = colsX[0].x0, vy = 44, sy = vy - z0 / 2, se = strip(svg, T, sx, sy, z0, 3);
-  svg.append(tx(sx, sy + z0 + 22, "rs-strip-lab rs-strip-under", "probe images"));
-  rowLab(svg, vy, "network");
-  const vx = se + 58, vw = Math.min(440, (colsX.at(-1).x1 - vx) * 0.6);
-  svg.append(arrow(se + 10, vy, vx - 14, vy));
-  const V = transformer(svg, { x: vx, y: vy, w: vw, blocks: 12, tokens: 3, gap: 12, kind: "vit", label: "ViT-B (vision transformer)" });
+// t-objective: one ViT-B (drawn once, its class token marked); per column the training recipe as a pictogram
+function headObjective(svg, cfg, ids, T, colsX, G) {
+  const V = shared(svg, G, x => transformer(svg, { x, y: G.sm, w: 168, blocks: 12, tokens: 3, gap: 13, kind: "vit" }), "ViT-B");
   const cy = V.stream(0);
-  svg.append(arrow(V.right + 10, cy, V.right + 34, cy, "rs-arrow rs-arrow-cls"), tx(V.right + 40, cy + 5, "rs-cls-lab", "class token"));
-  // the four recipes
-  const py = 134, lab1 = layout === "words" ? 112 : nameY - 44, labH = lab1 + 21, lab2 = labH + 20;   // name / (how) / what
-  if (layout !== "words") rowLab(svg, py, "training");
-  else rowLab(svg, lab1 + 8, "training");
+  svg.append(arrow(V.right + 10, cy, V.right + 30, cy, "rs-arrow rs-arrow-cls"), tx(V.right + 36, cy + 5, "rs-cls-lab", "class token"));
   ids.forEach((id, j) => {
-    const P = cfg.panels[id] ?? { name: id, col: C.base }, x = colsX[j].x0 + 2, cx = (colsX[j].x0 + colsX[j].x1) / 2;
-    if (layout !== "words") pictogram(svg, T, P.obj, cx, py);
-    const t = tx(x, lab1, "rs-name", P.name); svg.append(t);
-    if (P.how) svg.append(tx(x, labH, "rs-name-sub", `(${P.how})`));
-    svg.append(tx(x, lab2, "rs-what", P.what ?? ""));
-    requestAnimationFrame(() => {
-      let w = 0; try { w = t.getComputedTextLength(); } catch { w = P.name.length * 9; }
-      svg.append(s("line", { x1: x, x2: x + w, y1: lab1 + 6, y2: lab1 + 6, class: "rs-uline", style: `stroke: ${P.col}` }));
-    });
+    const P = cfg.panels[id] ?? {}, cx = (colsX[j].x0 + colsX[j].x1) / 2;
+    if (P.obj) pictogram(svg, T, P.obj, cx, G.pc); else none(svg, cx, ZT * 2 + ZG);
   });
 }
 
-// a training recipe without the network: input -> arrow -> target, centred on (cx, y)
+// a training recipe without the network: input -> arrow -> target, centred on (cx, y); tiles the probe-tile size
 function pictogram(svg, T, obj, cx, y) {
-  const pr = T?.rows?.probe ?? 4, z = 40, img = Math.max(0, T?.classes?.probe?.indexOf("horse") ?? 6), a = 46;
+  const pr = T?.rows?.probe ?? 4, z = ZT, img = Math.max(0, T?.classes?.probe?.indexOf("horse") ?? 6), a = 44;
   if (obj === "labels") {
-    const L = cx - (z + a + 52) / 2;
-    svg.append(tile(T, pr, img, L, y - z / 2, z), arrow(L + z + 8, y, L + z + a, y), tx(L + z + a + 8, y + 6, "rs-picto-word", "horse"));
+    const L = cx - (z + a + 84) / 2;
+    svg.append(tile(T, pr, img, L, y - z / 2, z), arrow(L + z + 8, y, L + z + a, y), tx(L + z + a + 8, y + 6, "rs-picto-word", "“horse”"));
   } else if (obj === "crops") {
     // two crops of one image; the outputs on the two crops are made to match
-    const zz = 34, gap = 12, wtot = 2 * zz + 2 * a + 2 * 10 + gap + 26, L = cx - wtot / 2, R = L + wtot - zz;
+    const zz = z, b = 34, wtot = 2 * zz + 2 * b + 2 * 10 + 26, L = cx - wtot / 2, R = L + wtot - zz;
     svg.append(tile(T, pr, img, L, y - zz / 2, zz, { crop: [0, 0, 22] }), tile(T, pr, img, R, y - zz / 2, zz, { crop: [10, 10, 22] }));
-    const d1 = L + zz + a + 6, d2 = R - a - 6;
+    const d1 = L + zz + b + 6, d2 = R - b - 6;
     svg.append(arrow(L + zz + 6, y, d1 - 7, y), arrow(R - 6, y, d2 + 7, y));
     svg.append(s("circle", { cx: d1, cy: y, r: 5, class: "rs-out" }), s("circle", { cx: d2, cy: y, r: 5, class: "rs-out" }), tx((d1 + d2) / 2, y + 6, "rs-picto-word", "=", "middle"));
   } else if (obj === "patches") {
@@ -256,7 +245,7 @@ function drawChart(st) {
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
   svg.replaceChildren(s("rect", { x: GUT, y: 0.5, width: W - GUT - 0.5, height: H - 1, rx: 8, class: "rs-box" }));
   // row label in the gutter (the measure itself is named by the selector under it)
-  svg.append(tx(0, top + 12, "rs-stage", cfg.dist[0]), tx(0, top + 34, "rs-stage", cfg.dist[1]), tx(0, top + 124, "rs-stage-sub", "0 = same"));
+  svg.append(tx(0, top + 12, "rs-stage", cfg.dist[0]), tx(0, top + 34, "rs-stage", cfg.dist[1]), tx(0, H - 8, "rs-stage-sub", "0 = same"));
   const step = ymax <= 2 ? 0.5 : 1;
   for (let v = 0; v <= ymax + 1e-9; v += step)
     svg.append(s("line", { x1: x0, x2: x1, y1: Y(v), y2: Y(v), class: v ? "rs-grid" : "rs-zero" }), tx(x0 - 10, Y(v) + 6, "rs-tick", String(+v.toFixed(1)), "end"));

@@ -30,20 +30,19 @@
 .talk .v2c-ring { fill: none; stroke: var(--accent); stroke-width: 2.5; }
 .talk .v2c-link { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 4 6; }
 
-/* mesoscale: cells thin grey, mesoscale groups in the accent colour; dendrogram in greys, the picked-out group in the accent */
-.talk .v2c-cell { fill: none; stroke: var(--mute); stroke-width: 1.1; }
-.talk .v2c-meso-o { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-opacity: .75; }
-.talk .v2c-meso-o.on { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke-width: 2.6; stroke-opacity: 1; }
-.talk .v2c-tree { fill: none; stroke: var(--mute); stroke-width: 1.4; }
-.talk .v2c-tree.on { stroke: var(--accent); stroke-width: 3.2; }
-.talk .v2c-cut { stroke: var(--mute); stroke-width: 1.2; stroke-dasharray: 3 5; }
-.talk .v2c-cut.on { stroke: var(--accent); stroke-width: 1.6; }
-.talk .v2c-brk { fill: none; stroke: var(--accent); stroke-width: 2; }
-.talk .v2c-arrh { fill: var(--mute); }
-
-/* play/pause, top right of the figure */
-.talk .v2c-play { position: absolute; right: 0; top: 0; width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink-2); font: 17px var(--sans); cursor: pointer; }
-.talk .v2c-play:hover { border-color: var(--accent); color: var(--accent); }
+/* mesoscale (round 7): layer sheets, cells thin grey (the picked-out cat cells in the accent), class-coloured paths */
+.talk .v2c-sheet { fill: color-mix(in srgb, var(--fg) 4%, var(--bg)); fill-opacity: .9; stroke: var(--line); stroke-width: 1.5; }
+.talk .v2c-meso .v2c-cell { fill: none; stroke: var(--mute); stroke-width: 1.2; stroke-opacity: .8; }
+.talk .v2c-meso .v2c-cell.on { stroke: var(--accent); stroke-width: 2.6; stroke-opacity: 1; fill: color-mix(in srgb, var(--accent) 10%, transparent); }
+.talk .v2c-traj line { stroke-width: 1.2; }
+.talk .v2c-mvd { stroke: var(--bg); stroke-width: 1.2; }
+.talk .v2c-lead2 { fill: none; stroke: var(--mute); stroke-width: 1.3; stroke-dasharray: 3 6; }
+.talk .v2c-cl { font: 650 28px var(--sans); fill: var(--fg); }
+.talk .v2c-meso .v2c-ring { stroke-width: 3; }
 
 /* Charles's note under the plateaus figure */
 .talk #t-plateaus .t-note { margin: 10px 0 0; font: 400 17px/1.45 var(--sans); color: var(--ink-2); max-width: 110ch; }
+
+/* round 7: the network's name, large; hypothesised cells as closed dashed walls with a faint fill */
+.talk .v2c-net { font: 700 36px var(--sans); fill: var(--fg); letter-spacing: .02em; }
+.talk .v2c-maybe { fill: color-mix(in srgb, var(--fg) 4%, transparent); stroke-linejoin: round; }

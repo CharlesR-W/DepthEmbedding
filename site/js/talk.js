@@ -28,6 +28,7 @@ import { V2CLOSE } from "./talk_v2_close.js";
 import { V2COARSE } from "./talk_v2_coarse.js";
 import { V2LM } from "./talk_v2_lm.js";
 import { V2SETS } from "./talk_v2_sets.js";
+import { V2CLUSTER } from "./talk_v2_cluster.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const s = (tag, attrs = {}, ...kids) => {
@@ -534,7 +535,7 @@ function plateauIdea(body) {
   body.replaceChildren(svg);
 }
 
-const DRAWN = { thread, cells, bridge, pipeline, problems, idea, "two-nets": twoNets, graph, "modes-graph": modesGraph, compare, limits, goal, "plateau-idea": plateauIdea, ...CHARTS, ...IDEA, ...METHOD, ...CONCEPT, ...CLOSE, ...PROB, ...PLAT, ...MODES, ...TOY, ...LINEUP, ...AGENDA, ...MOTIV, ...LOCAL, ...SUPRA, ...AIM, ...V2CELLS, ...V2IDEAS, ...V2FRAME, ...V2STEPS, ...V2RESULTS, ...V2CLOSE, ...V2COARSE, ...V2LM, ...V2SETS };
+const DRAWN = { thread, cells, bridge, pipeline, problems, idea, "two-nets": twoNets, graph, "modes-graph": modesGraph, compare, limits, goal, "plateau-idea": plateauIdea, ...CHARTS, ...IDEA, ...METHOD, ...CONCEPT, ...CLOSE, ...PROB, ...PLAT, ...MODES, ...TOY, ...LINEUP, ...AGENDA, ...MOTIV, ...LOCAL, ...SUPRA, ...AIM, ...V2CELLS, ...V2IDEAS, ...V2FRAME, ...V2STEPS, ...V2RESULTS, ...V2CLOSE, ...V2COARSE, ...V2LM, ...V2SETS, ...V2CLUSTER };
 
 // ------------------------------------------------------------------ the deck
 export async function mount(root) {
@@ -562,7 +563,7 @@ export async function mount(root) {
   // method slides: a strip of the four steps under the title, this slide's step lit
   root.querySelectorAll("section.tslide[data-mstep]").forEach(sl => {
     try {
-      const strip = orientStrip(+sl.dataset.mstep); if (!strip) return;
+      const strip = orientStrip(sl.dataset.mstep); if (!strip) return;
       strip.classList.add("t-orient"); (sl.querySelector("h2") ?? sl.firstElementChild).after(strip);
     } catch (err) { console.error("talk orientation strip:", err); }
   });
@@ -631,13 +632,75 @@ export async function mount(root) {
     } finally { busy.delete(sl); }
   }
   const fitNear = () => { for (const d of [0, 1, -1]) fit(slides[cur + d]); };
-  let rz = 0; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(fitNear, 150); });
+  let rz = 0; addEventListener("resize", () => { fitStage(); clearTimeout(rz); rz = setTimeout(() => { fitNear(); toStageIfResized(); }, 300); });
+
+  // ---------- the play slot: one uniform Play / Pause button at the bottom left, standing in for the slide's own
+  // (button.pf-play; legacy v2c-play, fr-pplay; a [data-playall] button wins). The figure keeps its button, its click
+  // handler and its text; the slot hides it (class t-psrc), clicks it and copies its state, so re-renders are harmless.
+  const PLAYSEL = "[data-playall], button.pf-play, button.v2c-play, button.fr-pplay";
+  const slot = el("button", "t-play"); slot.type = "button"; slot.hidden = true; slot.title = "Play / pause (space)";
+  slot.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><path class="t-play-i" d="M5,3 L17,10 L5,17 Z"/><path class="t-pause-i" d="M4,3 H8 V17 H4 Z M12,3 H16 V17 H12 Z"/></svg><span>Play</span>`;
+  root.append(slot);
+  let src = null, slotRaf = 0;
+  const pickSrc = sl => {
+    const all = [...(sl?.querySelectorAll(PLAYSEL) ?? [])];
+    return all.find(b => b.classList.contains("t-psrc")) || all.find(b => b.matches("[data-playall]") && b.checkVisibility?.()) || all.find(b => b.checkVisibility?.() ?? b.offsetParent);
+  };
+  const syncSlot = () => {
+    slotRaf = 0;
+    const sl = slides[cur];
+    if (!src?.isConnected || !sl?.contains(src)) { src = pickSrc(sl) || null; src?.classList.add("t-psrc"); }
+    slot.hidden = !src;
+    if (!src) return;
+    const playing = /pause|❚/i.test(src.textContent || "") || src.getAttribute("aria-pressed") === "true";
+    slot.classList.toggle("on", playing); slot.lastChild.textContent = playing ? "Pause" : "Play";
+  };
+  const slotSoon = () => { if (!slotRaf) slotRaf = requestAnimationFrame(syncSlot); };
+  const slotObs = new MutationObserver(slotSoon);
+  const watchSlot = () => { slotObs.disconnect(); src = null; if (slides[cur]) slotObs.observe(slides[cur], { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["aria-pressed", "class", "style", "hidden"] }); syncSlot(); setTimeout(syncSlot, 400); };
+  const togglePlay = () => { syncSlot(); if (!src) return false; src.click(); requestAnimationFrame(syncSlot); return true; };
+  slot.addEventListener("click", () => { togglePlay(); slot.blur(); });
+
+  // ---------- presenting at any screen size
+  // The deck is designed at 1920 x 1080 CSS px. On any other viewport, presenting mode shows the deck in an iframe that
+  // is exactly 1920 x 1080 (so vw, vh, clamp() and every figure's own measuring see the design size), scaled uniformly
+  // to fit the screen and letterboxed. At a true 1920 x 1080 viewport the deck presents in place, exactly as before.
+  const DW = 1920, DH = 1080, isDesign = (w, h) => Math.abs(w - DW) < 2 && Math.abs(h - DH) < 2;
+  const FRAMED = new URLSearchParams(location.search).has("tframe") && window.parent !== window;
+  let stage = null, presenting = false;
+  function fitStage() {
+    const f = stage?.firstChild; if (!f) return;
+    const k = Math.min(innerWidth / DW, innerHeight / DH);
+    f.style.transform = `translate(${Math.round((innerWidth - DW * k) / 2)}px, ${Math.round((innerHeight - DH * k) / 2)}px) scale(${k})`;
+  }
+  function toStage(id) {
+    document.body.classList.remove("t-present");
+    const f = el("iframe"), u = new URL(location.href);
+    u.searchParams.set("tframe", "1"); u.hash = id ? `talk/${id}` : "talk";
+    f.src = u.href; f.title = "SLaTE talk (presenting)";
+    stage = el("div", "t-stage"); stage.append(f); document.body.append(stage); document.body.classList.add("t-staged");
+    fitStage();
+    f.addEventListener("load", () => { f.focus(); f.contentWindow?.focus(); });
+    stage.addEventListener("pointerdown", e => { if (e.target === stage) setTimeout(() => { f.focus(); f.contentWindow?.focus(); }); });
+  }
+  function fromStage() {
+    if (!stage) return null;
+    let id = null; try { id = /^#talk\/([\w-]+)/.exec(stage.firstChild.contentWindow.location.hash)?.[1] ?? null; } catch { }
+    stage.remove(); stage = null; document.body.classList.remove("t-staged");
+    return id;
+  }
+  function toStageIfResized() {             // presenting in place, but the screen is not 1920 x 1080 after all
+    if (FRAMED || !presenting || stage || isDesign(innerWidth, innerHeight)) return;
+    toStage(slides[cur]?.id);
+  }
+  addEventListener("message", e => { if (stage && e.source === stage.firstChild.contentWindow && e.data?.talk === "exit") present(false); });
   const find = () => { let i = 0; const y = innerHeight * 0.45; slides.forEach((x, j) => { if (x.getBoundingClientRect().top <= y) i = j; }); return i; };
   const show = () => {
     const sl = slides[cur], mi = main.indexOf(sl); orient(sl);
     if (mi >= 0) { lastMain = cur; where.innerHTML = `<b>${mi + 1}</b> / ${main.length}`; bar.style.width = `${100 * (mi + 1) / main.length}%`; }
     else { const bi = backup.indexOf(sl); where.innerHTML = bi < 0 ? "Backup" : `Backup <b>${bi + 1}</b> / ${backup.length}`; }
     fitNear(); setTimeout(fitNear, 700); setTimeout(fitNear, 2000);
+    watchSlot();
   };
   const settle = () => {
     if (!on()) return;
@@ -650,26 +713,51 @@ export async function mount(root) {
   const go = i => { i = Math.max(0, Math.min(slides.length - 1, i)); slides[i].scrollIntoView({ block: "start", behavior: "instant" }); cur = i; show(); if (slides[i].id) history.replaceState(null, "", i ? `#talk/${slides[i].id}` : "#talk"); };
   function toBackup() { if (slides[cur].dataset.part === "backup") go(lastMain); else if (index) go(slides.indexOf(index)); }
   function notes() { document.body.classList.toggle("t-nonotes"); requestAnimationFrame(() => go(cur)); }
-  function present(want = !document.body.classList.contains("t-present")) {
-    const keep = cur;
-    document.body.classList.toggle("t-present", want);
+  const startClock = () => {
+    if (!t0) t0 = Date.now();
+    clearInterval(tick); tick = setInterval(() => { const m = Math.floor((Date.now() - t0) / 60000), sec = Math.floor((Date.now() - t0) / 1000) % 60; clock.textContent = `${m}:${String(sec).padStart(2, "0")}`; }, 1000);
+  };
+  const stopClock = () => { clearInterval(tick); clock.textContent = ""; t0 = 0; };
+  function present(want = !presenting) {
+    if (FRAMED) { if (!want) parent.postMessage({ talk: "exit" }, location.origin); return; }   // the page around the frame decides
+    const keep = cur; presenting = want;
     if (want) {
       document.documentElement.requestFullscreen?.().catch(() => {});
-      if (!t0) t0 = Date.now();
-      clearInterval(tick); tick = setInterval(() => { const m = Math.floor((Date.now() - t0) / 60000), sec = Math.floor((Date.now() - t0) / 1000) % 60; clock.textContent = `${m}:${String(sec).padStart(2, "0")}`; }, 1000);
+      // in place only when the screen already is the design size (the full-screen size is the screen's size)
+      if (isDesign(innerWidth, innerHeight) || (!document.fullscreenElement && isDesign(screen.width, screen.height))) {
+        document.body.classList.add("t-present"); startClock();
+        requestAnimationFrame(() => go(keep)); setTimeout(() => go(keep), 250);
+      } else toStage(slides[keep]?.id);
     } else {
       if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
-      clearInterval(tick); clock.textContent = ""; t0 = 0;
+      const id = fromStage(), back = id ? slides.findIndex(x => x.id === id) : -1, to = back >= 0 ? back : keep;
+      document.body.classList.remove("t-present"); stopClock();
+      requestAnimationFrame(() => go(to)); setTimeout(() => go(to), 250);
     }
-    requestAnimationFrame(() => go(keep)); setTimeout(() => go(keep), 250);
   }
-  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("t-present")) present(false); });
+  if (!FRAMED) document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && presenting) present(false); });
   addEventListener("keydown", e => {
     if (!on() || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (stage) {                                     // presenting through the frame, but the key came to this page: pass it on
+      e.preventDefault();
+      if (k === "p" || k === "P" || k === "Escape") { present(false); return; }
+      const f = stage.firstChild, w = f.contentWindow; f.focus(); w?.focus();
+      w?.dispatchEvent(new w.KeyboardEvent("keydown", { key: k, code: e.code, shiftKey: e.shiftKey, bubbles: true, cancelable: true }));
+      return;
+    }
     const t = e.target, tag = t?.tagName, deck = document.body.classList.contains("t-present");
-    if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || t?.isContentEditable) return;
+    // presenting: space plays / pauses the slide's animation (the play slot), or steps on where there is none
+    if (deck && k === " " && !(tag === "INPUT" && !/^(range|checkbox|radio|button)$/i.test(t.type)) && tag !== "TEXTAREA" && tag !== "SELECT" && !t?.isContentEditable) {
+      e.preventDefault(); if (!togglePlay()) go(find() + 1); return;
+    }
+    if (deck && k === "Escape") { e.preventDefault(); present(false); return; }
+    // presenting: a slider or checkbox the mouse last touched must not swallow the clicker's keys; text fields keep them
+    const field = tag === "INPUT" ? !(deck && /^(range|checkbox|radio|button)$/i.test(t.type)) : tag === "SELECT" || tag === "TEXTAREA" || t?.isContentEditable;
+    if (field) return;
+    if (tag === "INPUT") t.blur();
     if ((tag === "BUTTON" || tag === "A" || tag === "SUMMARY") && (e.key === " " || e.key === "Enter")) return;
-    const k = e.key, step = k === "ArrowRight" || k === "PageDown" || (deck && (k === " " || k === "ArrowDown")) ? 1 : k === "ArrowLeft" || k === "PageUp" || (deck && k === "ArrowUp") ? -1 : 0;
+    const step = k === "ArrowRight" || k === "PageDown" || (deck && k === "ArrowDown") ? 1 : k === "ArrowLeft" || k === "PageUp" || (deck && k === "ArrowUp") ? -1 : 0;
     if (step) { e.preventDefault(); go(find() + step); }
     else if (k === "p" || k === "P") { e.preventDefault(); present(); }
     else if (k === "b" || k === "B") toBackup();
@@ -678,6 +766,13 @@ export async function mount(root) {
     else if (k === "Escape" && deck) present(false);
   });
   // leaving the tab ends presenting, so the other tabs keep their page chrome
-  new MutationObserver(() => { if (!on() && document.body.classList.contains("t-present")) present(false); }).observe(document.body, { attributes: true, attributeFilter: ["data-tab"] });
+  new MutationObserver(() => { if (!on() && presenting) present(false); }).observe(document.body, { attributes: true, attributeFilter: ["data-tab"] });
+  if (FRAMED) {                                    // inside the presenting frame: present from the start, at the slide asked for
+    document.documentElement.classList.add("t-framed"); document.body.classList.add("t-present"); presenting = true; startClock();
+    const want = () => { const id = /^#talk\/([\w-]+)/.exec(location.hash)?.[1]; return id ? slides.findIndex(x => x.id === id) : 0; };
+    const first = Math.max(0, want());
+    go(first); requestAnimationFrame(() => go(first));
+    for (const ms of [300, 900]) setTimeout(() => { if (cur === first) go(first); }, ms);
+  }
   settle(); show();
 }

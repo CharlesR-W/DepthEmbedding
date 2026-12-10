@@ -1,16 +1,16 @@
-// Talk tab: the coarse-graining slide (t-coarse). Round 6: three stages read left to right, no step numbers.
-//   coarse-why   WHY: a small network (one step P_ℓ lit) above a boxed panel of a messy point cloud at layer ℓ whose
-//                points nevertheless move coherently to layer ℓ+1 (they split into four clumps, turning as they go).
-//                Grey dots with growing trails; cartoon, not data.
-//   coarse-lump  WHAT: that step drawn as a lumping, twice: points X at layer ℓ, lumped into four blocks, and where
-//                they go, Y at layer ℓ+1. Top row: blocks cut across the flow, so the orange block lands in two places.
-//                Bottom row: blocks follow the flow, so it lands in one place. Orange points travel along their paths.
-//   The theorem (stage iii) is HTML + KaTeX in talk.html, with the same three colours: X / layer ℓ, Y / layer ℓ+1,
+// Talk tab: the coarse-graining slide (t-coarse). Round 7: two stages read left to right.
+//   coarse-lump  A small network with layers ℓ (purple) and ℓ+1 (green) lit, directly above the picture of that step
+//                drawn as a lumping, twice: points X at layer ℓ, lumped into four blocks, and where they go, Y at layer
+//                ℓ+1. Top row: blocks cut across the flow, so the orange block lands in two places. Bottom row: blocks
+//                follow the flow, so it lands in one place. Orange points travel along their paths. Cartoon, not data.
+//                One Play/Pause button (pf-play).
+//   The theorem (stage ii) is HTML + KaTeX in talk.html, with the same three colours: X / layer ℓ, Y / layer ℓ+1,
 //   and orange for the block B(X).
+//   Round 6's coarse-why (a swirly cloud under the network, P_ℓ) was dropped in round 7.
 //   Mock-up only (Choice 2):  coarse-strip  option b's narrow strip (why and lumping side by side, small);
 //                             coarse-phi    option c's picture of the identity (points Φ(x), block means, spread).
 // All motion uses cycle() (slow, rests at the end).
-import { s, rng, tx, net, cycle } from "./talk_v2_common.js";
+import { s, el, rng, tx, net, cycle } from "./talk_v2_common.js";
 
 // ---------------------------------------------------------------- the schematic flow (stage ii)
 // One blob at layer ℓ; its four quadrants drift apart along the diagonals, so at layer ℓ+1 there are four groups.
@@ -80,19 +80,14 @@ function messPanel(svg, P, { dotR = 3.2 } = {}) {
   });
 }
 
-// ======================================================================= coarse-why (stage i)
-function coarseWhy(body) {
-  const W = 290, svg = s("svg", { viewBox: `0 0 ${W} 520`, class: "cg-svg cg-why", role: "img",
-    "aria-label": "A small network with one step from layer l to layer l+1 marked. Below, the points at that step: a tangled cloud with no visible structure, yet every point moves smoothly in the same way, splitting the cloud into four clumps. Cartoon." });
-  const N = stepNet(svg, { x: 22, y: 44, w: W - 44 });
-  svg.append(tx((N.layer(2) + N.layer(3)) / 2, 12, "cg-p cg-pl", "P_{ℓ}", "middle"));
-  const P = { x: 8, y: 128, w: W - 16 };
-  // zoom lines from the lit step down to the panel
-  svg.append(s("path", { d: `M${N.layer(2)},${N.bottom + 8} L${P.x + 2},${P.y - 4} M${N.layer(3)},${N.bottom + 8} L${P.x + P.w - 2},${P.y - 4}`, class: "cg-zoom" }));
-  svg.append(tx(N.layer(2), N.bottom + 28, "cg-lay cg-xt", "ℓ", "middle"), tx(N.layer(3), N.bottom + 28, "cg-lay cg-yt", "ℓ+1", "middle"));
-  const frame = messPanel(svg, P);
-  body.append(svg);
-  cycle(svg, frame, { dur: 7, hold: 6, lead: 1.2 });
+// one Play/Pause button for the slide (talk.js places it); autoplays, pauses on the current frame
+export function playButton(body, start) {
+  const b = el("button", "pf-btn pf-play", "Pause"); b.type = "button"; body.append(b);
+  let run = start();
+  b.addEventListener("click", () => {
+    if (run) { run.forEach(r => r.stop()); run = null; b.textContent = "Play"; }
+    else { run = start(); b.textContent = "Pause"; }
+  });
 }
 
 // ======================================================================= coarse-lump (stage ii)
@@ -112,16 +107,16 @@ function lumpRows(svg, { x0 = 0, y0, P, gap, rowGap, labels = true, trailBend = 
     const gT = s("g", { class: "cg-trail" });
     qs.forEach(q => { const [a, b] = ends(q); gT.append(s("path", { d: `M${a[0]},${a[1]} C${a[0] + trailBend},${a[1]} ${b[0] - trailBend},${b[1]} ${b[0]},${b[1]}` })); });
     svg.append(gT);
-    const r = P > 120 ? 4 : 3;
+    const r = P > 170 ? 5 : P > 120 ? 4 : 3;
     for (const [bx, after] of [[A, 0], [B, 1]]) {
-      const g = s("g", {});
+      const g = s("g", { class: after ? "cg-in-y" : "cg-in-x" });
       PTS.forEach(q => { if (!rw.block(q)) { const [x, y2] = scr(bx, pos(q, after)); g.append(s("circle", { cx: x, cy: y2, r, class: "cg-dot" })); } });
       PTS.forEach(q => { if (rw.block(q)) { const [x, y2] = scr(bx, pos(q, after)); g.append(s("circle", { cx: x, cy: y2, r: r + .5, class: "cg-dot on" })); } });
       svg.append(g);
     }
     if (labels) {
-      rw.a.forEach((w, j) => svg.append(tx(A.x + P / 2, y + P + 26 + 24 * j, "cg-row", w, "middle")));
-      rw.b.forEach((w, j) => svg.append(tx(B.x + P / 2, y + P + 26 + 24 * j, "cg-out", w, "middle")));
+      rw.a.forEach((w, j) => svg.append(tx(A.x + P / 2, y + P + 30 + 27 * j, "cg-row", w, "middle")));
+      rw.b.forEach((w, j) => svg.append(tx(B.x + P / 2, y + P + 30 + 27 * j, "cg-out", w, "middle")));
     }
     const gM = s("g", { class: "cg-move" });
     qs.forEach(q => { const [a, b] = ends(q), c = s("circle", { r: r + 1, cx: a[0], cy: a[1], opacity: 0 }); gM.append(c); movers.push({ c, a, b }); });
@@ -135,14 +130,21 @@ function lumpRows(svg, { x0 = 0, y0, P, gap, rowGap, labels = true, trailBend = 
 }
 
 function coarseLump(body) {
-  const P = 140, gap = 74, W = 2 * P + gap, svg = s("svg", { viewBox: `-4 0 ${W + 8} 520`, class: "cg-svg cg-lump", role: "img",
-    "aria-label": "That step drawn twice as a lumping: points at layer l are lumped into four blocks, and lines carry one block's points to where they go at layer l+1. Blocks that cut across the flow send the block to two places; blocks that follow the flow send it to one place. Cartoon." });
-  const head = (x, cls, v, rest) => { const t = tx(x, 22, "cg-head " + cls, "", "middle"); t.append(s("tspan", { class: "cg-var" }, v), s("tspan", {}, rest)); svg.append(t); };
-  head(P / 2, "cg-xt", "X", ": layer ℓ");
-  head(P + gap + P / 2, "cg-yt", "Y", ": layer ℓ+1");
-  const frame = lumpRows(svg, { y0: 44, P, gap, rowGap: 92, trailBend: 60 });
+  const P = 196, gap = 112, W = 2 * P + gap, H = 722, svg = s("svg", { viewBox: `-4 0 ${W + 8} ${H}`, class: "cg-svg cg-lump", role: "img",
+    "aria-label": "A small network with layer l and layer l+1 lit. Below, that step drawn twice as a lumping: points at layer l are lumped into four blocks, and lines carry one block's points to where they go at layer l+1. Blocks that cut across the flow send the block to two places; blocks that follow the flow send it to one place. Cartoon." });
+  // the network, its two lit layers directly above the two columns
+  const xA = P / 2, xB = P + gap + P / 2;
+  const N = net(svg, { x: 24, y: 36, w: W - 48, h: 50, layers: 6, nodes: [3, 5, 5, 5, 4, 2], r: 5.5 });
+  N.g.querySelectorAll("circle").forEach(e => { const k = +e.dataset.k; if (k === 2) e.classList.add("cg-x"); if (k === 3) e.classList.add("cg-y"); });
+  N.g.querySelectorAll("line").forEach(e => { if (+e.getAttribute("x1") === N.layer(2)) e.classList.add("cg-step"); });
+  const hy = 124;
+  svg.append(s("path", { d: `M${N.layer(2)},${N.bottom + 10}L${xA},${hy - 30}`, class: "cg-lead cg-xs" }), s("path", { d: `M${N.layer(3)},${N.bottom + 10}L${xB},${hy - 30}`, class: "cg-lead cg-ys" }));
+  const head = (x, cls, v, rest) => { const t = tx(x, hy, "cg-head " + cls, "", "middle"); t.append(s("tspan", { class: "cg-var" }, v), s("tspan", {}, rest)); svg.append(t); };
+  head(xA, "cg-xt", "X", ": layer ℓ");
+  head(xB, "cg-yt", "Y", ": layer ℓ+1");
+  const frame = lumpRows(svg, { y0: 140, P, gap, rowGap: 116, trailBend: 80 });
   body.append(svg);
-  cycle(svg, frame, { dur: 6, hold: 6, lead: 1.5 });
+  playButton(body, () => [cycle(svg, frame, { dur: 6, hold: 6, lead: 1.5 })]);
 }
 
 // ======================================================================= mock-up only: option b's strip
@@ -188,4 +190,4 @@ function coarsePhi(body) {
   body.append(svg);
 }
 
-export const V2COARSE = { "coarse-why": coarseWhy, "coarse-lump": coarseLump, "coarse-strip": coarseStrip, "coarse-phi": coarsePhi };
+export const V2COARSE = { "coarse-lump": coarseLump, "coarse-strip": coarseStrip, "coarse-phi": coarsePhi };

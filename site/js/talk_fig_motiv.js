@@ -1,8 +1,9 @@
 // Talk tab: motivation slide (t-motivation). Round 6: terms instead of sentences, and the talk's route foreshadowed.
 //   motivation   (default, Choice 1 option a) three columns of HTML boxes joined by SVG arrows: the two faces of the
 //                problem (neutral) -> what I am thinking about (blue, --c-set-0) -> this talk, drawn as a vertical
-//                route of stations (coarse-graining next, activation cells, SLaTE in the accent box), the same
-//                station glyph as the section dividers.
+//                route of stations (coarse-graining, activation cells as a small stop, SLaTE in the accent box), the
+//                same station glyph as the section dividers. Round 7: one box for discrete computational states;
+//                no part numbers on the route.
 //   motivation-b (Choice 1 option b, mock-up only) the slide laid out along the divider's horizontal rail: one
 //                column per part of the talk, face of the problem on top, what I think about it below, its station
 //                on the rail at the bottom.
@@ -33,21 +34,20 @@ function motivation(body) {
   head("This talk", 3, "tm-c3h");
   put("cg", "Coarse-graining", 1, "2 / 4", "tm-c1 tm-term");
   put("sim", `Comparing networks<small>across architectures</small>`, 1, "4", "tm-c1 tm-term");
-  put("states", "Computational states", 2, "2", "tm-c2 tm-term");
-  put("disc", "Discrete states?", 2, "3", "tm-c2 tm-q");
+  put("states", "Discrete computational states?", 2, "2 / 4", "tm-c2 tm-term");
   put("same", "How similarly are inputs processed?", 2, "4", "tm-c2 tm-q");
-  // the route: three stations on a vertical rail, in talk order
-  const st = (id, name, tag, row, cls = "") => {
-    const b = div(`tm-st ${cls}`, `<span class="tm-dot"></span><span class="tm-stn">${name}</span><span class="tm-tag">${tag}</span>`);
+  // the route: three stations on a vertical rail, in talk order; activation cells a small stop, SLaTE the main one
+  const st = (id, name, row, cls = "") => {
+    const b = div(`tm-st ${cls}`, `<span class="tm-dot"></span><span class="tm-stn">${name}</span>`);
     b.dataset.id = id; b.style.gridColumn = 3; b.style.gridRow = row; root.append(b); return b;
   };
-  st("s1", "Coarse-graining", "next", "2", "tm-now");
-  st("s2", "Activation cells", "Part 2", "3");
-  st("s3", `SLaTE<small>Supra-Laplacian Trajectory Embedding</small>`, "Part 3", "4", "tm-slate");
+  st("s1", "Coarse-graining", "2", "tm-now");
+  st("s2", "Activation cells", "3", "tm-minor");
+  st("s3", `SLaTE<small>Supra-Laplacian Trajectory Embedding</small>`, "4", "tm-slate");
   const svg = arrowSvg(root);
   body.append(root);
 
-  const EDGES = [["cg", "states", "c2"], ["cg", "disc", "c2"], ["sim", "same", "c2"], ["states", "s1", "c3"], ["disc", "s2", "c3"], ["same", "s3", "c3"]];
+  const EDGES = [["cg", "states", "c2"], ["sim", "same", "c2"], ["states", "s1", "c3", -0.22], ["states", "s2", "c3", 0.22], ["same", "s3", "c3"]];
   const q = id => root.querySelector(`[data-id="${id}"]`);
   const draw = () => {
     for (const p of svg.querySelectorAll(".tm-edge, .tm-rail")) p.remove();
@@ -56,9 +56,9 @@ function motivation(body) {
     const dot = id => { const D = q(id).querySelector(".tm-dot").getBoundingClientRect(); return [D.left + D.width / 2 - R.left, D.top + D.height / 2 - R.top, D.width / 2]; };
     const [rx, y1] = dot("s1"), [, y3] = dot("s3");
     svg.append(s("line", { x1: rx, y1, x2: rx, y2: y3, class: "tm-rail" }));
-    for (const [a, b, k] of EDGES) {
+    for (const [a, b, k, off = 0] of EDGES) {
       const A = q(a).getBoundingClientRect();
-      const x1 = A.right - R.left + 6, ya = A.top + A.height / 2 - R.top;
+      const x1 = A.right - R.left + 6, ya = A.top + A.height * (0.5 + off) - R.top;
       let x2, yb;
       if (/^s\d$/.test(b)) { const [dx, dy, dr] = dot(b); yb = dy; x2 = q(b).classList.contains("tm-slate") ? q(b).getBoundingClientRect().left - R.left - 8 : dx - dr - 9; }
       else { const B = q(b).getBoundingClientRect(); x2 = B.left - R.left - 8; yb = B.top + B.height / 2 - R.top; }

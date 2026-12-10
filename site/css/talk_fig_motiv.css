@@ -42,3 +42,15 @@
 .talk .tm-b .tm-slate .tm-stn { font-size: 32px; }
 .talk .tm-b .tm-later .tm-stn { color: var(--mute); font-weight: 500; font-size: 20px; }
 .talk .tm-b .tm-later .tm-tag { font-size: 15px; }
+
+/* round 7: no part tags; the route's stations one line each; activation cells a small stop; SLaTE the main one */
+.talk .tm-root:not(.tm-b) .tm-dot { grid-row: auto; }
+.talk .tm-root:not(.tm-b) .tm-st { row-gap: 0; }
+.talk .tm-root:not(.tm-b) .tm-minor .tm-stn { font-size: 23px; font-weight: 500; color: var(--ink-2); }
+.talk .tm-root:not(.tm-b) .tm-minor .tm-dot { width: 11px; height: 11px; }
+.talk .tm-root:not(.tm-b) .tm-slate .tm-dot { align-self: start; margin-top: 12px; }
+.talk .tm-root:not(.tm-b) .tm-slate .tm-stn { font-size: 44px; }
+.talk .tm-root:not(.tm-b) .tm-slate .tm-stn small { white-space: nowrap; font-size: 20px; color: var(--ink-2); font-weight: 500; }
+.talk .tm-root:not(.tm-b) .tm-slate { padding-top: 26px; padding-bottom: 26px; }
+.talk .tm-root:not(.tm-b) .tm-box[data-id="states"] { align-self: center; }
+.talk .tm-root:not(.tm-b) { grid-template-rows: auto minmax(96px, auto) minmax(70px, auto) minmax(140px, auto); }

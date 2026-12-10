@@ -10,21 +10,17 @@
 //                               through training (one layer, checkpoints running down, ties to the next checkpoint) → the
 //                               same 𝓛 and k-means → clusters on inputs × layers / inputs × checkpoints. Inset: Coherent
 //                               Modes (a bracket of layers → their walks averaged → clusters of inputs, constant over it).
-//   seba-supra  (t-seba-supra)  data: one band per set of the through-depth supra-Laplacian (supra_sets.json), a scatter
-//                               player of the probe images at each layer (supra_coords.bin.gz) linked to the bands by a
-//                               depth cursor and the set numbers, and the boxed χ² plot for the supra walk (chi2.json).
-//   seba-train  (t-seba-train)  data: the through-training sets at two sites of the same ResNet-20, bands running down,
-//                               and the same player stepping through checkpoints (train_coords_<site>.bin.gz).
-//   cm-sets     (t-cm)          data: Coherent Modes sets for three brackets (cm_sets.json), flat bands over the bracket,
-//                               and a boxed χ² plot (chi2.json).
+//   seba-supra  (t-seba-supra)  data (round 7): one band per k-means cluster (k = 12) of the through-depth supra-Laplacian,
+//                               a ring swatch + leader + framed typical images per cluster, the scatter (rings in the
+//                               cluster palette, not class colours) under a depth cursor, and the χ² strip at the bottom.
+//   seba-train  (t-seba-train)  data: block 5 and block 9 side by side, checkpoints running down, one Play / slider for
+//                               both scatters; no χ².
+//   cm-sets     (t-cm)          data: Coherent Modes, three brackets: network + bracket, the bracketed Laplacians averaged
+//                               (L̄), k = 10 clusters of inputs as tiles; one χ² strip with a segment per bracket.
 // Data: assets/talk/sets/ (format: its README.md). A missing file gives a quiet "result pending" state, never invented sets.
 import { s, el, rng, tx, cls, SIGN, resnet } from "./talk_v2_common.js";
 
 const SETS = "assets/talk/sets/";
-// The data slides draw k-means CLUSTERS (sets_kmeans.py) by default; ?sets=seba (also after the #) restores the SEBA sets;
-// &kmk=16 gives 16 clusters on the depth and training slides instead of 12.
-const KM = !/[?&]sets=seba/.test(location.search + location.hash), KMK = /[?&]kmk=16/.test(location.search + location.hash) ? 16 : 12;
-const SETWORD = KM ? "cluster" : "set";
 const getJSON = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
 let spriteP = null;
 const sprite = () => spriteP ??= getJSON(SETS + "sprite.json");
@@ -71,23 +67,6 @@ function band(parent, L, X, cy, th, classAt) {
   g.append(s("path", { d: curve(l => cut[l][0], false) + " " + curve(l => cut[l][10], true) + " Z", class: "st-edge" }));
   parent.append(g);
   return g;
-}
-// a flat band from xa to xb (Coherent Modes: one weight per input, the same across the bracket)
-function flatBand(parent, xa, xb, cy, T, row) {
-  const g = s("g", { class: "st-band" }); let y = cy - T / 2;
-  row.forEach((f, c) => { const h = (f || 0) * T; if (h > 0.15) g.append(s("rect", { x: xa, y, width: xb - xa, height: h, fill: cls(c), class: "st-strat" })); y += h; });
-  g.append(s("rect", { x: xa, y: cy - T / 2, width: xb - xa, height: T, rx: Math.min(4, T / 2), class: "st-edge" }));
-  parent.append(g); return g;
-}
-// a small "class names" switch (off by default); toggles every .st-names group in the figure
-function namesSwitch(svg, x, y) {
-  const g = s("g", { class: "st-switch", tabindex: 0, role: "switch", "aria-checked": "false" });
-  const knob = s("circle", { cx: x - 30, cy: y - 6, r: 5.5, class: "st-knob" });
-  g.append(s("rect", { x: x - 42, y: y - 14, width: 26, height: 16, rx: 8, class: "st-track" }), knob, tx(x - 8, y, "st-s st-sm", "class names"));
-  const set = on => { svg.classList.toggle("st-show-names", on); g.setAttribute("aria-checked", String(on)); knob.setAttribute("cx", on ? x - 22 : x - 30); };
-  g.addEventListener("click", () => set(!svg.classList.contains("st-show-names")));
-  g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); set(!svg.classList.contains("st-show-names")); } });
-  svg.append(g); set(false);
 }
 
 // ================================================================== t-seba: clustering the joint embedding (cartoon)
@@ -259,320 +238,293 @@ function sebaBuild(body) {
   body.replaceChildren(svg);
 }
 
-// ================================================================== data figures
-const massOf = st => st.mass_by_slice ?? st.mass_profile ?? st.profile ?? st.membership ?? st.share_by_slice ?? [];
-const classRows = st => st.class_by_slice ?? st.classes_by_slice ?? null;
-const topOf = st => { const t = st.top ?? st.typical ?? st.images; if (!t) return null; if (Array.isArray(t) && typeof t[0] === "number") return { images: t, slice: st.peak_slice }; return t.find?.(q => q.slice === st.peak_slice) ?? t[0]; };
+// ================================================================== data figures (round 7)
+// Each figure is one "stage": a box with the figure's aspect ratio holding one SVG (viewBox W × H, 1:1 at 1920 × 1080 when
+// presenting) and HTML pieces (scatter canvases, the slider) placed over reserved areas in the same coordinates.
+// Colour: band strata and tile bars = class (--c-class-*); scatter rings, ring swatches, leaders and image frames = k-means
+// cluster (--st-k0…11, a separate palette, always drawn as rings); orange = the thing pointed at (cursor, lit blocks, bracket).
+const massOf = st => st.mass_by_slice ?? st.mass_profile ?? st.profile ?? [];
+const classRows = st => st.class_by_slice ?? null;
+const topOf = st => { const t = st.top; if (!t) return null; return t.find?.(q => q.slice === st.peak_slice) ?? t[0]; };
 const centre = st => { const m = massOf(st); return m.reduce((a, v, l) => a + v * l, 0) / (m.reduce((a, v) => a + v, 0) || 1); };
 const keepSets = doc => (doc.sets ?? []).filter(x => x.kept !== false).sort((a, b) => centre(a) - centre(b));
-// alive at slice l: at least one image above the file's threshold (0.5); without counts, 8% of the set's peak mass
-const aliveAt = st => { const sz = st.size_by_slice, m = massOf(st), pk = Math.max(...m); return l => sz ? sz[l] > 0 : m[l] > 0.08 * pk; };
-
-// ---- the scatter player shared by t-seba-supra and t-seba-train
-// coords: uint8 [slices][2000][3], value v -> (v / 127.5 - 1) * 4 (unit-variance supra eigenvectors 1-3, clipped at ±4; README)
-// weights: uint8 [n_sets][slices][2000], w = v / 255
 const gunzip = url => fetch(url).then(r => r.ok ? new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer() : null).then(b => b && new Uint8Array(b)).catch(() => null);
 const REDUCED = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-function makePlayer(host, { label, timing = { lead: 1, dur: 9, hold: 6 } }) {
-  const wrap = el("div", "st-player"), head = el("div", "st-phead"), cv = el("canvas", "st-cv"), bar = el("div", "st-pbar");
+const kcol = k => `var(--st-k${k % 12})`;
+
+function stage(body, W, H, label) {
+  const st = el("div", "st-stage"); st.style.setProperty("--st-ar", String(W / H)); st.style.aspectRatio = `${W} / ${H}`;
+  const svg = svgRoot(W, H, label); st.append(svg); body.replaceChildren(st);
+  const place = (node, x, y, w, h) => { node.classList.add("st-ov"); Object.assign(node.style, { left: `${100 * x / W}%`, top: `${100 * y / H}%`, width: `${100 * w / W}%` }); if (h != null) node.style.height = `${100 * h / H}%`; st.append(node); return node; };
+  return { st, svg, place };
+}
+// a probe image without a rim (the frame around a group says which cluster it is)
+function img(i, x, y, z, SP) {
+  const t = SP.tile ?? 32, cols = SP.cols ?? 50, rows = SP.rows ?? 40;
+  return s("svg", { x, y, width: z, height: z, viewBox: `${(i % cols) * t} ${Math.floor(i / cols) * t} ${t} ${t}`, preserveAspectRatio: "none", class: "st-img" },
+    s("image", { href: SETS + "sprite.png", x: 0, y: 0, width: t * cols, height: t * rows, preserveAspectRatio: "none" }));
+}
+// "○○○ colour = k-means cluster": the heading over every scatter
+function kHead(svg, x, y, anchor = "start") {
+  const g = s("g", {}), w = 3 * 17 + 10;
+  const t = tx(x + (anchor === "start" ? w : 0), y, "st-khead", "colour = k-means cluster", anchor); g.append(t);
+  const x0 = anchor === "start" ? x : x - 250 - w;
+  [0, 7, 3].forEach((k, j) => g.append(s("circle", { cx: x0 + 8 + j * 17, cy: y - 7, r: 6, class: "st-kring", stroke: kcol(k) })));
+  svg.append(g);
+}
+
+// ---- one clock (one Play button, one slider) driving any number of scatters
+function makeClock(bar, { L, label, name, timing = { lead: 1, dur: 9, hold: 6 }, watch }) {
   const btn = el("button", "pf-btn pf-play", "Pause"), rg = el("input", "pf-range"), where = el("span", "st-where", "");
-  Object.assign(rg, { type: "range", min: 0, step: 0.01, value: 0 }); rg.setAttribute("aria-label", label);
-  btn.type = "button"; bar.append(btn, rg, where); wrap.append(head, cv, bar, el("div", "st-pnote", KM ? "dot = probe image · number = cluster" : "dot = probe image · grey = in no set · number = set")); host.append(wrap);
-  let D = null, t = 0, focus = null, playing = !REDUCED(), clock = 0, last = null, vis = false, onT = () => {}, col = null;
-  const total = () => timing.lead + timing.dur + timing.hold;
-  const theme = () => { const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
-    return { cls: Array.from({ length: 10 }, (_, i) => v(`--c-class-${i}`)), mute: v("--mute") || "#888", fg: v("--fg") || "#000", bg: v("--bg") || "#fff", accent: v("--accent") }; };
-  addEventListener("themechange", () => { col = null; draw(); });
-  const P = { onT: f => (onT = f), setT, focus: k => { focus = focus === k ? null : k; draw(); return focus; }, play, load, pending, head };
-  function pending(word = "result pending") { D = null; wrap.classList.add("st-pending"); where.textContent = ""; btn.disabled = rg.disabled = true; head.textContent = ""; draw(word); }
-  function load(d) {
-    // d: {L, N, xy: Uint8Array, w: Uint8Array, sets: [{id, num}], labels: Uint8Array|[] (class per image), name: l -> string}
-    D = d; wrap.classList.remove("st-pending"); btn.disabled = rg.disabled = false; rg.max = D.L - 1;
-    // per-slice zoom at the 99th percentile of |coordinate| (as the primer players do per layer), interpolated in between
-    D.R = Array.from({ length: D.L }, (_, l) => { const R = []; for (let i = 0; i < D.N; i++) { const q = (l * D.N + i) * 3; R.push(Math.abs(D.xy[q] / 127.5 - 1), Math.abs(D.xy[q + 1] / 127.5 - 1)); }
-      R.sort((a, b) => a - b); return (R[Math.floor(R.length * 0.99)] || 1) * 1.08; });
-    setT(d.keepT ? t : playing ? 0 : D.L - 1);
-  }
-  function setT(v, from) { if (!D) return; t = Math.max(0, Math.min(D.L - 1, v)); if (from !== "range") rg.value = t; where.textContent = D.name(Math.round(t)); onT(t); draw(); }
+  Object.assign(rg, { type: "range", min: 0, max: L - 1, step: 0.01, value: 0 }); rg.setAttribute("aria-label", label);
+  btn.type = "button"; bar.classList.add("st-pbar"); bar.append(btn, rg, where);
+  let t = 0, playing = !REDUCED(), clock = 0, last = null, vis = false;
+  const fs = [], total = timing.lead + timing.dur + timing.hold;
+  const C = { listen: f => { fs.push(f); f(t); }, setT, play, get t() { return t; } };
+  function setT(v, from) { t = Math.max(0, Math.min(L - 1, v)); if (from !== "range") rg.value = t; where.textContent = name(Math.round(t)); fs.forEach(f => f(t)); }
   function play(on) { playing = on; btn.textContent = on ? "Pause" : "Play"; btn.setAttribute("aria-pressed", String(on));
-    if (on && D) { if (t >= D.L - 1 - 1e-6) t = 0; clock = timing.lead + timing.dur * t / (D.L - 1); last = null; } }
+    if (on) { if (t >= L - 1 - 1e-6) t = 0; clock = timing.lead + timing.dur * t / (L - 1); last = null; } }
   btn.addEventListener("click", () => play(!playing));
   rg.addEventListener("input", () => { play(false); setT(+rg.value, "range"); });
-  new IntersectionObserver(es => es.forEach(e => vis = e.isIntersecting)).observe(wrap);
+  new IntersectionObserver(es => es.forEach(e => vis = e.isIntersecting)).observe(watch);
   const tick = now => {
-    if (vis && playing && D) { if (last != null) clock = (clock + Math.min(0.1, (now - last) / 1000)) % total(); last = now;
-      setT((D.L - 1) * Math.max(0, Math.min(1, (clock - timing.lead) / timing.dur))); } else last = null;
+    if (vis && playing) { if (last != null) clock = (clock + Math.min(0.1, (now - last) / 1000)) % total; last = now;
+      setT((L - 1) * Math.max(0, Math.min(1, (clock - timing.lead) / timing.dur))); } else last = null;
     requestAnimationFrame(tick);
   };
-  requestAnimationFrame(tick);
+  play(playing); setT(playing ? 0 : L - 1); requestAnimationFrame(tick);
+  return C;
+}
+// ---- one scatter canvas: the probe images in embedding coordinates 1 and 2, each a ring in its cluster's colour
+// coords: uint8 [L][N][3], v -> (v / 127.5 - 1) * 4 (README); weights: uint8 [K][L][N], hard (0 or 255)
+function makeScatter(cv) {
+  let D = null, t = 0, col = null, word = "loading";
+  const theme = () => { const cs = getComputedStyle(cv), v = n => cs.getPropertyValue(n).trim();
+    return { k: Array.from({ length: 12 }, (_, i) => v(`--st-k${i}`) || "#888"), mute: v("--mute") || "#888" }; };
+  addEventListener("themechange", () => { col = null; draw(); });
   new ResizeObserver(() => draw()).observe(cv);
-  function draw(word) {
+  function load(d) {
+    // d: {L, N, xy, w, K, rank: id -> colour index}
+    D = d; const { L, N, K } = d;
+    D.cl = new Int8Array(L * N).fill(-1);
+    for (let l = 0; l < L; l++) for (let i = 0; i < N; i++) { let b = -1, bv = 127; for (let k = 0; k < K; k++) { const v = d.w[(k * L + l) * N + i]; if (v > bv) { bv = v; b = k; } } D.cl[l * N + i] = b < 0 ? -1 : d.rank[b] ?? -1; }
+    D.R = Array.from({ length: L }, (_, l) => { const R = []; for (let i = 0; i < N; i++) { const q = (l * N + i) * 3; R.push(Math.abs(d.xy[q] / 127.5 - 1), Math.abs(d.xy[q + 1] / 127.5 - 1)); }
+      R.sort((a, b) => a - b); return (R[Math.floor(R.length * 0.99)] || 1) * 1.08; });
+    draw();
+  }
+  function draw(v) {
+    if (v != null) t = v;
     const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1; if (!r.width) return;
     const Wp = Math.round(r.width * dpr), Hp = Math.round(r.height * dpr); if (cv.width !== Wp || cv.height !== Hp) { cv.width = Wp; cv.height = Hp; }
     const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, r.width, r.height);
     col ??= theme();
-    if (!D) { c.fillStyle = col.mute; c.font = "500 17px var(--sans), sans-serif"; c.textAlign = "center"; c.fillText(word ?? "loading", r.width / 2, r.height / 2); return; }
-    const a = Math.floor(t), b = Math.min(D.L - 1, a + 1), f = t - a, N = D.N, S = Math.min(r.width, r.height) / 2 - 10, cx = r.width / 2, cy = r.height / 2;
-    const xy = (l, i, k) => D.xy[(l * N + i) * 3 + k] / 127.5 - 1, w = (id, l, i) => D.w[(id * D.L + l) * N + i] / 255;
-    const Rz = (1 - f) * D.R[a] + f * D.R[b], cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-    const px = new Float32Array(N), py = new Float32Array(N), best = new Int16Array(N).fill(-1), bw = new Float32Array(N);
+    if (!D) { c.fillStyle = col.mute; c.font = "500 17px sans-serif"; c.textAlign = "center"; c.fillText(word, r.width / 2, r.height / 2); return; }
+    const a = Math.floor(t), b = Math.min(D.L - 1, a + 1), f = t - a, N = D.N, S = Math.min(r.width, r.height) / 2 - 8, cx = r.width / 2, cy = r.height / 2;
+    const xy = (l, i, k) => D.xy[(l * N + i) * 3 + k] / 127.5 - 1, Rz = (1 - f) * D.R[a] + f * D.R[b], cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const ln = Math.round(t), rad = Math.max(2.2, Math.min(3.4, r.width / 150));
+    const paths = Array.from({ length: 13 }, () => new Path2D());
     for (let i = 0; i < N; i++) {
-      px[i] = cl(cx + S * ((1 - f) * xy(a, i, 0) + f * xy(b, i, 0)) / Rz, 4, r.width - 4); py[i] = cl(cy - S * ((1 - f) * xy(a, i, 1) + f * xy(b, i, 1)) / Rz, 4, r.height - 4);
-      const list = focus == null ? D.sets : D.sets.filter(q => q.id === focus);
-      for (const q of list) { const v = (1 - f) * w(q.id, a, i) + f * w(q.id, b, i); if (v > bw[i]) { bw[i] = v; best[i] = q.num; } }
+      const px = cl(cx + S * ((1 - f) * xy(a, i, 0) + f * xy(b, i, 0)) / Rz, 4, r.width - 4), py = cl(cy - S * ((1 - f) * xy(a, i, 1) + f * xy(b, i, 1)) / Rz, 4, r.height - 4);
+      const k = D.cl[ln * N + i], p = paths[k < 0 ? 12 : k]; p.moveTo(px + rad, py); p.arc(px, py, rad, 0, 6.2832);
     }
-    // not in a set (weight ≤ 0.5): small and grey; in a set: class colour, opaque
-    c.fillStyle = col.mute; c.globalAlpha = 0.35;
-    for (let i = 0; i < N; i++) if (bw[i] <= 0.5) { c.beginPath(); c.arc(px[i], py[i], 1.6, 0, 7); c.fill(); }
-    c.globalAlpha = 0.9;
-    for (let i = 0; i < N; i++) if (bw[i] > 0.5) { c.fillStyle = col.cls[D.labels[i] ?? 0] || col.fg; c.beginPath(); c.arc(px[i], py[i], 2.6, 0, 7); c.fill(); }
+    c.lineWidth = 1.4; c.globalAlpha = 0.85;
+    paths.forEach((p, k) => { c.strokeStyle = k === 12 ? col.mute : col.k[k]; c.stroke(p); });
     c.globalAlpha = 1;
-    // set numbers at the centre of each living set (same numbers as the bands)
-    c.font = "600 15px var(--sans), sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
-    for (const q of D.sets) {
-      if (focus != null && q.id !== focus) continue;
-      let sx = 0, sy = 0, n = 0; for (let i = 0; i < N; i++) if (best[i] === q.num && bw[i] > 0.5) { sx += px[i]; sy += py[i]; n++; }
-      if (n < 8) continue;
-      c.lineWidth = 4; c.strokeStyle = col.bg; c.strokeText(String(q.num), sx / n, sy / n); c.fillStyle = focus != null ? col.accent : col.fg; c.fillText(String(q.num), sx / n, sy / n);
-    }
   }
-  return P;
-}
-// a cursor that follows the player on the bands, and a click on the band box that moves the player
-function linkCursor(svg, P, line, toT) {
-  P.onT(line); svg.addEventListener("click", e => { if (e.target.closest(".st-switch, .st-hit")) return; const m = svg.getScreenCTM(); if (!m) return;
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), v = toT(p.x, p.y); if (v != null) { P.play(false); P.setT(v); } });
+  return { load, draw, pending: (w = "result pending") => { D = null; word = w; draw(); } };
 }
 
-// ---- t-seba-supra: through depth (bands, player, χ²)
-async function supraFigure(body, fig) {
-  const [D, SP, C] = await Promise.all([getJSON(SETS + (KM ? `supra_sets_kmeans_k${KMK}.json` : fig?.dataset.src ?? "supra_sets.json")), sprite(), getJSON(SETS + "chi2.json")]);
-  const wrap = el("div", "st-row st-row3"); body.replaceChildren(wrap);
-  const W = 860, x0 = 96, x1 = 620, top = 120;
-  if (!D || !SP) { const svg = svgRoot(W, 560, "Coherent sets through depth: result pending."); svg.append(quiet(x0 - 30, top, x1 - x0 + 60, 400)); wrap.append(svg); return; }
-  const sets = keepSets(D), L = D.slices.length, n = sets.length, rowH = Math.min(62, 440 / n), boxH = rowH * n, H = top + boxH + 60;
-  const svg = svgRoot(W, H, KM ? "ResNet-20 drawn across the top, layers left to right. Beneath, one band per k-means cluster of the (image, layer) pairs of the supra-Laplacian: a band's thickness at a layer is the number of images in the cluster there, its colours the classes of those images. Early clusters fade out by about block 6 while late clusters begin at about block 5. At the right, each cluster's most typical probe images at the layer where it is largest. A cursor marks the layer shown by the player beside it." : "ResNet-20 drawn across the top, layers left to right. Beneath, one band per coherent set of the supra-Laplacian: a band's thickness at a layer is the set's soft size there (the sum of its membership weights), its colours the classes of that weight. Early sets fade out by about block 6 while late sets grow from about block 3. At the right, each set's most typical probe images at the layer where it is largest. A cursor marks the layer shown by the player beside it.");
-  wrap.append(svg);
-  const X = l => x0 + (x1 - x0) * l / (L - 1), pitch = (x1 - x0) / (L - 1);
-  const bi = D.slices.indexOf("b1");
-  resnet(svg, { x: X(bi >= 0 ? bi : 1) - pitch / 2, y: 52, w: pitch * 9, pitch, stages: [[3, 1], [3, 2], [3, 4]], label: "ResNet-20" });
-  D.slices.forEach((nm, l) => svg.append(tx(X(l), 96, "st-col", nm, "middle")));
-  svg.append(box(x0 - 30, top - 8, x1 - x0 + 60, boxH + 16));
-  const maxMass = Math.max(...sets.flatMap(massOf)), names = s("g", { class: "st-names" }), labs = [];
-  sets.forEach((st, k) => {
-    const cy = top + rowH * (k + 0.5), m = massOf(st), cr = classRows(st);
-    band(svg, L, X, () => cy, l => rowH * 0.86 * m[l] / maxMass, l => cr?.[l]);
-    const lab = tx(x0 - 40, cy + 6, "st-setlab", `${SETWORD} ${k + 1}`, "end"); svg.append(lab); labs.push(lab);
-    if (st.label) names.append(tx(X(m.indexOf(Math.max(...m))) + (m.at(-1) === Math.max(...m) ? -6 : 6), cy - rowH * 0.3, "st-setnum", st.label.replace(/^[a-z-]+: /, ""), m.at(-1) === Math.max(...m) ? "end" : "start"));
-  });
-  svg.append(names);
-  const al = sets.map(aliveAt), born = sets.findIndex((st, k) => !al[k](0) && al[k](L - 1)), dies = sets.findIndex((st, k) => al[k](0) && !al[k](L - 1));
-  const mark = (k, first) => {
-    if (k < 0) return; const idx = [...Array(L).keys()].filter(al[k]), l = first ? idx[0] : idx.at(-1);
-    const x = X(l) + (first ? -pitch * 0.5 : pitch * 0.5), y = top + rowH * (k + 0.5);
-    svg.append(s("circle", { cx: x, cy: y, r: 4, class: "st-mark" }), tx(x + (first ? -8 : 8), y - 10, "st-acc st-word", first ? "born" : "dies", first ? "end" : "start"));
-  };
-  mark(born, true); mark(dies, false);
-  svg.append(tx(x0 - 30, top + boxH + 40, "st-s", KM ? "thickness = image count · (colour = class)" : "thickness = Σ_{x} w(x, ℓ) · (colour = class)"));
-  namesSwitch(svg, x1 - 150, top + boxH + 40);
-  const ix = x1 + 46, z = Math.min(36, rowH - 6);
-  svg.append(tx(ix, top - 18, "st-s", "typical images"));
-  sets.forEach((st, k) => {
-    const cy = top + rowH * (k + 0.5), tp = topOf(st); if (!tp) return;
-    tp.images.slice(0, 3).forEach((im, j) => svg.append(thumb(im, ix + j * (z + 4), cy - z / 2, z, SP)));
-    svg.append(tx(ix + 3 * (z + 4) + 2, cy + 5, "st-s st-sm st-dim", D.slices[tp.slice ?? st.peak_slice] ?? ""));
-  });
-  // the depth cursor, and a hit row per set that singles the set out in the player
-  const cur = s("line", { x1: X(0), x2: X(0), y1: top - 14, y2: top + boxH + 14, class: "st-cursor" }); svg.append(cur);
-  const P = makePlayer(wrap, { label: "Layer" });
-  P.head.append(el("span", "st-ptitle", "the probe images, layer by layer"));
-  sets.forEach((st, k) => { const hit = s("rect", { x: 0, y: top + rowH * k, width: x0 - 34, height: rowH, class: "st-hit" }); svg.append(hit);
-    hit.addEventListener("click", () => { const on = P.focus(st.id); labs.forEach((t, j) => t.classList.toggle("st-on", on === sets[j].id)); }); });
-  linkCursor(svg, P, v => { cur.setAttribute("x1", X(v)); cur.setAttribute("x2", X(v)); },
-    (x, y) => y > top - 10 && y < top + boxH + 10 && x > x0 - 30 && x < x1 + 30 ? Math.round((x - x0) / pitch) : null);
-  const [xy, w] = await Promise.all([gunzip(SETS + "supra_coords.bin.gz"), gunzip(SETS + (D.weights?.file ?? "supra_weights_k16.bin.gz"))]);
-  if (!xy || !w || xy.length !== L * D.n * 3) P.pending(); else
-    P.load({ L, N: D.n, xy, w, sets: sets.map((st, k) => ({ id: st.id, num: k + 1 })), labels: SP.labels ?? [], name: l => D.slices[l] });
-  // χ², the same plot as on the Coherent Modes slide
-  const cs = svgRoot(440, H, KM ? `Share of the chi-squared information kept, against the number of clusters k, for the supra-Laplacian's random walk on (image, layer) pairs: k-means clusters (the ringed point is the partition shown), recursive Fiedler cuts, the class partition, and a random partition of the same sizes.` : `Share of the chi-squared information kept, against the number of sets k, for the supra-Laplacian's random walk on (image, layer) pairs: SEBA sets (each pair in its largest-weight set), SEBA sets above weight 0.5, recursive Fiedler cuts, k-means, the class partition, and a random partition of the same sizes.`);
-  wrap.append(cs);
-  chi2Plot(cs, C, { x: 6, y: top - 8, w: 428, h: boxH + 16 }, { match: op => op === "supra_tstar", ring: KM ? KMK : null });
-}
-
-// ---- t-seba-train: through training, two sites of the same network, checkpoints running down
-async function loadTrain(fig) {
-  const k = fig?.dataset.k ?? "16";
-  const per = (await Promise.all(["b5", "b9"].map(site => getJSON(`${SETS}train_sets_${site}_lin_${KM ? "kmeans_" : ""}k${KM ? KMK : k}.json`)))).filter(Boolean);
-  if (per.length === 2 || KM) return per;
-  const main = await getJSON(SETS + "train_sets.json");
-  if (main?.sites?.length) return main.sites;
-  return per.length ? per : main ? [main] : [];
-}
-const blockOf = site => { const m = String(site ?? "").match(/(\d+)/); return m ? +m[1] : null; };
-async function trainFigure(body, fig) {
-  const W = 1180, H = 704, C = await getJSON(SETS + "chi2.json"), sites = (await loadTrain(fig)).sort((a, b) => (blockOf(a.site) ?? 0) - (blockOf(b.site) ?? 0)), SP = sites.length ? await sprite() : null;
-  const wrap = el("div", "st-row st-row3t"); body.replaceChildren(wrap);
-  const svg = svgRoot(W, H, KM ? "ResNet-20 across the top with two blocks lit: a middle block and the last block. Beneath each, the k-means clusters of that block through training: training checkpoints run down the page, one vertical band per cluster, its width at a checkpoint the number of images in the cluster then, its colours the classes of those images; under each band the cluster's most typical probe images. A cursor marks the checkpoint shown by the player beside it." : "ResNet-20 across the top with two blocks lit: a middle block and the last block. Beneath each, the coherent sets of that block through training: training checkpoints run down the page, one vertical band per set, its width at a checkpoint the set's soft size there, its colours the classes of that weight; under each band the set's most typical probe images. A cursor marks the checkpoint shown by the player beside it.");
-  wrap.append(svg);
-  const PW = 560, PX = [16, W - 16 - PW], top = 128, bot = H - 94;
-  const want = [5, 9], byBlock = b => sites.find(d => blockOf(d.site ?? d.experiment) === b) ?? (sites.length === 1 && b === 9 && blockOf(sites[0].site) == null ? sites[0] : null);
-  const net = resnet(svg, { x: 360, y: 52, w: 460, stages: [[3, 1], [3, 2], [3, 4]], label: "ResNet-20", on: want.map(b => b - 1) });
-  const panels = want.map((b, j) => ({ x: PX[j], b, D: byBlock(b) }));
-  panels.forEach(p => svg.append(s("path", { d: `M${net.block(p.b - 1)},${58} V${top - 46} H${p.x + PW / 2} V${top - 34}`, class: "st-drop" })));
-  const name = b => b === 9 ? "block 9 (last)" : `block ${b}`;
-  const ax = 86, z = 26, thumbH = 2 * z + 14, Y0 = top + 46, Y1 = bot - thumbH - 18;
-  let Lg = 51, stepsG = null;
-  panels.forEach(p => {
-    svg.append(tx(p.x + PW / 2, top - 12, "st-t", name(p.b), "middle"));
-    p.rect = box(p.x, top, PW, bot - top); svg.append(p.rect);
-    const D = p.D;
-    if (!D || !SP) { svg.append(tx(p.x + PW / 2, (top + bot) / 2, "st-quiet-t", "result pending", "middle")); return; }
-    const sets = keepSets(D), L = (D.slices ?? massOf(sets[0])).length, n = sets.length, Yl = l => Y0 + (Y1 - Y0) * l / Math.max(1, L - 1);
-    const steps = D.steps ?? D.monitor?.steps ?? (D.slices ?? []).map(v => +String(v).replace(/,/g, ""));
-    Lg = L; stepsG = steps; p.sets = sets;
-    const cw = (PW - ax - 12) / n, cx = k => p.x + ax + cw * (k + 0.5);
-    const maxMass = Math.max(...sets.flatMap(massOf));
-    const g = s("g", { transform: "matrix(0 1 1 0 0 0)" }); svg.append(g);
-    sets.forEach((st, k) => { const m = massOf(st), cr = classRows(st); band(g, L, Yl, () => cx(k), l => cw * 0.84 * m[l] / maxMass, l => cr?.[l]);
-      svg.append(tx(cx(k), top + 26, "st-col st-sm", String(k + 1), "middle")); });
-    const fmt = v => v >= 1000 ? `${Math.round(v / 1000)}k` : String(v), last = steps.at(-1) ?? 0;
-    const at = v => { let l = steps.findIndex(x => x >= v); if (l < 0) return Yl(L - 1); if (l === 0) return Yl(0); const f = (v - steps[l - 1]) / ((steps[l] - steps[l - 1]) || 1); return Yl(l - 1 + f); };
-    const ticks = last >= 32000 ? [0, 16000, 32000, 48000, 64000].filter(v => v <= last) : [steps[0], steps[Math.floor(L / 2)], last];
-    ticks.forEach(v => svg.append(tx(p.x + ax - 14, at(v) + 5, "st-col st-sm", fmt(v), "end"), s("line", { x1: p.x + ax - 8, y1: at(v), x2: p.x + ax - 2, y2: at(v), class: "st-axis" })));
-    [32000, 48000].filter(v => v < last).forEach(v => svg.append(s("line", { x1: p.x + ax, y1: at(v), x2: p.x + PW - 10, y2: at(v), class: "st-grid" })));
-    [32000, 48000].filter(v => v < last).forEach(v => svg.append(tx(p.x + ax - 14, at(v) + 22, "st-s st-sm st-dim", "lr ↓", "end")));
-    svg.append(tx(p.x + ax - 14, top + 26, "st-s st-sm", "step ↓", "end"));
-    const zz = Math.min(z, cw - 6);
-    sets.forEach((st, k) => { const tp = topOf(st); if (!tp) return; tp.images.slice(0, 2).forEach((im, q) => svg.append(thumb(im, cx(k) - zz / 2, Y1 + 18 + q * (zz + 6), zz, SP))); });
-  });
-  // measured on the k-means clusters (k = 12; sets_kmeans.py): share of images sitting in their cluster's main class, and the spans of the clusters
-  const FIND = !KM ? { 5: ["most sets run through all of training"], 9: ["class sets re-form around the first lr drop", "before and after share 70–92% of images"] }
-    : KMK !== 12 ? {} : { 5: ["class-mixed throughout (about 40% in the main class)", "4 clusters end by step 33k; 7 begin between 15k and 32k"],
-      9: ["3 mixed clusters split into 9, from step 31k to 40k", "images in their cluster's main class: 32% → 81%"] };
-  panels.forEach(p => { if (p.D) (FIND[p.b] ?? []).forEach((line, i) => svg.append(tx(p.x + PW / 2, bot + 26 + i * 22, i ? "st-s st-sm" : "st-s st-find", line, "middle"))); });
-  svg.append(tx(16, H - 10, "st-s st-sm", KM ? "width = number of images in the cluster · (colour = class)" : "width = Σ_{x} w(x, step) · (colour = class)"));
-  // the step cursor runs down both panels; the player shows one block at a time
-  const Yl = l => Y0 + (Y1 - Y0) * l / Math.max(1, Lg - 1);
-  const cur = s("g", { class: "st-cursor-g" }); panels.forEach(p => cur.append(s("line", { x1: p.x + ax - 4, x2: p.x + PW - 6, y1: Yl(0), y2: Yl(0), class: "st-cursor" }))); svg.append(cur);
-  const P = makePlayer(wrap, { label: "Training step" });
-  const fmtS = v => v == null ? "" : `step ${v.toLocaleString("en-GB")}`;
-  const cs = svgRoot(440, H, KM ? `Share of the chi-squared information kept, against the number of clusters k, for the supra-Laplacian's random walk on (image, checkpoint) pairs at the block picked: k-means clusters (the ringed point is the partition shown), recursive Fiedler cuts, the class partition, and a random partition of the same sizes.` : `Share of the chi-squared information kept, against the number of sets k, for the supra-Laplacian's random walk on (image, checkpoint) pairs at the block picked: SEBA sets, SEBA sets above weight 0.5, recursive Fiedler cuts, k-means, the class partition, and a random partition of the same sizes.`), cg = s("g", {});
-  cs.append(cg); wrap.append(cs);
-  const cache = {};
-  const show = async j => {
-    picks.forEach((b, q) => b.classList.toggle("on", q === j)); panels.forEach((p, q) => p.rect.classList.toggle("st-picked", q === j));
-    const p = panels[j];
-    cg.replaceChildren(); chi2Plot(cg, C, { x: 6, y: top, w: 428, h: bot - top }, { match: op => op === "supra_train_b" + p.b, sub: name(p.b), ring: KM ? KMK : null });
-    if (!p.D) return P.pending();
-    const xy = cache[p.b] ??= await gunzip(`${SETS}train_coords_b${p.b}.bin.gz`), w = cache["w" + p.b] ??= await gunzip(SETS + (p.D.weights?.file ?? `train_weights_b${p.b}_lin_k16.bin.gz`));
-    const L = p.D.slices?.length ?? Lg;
-    if (!xy || !w || xy.length !== L * p.D.n * 3) return P.pending();
-    P.load({ L, N: p.D.n, xy, w, sets: p.sets.map((st, k) => ({ id: st.id, num: k + 1 })), labels: SP.labels ?? [], name: l => fmtS(stepsG?.[l]), keepT: true });
-  };
-  const picks = panels.map((p, j) => { const b = el("button", "st-pick", name(p.b)); b.type = "button"; b.addEventListener("click", () => show(j)); P.head.append(b); return b; });
-  linkCursor(svg, P, v => cur.querySelectorAll("line").forEach(ln => { ln.setAttribute("y1", Yl(v)); ln.setAttribute("y2", Yl(v)); }),
-    (x, y) => y > Y0 - 10 && y < Y1 + 10 ? Math.round((y - Y0) / (Y1 - Y0) * (Lg - 1)) : null);
-  await show(0);
-}
-
-// ---- t-cm: Coherent Modes sets for three brackets, in the same motif, + the χ² plot
-const BRK = [["all", "all layers"], ["early", "stem – b5"], ["late", "b6 – logits"]];
-async function cmFigure(body, fig) {
-  const k = KM ? "10" : fig?.dataset.k ?? "8";
-  const [D, C, SP] = await Promise.all([getJSON(SETS + (KM ? "cm_kmeans_sets.json" : "cm_sets.json")), getJSON(SETS + "chi2.json"), sprite()]);
-  const W = 1500, H = 600, svg = svgRoot(W, H, KM ? "Coherent Modes clusters of ResNet-20 for three hand-chosen brackets of layers: all layers, stem to block 5, block 6 to the logits. Each k-means cluster (k = 10) is a flat band across its bracket, as thick as the number of images in it and coloured by class, with its most typical probe images. Right: the share of chi-squared information kept by k-means clusters, recursive Fiedler cuts, the class partition and a random partition, against the number of clusters." : "Coherent Modes sets of ResNet-20 for three hand-chosen brackets of layers: all layers, stem to block 5, block 6 to the logits. Each set is a flat band across its bracket, as thick as its soft size and coloured by class, with its most typical probe images. All layers: class sets only. Early bracket: class-mixed sets. Late bracket: class sets. Right: the share of chi-squared information kept by SEBA sets, recursive Fiedler cuts, k-means, the class partition and a random partition, against the number of sets.");
-  const PW = 344, gap = 18, top = 96, bot = H - 54, ax0 = 18, axW = 212;
-  const ranges = BRK.map(([key]) => D?.ranges?.[`${key}_k${k}`]);
-  const all = ranges.filter(Boolean).flatMap(r => r.sets.filter(x => x.kept !== false));
-  const maxMass = Math.max(1, ...all.map(x => x.mass ?? 0)), nRow = Math.max(1, ...ranges.map(r => r ? r.sets.filter(x => x.kept !== false).length : 0));
-  const rowH = Math.min(58, (bot - top - 44) / nRow), slicesN = D?.slices?.length ?? 12;
-  BRK.forEach(([key, nm], j) => {
-    const px = j * (PW + gap), R = ranges[j], X = l => px + ax0 + axW * l / (slicesN - 1);
-    svg.append(box(px, top, PW, bot - top));
-    const [a, b] = R?.layers ?? (key === "early" ? [0, 5] : key === "late" ? [6, 11] : [0, 11]);
-    svg.append(tx(px + PW / 2, top - 46, "st-t", nm, "middle"));
-    // layer ticks along the top of the box, bracket in orange
-    for (let l = 0; l < slicesN; l++) svg.append(s("line", { x1: X(l), y1: top + 14, x2: X(l), y2: top + 20, class: "st-axis" }));
-    svg.append(s("path", { d: `M${X(a) - 6},${top - 8} V${top - 18} H${X(b) + 6} V${top - 8}`, class: "st-bracket" }));
-    if (!R || !SP) { svg.append(tx(px + PW / 2, (top + bot) / 2, "st-quiet-t", "result pending", "middle")); return; }
-    const sets = R.sets.filter(x => x.kept !== false).sort((u, v) => classIdx(u.top_class, D.classes) - classIdx(v.top_class, D.classes) || (v.mass - u.mass));
-    const names = s("g", { class: "st-names" });
-    sets.forEach((st, q) => {
-      const cy = top + 40 + rowH * (q + 0.5), T = rowH * 0.8 * (st.mass ?? 0) / maxMass;
-      flatBand(svg, X(a) - 4, X(b) + 4, cy, T, st.class ?? Array(10).fill(0.1));
-      names.append(tx((X(a) + X(b)) / 2, cy + 5, "st-setnum", KM ? String(st.label ?? "").replace(/^\w+:\s*/, "") : String(st.top_class ?? ""), "middle"));
-      const tp = st.top?.[0], z = Math.min(30, rowH - 10);
-      tp?.images.slice(0, 3).forEach((im, i) => svg.append(thumb(im, px + ax0 + axW + 12 + i * (z + 4), cy - z / 2, z, SP)));
-    });
-    svg.append(names);
-  });
-  svg.append(tx(0, H - 14, "st-s", KM ? "thickness = image count · (colour = class)" : "thickness = Σ_{x} w(x) · (colour = class)"));
-  namesSwitch(svg, 3 * PW + 2 * gap - 120, H - 14);
-  chi2Plot(svg, C, { x: 3 * (PW + gap) + 18, y: top, w: W - (3 * (PW + gap) + 18) - 4, h: bot - top }, { ring: KM ? 10 : null });
-  body.replaceChildren(svg);
-}
-
-// χ² information kept, against the number of sets k. Reads either {curves: [{operator|bracket, partition, k, frac_bound|…}]}
-// or {<bracket>: {<partition>: {k, frac_bound|…}}}. Bracket selector: all / early / late (the three panels).
-const YF = ["frac_bound", "frac", "retained_frac", "fraction", "frac_total", "retained"];
-function chi2Curves(C, bracket, match) {
+// ---- the χ² strip: the same place and style on t-seba-supra and t-cm (a dashed, unfilled box, so it does not read as
+// the projector-distance chart on t-lineup). Legend in the left column; one or more segments of k = 2…16 along the box.
+const YF = ["frac_bound", "frac", "retained_frac"];
+function chi2Curves(C, match) {
   const out = {};
-  const yOf = c => { for (const f of YF) if (Array.isArray(c[f])) return [f, c[f]]; return [null, null]; };
-  if (Array.isArray(C?.curves)) {
-    for (const c of C.curves) {
-      const op = String(c.operator ?? c.bracket ?? c.range ?? "");
-      if (match ? !match(op) : !op.includes(bracket) || (/prod/.test(op) && C.curves.some(d => String(d.operator ?? "").includes("avg_" + bracket)))) continue;
-      const [f, y] = yOf(c); if (y) out[c.partition ?? c.method] = { k: c.k, y, f };
-    }
-  } else if (C?.[bracket]) for (const [p, c] of Object.entries(C[bracket])) { const [f, y] = yOf(c); if (y) out[p] = { k: c.k, y, f }; }
+  for (const c of C?.curves ?? []) {
+    if (!match(String(c.operator ?? ""))) continue;
+    const f = YF.find(q => Array.isArray(c[q])); if (f) out[c.partition] = { k: c.k, y: c[f] };
+  }
   return out;
 }
-function chi2Plot(svg, C, { x, y, w, h }, { match, sub, ring } = {}) {
-  const g = s("g", {}); svg.append(g);
-  svg.append(tx(x + w / 2, y - 46, "st-t", "χ² information kept", "middle"));
-  if (sub) svg.append(tx(x + w / 2, y - 18, "st-s st-sm", sub, "middle"));
-  const draw = bracket => {
-    g.replaceChildren();
-    g.append(box(x, y, w, h));
-    const cv = C ? chi2Curves(C, bracket, match) : {};
-    if (!Object.keys(cv).length) { g.append(tx(x + w / 2, y + h / 2, "st-quiet-t", "result pending", "middle")); return; }
-    const px = x + 58, pw = w - 58 - 136, py = y + 52, ph = h - 52 - 50;
-    const shown = (KM ? ["random", "kmeans", "fiedler", "class", "classes"] : ["random", "kmeans", "fiedler", "seba", "seba_cm", "class", "classes"]).map(k => cv[k]).filter(Boolean);
-    const ks = shown.flatMap(c => c.k), kmin = Math.min(2, ...ks), kmax = Math.max(16, ...ks);
-    const ys = shown.flatMap(c => c.y), frac = Object.values(cv)[0].f !== "retained";
-    const ylo = frac ? 0 : 0, yhi = frac ? 1 : Math.max(...ys) * 1.05;
-    const X = k => px + pw * (k - kmin) / (kmax - kmin), Y = v => py + ph * (1 - (v - ylo) / (yhi - ylo));
-    [0, 0.5, 1].forEach(v => { const vv = ylo + v * (yhi - ylo); g.append(s("line", { x1: px, y1: Y(vv), x2: px + pw, y2: Y(vv), class: "st-grid" }), tx(px - 8, Y(vv) + 5, "st-col st-sm", frac ? String(vv) : vv.toFixed(2), "end")); });
-    [kmin, 4, 8, 12, kmax].filter((v, i, a) => a.indexOf(v) === i).forEach(k => g.append(tx(X(k), py + ph + 22, "st-col st-sm", String(k), "middle")));
-    g.append(tx(px + pw / 2, py + ph + 44, "st-s st-sm", KM ? "number of clusters k" : "number of sets k", "middle"));
-    g.append(tx(px - 8, py - 18, "st-s st-sm", frac ? "share of the best possible" : "χ² kept"));
-    const order = KM ? [["random", "random", "st-c-rand"], ["fiedler", "Fiedler cuts", "st-c-fied"], ["kmeans", "k-means", "st-c-seba"]]
-      : [["random", "random", "st-c-rand"], ["kmeans", "k-means", "st-c-km"], ["fiedler", "Fiedler cuts", "st-c-fied"], ["seba", "SEBA, w > 0.5", "st-c-core"], ["seba_cm", "SEBA sets", "st-c-seba"]];
-    const labs = [];
-    for (const [key, lab, c] of order) {
+const CURVES = [["random", "st-c-rand"], ["fiedler", "st-c-fied"], ["kmeans", "st-c-seba"]];
+function chi2Strip(svg, C, { x, y, w, h, lx = 0, segs }) {
+  svg.append(tx(x, y - 14, "st-t", "χ² information between a point’s cluster and one walk step from it"),
+    tx(x + w, y - 14, "st-s", "1 = the most any k clusters can keep", "end"));
+  svg.append(s("rect", { x, y, width: w, height: h, rx: 6, class: "st-strip" }));
+  // legend
+  const LG = [["kmeans", "k-means clusters"], ["fiedler", "Fiedler cuts"], ["random", "random groups", "(same sizes)"], ["class", "grouping by", "class label"]];
+  let ly = y + 20;
+  LG.forEach(([key, a, b]) => {
+    if (key === "class") svg.append(s("circle", { cx: lx + 12, cy: ly - 6, r: 6, class: "st-c-class" }));
+    else { const c = CURVES.find(q => q[0] === key)[1]; svg.append(s("line", { x1: lx, y1: ly - 6, x2: lx + 24, y2: ly - 6, class: "st-cur " + c })); if (key !== "random") svg.append(s("circle", { cx: lx + 12, cy: ly - 6, r: 3, class: "st-curd " + c })); }
+    svg.append(tx(lx + 32, ly, "st-s st-leg", a)); if (b) { ly += 18; svg.append(tx(lx + 32, ly, "st-s st-leg", b)); }
+    ly += 24;
+  });
+  segs.forEach(sg => {
+    const cv = C ? chi2Curves(C, sg.match) : {};
+    const px = sg.x + 30, pw = sg.w - 60, py = y + (sg.head ? 34 : 18), ph = h - (sg.head ? 34 : 18) - 34;
+    if (sg.head) svg.append(tx(sg.x + 10, y + 22, "st-s st-seghead", sg.head));
+    if (!Object.keys(cv).length) { svg.append(tx(sg.x + sg.w / 2, y + h / 2, "st-quiet-t", "result pending", "middle")); return; }
+    const kmin = 2, kmax = 16, X = k => px + pw * (k - kmin) / (kmax - kmin), Y = v => py + ph * (1 - v);
+    [0, 1].forEach(v => svg.append(s("line", { x1: px, y1: Y(v), x2: px + pw, y2: Y(v), class: "st-grid" }), tx(px - 8, Y(v) + 6, "st-col", String(v), "end")));
+    [2, 4, 8, 12, 16].forEach(k => svg.append(tx(X(k), py + ph + 22, "st-col", String(k), "middle")));
+    svg.append(tx(px + pw + 14, py + ph + 22, "st-m st-kvar", "k"));
+    for (const [key, c] of CURVES) {
       const cu = cv[key]; if (!cu) continue;
-      g.append(s("path", { d: "M" + cu.k.map((k, i) => `${X(k)},${Y(cu.y[i])}`).join(" L"), class: "st-cur " + c }));
-      cu.k.forEach((k, i) => g.append(s("circle", { cx: X(k), cy: Y(cu.y[i]), r: 2.6, class: "st-curd " + c })));
-      labs.push([Y(cu.y.at(-1)), lab, c]);
+      const pts = cu.k.map((k, i) => [k, cu.y[i]]).filter(([k]) => k >= kmin && k <= kmax);
+      svg.append(s("path", { d: "M" + pts.map(([k, v]) => `${X(k)},${Y(v)}`).join(" L"), class: "st-cur " + c }));
+      if (key !== "random") pts.forEach(([k, v]) => svg.append(s("circle", { cx: X(k), cy: Y(v), r: key === "kmeans" ? 3.2 : 2.4, class: "st-curd " + c })));
     }
-    const km = ring && cv.kmeans, ri = km ? km.k.indexOf(ring) : -1;                 // ?sets=kmeans: ring the k-means point that is drawn on the slide
-    if (ri >= 0) g.append(s("circle", { cx: X(ring), cy: Y(km.y[ri]), r: 8, class: "st-km-ring" }), tx(X(ring), Y(km.y[ri]) - 14, "st-s st-sm st-acc", `shown, k = ${ring}`, "middle"));
-    const cl = cv["class"] ?? cv["classes"];
-    if (cl) { const kx = X(cl.k[0]), ky = Y(cl.y[0]); g.append(s("circle", { cx: kx, cy: ky, r: 6, class: "st-c-class" }), KM ? tx(kx - 10, ky + 24, "st-s st-sm", "classes", "end") : tx(kx, ky + 26, "st-s st-sm", "classes", "middle")); }
-    labs.sort((a, b) => a[0] - b[0]).forEach((l, i, A) => { if (i && l[0] - A[i - 1][0] < 18) l[0] = A[i - 1][0] + 18; g.append(tx(px + pw + 8, l[0] + 5, "st-s st-sm " + l[2] + "-t", l[1])); });
-  };
-  if (match) return draw(null);
-  // bracket selector
-  const sel = s("g", { class: "st-sel" }); svg.append(sel);
-  const opts = BRK.map(([key, nm], i) => { const t = tx(x + w / 2 + (i - 1) * 104, y - 16, "st-opt", key === "all" ? "all" : key, "middle"); t.addEventListener("click", () => pick(key)); sel.append(t); return [key, t]; });
-  const pick = key => { opts.forEach(([k2, t]) => t.classList.toggle("on", k2 === key)); draw(key); };
-  pick("all");
+    const km = cv.kmeans, ri = km ? km.k.indexOf(sg.ring) : -1;
+    if (ri >= 0) svg.append(s("circle", { cx: X(sg.ring), cy: Y(km.y[ri]), r: 9, class: "st-km-ring" }), tx(X(sg.ring) + (sg.ring > 12 ? -14 : 14), Y(km.y[ri]) + 26, "st-s st-acc", "shown", sg.ring > 12 ? "end" : "start"));
+    const cl = cv.class; if (cl) svg.append(s("circle", { cx: X(cl.k[0]), cy: Y(cl.y[0]), r: 6.5, class: "st-c-class" }));
+  });
+}
+
+// ---- t-seba-supra: through depth (bands + typical images, the scatter, the χ² strip)
+async function supraFigure(body) {
+  const [D, SP, C] = await Promise.all([getJSON(SETS + "supra_sets_kmeans_k12.json"), sprite(), getJSON(SETS + "chi2.json")]);
+  const W = 1500, H = 742;
+  const { st, svg, place } = stage(body, W, H, "ResNet-20 drawn across the top, layers left to right. Beneath, one band per k-means cluster of the (image, layer) pairs: a band's thickness at a layer is the number of images in the cluster there, its colours the classes of those images (colour = class). Six clusters run from the stem to about block 5, six from about block 6 to the logits. Beside each band, a ring in the cluster's colour and its two most typical probe images. Right: the probe images at the layer under the orange cursor, each a ring coloured by its k-means cluster (not its class). Bottom: chi-squared information kept against the number of clusters, for k-means clusters, Fiedler cuts, random groups of the same sizes and the grouping by class label.");
+  if (!D || !SP) { svg.append(quiet(0, 40, 980, 500)); return; }
+  const sets = keepSets(D), L = D.slices.length, n = sets.length;
+  const x0 = 40, x1 = 586, top = 60, rowH = 480 / n, X = l => x0 + (x1 - x0) * l / (L - 1), pitch = (x1 - x0) / (L - 1);
+  const bi = D.slices.indexOf("b1");
+  resnet(svg, { x: X(bi >= 0 ? bi : 1) - pitch / 2, y: 44, pitch, stages: [[3, 1], [3, 2], [3, 4]] });
+  svg.append(tx(626, 30, "st-s", "colour = class", "end"));
+  svg.append(box(0, top - 6, 626, rowH * n + 12));
+  const maxMass = Math.max(...sets.flatMap(massOf)), z = Math.min(76, 2 * rowH - 6);
+  sets.forEach((st, k) => {
+    const cy = top + rowH * (k + 0.5), m = massOf(st), cr = classRows(st);
+    band(svg, L, X, () => cy, l => rowH * 0.96 * m[l] / maxMass, l => cr?.[l]);
+    const ix = k % 2 ? 826 : 664, tp = topOf(st);
+    svg.append(s("line", { x1: 646, y1: cy, x2: ix - 4, y2: cy, class: "st-klead", stroke: kcol(k) }), s("circle", { cx: 640, cy, r: 6, class: "st-kring", stroke: kcol(k) }));
+    if (tp) {
+      tp.images.slice(0, 2).forEach((im, j) => svg.append(img(im, ix + j * (z + 2), cy - z / 2, z, SP)));
+      svg.append(s("rect", { x: ix - 2, y: cy - z / 2 - 2, width: 2 * z + 6, height: z + 4, rx: 3, class: "st-kframe", stroke: kcol(k) }));
+    }
+  });
+  const cur = s("line", { x1: X(0), x2: X(0), y1: top - 12, y2: top + rowH * n + 12, class: "st-cursor" }); svg.append(cur);
+  // the scatter
+  const SX = 1040, SY = 54, SW = 460;
+  kHead(svg, SX, 36);
+  svg.append(s("rect", { x: SX, y: SY, width: SW, height: SW, rx: 8, class: "v2-plot" }));
+  const cv = place(el("canvas", "st-cv"), SX, SY, SW, SW), bar = place(el("div"), SX, SY + SW + 6, SW);
+  const sc = makeScatter(cv);
+  const K = makeClock(bar, { L, label: "Layer", name: l => D.slices[l], watch: st });
+  K.listen(v => { cur.setAttribute("x1", X(v)); cur.setAttribute("x2", X(v)); sc.draw(v); });
+  svg.addEventListener("click", e => { const m = svg.getScreenCTM(); if (!m) return; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    if (p.x > x0 - 20 && p.x < x1 + 20 && p.y > top - 10 && p.y < top + rowH * n + 10) { K.play(false); K.setT(Math.round((p.x - x0) / pitch)); } });
+  chi2Strip(svg, C, { x: 180, y: 604, w: W - 180, h: 136, segs: [{ x: 180, w: W - 180, match: op => op === "supra_tstar", ring: 12 }] });
+  const [xy, w] = await Promise.all([gunzip(SETS + "supra_coords.bin.gz"), gunzip(SETS + (D.weights?.file ?? "supra_weights_kmeans_k12.bin.gz"))]);
+  if (!xy || !w || xy.length !== L * D.n * 3) return sc.pending();
+  sc.load({ L, N: D.n, xy, w, K: D.weights?.shape?.[0] ?? n, rank: Object.fromEntries(sets.map((q, k) => [q.id, k])) });
+  sc.draw(K.t);
+}
+
+// ---- t-seba-train: block 5 and block 9 side by side, checkpoints running down, one clock for both
+const FIND = { 5: ["class-mixed throughout", "(about 40% in the main class)", "4 clusters end by step 33k", "7 begin between 15k and 32k"],
+  9: ["3 mixed clusters split into 9", "from step 31k to 40k", "images in their cluster’s", "main class: 32% → 81%"] };
+async function trainFigure(body) {
+  const [SP, ...Ds] = await Promise.all([sprite(), ...[5, 9].map(b => getJSON(`${SETS}train_sets_b${b}_lin_kmeans_k12.json`))]);
+  const W = 1500, H = 752;
+  const { st, svg, place } = stage(body, W, H, "ResNet-20 across the top with two blocks lit: block 5 and the last block, block 9. Beneath each, its k-means clusters of (image, checkpoint) pairs: training checkpoints run down the page, one vertical band per cluster, its width at a checkpoint the number of images in the cluster then, its colours the classes of those images (colour = class); a ring in the cluster's colour above each band and its most typical probe image below. Beside each, the probe images at the checkpoint under the orange cursor, each a ring coloured by its k-means cluster. One Play button and one slider step both through training.");
+  const net = resnet(svg, { x: 600, y: 40, w: 300, stages: [[3, 1], [3, 2], [3, 4]], on: [4, 8] });
+  const HW = 740, halves = [5, 9].map((b, j) => ({ b, x: j * (W - HW), D: Ds[j] }));
+  const PW = 420, Y0 = 156, Y1 = 556, ax = 58, z = 54, top = 130;
+  const steps = Ds.find(Boolean)?.steps ?? [], L = steps.length || 51, Yl = l => Y0 + (Y1 - Y0) * l / (L - 1);
+  const at = v => { let l = steps.findIndex(q => q >= v); if (l <= 0) return Yl(Math.max(0, l < 0 ? L - 1 : 0)); return Yl(l - 1 + (v - steps[l - 1]) / ((steps[l] - steps[l - 1]) || 1)); };
+  const fmt = v => v >= 1000 ? `${Math.round(v / 1000)}k` : String(v);
+  const curs = [], scs = [];
+  halves.forEach(hf => {
+    const tcx = hf.x + HW / 2;
+    svg.append(s("path", { d: `M${net.block(hf.b - 1)},${46} V${56} H${tcx} V${64}`, class: "st-drop" }), tx(tcx, 88, "st-t", hf.b === 9 ? "block 9 (last)" : `block ${hf.b}`, "middle"));
+    svg.append(tx(hf.x + PW, 116, "st-s", "colour = class", "end"));
+    svg.append(box(hf.x, top - 6, PW, Y1 - top + 14));
+    const SX = hf.x + PW + 28, SW = HW - PW - 28;
+    kHead(svg, SX, 116);
+    svg.append(s("rect", { x: SX, y: top - 6, width: SW, height: SW, rx: 8, class: "v2-plot" }));
+    const cv = place(el("canvas", "st-cv"), SX, top - 6, SW, SW), sc = makeScatter(cv); scs.push(sc); hf.sc = sc;
+    (FIND[hf.b] ?? []).forEach((line, i) => svg.append(tx(SX + 4, top + SW + 34 + i * 26 + (i > 1 ? 12 : 0), i % 2 ? "st-s" : "st-s st-find", line)));
+    if (!hf.D || !SP) { svg.append(tx(hf.x + PW / 2, (Y0 + Y1) / 2, "st-quiet-t", "result pending", "middle")); return; }
+    const sets = keepSets(hf.D), n = sets.length, cw = (PW - ax - 8) / n, cx = k => hf.x + ax + cw * (k + 0.5);
+    hf.sets = sets;
+    const maxMass = Math.max(...sets.flatMap(massOf)), g = s("g", { transform: "matrix(0 1 1 0 0 0)" }); svg.append(g);
+    sets.forEach((q, k) => {
+      const m = massOf(q), cr = classRows(q);
+      band(g, L, Yl, () => cx(k), l => cw * 0.86 * m[l] / maxMass, l => cr?.[l]);
+      svg.append(s("circle", { cx: cx(k), cy: top + 9, r: 6, class: "st-kring", stroke: kcol(k) }));
+      const tp = topOf(q), iy = k % 2 ? Y1 + 76 : Y1 + 18;
+      svg.append(s("line", { x1: cx(k), y1: Y1 + 8, x2: cx(k), y2: iy - 3, class: "st-klead", stroke: kcol(k) }));
+      if (tp) svg.append(img(tp.images[0], cx(k) - z / 2, iy, z, SP), s("rect", { x: cx(k) - z / 2 - 2, y: iy - 2, width: z + 4, height: z + 4, rx: 3, class: "st-kframe", stroke: kcol(k) }));
+    });
+    [0, 16000, 32000, 48000, 64000].filter(v => v <= (steps.at(-1) ?? 0)).forEach(v => svg.append(tx(hf.x + ax - 12, at(v) + 6, "st-col", fmt(v), "end")));
+    [32000, 48000].forEach(v => svg.append(s("line", { x1: hf.x + ax - 4, y1: at(v), x2: hf.x + PW - 6, y2: at(v), class: "st-grid st-lrdrop" }), tx(hf.x + ax - 12, at(v) + 25, "st-s st-dim", "lr ↓", "end")));
+    svg.append(tx(hf.x + ax - 12, top + 15, "st-s", "step ↓", "end"));
+    const c = s("line", { x1: hf.x + ax - 4, x2: hf.x + PW - 6, y1: Y0, y2: Y0, class: "st-cursor" }); svg.append(c); curs.push(c);
+  });
+  const bar = place(el("div"), 450, H - 44, 600);
+  const K = makeClock(bar, { L, label: "Training step", name: l => steps[l] == null ? "" : `step ${steps[l].toLocaleString("en-GB")}`, watch: st });
+  K.listen(v => { curs.forEach(c => { c.setAttribute("y1", Yl(v)); c.setAttribute("y2", Yl(v)); }); scs.forEach(q => q.draw(v)); });
+  svg.addEventListener("click", e => { const m = svg.getScreenCTM(); if (!m) return; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    const inP = halves.some(hf => p.x > hf.x && p.x < hf.x + PW); if (inP && p.y > Y0 - 10 && p.y < Y1 + 10) { K.play(false); K.setT(Math.round((p.y - Y0) / (Y1 - Y0) * (L - 1))); } });
+  await Promise.all(halves.map(async hf => {
+    if (!hf.D) return hf.sc.pending();
+    const [xy, w] = await Promise.all([gunzip(`${SETS}train_coords_b${hf.b}.bin.gz`), gunzip(SETS + (hf.D.weights?.file ?? `train_weights_b${hf.b}_lin_kmeans_k12.bin.gz`))]);
+    if (!xy || !w || xy.length !== L * hf.D.n * 3) return hf.sc.pending();
+    hf.sc.load({ L, N: hf.D.n, xy, w, K: hf.D.weights?.shape?.[0] ?? hf.sets.length, rank: Object.fromEntries(hf.sets.map((q, k) => [q.id, k])) });
+    hf.sc.draw(K.t);
+  }));
+}
+
+// ---- t-cm: Coherent Modes. Per bracket: the network with the bracket over its layers, the bracketed layers' Laplacians
+// averaged into one L̄ (a fan of hairlines into one node), and the k = 10 clusters of INPUTS as tiles (three typical images,
+// a class bar, a name). One χ² strip with a segment per bracket underneath.
+const BRK = [["all", "all layers", [0, 11]], ["early", "stem – b5", [0, 5]], ["late", "b6 – logits", [6, 11]]];
+const CLS = ["airplane", "automobile", "bird", "cat", "deer", "dog", "frog", "horse", "ship", "truck"];
+async function cmFigure(body) {
+  const [D, C, SP] = await Promise.all([getJSON(SETS + "cm_kmeans_sets.json"), getJSON(SETS + "chi2.json"), sprite()]);
+  const W = 1500, H = 818;
+  const { svg } = stage(body, W, H, "Coherent Modes on ResNet-20 for three brackets of layers: all layers, stem to block 5, block 6 to the logits. For each bracket the Laplacians of its layers are averaged into one, L-bar, and k-means on that gives 10 clusters of input images, the same at every layer of the bracket. Each cluster is a tile with three typical images, a bar of its class make-up (colour = class) and its main class, or 'mixed'. All layers and the late bracket give clusters that are mostly one class; the early bracket gives class-mixed clusters. Bottom: chi-squared information kept against the number of clusters for each bracket's averaged walk.");
+  const CG = 25, C0 = 180, CW = (W - C0 - 2 * CG) / 3, cls10 = D?.classes ?? CLS;
+  // left column: what is averaged, and what a cluster is here
+  svg.append(tx(0, 60, "st-m st-big", "L̄ = mean of L_{ℓ}"), tx(0, 92, "st-s", "over the layers ℓ"), tx(0, 114, "st-s", "under the bracket"));
+  ["clusters of inputs,", "the same at every", "bracketed layer"].forEach((t, i) => svg.append(tx(0, 196 + i * 22, i ? "st-s" : "st-s st-find", t)));
+  svg.append(tx(0, 288, "st-s", "bar: colour = class"));
+  BRK.forEach(([key, nm, [a, b]], j) => {
+    const cx0 = C0 + j * (CW + CG), pitch = 32, X = l => cx0 + (CW - 11 * pitch) / 2 + pitch * l, gy = 84;
+    // the network over all 12 sites: stem (square), 9 blocks, pool and logits (circles); the bracketed sites lit
+    svg.append(s("line", { x1: X(0), y1: gy, x2: X(11), y2: gy, class: "v2-net-s st-netline" }));
+    resnet(svg, { x: X(1) - pitch / 2, y: gy, pitch, stages: [[3, 1], [3, 2], [3, 4]], on: Array.from({ length: 9 }, (_, q) => q).filter(q => q + 1 >= a && q + 1 <= b) });
+    svg.append(s("rect", { x: X(0) - 6, y: gy - 6, width: 12, height: 12, rx: 2, class: "st-site" + (a <= 0 ? " on" : "") }));
+    [10, 11].forEach(l => svg.append(s("circle", { cx: X(l), cy: gy, r: 6, class: "st-site" + (l <= b ? " on" : "") })));
+    svg.append(s("path", { d: `M${X(a) - 10},${gy - 38} V${gy - 46} H${X(b) + 10} V${gy - 38}`, class: "st-bracket" }), tx((X(a) + X(b)) / 2, gy - 56, "st-t", nm, "middle"));
+    // the average: one hairline from each bracketed site into one node
+    const ny = 128, nx = (X(a) + X(b)) / 2;
+    for (let l = a; l <= b; l++) svg.append(s("line", { x1: X(l), y1: gy + 10, x2: nx, y2: ny - 7, class: "st-fan" }));
+    svg.append(s("circle", { cx: nx, cy: ny, r: 7, class: "st-avgnode" }), tx(nx + 14, ny + 7, "st-m", "L̄"));
+    // tiles
+    const R = D?.ranges?.[`${key}_k10`];
+    if (!R || !SP) { svg.append(tx(cx0 + CW / 2, 380, "st-quiet-t", "result pending", "middle")); return; }
+    const sets = R.sets.filter(q => q.kept !== false).sort((u, v) => classIdx(u.top_class, cls10) - classIdx(v.top_class, cls10) || v.size - u.size);
+    const TW = (CW - 12) / 2, TH = 94, ty0 = 152;
+    sets.forEach((q, i) => {
+      const x = cx0 + (i % 2) * (TW + 12), y = ty0 + Math.floor(i / 2) * (TH + 4), row = q.class ?? [];
+      const main = row.indexOf(Math.max(...row)), name = (q.purity ?? Math.max(...row)) >= 0.6 ? cls10[main] : "mixed";
+      svg.append(s("rect", { x, y, width: TW, height: TH, rx: 5, class: "st-tile" }));
+      svg.append(tx(x + 8, y + 19, name === "mixed" ? "st-s st-tname st-dim" : "st-s st-tname", name));
+      let bx = x + 116; const bw = TW - 124;
+      row.forEach((f, c) => { if (f > 0.004) { svg.append(s("rect", { x: bx, y: y + 8, width: f * bw, height: 12, fill: cls(c), class: "st-strat" })); bx += f * bw; } });
+      const zz = (TW - 16 - 8) / 3;
+      (q.top?.[0]?.images ?? []).slice(0, 3).forEach((im, m) => svg.append(img(im, x + 8 + m * (zz + 4), y + 28, Math.min(zz, TH - 34), SP)));
+    });
+  });
+  chi2Strip(svg, C, { x: C0, y: 682, w: W - C0, h: 136, segs: BRK.map(([key, nm], j) => ({ x: C0 + j * (CW + CG), w: CW, match: op => op === `cm_avg_${key}`, ring: 10, head: nm })) });
 }
 
 export const V2SETS = {
   "seba-intro": sebaIntro,
   "seba-build": sebaBuild,
-  "seba-supra": (body, fig) => supraFigure(body, fig),
-  "seba-train": (body, fig) => trainFigure(body, fig),
-  "cm-sets": (body, fig) => cmFigure(body, fig),
+  "seba-supra": body => supraFigure(body),
+  "seba-train": body => trainFigure(body),
+  "cm-sets": body => cmFigure(body),
 };

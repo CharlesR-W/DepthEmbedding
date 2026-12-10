@@ -1,20 +1,17 @@
-// Talk tab: the two ideas (t-idea, t-two-nets) and the comparison problem between them (t-hard).
-//   idea-paths : one network; two dogs and a cat enter at well-separated places. Grey capsules are the lumps at each
-//                layer. From the third layer on the two dogs sit in the same lump and stay there (orange capsules);
-//                the cat shares their lump at one layer and leaves. Play reveals the layers one by one.
-//   cmp-hard   : the same inputs (left) through two networks drawn one above the other (A: a residual network, B: a
-//                shallower, wider plain one). A's point clouds are called out above it, B's below it, each tied to
-//                its layer; one dot = one input, the cat ringed. A slow pass carries coloured dots through both
-//                networks and lights each cloud as they reach it. Right: Do they implement the same “algorithm”?
-//                with an arrow to each network. data-opt="static" on the figure: no pass, final state only.
+// Talk tab: the two ideas (t-idea, t-two-nets) and the closing comparison (t-compare).
+//   idea-paths : one network; two dogs and a cat enter at well-separated places. From the third layer on the two dogs
+//                travel together (one orange ring round them at each layer); the cat goes its own way. Play reveals
+//                the layers one by one; "similar" appears on the dogs at the end.
+//   idea-nets  : (t-two-nets, which absorbed the old t-hard slide) the same inputs (dog, cat, bird, ship) through
+//                three networks of different shapes, each network's glyph directly above its diagram: strands = groups
+//                of inputs, rings = groups held together. A and B split the same groups in the same order (B in other
+//                coordinates: strands stacked the other way up, fewer layers): same "algorithm". C splits them in a
+//                different order (orange rings) and still ends with the same four outputs. Play: inputs, then A, B, C.
 //   cmp-overlay: (t-compare) toy networks 1 and 2 (assets/primer/toys.json), one row each: network -> its PCA
 //                picture -> its own SLaTE embedding. One player glides all four panels through depth together.
-//   idea-nets  : lumping diagrams for three networks: four groups of inputs (coloured strands) held together, then
-//                split. A and B split the same groups in the same order (B flipped, fewer layers): same algorithm.
-//                C splits them in a different order (orange middle lumps, numbered split points) and still ends in
-//                the same four outputs: different algorithm.
-// Colours: dog = cls(1), cat = cls(8); orange only for what the slide points at.
-import { s, el, tx, cls, marker, net, resnet, cycle, rng } from "./talk_v2_common.js";
+// Colours: class colours (dog = cls(1), cat = cls(8), bird = cls(2), ship = cls(0)); orange only for what the slide
+// points at. Each animated figure has one <button class="pf-play"> (talk.js moves it to the slide's play slot).
+import { s, el, tx, cls, marker, net, resnet } from "./talk_v2_common.js";
 
 const DOG = 1, CAT = 8;
 let uid = 0;
@@ -67,7 +64,7 @@ const PIC = {
       g.append(s("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: L, "stroke-width": 0.4 }));
     return g;
   },
-  // a bird on a branch, a ship at sea (only in the stack of inputs on t-hard)
+  // a bird on a branch, a ship at sea (the inputs on t-two-nets)
   bird: () => {
     const g = s("g");
     g.append(s("rect", { x: 0, y: 0, width: 40, height: 40, fill: "#bcd6e6" }));
@@ -113,224 +110,127 @@ function lighter(N) {
   const ns = [...N.g.querySelectorAll(".v2-net-n")];
   return k => ns.forEach(n => n.classList.toggle("on", k >= 0 && Math.abs(+n.getAttribute("cx") - N.layer(k)) < 0.5));
 }
+// ------------------------------------------------------------------ one Play/Pause button for a looping animation
+// Like cycle() (lead, one slow pass, a long hold on the final picture, repeat; runs only while on screen; starts by
+// itself) but pausable: the slide's single <button class="pf-play"> (talk.js moves it to the slide's play slot).
+function player(body, frame, { dur = 8, hold = 7, lead = 1 } = {}) {
+  const btn = el("button", "pf-btn pf-play", "Pause"); btn.type = "button"; body.append(btn);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { frame(1); btn.textContent = "Play"; btn.disabled = true; return; }
+  const total = lead + dur + hold;
+  let clock = 0, last = null, vis = false, run = true;
+  const tick = now => {
+    if (vis && run) { if (last != null) clock = (clock + Math.min(0.1, (now - last) / 1000)) % total; last = now;
+      frame(ease(clamp((clock - lead) / dur, 0, 1))); } else last = null;
+    requestAnimationFrame(tick);
+  };
+  btn.addEventListener("click", () => {
+    if (run) { run = false; btn.textContent = "Play"; return; }
+    if (clock >= lead + dur) clock = 0;                // paused on the final picture: Play starts the pass again
+    run = true; btn.textContent = "Pause";
+  });
+  new IntersectionObserver(es => es.forEach(e => vis = e.isIntersecting)).observe(body);
+  frame(0); requestAnimationFrame(tick);
+}
+
 // ------------------------------------------------------------------ idea 1: processed together
 // Positions u in [-1, 1] (up is negative) at each of 8 layers. The three inputs enter far apart (the cat between
-// the dogs); the dogs reach the same lump at layer 3 and stay; the cat visits that lump at layer 5 only.
+// the dogs); from layer 3 on the two dogs sit together (one orange ring per layer); the cat goes its own way.
 const P1 = {
-  dal:  [-0.78, -0.58, -0.40, -0.34, -0.30, -0.34, -0.40, -0.46],
-  dach: [0.50, 0.12, -0.25, -0.20, -0.16, -0.20, -0.26, -0.32],
-  cat:  [-0.12, 0.42, 0.42, 0.14, -0.09, 0.24, 0.44, 0.52],
+  dal:  [-0.78, -0.58, -0.40, -0.34, -0.30, -0.33, -0.38, -0.42],
+  dach: [0.50, 0.12, -0.25, -0.20, -0.17, -0.20, -0.25, -0.29],
+  cat:  [-0.12, 0.30, 0.46, 0.52, 0.58, 0.62, 0.66, 0.70],
 };
-const MEET = 4;                                   // the one layer at which the cat shares the dogs' lump
-// other inputs: bundles round the three paths, and one more group that keeps to itself
-const BUNDLES = [
-  { c: P1.dal, n: 4, sp: 0.045 }, { c: P1.dach, n: 4, sp: 0.045 }, { c: P1.cat, n: 4, sp: 0.045 },
-  { c: [0.88, 0.86, 0.84, 0.82, 0.80, 0.80, 0.82, 0.85], n: 5, sp: 0.045 },
-];
-function crowdPaths(seed) {
-  const R = rng(seed), out = [];
-  for (const b of BUNDLES) for (let i = 0; i < b.n; i++) {
-    const o = (i / (b.n - 1) - 0.5) * 2 * b.sp; let w = 0;
-    out.push(b.c.map((v, k) => { w = 0.5 * w + (R() - 0.5) * b.sp * 0.6; return clamp(v + o * (0.8 + 0.2 * Math.sin(k + i)) + w, -0.97, 0.97); }));
-  }
-  return out;
-}
-// the lumps at one layer: sort the values, split where the gap is large
-function lumpsAt(vals, gap) {
-  const v = vals.map((u, i) => [u, i]).sort((a, b) => a[0] - b[0]), out = [[v[0]]];
-  for (let i = 1; i < v.length; i++) { if (v[i][0] - v[i - 1][0] > gap) out.push([]); out[out.length - 1].push(v[i]); }
-  return out.map(g => ({ lo: g[0][0], hi: g[g.length - 1][0], ids: g.map(x => x[1]) }));
-}
+const TOGETHER = 2;                              // first layer (0-based) at which the dogs share a ring
 function ideaPaths(body) {
-  const W = 960, H = 404, L = 8, X0 = 250, X1 = 760;
-  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "v2i v2i-paths", role: "img", "aria-label": "Two dogs and a cat enter one network at separate places; the dogs end up in the same lump at every later layer, the cat at one layer only" });
+  const W = 960, H = 332, L = 8, X0 = 250, X1 = 760;
+  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "v2i v2i-paths", role: "img", "aria-label": "Two dogs and a cat enter one network at separate places; from the third layer on the two dogs travel together (ringed at every layer) and the cat goes its own way" });
   const N = net(svg, { x: X0, y: 36, w: X1 - X0, h: 38, layers: L, nodes: [3, 5, 6, 6, 5, 5, 4, 2], r: 3, labels: { input: "input", output: "output" } });
   const light = lighter(N), lx = N.layer;
-  const PT = 82, PB = 350, py = u => (PT + PB) / 2 + u * (PB - PT) / 2;
+  const PT = 92, PB = 336, py = u => (PT + PB) / 2 + u * (PB - PT) / 2;
   const guides = s("g", { class: "v2i-guides" });
-  for (let k = 0; k < L; k++) guides.append(s("line", { x1: lx(k), y1: 54, x2: lx(k), y2: PB + 14 }));
+  for (let k = 0; k < L; k++) guides.append(s("line", { x1: lx(k), y1: 54, x2: lx(k), y2: py(0.84) }));
   svg.append(guides);
   // everything revealed layer by layer sits under one clip
   const cid = `v2i-reveal-${uid++}`, clipR = s("rect", { x: 0, y: 0, width: W, height: H });
   svg.append(s("defs", {}, s("clipPath", { id: cid }, clipR)));
   const live = s("g", { "clip-path": `url(#${cid})` }); svg.append(live);
-  const crowd = crowdPaths(5), all = [...crowd, P1.dal, P1.dach, P1.cat], iDal = crowd.length, iDach = iDal + 1;
-  for (let k = 0; k < L; k++) for (const l of lumpsAt(all.map(p => p[k]), 0.12)) {
-    const on = l.ids.includes(iDal) && l.ids.includes(iDach), y0 = py(l.lo) - 11, y1 = py(l.hi) + 11;
-    live.append(s("rect", { x: lx(k) - 12, y: y0, width: 24, height: y1 - y0, rx: 12, class: "v2i-lump" + (on ? " on" : "") }));
-  }
-  crowd.forEach(p => {
-    live.append(s("path", { d: smooth(p.map((u, k) => [lx(k), py(u)])), class: "v2i-crowd" }));
-    p.forEach((u, k) => live.append(s("circle", { cx: lx(k), cy: py(u), r: 2.4, class: "v2i-cdot" })));
-  });
   const PP = Object.fromEntries(Object.entries(P1).map(([id, u]) => [id, u.map((v, k) => [lx(k), py(v)])]));
+  // the dogs' shared ring at each layer from TOGETHER on
+  for (let k = TOGETHER; k < L; k++) {
+    const y0 = Math.min(PP.dal[k][1], PP.dach[k][1]) - 13, y1 = Math.max(PP.dal[k][1], PP.dach[k][1]) + 13;
+    live.append(s("rect", { x: lx(k) - 13, y: y0, width: 26, height: y1 - y0, rx: 13, class: "v2i-lump on" }));
+  }
   for (const [id, c] of [["cat", CAT], ["dal", DOG], ["dach", DOG]]) {
     live.append(s("path", { d: smooth(PP[id]), class: "v2i-path", stroke: cls(c) }));
     PP[id].forEach(([x, y]) => live.append(s("circle", { cx: x, cy: y, r: 4.6, fill: cls(c), class: "v2i-dot" })));
   }
   // pictures at the left, each at the height where its input enters
-  const TS = 54, TX = 120;
+  const TS = 58, TX = 116;
   for (const [id, c] of [["dal", DOG], ["cat", CAT], ["dach", DOG]]) {
     const [x0, y0] = PP[id][0], ty = y0 - TS / 2;
     svg.append(s("path", { d: `M${TX + TS + 4},${y0} H${x0 - 8}`, class: "v2i-lead", stroke: cls(c) }));
     pic(svg, id, TX, ty, TS);
   }
-  // the cat in the dogs' lump at one layer
-  const ann = s("g", { class: "v2i-fade" }), [mx, my] = PP.cat[MEET];
-  ann.append(s("circle", { cx: mx, cy: my, r: 10, class: "v2i-ring" }));
-  ann.append(s("line", { x1: mx, y1: my + 11, x2: mx, y2: PB + 22, class: "v2i-ring" }));
-  ann.append(tx(mx, PB + 44, "v2i-lab-m", "same lump at one layer", "middle"));
-  svg.append(ann);
-  // the verdicts at the right
-  const RX = X1 + 30, right = s("g", { class: "v2i-fade" }), yd = (PP.dal[L - 1][1] + PP.dach[L - 1][1]) / 2;
-  right.append(tx(RX, yd - 2, "v2i-lab v2i-acc", "similar"), tx(RX, yd + 20, "v2i-lab-m", "processed together"));
-  right.append(tx(RX, PP.cat[L - 1][1] + 6, "v2i-lab", "not similar"));
+  // one word at the right, on the dogs' last ring
+  const yd = (PP.dal[L - 1][1] + PP.dach[L - 1][1]) / 2, right = tx(X1 + 26, yd + 7, "v2i-lab v2i-big2 v2i-acc v2i-fade", "similar");
   svg.append(right);
   body.replaceChildren(svg);
   // one slow pass revealing the layers left to right, then a long rest on the whole picture
-  cycle(svg, u => {
+  player(body, u => {
     const v = u * (L - 1);
-    clipR.setAttribute("width", lx(0) - 30 + (lx(L - 1) - lx(0) + 46) * u);
+    clipR.setAttribute("width", lx(0) - 30 + (lx(L - 1) - lx(0) + 50) * u);
     light(u > 0 && u < 1 ? Math.round(v) : -1);
-    ann.style.opacity = v >= MEET - 0.02 ? 1 : 0;
     right.style.opacity = u >= 0.995 ? 1 : 0;
   }, { dur: 8, hold: 7, lead: 1 });
 }
 
-// ------------------------------------------------------------------ t-hard: one point per input, a cloud at every layer
-// cartoon clouds: a state = one spec per class [cx, cy, sx, sy, angle] (unit coordinates, y up); each point keeps
-// its own normal draw, so the same input can be followed from panel to panel
-const gauss = R => { const u = Math.max(1e-9, R()), v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
-const makeZ = (n, seed) => { const R = rng(seed); return [0, 1, 2, 3].map(() => Array.from({ length: n }, () => [clamp(gauss(R), -2.4, 2.4), clamp(gauss(R), -2.4, 2.4)])); };
-const pts = (state, Z) => Z.map((zc, c) => zc.map(([a, b]) => {
-  const [cx, cy, sx, sy, t] = state[c], u = a * sx, v = b * sy;
-  return [cx + u * Math.cos(t) - v * Math.sin(t), cy + u * Math.sin(t) + v * Math.cos(t)];
-}));
-const SA = [   // network A, at four of its ten layers
-  [[-0.06, 0.04, 0.42, 0.34, 0.3], [0.05, 0.06, 0.42, 0.34, 0.3], [-0.03, -0.05, 0.42, 0.34, 0.3], [0.06, -0.03, 0.42, 0.34, 0.3]],
-  [[-0.38, 0.14, 0.2, 0.12, 0.45], [-0.14, 0.04, 0.2, 0.12, 0.45], [0.14, -0.08, 0.2, 0.12, 0.45], [0.38, -0.2, 0.2, 0.12, 0.45]],
-  [[-0.52, 0.22, 0.13, 0.1, 0.7], [-0.3, 0.46, 0.13, 0.1, 0.7], [0.32, -0.4, 0.13, 0.1, -0.4], [0.55, -0.16, 0.13, 0.1, -0.4]],
-  [[-0.62, 0.22, 0.085, 0.08, 0], [-0.18, 0.62, 0.085, 0.08, 0], [0.26, -0.6, 0.085, 0.08, 0], [0.64, -0.12, 0.085, 0.08, 0]],
-];
-const SB = [   // network B, at three of its six layers, in its own coordinates
-  [[-0.08, 0.02, 0.62, 0.16, -0.18], [0.07, 0.03, 0.62, 0.16, -0.18], [-0.02, -0.03, 0.62, 0.16, -0.18], [0.04, -0.02, 0.62, 0.16, -0.18]],
-  [[0.36, -0.3, 0.24, 0.09, 1.1], [0.5, 0.18, 0.24, 0.09, 1.45], [-0.46, 0.18, 0.24, 0.09, -0.35], [-0.3, -0.28, 0.24, 0.09, 0.25]],
-  [[0.12, -0.56, 0.05, 0.15, 0.2], [0.66, 0.34, 0.05, 0.15, 0.45], [-0.62, 0.08, 0.05, 0.15, -0.1], [-0.12, 0.5, 0.05, 0.15, 0.05]],
-];
-const HARD_CLS = [CAT, DOG, 2, 3];               // cloud c is drawn in cls(HARD_CLS[c]); cloud 0 holds the cat
-function cmpHard(body) {
-  const still = body.closest("[data-opt]")?.dataset.opt === "static";
-  const W = 960, H = 446, X0 = 214, X1 = 704, BW = 92, YA = 168, YB = 286;
-  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "v2i v2i-hard", role: "img", "aria-label": "The same inputs through two networks of different shape; above a ResNet and below an MLP, the inputs' point clouds at a few layers; the two sets of clouds do not line up. Do they implement the same algorithm?" });
-  const ar = `v2i-ar-${uid++}`; marker(svg, ar, "var(--mute)");
-  // network A: a residual network, 10 blocks;  network B: a plain network, 6 wider layers
-  const NA = resnet(svg, { x: X0, y: YA, w: X1 - X0, stages: [[4, 1], [3, 2], [3, 4]], h: 24 });
-  const NB = net(svg, { x: X0 + 16, y: YB, w: X1 - X0 - 32, h: 46, layers: 6, nodes: [3, 5, 6, 6, 4, 2], r: 3.2 });
-  const xA = NA.block, xB = NB.layer;
-  svg.append(tx(X0, YA + 30, "v2i-name", "ResNet"), tx(X0, NB.top - 16, "v2i-name", "MLP"));
-  // the inputs: a fanned stack, the cat in front
-  const TS = 50, SX = 18, ids = ["ship", "bird", "dal", "cat"], off = TS * 0.16, SY = (YA + YB) / 2 - (TS + 3 * off) / 2 - 8;
-  ids.forEach((id, i) => pic(svg, id, SX + i * off, SY + i * off, TS, id === "cat"));
-  const sx1 = SX + 3 * off + TS, sy1 = SY + 3 * off + TS, scx = (SX + sx1) / 2, sym = (SY + sy1) / 2;
-  svg.append(tx(scx, sy1 + 24, "v2i-lab-m", "same inputs", "middle"));
-  svg.append(s("path", { d: `M${sx1 + 6},${sym - 10} C${X0 - 70},${sym - 10} ${X0 - 70},${YA} ${X0 - 16},${YA}`, class: "v2i-arrow", "marker-end": `url(#${ar})` }));
-  svg.append(s("path", { d: `M${sx1 + 6},${sym + 10} C${X0 - 70},${sym + 10} ${X0 - 70},${YB} ${X0 - 12},${YB}`, class: "v2i-arrow", "marker-end": `url(#${ar})` }));
-  // the clouds: A's above A, B's below B, each tied to its layer by a hairline
-  const ZA = makeZ(36, 11), ZB = makeZ(36, 29);
-  const rows = [
-    { at: xA, cols: [0, 3, 6, 9], states: SA, Z: ZA, top: 6, tie: k => [6 + BW + 3, YA - 9 - Math.max(5, 24 * Math.sqrt([1, 1, 1, 1, 2, 2, 2, 4, 4, 4][k] / 4))] },
-    { at: xB, cols: [0, 2, 5], states: SB, Z: ZB, top: H - BW - 6, tie: k => [NB.bottom + 8, H - BW - 9] },
-  ];
-  // the traced input: the cat that sits lowest-left in A's first cloud
-  const P0 = pts(SA[0], ZA)[0];
-  let TR = 0; P0.forEach((p, i) => { if (p[0] + 1.2 * p[1] < P0[TR][0] + 1.2 * P0[TR][1]) TR = i; });
-  const clouds = [];
-  for (const R of rows) R.cols.forEach((k, j) => {
-    const cx = R.at(k), x = cx - BW / 2, y = R.top, [t0, t1] = R.tie(k);
-    svg.append(s("line", { x1: cx, y1: t0, x2: cx, y2: t1, class: "v2i-drop" }));
-    svg.append(s("rect", { x, y, width: BW, height: BW, class: "v2-plot" }));
-    const map = ([u, v]) => [cx + u * BW / 2 * 0.88, y + BW / 2 - v * BW / 2 * 0.88], P = pts(R.states[j], R.Z), k2 = `v2i-pc-${uid++}`;
-    svg.append(s("defs", {}, s("clipPath", { id: k2 }, s("rect", { x: x + 1, y: y + 1, width: BW - 2, height: BW - 2, rx: 5 }))));
-    const g = s("g", { "clip-path": `url(#${k2})`, class: "v2i-cloud" });
-    P.forEach((pc, c) => pc.forEach((p, i) => { if (c || i !== TR) { const [X, Y] = map(p); g.append(s("circle", { cx: X.toFixed(1), cy: Y.toFixed(1), r: 2.4, fill: cls(HARD_CLS[c]), class: "v2i-hdot" })); } }));
-    const [rx, ry] = map(P[0][TR]);
-    g.append(s("circle", { cx: rx, cy: ry, r: 3.6, fill: cls(CAT), class: "v2i-tdot" }), s("circle", { cx: rx, cy: ry, r: 8, class: "v2i-tring" }));
-    svg.append(g);
-    clouds.push({ g, f: (cx - X0) / (X1 - X0) });
-  });
-  // the question, with an arrow to each network
-  const QX = 790, ym = (YA + YB) / 2;
-  svg.append(tx(QX, ym - 6, "v2i-q", "Do they implement"), tx(QX, ym + 20, "v2i-q", "the same \u201calgorithm\u201d?"));
-  svg.append(s("path", { d: `M${QX + 40},${ym - 28} C${QX + 40},${YA - 6} ${QX - 10},${YA - 18} ${X1 + 22},${YA - 14}`, class: "v2i-arrow", "marker-end": `url(#${ar})` }));
-  svg.append(s("path", { d: `M${QX + 40},${ym + 34} C${QX + 40},${YB} ${QX - 10},${YB} ${X1 - 2},${YB}`, class: "v2i-arrow", "marker-end": `url(#${ar})` }));
-  // the pass: 16 inputs (4 per class) ride through both networks, mixed at the input, sorted by class at the output
-  // (in a different order in each network); a cloud lights as they reach its layer
-  const pass = s("g", { class: "v2i-pass" }), R = rng(3), riders = [];
-  const ORD = [[0, 1, 2, 3], [2, 0, 3, 1]];
-  [[X0, X1, YA - 1, 11], [X0 + 16, X1 - 16, YB, 20]].forEach(([a, b, y, half], q) => {
-    for (let c = 0; c < 4; c++) for (let j = 0; j < 4; j++) {
-      const dot = s("circle", { r: 3.2, fill: cls(HARD_CLS[c]), class: "v2i-rider" }); pass.append(dot);
-      riders.push({ dot, a, b, y, mix: (R() * 2 - 1) * half * 0.8, sorted: (ORD[q].indexOf(c) / 1.5 - 1) * half * 0.85 + (j - 1.5) * 1.4, dx: (R() - 0.5) * 16 });
-    }
-  });
-  svg.append(pass);
-  const lightA = (() => { const bs = [...NA.g.querySelectorAll(".v2-net-b")]; return k => bs.forEach((r, i) => r.classList.toggle("on", i === k)); })();
-  const lightB = lighter(NB);
-  body.replaceChildren(svg);
-  const frame = u => {
-    clouds.forEach(C => { C.g.style.opacity = 0.14 + 0.86 * ease((u - C.f + 0.03) / 0.07); });
-    const live = u > 0.002 && u < 0.998, sm = ease((u - 0.1) / 0.8);
-    pass.style.opacity = live ? Math.min(1, u / 0.03, (1 - u) / 0.05) : 0;
-    riders.forEach(r => { r.dot.setAttribute("cx", (r.a + (r.b - r.a) * u + r.dx * (1 - u)).toFixed(1)); r.dot.setAttribute("cy", (r.y + r.mix + (r.sorted - r.mix) * sm).toFixed(1)); });
-    lightA(live ? Math.round(u * 10 - 0.5) : -1);
-    lightB(live ? Math.round(u * 5) : -1);
-  };
-  if (still) frame(1); else cycle(svg, frame, { dur: 8, hold: 6, lead: 1.2 });
-}
-
-// ------------------------------------------------------------------ idea 2: lumping diagrams for three networks
-// A plan: [depth where the phase starts, groups of strands]. The strands are four groups of inputs.
+// ------------------------------------------------------------------ idea 2: the same inputs through three networks
+// A plan: [depth where the phase starts, groups of strands]. Strand c = one group of inputs (dog, cat, bird, ship),
+// drawn in its class colour; a ring holds strands the network keeps together (rings only round two or more).
 const PLAN_A = [[0, [[0, 1, 2, 3]]], [0.36, [[0, 1], [2, 3]]], [0.68, [[0], [1], [2], [3]]]];
 const PLAN_B = [[0, PLAN_A[0][1]], [0.46, PLAN_A[1][1]], [0.78, PLAN_A[2][1]]];
 const PLAN_C = [[0, [[0, 1, 2, 3]]], [0.30, [[0, 2], [1, 3]]], [0.62, [[0], [1], [2], [3]]]];
-const STRAND = [3, 0, 6, 2];                     // strand c is drawn in cls(STRAND[c])
+const STRAND = [DOG, CAT, 2, 0];                 // strand c is drawn in cls(STRAND[c])
+const STRAND_PIC = ["dal", "cat", "bird", "ship"];
 function ideaNets(body) {
-  const W = 960, H = 418, X0 = 214, X1 = 694, RH = 128, T = 34;   // T: half the width of a split
-  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "v2i v2i-nets", role: "img", "aria-label": "Three networks as lumping diagrams: A and B split four groups in the same order, C in a different order, all end in the same four outputs" });
-  const rows = [
-    { name: "network A", top: 34, plan: PLAN_A, order: [[0, 1, 2, 3]], L: 9, glyph: (y) => resnet(svg, { x: 6, y: y + 8, w: 140, stages: [[3, 1], [3, 2], [3, 4]], h: 22, pitch: 140 / 9 }) },
-    { name: "network B", top: 34 + RH, plan: PLAN_B, order: [[3, 2, 1, 0]], L: 5, glyph: (y) => net(svg, { x: 10, y, w: 110, h: 44, layers: 5, nodes: [3, 5, 6, 4, 2], r: 2.6 }) },
-    { name: "network C", top: 34 + 2 * RH, plan: PLAN_C, order: [[0, 1, 2, 3], [0, 2, 1, 3], [0, 1, 2, 3]], L: 6, diff: true, glyph: (y) => resnet(svg, { x: 6, y, w: 140, stages: [[2, 1], [2, 2], [2, 4]], h: 22, skip: false, pitch: 140 / 9 }) },
-  ];
+  const W = 960, H = 496, X0 = 196, X1 = 650, RH = 162, TOP = 20, T = 30;   // T: half the width of a split
+  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "v2i v2i-nets", role: "img", "aria-label": "The same inputs go through three networks of different shapes. A and B keep the same groups together and split them in the same order, in different coordinates: the same algorithm. C splits them in a different order: a different algorithm with the same outputs." });
+  const ar = `v2i-ar-${uid++}`; marker(svg, ar, "var(--mute)");
   const xd = u => X0 + (X1 - X0) * u;
-  svg.append(tx(X0, 12, "v2i-lab-m", "input"), tx(X1 + 8, 12, "v2i-lab-m", "output", "end"));
-  const mids = [];
+  const rows = [
+    { name: "A", plan: PLAN_A, order: [[0, 1, 2, 3]],
+      glyph: y => { const G = resnet(svg, { x: X0, y: y + 10, w: X1 - X0, stages: [[3, 1], [3, 2], [3, 4]], h: 22 }); const bs = [...G.g.querySelectorAll(".v2-net-b")]; return { g: G.g, n: 9, light: k => bs.forEach((r, i) => r.classList.toggle("on", i === k)) }; } },
+    { name: "B", plan: PLAN_B, order: [[3, 2, 1, 0]], note: ["same “algorithm” as A", "different coordinates"],
+      glyph: y => { const G = net(svg, { x: X0 + 14, y, w: X1 - X0 - 28, h: 30, layers: 5, nodes: [3, 5, 6, 4, 2], r: 2.8 }); const f = lighter(G); return { g: G.g, n: 5, light: f }; } },
+    { name: "C", plan: PLAN_C, order: [[0, 1, 2, 3], [0, 2, 1, 3], [0, 1, 2, 3]], diff: true, note: ["different “algorithm”", "same outputs"],
+      glyph: y => { const G = resnet(svg, { x: X0, y, w: X1 - X0, stages: [[2, 1], [2, 2], [2, 4]], h: 20, skip: false }); const bs = [...G.g.querySelectorAll(".v2-net-b")]; return { g: G.g, n: 6, light: k => bs.forEach((r, i) => r.classList.toggle("on", i === k)) }; } },
+  ];
+  const parts = [];
   rows.forEach((R, ri) => {
-    const yc = R.top + 52; mids.push(yc);
-    // the figurine
-    svg.append(tx(0, R.top + 30, "v2i-name", R.name));
-    R.glyph(R.top + 72);
+    const top = TOP + ri * RH, gy = top + 14, yc = top + 82;
+    // the network, directly above its diagram, spanning the same depth
+    const G = R.glyph(gy);
+    svg.append(tx(X0 - 22, gy + 8, "v2i-name", R.name, "end"));
     // strand heights in each phase: groups stacked in this network's own order
     const ord = pi => R.order[Math.min(pi, R.order.length - 1)];
     const phases = R.plan.map(([, groups], pi) => {
       const o = ord(pi), gs = groups.map(g => [...g].sort((a, b) => o.indexOf(a) - o.indexOf(b))).sort((a, b) => o.indexOf(a[0]) - o.indexOf(b[0]));
-      const gin = 9, gout = gs.length === 4 ? 20 : 26, tot = gs.reduce((a, g) => a + (g.length - 1) * gin, 0) + (gs.length - 1) * gout;
+      const gin = 10, gout = gs.length === 4 ? 20 : 28, tot = gs.reduce((a, g) => a + (g.length - 1) * gin, 0) + (gs.length - 1) * gout;
       const Y = {}; let y = yc - tot / 2;
       gs.forEach(g => { g.forEach((c, ci) => { Y[c] = y; if (ci < g.length - 1) y += gin; }); y += gout; });
       return { Y, gs };
     });
     const span = pi => [xd(R.plan[pi][0]) + (pi ? T : 0), pi + 1 < R.plan.length ? xd(R.plan[pi + 1][0]) - T : X1];
-    // depth ticks: this network's layers;  the diagram's own box
-    const by = R.top + 100;
-    svg.append(s("rect", { x: X0 - 14, y: R.top - 14, width: X1 - X0 + 28, height: by - R.top + 23, class: "v2-plot" }));
-    svg.append(s("line", { x1: X0, y1: by, x2: X1, y2: by, class: "v2i-base" }));
-    for (let k = 0; k < R.L; k++) svg.append(s("line", { x1: xd(k / (R.L - 1)), y1: by - 4, x2: xd(k / (R.L - 1)), y2: by + 4, class: "v2i-tick2" }));
-    // lumps
+    svg.append(s("rect", { x: X0 - 12, y: yc - 46, width: X1 - X0 + 24, height: 92, class: "v2-plot" }));
+    const cid = `v2i-nc-${uid++}`, clipR = s("rect", { x: 0, y: top, width: 0, height: RH });
+    svg.append(s("defs", {}, s("clipPath", { id: cid }, clipR)));
+    const band = s("g", { "clip-path": `url(#${cid})` }); svg.append(band);
+    // rings round groups of two or more
     R.plan.forEach((_, pi) => {
       const [xa, xb] = span(pi), on = R.diff && pi === 1;
-      for (const g of phases[pi].gs) {
-        const ys = g.map(c => phases[pi].Y[c]), y0 = Math.min(...ys) - 8, y1 = Math.max(...ys) + 8;
-        svg.append(s("rect", { x: xa, y: y0, width: xb - xa, height: y1 - y0, rx: (y1 - y0) / 2, class: "v2i-lump" + (on ? " on" : "") }));
+      for (const g of phases[pi].gs) if (g.length > 1) {
+        const ys = g.map(c => phases[pi].Y[c]), y0 = Math.min(...ys) - 9, y1 = Math.max(...ys) + 9;
+        band.append(s("rect", { x: xa, y: y0, width: xb - xa, height: y1 - y0, rx: (y1 - y0) / 2, class: "v2i-lump" + (on ? " on" : "") }));
       }
     });
     // strands
@@ -339,26 +239,41 @@ function ideaNets(body) {
       R.plan.forEach((_, pi) => { const [xa, xb] = span(pi), y = phases[pi].Y[c]; P.push([xa, y], [xb, y]); });
       let d = `M${P[0][0]},${P[0][1]}`;
       for (let i = 1; i < P.length; i++) { const [xa, ya] = P[i - 1], [xb, yb] = P[i]; d += ya === yb ? ` L${xb},${yb}` : ` C${(xa + xb) / 2},${ya} ${(xa + xb) / 2},${yb} ${xb},${yb}`; }
-      svg.append(s("path", { d, class: "v2i-strand", stroke: cls(STRAND[c]) }));
+      band.append(s("path", { d, class: "v2i-strand", stroke: cls(STRAND[c]) }));
     }
-    // the split points, numbered
-    for (let pi = 1; pi < R.plan.length; pi++) {
-      const x = xd(R.plan[pi][0]) - T, gs = phases[pi - 1].gs;
-      for (const g of gs) if (g.length > 1) {
-        const y = g.reduce((a, c) => a + phases[pi - 1].Y[c], 0) / g.length;
-        svg.append(s("circle", { cx: x, cy: y, r: 4.2, class: "v2i-split" + (R.diff ? " on" : "") }));
-      }
-      const top = Math.min(...Object.values(phases[pi - 1].Y)) - 22;
-      svg.append(s("circle", { cx: x, cy: top - 5, r: 10, class: "v2i-num" + (R.diff ? " on" : "") }), tx(x, top, "v2i-numt" + (R.diff ? " v2i-acc" : ""), String(pi), "middle"));
+    // the verdict, beside its diagram
+    let note = null;
+    if (R.note) {
+      note = s("g", { class: "v2i-fade" });
+      note.append(tx(X1 + 34, yc - 3, "v2i-lab v2i-big3" + (R.diff ? " v2i-acc" : ""), R.note[0]), tx(X1 + 34, yc + 23, "v2i-lab-m v2i-big4", R.note[1]));
+      svg.append(note);
     }
+    parts.push({ G, clipR, note, yc });
   });
-  // the two relations at the right
-  const RX = X1 + 54, yAB = (mids[0] + mids[1]) / 2, yBC = (mids[1] + mids[2]) / 2;
-  svg.append(s("path", { d: `M${RX - 20},${mids[0]} h10 V${mids[1] - 6} h-10`, class: "v2i-brace" }));
-  svg.append(tx(RX, yAB + 12, "v2i-rel", "="), tx(RX + 40, yAB - 2, "v2i-lab", "same \u201calgorithm\u201d"), tx(RX + 40, yAB + 20, "v2i-lab-m", "different coordinates"));
-  svg.append(s("path", { d: `M${RX - 20},${mids[1] + 6} h10 V${mids[2]} h-10`, class: "v2i-brace on" }));
-  svg.append(tx(RX, yBC + 12, "v2i-rel v2i-acc", "≠"), tx(RX + 40, yBC - 2, "v2i-lab v2i-acc", "different \u201calgorithm\u201d"), tx(RX + 40, yBC + 20, "v2i-lab-m", "same outputs"));
+  // the same inputs, one picture per strand, framed in its colour, arrowed into every network
+  const TS = 46, IX = 14, IY = TOP + RH + 82 - (4 * TS + 3 * 8) / 2;
+  const ins = s("g", { class: "v2i-fade" });
+  STRAND_PIC.forEach((id, c) => {
+    const y = IY + c * (TS + 8), g = pic(ins, id, IX, y, TS);
+    const t = g.querySelector(".v2i-tile"); t.style.stroke = cls(STRAND[c]); t.setAttribute("stroke-width", 2.6 * 40 / TS);
+  });
+  ins.append(tx(IX + TS / 2, IY - 14, "v2i-lab-m v2i-big4", "same inputs", "middle"));
+  const ax = IX + TS + 10, aym = IY + (4 * TS + 24) / 2;
+  parts.forEach(({ yc }) => ins.append(s("path", { d: `M${ax},${aym} C${ax + 50},${aym} ${X0 - 70},${yc} ${X0 - 18},${yc}`, class: "v2i-arrow", "marker-end": `url(#${ar})` })));
+  svg.append(ins);
   body.replaceChildren(svg);
+  // the inputs appear, then each network in turn: its diagram draws left to right while its layers light,
+  // then its verdict
+  const SEG = [[0.10, 0.36], [0.38, 0.64], [0.66, 0.92]];
+  player(body, u => {
+    ins.style.opacity = u > 0 ? Math.min(1, u / 0.06) : 0;
+    parts.forEach((P, i) => {
+      const [a, b] = SEG[i], f = clamp((u - a) / (b - a), 0, 1), on = u > a && u < b;
+      P.clipR.setAttribute("width", X0 - 14 + (X1 - X0 + 30) * f);
+      P.G.light(on ? Math.min(P.G.n - 1, Math.floor(f * P.G.n)) : -1);
+      if (P.note) P.note.style.opacity = f >= 1 ? 1 : 0;
+    });
+  }, { dur: 11, hold: 8, lead: 0.8 });
 }
 
 // ------------------------------------------------------------------ t-compare: each network's PCA, then its own SLaTE embedding
@@ -440,4 +355,4 @@ async function cmpOverlay(body) {
   show(0);
 }
 
-export const V2IDEAS = { "idea-paths": ideaPaths, "cmp-hard": cmpHard, "idea-nets": ideaNets, "cmp-overlay": cmpOverlay };
+export const V2IDEAS = { "idea-paths": ideaPaths, "idea-nets": ideaNets, "cmp-overlay": cmpOverlay };
