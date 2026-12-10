@@ -6,7 +6,7 @@ Talk: Iliad Rosetta seminar, Thursday 10 December. Everything below was done ove
 ## Where to look
 
 - Local build: <http://depthembedding-515c54.localhost:8771/build/site/index.html#talk/t-title>
-- Live site: Talk tab on GitHub Pages, deployed 9 December, round 6b (gh-pages commit `be94fe4`).
+- Live site: Talk tab on GitHub Pages, deployed 9 December, round 7 (gh-pages commit `ae68a17`).
 - Screenshots of every slide: `/tmp/claude-1000/-home-crw-Programming-DepthEmbedding/b88889c4-20ec-4dac-a3e7-b8df961aa7a9/scratchpad/r1/` (and `r2/` for the ones fixed afterwards).
 - The deck as it was before this rework: `talk_held/talk_2026-12-08_before_rework.html`.
 
