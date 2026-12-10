@@ -499,8 +499,11 @@ body.t-present .talk .tslide { padding-bottom: 96px; }
   unicode-range: U+1F00-1FFF; }
 .talk .t-epi { margin: clamp(26px, 2.6vw, 50px) 0 0; max-width: none; }
 .talk .t-epi p { margin: 0; max-width: none; text-wrap: balance; }
-.talk .t-epi .t-epi-gr { font: 400 clamp(19px, 1.5vw, 29px)/1.4 "Gentium Plus Greek", var(--serif); color: var(--fg); }
-.talk .t-epi .t-epi-en { font: italic 400 clamp(15px, 1.1vw, 21px)/1.45 var(--serif); color: var(--ink-2); margin-top: 4px; }
+.talk .t-epi .t-epi-gr { font: 400 clamp(19px, 1.5vw, 29px)/1.4 "Gentium Plus Greek", var(--serif); color: color-mix(in srgb, var(--fg) 74%, var(--bg)); }
+.talk .t-epi .t-epi-en { font: italic 400 clamp(15px, 1.1vw, 21px)/1.45 var(--serif); color: color-mix(in srgb, var(--fg) 54%, var(--bg)); margin-top: 4px; }
 .talk .t-epi .t-epi-by { font: 500 clamp(12px, .85vw, 16px)/1.3 var(--sans); letter-spacing: .05em; color: var(--mute); margin-top: 10px; }
 .talk .t-epi .t-epi-by::before { content: "\2014\00a0"; }
 .talk #t-final > .t-epi { text-align: center; margin-top: clamp(30px, 3vw, 58px); }
+/* title slide: the epigraph sits apart, bottom right under the logo, not in the text column */
+.talk .t-title > .t-logo { grid-row: 1 / span 5; }
+.talk .t-title > .t-epi { grid-column: 1 / -1; grid-row: 6; justify-self: end; text-align: right; margin-top: clamp(40px, 5vw, 96px); }
