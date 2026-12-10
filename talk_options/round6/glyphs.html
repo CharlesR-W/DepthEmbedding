@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Round 6: network pictures (test sheet)</title>
+<style>
+  body { margin: 0; background: #888; font-family: Inter, system-ui, sans-serif; }
+  .wrap { display: grid; grid-template-columns: 1fr 1fr; }
+  .th-dark, .th-light { padding: 22px 28px 36px; }
+  body .talk h1 { max-width: none; font: 600 20px/1.3 Inter, sans-serif; margin: 0 0 6px; }
+  body .talk h2 { max-width: none; font: 650 13px/1.2 Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); margin: 22px 0 6px; }
+  p.note { font-size: 13px; color: var(--mute); margin: 0 0 6px; max-width: 60em; }
+  svg.big { display: block; width: 100%; height: auto; }
+  svg.thumb { display: block; width: 34%; height: auto; }
+  .row { display: flex; gap: 26px; align-items: flex-end; }
+  .row > div { flex: 1; }
+  .cap { font-size: 12px; color: var(--mute); margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="talk th-dark" id="dark"></div>
+  <div class="talk th-light" id="light"></div>
+</div>
+<script type="module">
+import { themes } from "./mock.js";
+import { s, net, resnet, transformer } from "../../site/js/talk_v2_common.js";
+await themes();
+const PITCH = 15;
+const NETS = [
+  ["ResNet-20", [[3, 1], [3, 2], [3, 4]]],
+  ["ResNet-32", [[5, 1], [5, 2], [5, 4]]],
+  ["ResNet-56", [[9, 1], [9, 2], [9, 4]]],
+  ["VGG-16", [[2, 1], [2, 2], [3, 4], [3, 8], [3, 8], [3, 8]], false],
+];
+function sheet(host, dark) {
+  const h = (t) => { const e = document.createElement("h2"); e.textContent = t; host.append(e); };
+  const note = (t) => { const e = document.createElement("p"); e.className = "note"; e.textContent = t; host.append(e); };
+  const pic = (vw, vh, draw, cl = "big") => { const svg = s("svg", { viewBox: `0 0 ${vw} ${vh}`, class: cl }); draw(svg); return svg; };
+  const both = (vw, vh, draw) => { const r = document.createElement("div"); r.append(pic(vw, vh, draw), pic(vw, vh, draw, "thumb")); host.append(r); };
+  const t = document.createElement("h1"); t.textContent = dark ? "Dark theme" : "Light theme"; host.append(t);
+  note("Each picture at slide size, then the same picture at thumbnail size beneath it.");
+
+  h("MLP: net(), default node counts (Choice 3, option a: nodes; the deck's default)");
+  both(620, 90, svg => { net(svg, { x: 60, y: 45, w: 500, layers: 6, labels: { input: "input", output: "output" } }); });
+  h("MLP: net() with nodes [3, 5, 5, 5, 4, 2], one layer lit");
+  both(620, 90, svg => { net(svg, { x: 60, y: 45, w: 500, layers: 6, nodes: [3, 5, 5, 5, 4, 2], on: [3] }); });
+  h("Choice 3, option b: the MLP drawn as rectangles in series (height = layer width)");
+  both(620, 90, svg => { resnet(svg, { x: 60, y: 50, w: 500, stages: [[1, 3], [4, 5], [1, 4], [1, 2]], skip: false, h: 40 }); });
+
+  h(`ResNets and VGG at one pitch (${PITCH} per block): depth comparable by length`);
+  both(620, 4 * 62 + 10, svg => NETS.forEach(([name, st, skip], i) => resnet(svg, { x: 92, y: 46 + 62 * i, w: 500, stages: st, skip: skip ?? true, pitch: PITCH, label: name, on: i === 2 ? [13] : [] })));
+  h("Language model: transformer({ kind: 'lm', tokens: 3, words })");
+  both(620, 90, svg => transformer(svg, { x: 80, y: 50, w: 480, blocks: 6, tokens: 3, kind: "lm", words: ["The", "cat", "sat"], label: "Pythia" }));
+  h("Vision transformer: transformer({ kind: 'vit', tokens: 4 }); first stream = class token");
+  both(620, 100, svg => transformer(svg, { x: 80, y: 56, w: 480, blocks: 6, tokens: 4, kind: "vit", words: ["CLS", "", "", ""], label: "ViT-B" }));
+  h("Thumbnail use: dim: true");
+  both(620, 70, svg => { resnet(svg, { x: 30, y: 44, w: 260, stages: NETS[0][1], dim: true, pitch: PITCH }); transformer(svg, { x: 340, y: 36, w: 250, blocks: 5, tokens: 3, dim: true }); });
+}
+sheet(document.getElementById("dark"), true);
+sheet(document.getElementById("light"), false);
+</script>
+</body>
+</html>

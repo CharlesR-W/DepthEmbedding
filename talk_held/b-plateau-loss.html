@@ -1,0 +1,11 @@
+<!-- Held out of the public Talk tab until Brianna Grado-White agrees to the joint, unpublished figure being public.
+     To restore: paste this section back into site/content/talk_backup.html and move plateau-loss-variants.png back to site/assets/talk/. -->
+<section class="tslide" id="b-plateau-loss" data-part="backup" data-title="Plateaus: which losses form them">
+  <p class="t-kicker">Backup · plateaus</p>
+  <h2>With MSE or label smoothing, an MLP's output is nearly flat in cells; with default cross-entropy the contrast is weaker.</h2>
+  <figure class="tfig t-img t-paper">
+    <img src="assets/talk/plateau-loss-variants.png" alt="Three heatmaps over a plane through three training activations. Default cross-entropy: bright almost everywhere. MSE loss and label smoothing: dark flat regions separated by thin bright ridges, one ridge running between the horses and the automobile." width="1444" height="470" loading="lazy">
+    <figcaption>Three small CIFAR-10 MLPs after 100,000 steps: plain cross-entropy, mean-squared error, label smoothing 0.3. Each map is the plane through three real training activations (two horses, one automobile; white dots). Colour is how fast the output changes per unit move at that point, on each panel's own scale. Dark is low sensitivity; bright ridges are boundaries. The MSE run used a larger learning rate (0.3 against 0.03).</figcaption>
+  </figure>
+  <aside class="t-say">This is joint work with Brianna Grado-White, from a sweep of 57 small MLPs, mostly on CIFAR-10. Each panel slices activation space through three real training points. With mean-squared error or label smoothing, the plane breaks into dark cells of low sensitivity with thin bright boundaries; with default cross-entropy there is less contrast. Sensitivity in the dark cells is low, never exactly zero. Dropout also forms cells. In the default run, the radius at which the first hidden layer's output starts to move falls about 50-fold during training, at a step that scaled with one over the learning rate in the runs tested. In 58 cross-entropy follow-up runs, misclassified held-out points sit in smaller plateaus, median radius 0.46 against 0.69. This is ongoing work we are doing as a group.</aside>
+</section>

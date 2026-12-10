@@ -1,0 +1,1 @@
+{"tile": 32, "classes": ["airplane", "automobile", "bird", "cat", "deer", "dog", "frog", "horse", "ship", "truck"], "test_index": [3, 6, 25, 0, 22, 12, 4, 13, 1, 11], "source": "CIFAR-10 test_batch, first image of each class"}

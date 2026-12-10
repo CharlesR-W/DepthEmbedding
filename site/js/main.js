@@ -1,7 +1,7 @@
 // Page shell: hash router (#primer/<id>, #embedding?<state>, #experiments/<entry>, #method/<id>), maths, heading anchors, and the
 // Experiments tab's lazy figures (embedding figures: js/embfig.js; live charts: js/live.js).
-const TABS = ["primer", "embedding", "experiments", "method"];
-let embedding = null, embInit = null, embJob = Promise.resolve(), current = null, primer = null;
+const TABS = ["primer", "embedding", "experiments", "method", "talk"];
+let embedding = null, embInit = null, embJob = Promise.resolve(), current = null, primer = null, talk = null;
 const ALIAS = (() => { try { return JSON.parse(document.getElementById("x-aliases")?.textContent || "{}"); } catch (e) { return {}; } })();
 
 function resolveHash() {
@@ -28,7 +28,7 @@ async function route() {
   document.body.dataset.tab = tab;
   document.querySelectorAll(".tab-panel").forEach(p => p.hidden = p.dataset.tab !== tab);
   document.querySelectorAll(".tablist a").forEach(a => a.setAttribute("aria-selected", String(a.dataset.tab === tab)));
-  document.title = tab === "primer" ? "Primer · Depth embedding" : tab === "experiments" ? document.title : "Depth embedding";
+  document.title = tab === "primer" ? "Primer · Supra-Laplacian Trajectory Embedding" : tab === "talk" ? "Talk · Supra-Laplacian Trajectory Embedding" : tab === "experiments" ? document.title : "Supra-Laplacian Trajectory Embedding (SLaTE)";
   if (tab === "embedding") {
     // one viewer, and one request to it at a time: a slow earlier request must not finish after a later one and
     // replace its networks, and a request whose address the reader has already left is dropped
@@ -44,6 +44,7 @@ async function route() {
     if (current !== tab) return;                // the reader moved to another tab while the viewer loaded
   }
   if (tab === "primer" && !primer) primer = import("./primer.js").then(m => m.mount(document.getElementById("primer-root"))).catch(e => console.error("primer:", e));
+  if (tab === "talk" && !talk) talk = import("./talk.js").then(m => m.mount(document.getElementById("talk-root"))).catch(e => console.error("talk:", e));
   if (tab === "experiments") { xpView(id, anchor); figures(); return; }
   xp.cur = undefined;
   if (anchor) scrollToAnchor(anchor);
@@ -105,8 +106,8 @@ function xpView(id, anchor) {
       const t = escH(e.title);
       a.innerHTML = dir === "Previous" ? `<span aria-hidden="true">‹</span> <span class="x-pn-t">${t}</span><span class="x-pn-s">Previous</span>` : `<span class="x-pn-t">${t}</span><span class="x-pn-s">Next</span> <span aria-hidden="true">›</span>`;
     }
-    document.title = `${entry.title} · Experiments · Depth embedding`;
-  } else document.title = "Experiments · Depth embedding";
+    document.title = `${entry.title} · Experiments · Supra-Laplacian Trajectory Embedding`;
+  } else document.title = "Experiments · Supra-Laplacian Trajectory Embedding";
   xp.cur = sec;
   // scroll: an anchor inside the entry goes there; a new entry starts at its top; the overview returns to the card of
   // the entry just left (back button or "All experiments"), else to the top

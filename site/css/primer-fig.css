@@ -101,3 +101,35 @@ canvas.pf-setup, canvas.pf-stack { background: transparent; }
 .pf-pin { position: absolute; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 700 14px/26px var(--sans); text-align: center; box-shadow: 0 0 0 3px color-mix(in srgb, var(--bg) 85%, transparent), 0 2px 8px rgba(0, 0, 0, .4); }
 @media (max-width: 560px) { .pf-pin { width: 20px; height: 20px; font-size: 11.5px; line-height: 20px; } }
 .pf-btn:disabled { opacity: .5; cursor: default; }
+
+/* talk slide t-lm: the lm-depth player fills the slide (legend above the panels, as on t-data) */
+.talk #t-lm .pfig[data-fig="player"] { max-width: 100%; margin-top: 8px; }
+.talk #t-lm .pf-player { display: flex; flex-direction: column; }
+.talk #t-lm .pf-foot { order: 1; margin: 0 0 8px; }
+.talk #t-lm .pf-panels { order: 2; }
+.talk #t-lm .pf-psub:empty { display: none; }
+body.t-present .talk #t-lm .pfig[data-fig="player"] { max-width: none; }
+body.t-present .talk #t-lm .pfig > figcaption, body.t-present .talk #t-lm .pf-tick, body.t-present .talk #t-lm .pf-btn { font-size: 18px; }
+body.t-present .talk #t-lm .pf-ticks { height: 22px; }
+body.t-present .talk #t-lm .pf-ptitle, body.t-present .talk #t-lm .pf-psub, body.t-present .talk #t-lm .pf-key, body.t-present .talk #t-lm .pf-where { font-size: 20px; }
+body.t-present .talk #t-lm .pf-ptitle b { font-size: 22px; }
+
+/* Opt-in quiet player used by the talk results; Primer figures keep their full controls and legends. */
+.talk .pfig[data-minimal] .pf-foot { display: none; }
+.talk .pfig[data-minimal] .pf-where { display: none; }
+.talk .pfig[data-minimal] .pf-tick { visibility: hidden; }
+.talk .pfig[data-minimal] .pf-min-note { margin-left: auto; color: var(--ink-2); font: 400 13px/1.3 var(--sans); white-space: nowrap; }
+.talk .pfig[data-minimal] .pf-ptitle { display: block; min-height: 0; margin: 0 0 6px; padding: 0; font-size: 18px; line-height: 1.2; }
+.talk .pfig[data-minimal] .pfig-body { min-height: 0; }
+.talk .pfig[data-minimal] .pf-ptitle b { font-size: inherit; }
+.talk .pfig[data-minimal] .pf-psubs { display: none; }
+.talk #t-lineup .pfig[data-minimal], .talk #t-data .pfig[data-minimal], .talk #t-objective .pfig[data-minimal], .talk #t-lm .pfig[data-minimal] { max-width: 100%; }
+.talk #t-lineup .pfig[data-minimal] .pf-panels { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.talk #t-data .pfig[data-minimal] .pf-panels { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.talk #t-objective .pfig[data-minimal] .pf-panels { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.talk #t-lm .pfig[data-minimal] .pf-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.t-present .talk .pfig[data-minimal] .pf-ptitle { font-size: 20px; }
+.talk #t-data, .talk #t-objective { --t-pad: 10px; }
+.talk #t-projections .pfig[data-minimal] .pf-play { display: none; }
+.talk .t-trio .pfig[data-minimal] .pf-ptitle { display: none; }
+body.t-present .talk #t-lm .t-warn { margin-top: 10px; }

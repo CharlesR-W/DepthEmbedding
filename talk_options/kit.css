@@ -1,0 +1,22 @@
+/* Shared style kit for talk mock-ups. Inline this whole file into each mock-up page. */
+@font-face { font-family: "Inter"; src: local("Inter"); }
+.mk { --bg:#0d1017; --panel:#161a22; --line:#2a303c; --fg:#eef0f4; --ink-2:#c4cad6; --mute:#8a93a6;
+  --accent:#f4a261;            /* the ONE accent: only for the thing being pointed at */
+  --c0:#2a78d6; --c1:#16a39a; --c2:#eda100; --c3:#d6336c; --c4:#7a8b12; --c5:#eb6834; --c6:#008300; --c7:#e87ba4; --c8:#6250d6; --c9:#33508f;
+  --neg:#4a8fe0; --pos:#e0564a; /* blue-red ONLY for eigenvector values */
+  --sans: Inter, system-ui, sans-serif; --serif: "Source Serif 4", Charter, Georgia, serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--sans); color: var(--fg); }
+.mk h3.opt { font: 600 15px/1.3 var(--sans); margin: 26px 0 4px; color: var(--foreground, #eef0f4); }
+.mk p.why { font: 400 13px/1.45 var(--sans); margin: 0 0 8px; color: var(--muted-foreground, #8a93a6); max-width: 64em; }
+/* one slide = a 16:9 box, 960x540 internal coordinates, scaled to the frame width */
+.mk .slide { position: relative; width: 100%; aspect-ratio: 16/9; background: var(--bg); border-radius: 8px; overflow: hidden; container-type: inline-size; }
+.mk .slide > .in { position: absolute; left: 0; top: 0; width: 960px; height: 540px; transform-origin: 0 0; transform: scale(calc(100cqw / 960px)); padding: 34px 48px; box-sizing: border-box; }
+.mk .kicker { font: 700 13px/1.3 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+.mk h2 { font: 500 30px/1.15 var(--serif); margin: 0 0 8px; color: var(--fg); }
+.mk .lede { font: 400 17px/1.35 var(--serif); color: var(--ink-2); margin: 0 0 10px; }
+.mk .whyline { position: absolute; left: 48px; right: 48px; bottom: 22px; font: 400 12.5px/1.4 var(--sans); color: var(--ink-2); }
+.mk .whyline b { color: var(--accent); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: 11px; margin-right: 8px; }
+.mk svg text { font-family: var(--sans); fill: var(--ink-2); }
+/* a filmstrip of build steps for one slide: several small slides in a row */
+.mk .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.mk .steps .cap { font: 500 12px/1.3 var(--sans); color: var(--muted-foreground, #8a93a6); margin: 2px 0 6px; }

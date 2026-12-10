@@ -1,0 +1,239 @@
+<!doctype html><html><head><meta charset="utf-8"><title>t-lm: three alternatives (round 3)</title>
+<style>
+body{margin:0;padding:24px 24px 60px;background:#0b0d10;color:#eef0f4;font-family:Inter,system-ui,sans-serif}
+h1{font:600 20px/1.3 Inter,system-ui,sans-serif;margin:0 0 4px}
+.top{font:400 14px/1.5 Inter,system-ui,sans-serif;color:#8a93a6;margin:0 0 10px;max-width:70em}
+h3{font:600 16px/1.3 Inter,system-ui,sans-serif;margin:34px 0 8px;color:#eef0f4}
+.frame{width:100%;aspect-ratio:16/9;background:#14161a;border-radius:8px;overflow:hidden}
+.frame svg{display:block;width:100%;height:100%}
+.why{font:400 13.5px/1.45 Inter,system-ui,sans-serif;color:#8a93a6;margin:8px 0 0;max-width:80em}
+.pair{display:grid;grid-template-columns:1fr;gap:14px}
+</style></head><body>
+<h1>Language-models slide (t-lm): three alternatives</h1>
+<p class="top">Each frame is drawn at 1600 × 900. The scatter in each boxed panel pair is a placeholder for the real animated player (it happens to be layer 10 of the real view, subsampled to 700 tokens); controls are drawn as a slim slider. Diagrams are cartoons: 6 token positions and 5 layers stand for 2,048 tokens and 17 layers.</p>
+
+<h3>A · Result on top, one slim "now → in progress" strip beneath</h3>
+<div class="frame"><svg id="A" viewBox="0 0 1600 900"></svg></div>
+<p class="why">Bets on: one slide, read top to bottom; the result keeps most of the room, and the extension reads as a footnote-sized but confident roadmap (one more kind of edge, same eigenproblem).</p>
+
+<h3>B · Three columns, left to right: what a dot is → the result → what changes next</h3>
+<div class="frame"><svg id="B" viewBox="0 0 1600 900"></svg></div>
+<p class="why">Bets on: a strict left-to-right sentence (input, result, next step), panels stacked so the two models are compared top over bottom; the extension gets a full column and reads as part of the argument, not an aside.</p>
+
+<h3>C · Two slides: the result, then "Extending to Sequence Models"</h3>
+<div class="pair">
+<div class="frame"><svg id="C1" viewBox="0 0 1600 900"></svg></div>
+<div class="frame"><svg id="C2" viewBox="0 0 1600 900"></svg></div>
+</div>
+<p class="why">Bets on: one idea per slide. The first slide says "the method runs on language models and the two models look alike"; the second explains, with one picture per step, why sequences are harder and where the fix goes in the four-step method.</p>
+
+<script>
+const PTS={lab:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7],a:[[85,33],[-330,104],[-330,104],[-209,45],[-304,90],[-330,115],[-330,109],[-295,72],[-295,76],[-330,99],[-321,104],[-330,115],[-340,120],[-330,115],[-304,90],[-321,109],[-330,120],[-209,42],[-321,104],[-330,109],[-321,104],[-340,115],[-330,120],[-330,94],[-313,76],[-340,126],[-340,115],[-330,115],[-330,115],[-304,90],[-321,104],[-313,99],[-330,109],[-304,76],[-340,115],[-330,120],[-270,63],[-330,120],[-330,120],[-330,109],[-321,109],[-340,120],[-330,115],[-313,99],[-321,99],[-330,115],[-304,80],[-313,90],[-330,109],[-321,104],[-321,104],[-330,120],[-330,120],[-287,67],[-321,104],[-321,85],[-321,104],[-321,104],[-330,115],[-340,120],[-330,109],[-330,85],[-287,67],[-321,104],[-321,94],[-340,120],[-330,115],[-223,42],[-330,109],[-304,85],[-321,104],[-174,25],[-231,39],[-330,115],[-287,72],[-321,104],[-238,39],[-321,104],[-340,115],[-278,67],[-161,52],[-313,99],[-313,90],[-295,85],[-330,109],[-330,104],[-295,9],[-188,-188],[-216,-131],[-216,-201],[-262,20],[-181,-209],[-246,-417],[-270,-953],[-254,-270],[-278,-953],[-254,-278],[-246,-321],[-246,-330],[-246,-358],[-246,-321],[-246,-287],[-254,-278],[-246,-368],[-270,-161],[-270,-893],[-313,12],[-231,-223],[-270,-161],[-278,-143],[-304,-25],[-262,-174],[-262,-262],[-278,-149],[-262,-174],[-246,-358],[-262,-209],[-254,-287],[-321,72],[-295,-8],[-295,12],[-246,-278],[-254,-216],[-262,-201],[-246,-349],[-246,-313],[-278,-120],[-287,-94],[-270,-137],[-246,-340],[-246,-340],[-295,-16],[-238,-278],[-262,-194],[-278,-1000],[-223,-115],[-287,-45],[-295,-3],[-262,-262],[-262,-254],[-262,-270],[-262,-238],[-262,-262],[-246,-216],[-262,-231],[-304,-33],[-262,-90],[-287,-85],[-262,-223],[-262,-278],[-254,-278],[-246,-321],[-295,-33],[-246,-330],[-254,-231],[-246,-194],[-238,-254],[-262,-270],[-262,-254],[-254,-278],[-254,-270],[-262,-223],[-304,90],[-313,80],[-321,99],[-330,120],[-330,115],[-321,115],[-330,115],[-321,115],[-321,99],[-270,60],[-321,104],[-330,126],[-321,104],[-321,109],[-313,94],[-321,109],[-313,80],[-321,109],[-313,94],[-330,115],[-321,104],[-313,90],[-321,109],[-321,109],[-223,36],[-278,60],[-321,115],[-278,60],[-313,80],[-295,85],[-321,115],[-313,99],[-313,90],[-330,115],[-330,126],[-313,94],[-321,104],[-313,90],[-321,109],[-321,109],[-330,115],[-330,109],[-321,109],[-270,27],[-330,115],[-295,72],[-330,115],[-304,90],[-321,109],[-330,120],[-321,109],[-313,94],[-313,94],[-313,99],[-321,104],[-321,104],[-254,49],[-313,99],[-321,115],[-321,109],[-330,115],[-330,109],[-330,120],[-262,-85],[-330,115],[-321,109],[-330,120],[-287,63],[-254,30],[-321,109],[-313,94],[-321,104],[-304,80],[-321,104],[-254,45],[-287,63],[-304,72],[-313,85],[-304,90],[-321,115],[-313,90],[-330,109],[-262,45],[-313,56],[-321,115],[-321,115],[-321,104],[-330,115],[-304,72],[-330,115],[-330,104],[-321,104],[-254,45],[-330,109],[-330,109],[-278,39],[-278,63],[-321,85],[-321,90],[-340,115],[-340,104],[-321,99],[-330,109],[-330,104],[-330,109],[-340,115],[-340,126],[-181,-27],[-270,49],[-313,76],[-340,115],[-330,109],[-330,104],[-330,115],[-349,126],[-340,120],[-340,120],[-330,115],[-340,120],[-340,115],[-340,109],[-340,115],[-340,115],[-330,90],[-340,126],[-321,94],[-330,109],[-330,99],[-340,115],[-330,109],[-340,126],[-340,120],[-287,45],[-295,56],[-340,115],[-321,63],[-340,109],[-340,120],[-340,120],[-330,94],[-330,99],[-330,115],[-340,126],[-295,60],[-330,115],[-340,120],[-330,109],[-330,109],[-330,104],[-287,18],[-313,85],[-304,67],[-321,90],[-340,115],[-340,115],[-340,120],[-295,63],[-340,109],[-330,104],[-287,2],[-340,115],[-330,99],[-321,99],[-340,115],[-287,67],[-313,80],[-330,104],[-321,90],[-330,99],[-340,115],[-330,104],[-349,126],[-340,115],[-330,109],[-340,115],[-330,109],[-340,126],[-270,42],[-340,99],[-330,109],[-330,120],[-349,126],[-349,126],[-349,126],[-330,120],[-330,104],[-313,94],[-313,94],[-340,120],[-340,126],[-330,120],[-340,126],[-287,42],[-340,126],[-340,126],[-278,49],[-340,120],[-313,80],[-340,126],[-321,52],[-321,94],[-340,126],[-340,126],[-330,120],[-340,115],[-321,99],[-321,94],[-330,115],[-278,39],[-340,120],[-330,109],[-330,120],[-321,85],[-330,109],[-340,126],[-246,42],[-287,30],[-330,115],[-340,126],[-340,126],[-313,80],[-313,85],[-295,33],[-340,126],[-340,126],[-330,115],[-270,63],[-340,120],[-340,109],[-340,126],[-313,90],[-278,36],[-330,109],[-330,109],[-330,115],[-278,52],[-340,126],[-321,104],[-330,109],[-287,33],[-321,109],[-330,104],[-321,94],[-304,80],[-340,120],[-287,45],[-321,104],[-340,120],[-321,109],[-330,120],[-313,99],[-321,94],[-340,115],[-330,109],[-330,104],[-270,60],[-321,94],[-287,76],[-209,10],[-223,39],[-313,85],[-330,115],[-340,120],[-330,109],[-330,99],[-340,120],[-330,115],[-340,120],[-340,120],[-330,120],[-321,109],[-330,104],[-313,85],[-330,104],[-321,99],[-270,42],[820,30],[863,49],[820,45],[923,18],[878,39],[863,52],[878,22],[834,18],[820,45],[863,27],[697,42],[834,39],[820,49],[778,20],[820,45],[893,20],[834,39],[834,49],[849,49],[878,39],[820,45],[820,49],[893,45],[806,18],[849,33],[820,20],[849,39],[923,63],[863,45],[953,16],[893,20],[820,45],[806,18],[849,36],[878,22],[878,25],[834,42],[893,18],[849,36],[878,39],[1000,209],[878,39],[1000,209],[536,-30],[923,20],[878,22],[820,42],[878,20],[834,18],[878,39],[834,49],[834,45],[820,45],[834,49],[878,39],[834,22],[820,45],[893,20],[834,45],[849,27],[806,42],[849,27],[820,45],[820,42],[792,25],[878,39],[893,56],[820,45],[1000,209],[849,49],[878,42],[834,33],[723,18],[820,45],[820,45],[863,49],[820,18],[806,20],[863,36],[863,36],[878,20],[820,45],[820,25],[849,30],[878,39],[834,45],[820,42],[863,22],[806,18],[878,25],[849,20],[-246,-90],[-238,-126],[-223,-120],[-216,-115],[-270,25],[-216,-231],[-231,-174],[-246,-131],[-246,-120],[-238,-120],[-254,-278],[-254,-287],[-246,-188],[-194,-149],[-231,-231],[-238,-278],[-254,-270],[-254,-216],[-262,-39],[-246,-340],[-246,-168],[-246,-174],[-149,-104],[-168,-131],[-120,-120],[-231,-216],[-254,-231],[-254,-231],[-262,-181],[-238,-194],[-254,-287],[-246,-295],[-295,-80],[-246,-295],[-295,-52],[-254,-188],[-254,-223],[-254,-216],[-254,-246],[-254,-223],[-287,-67],[-287,-109],[-270,-161],[-246,-143],[-231,-262],[-278,-131],[-287,-90],[-231,-231],[-246,-181],[-254,-216],[-254,-287],[-254,-231],[-231,-216],[-254,-231],[-254,-231],[-246,-223],[-262,-246],[-254,-246],[-270,-181],[-262,-216],[-254,-231],[-262,-209],[-246,-313],[-270,-161],[-254,-216],[-254,-238],[-254,-194],[-270,-174],[-254,-238],[-254,-188],[-270,-168],[-254,-278],[-270,-181],[-254,-201],[-246,-349],[-254,-246],[-262,-174],[-231,-262],[-262,-201],[-254,-278],[-262,-209],[-254,-201],[-246,-216],[-238,-194],[-278,-131],[-287,-90],[-246,-161],[-238,-181],[820,45],[908,45],[984,16],[1000,201],[938,16],[908,25],[893,20],[849,39],[893,18],[984,16],[908,30],[908,56],[908,45],[908,39],[923,42],[893,18],[969,16],[849,33],[1000,209],[923,25],[953,18],[908,36],[908,18],[792,25],[923,42],[923,39],[938,63],[923,39],[893,45],[953,14],[908,39],[908,36],[923,22],[923,22],[1000,209],[908,45],[750,18],[908,27],[923,60],[834,30],[849,42],[908,22],[923,20],[834,45],[984,16],[953,14],[863,33],[923,25],[923,42],[908,18],[923,25],[984,16],[953,18],[938,18],[938,22],[984,16],[923,39],[908,45],[923,63],[923,22],[750,16],[923,60],[923,20],[820,45],[969,16],[834,45],[878,39],[923,22],[1000,209],[908,45],[908,36],[923,63],[849,33],[953,14],[820,27],[938,63],[863,42],[969,14],[834,30],[908,22],[878,18],[834,30],[893,20]],b:[[-6,-145],[-348,142],[-343,89],[7,-99],[-327,136],[-357,164],[-357,163],[-309,111],[-316,113],[-341,146],[-348,146],[-357,164],[-365,163],[-361,161],[-346,143],[-344,139],[-319,111],[29,-95],[-316,78],[-344,148],[-335,154],[-343,139],[-355,162],[-356,138],[-340,135],[-353,139],[-355,135],[-357,152],[-340,141],[-307,129],[-341,154],[-343,151],[-352,153],[-326,136],[-352,124],[-358,164],[-125,17],[-326,87],[-330,110],[-344,130],[-342,155],[-327,102],[-244,73],[-321,157],[-302,62],[-297,62],[-326,154],[-329,151],[-341,138],[-263,135],[-199,138],[-322,76],[-338,134],[-319,120],[-337,149],[-329,117],[-328,150],[-282,140],[-357,164],[-349,148],[-331,158],[-336,122],[456,10],[-184,117],[-262,133],[-344,132],[-259,73],[-150,-123],[-331,101],[-305,108],[-342,149],[-2,-82],[-55,-113],[-343,132],[-291,113],[130,75],[-33,-113],[-338,142],[-310,116],[-299,110],[4,-103],[-330,151],[-83,115],[-306,150],[-274,127],[-338,133],[-329,141],[51,-208],[-226,-191],[-112,-247],[-258,-82],[-124,-270],[-298,-442],[-234,-637],[-261,-403],[-239,-603],[-225,-388],[-269,-378],[-285,-375],[-290,-398],[-254,-383],[-240,-350],[-265,-316],[-295,-405],[-262,-309],[-235,-604],[-300,28],[-247,-233],[-242,-224],[-282,-192],[-310,-39],[-232,-234],[-250,-288],[-191,-258],[-207,-219],[-314,-415],[-200,-236],[-280,-390],[-251,-27],[-324,6],[-316,2],[-288,-374],[-190,-241],[-179,-212],[-305,-415],[-250,-466],[-295,-178],[-269,-227],[-98,-263],[-285,-384],[-315,-406],[-316,-11],[-298,-384],[-190,-297],[-248,-644],[484,-80],[-323,9],[-320,11],[-239,-261],[-250,-287],[-224,-282],[-250,-266],[-206,-295],[-232,-444],[-220,-275],[-332,-1],[-276,-41],[-296,-150],[-246,-274],[-251,-296],[-246,-301],[-315,-391],[-225,-225],[-248,-363],[-219,-340],[-288,-195],[-271,-345],[-235,-268],[-221,-292],[-226,-242],[-251,-335],[-231,-225],[-154,81],[-270,92],[-302,121],[-343,144],[-325,139],[-307,80],[-326,142],[-335,145],[-315,139],[-303,103],[-339,147],[-333,150],[-300,112],[-121,125],[-326,122],[-331,141],[-328,146],[-319,146],[-301,129],[-333,140],[-309,146],[-106,78],[-309,138],[-341,147],[-208,13],[-192,11],[-335,151],[-318,127],[-234,80],[-85,55],[-322,136],[-273,105],[-226,98],[-332,111],[-341,145],[-325,129],[-285,103],[-216,72],[-328,132],[-338,151],[-343,143],[-338,146],[-334,156],[-203,-48],[-324,115],[-321,98],[-324,150],[-322,133],[-335,147],[-333,148],[-317,144],[-254,96],[-54,44],[-284,126],[-262,130],[-322,136],[-198,12],[-328,142],[-317,139],[-304,136],[-320,130],[-330,129],[-332,137],[-207,-13],[-316,143],[-213,126],[-336,117],[-204,33],[-201,9],[-278,117],[-318,139],[-311,123],[-254,19],[-321,130],[-199,12],[-305,113],[-256,-46],[-255,-47],[-326,134],[-303,118],[-250,87],[-287,48],[-199,5],[-279,109],[-318,140],[-316,141],[-321,142],[-321,149],[-273,128],[-318,136],[-329,136],[-261,130],[-199,12],[-347,146],[-349,146],[-171,35],[-49,29],[-248,59],[-325,108],[-350,120],[-337,88],[-323,118],[-338,121],[-354,152],[-344,132],[-331,92],[-360,136],[417,-18],[-63,26],[-340,127],[-345,104],[-341,141],[-340,145],[-343,139],[-343,112],[-343,123],[-240,120],[-344,138],[-332,124],[-346,126],[-348,137],[-356,132],[-338,129],[-342,136],[-356,129],[-339,123],[-322,120],[-339,125],[-334,93],[-296,84],[-358,129],[-358,130],[-237,34],[-264,56],[-345,88],[-270,-28],[-333,93],[-348,128],[-321,123],[-336,116],[-344,136],[-344,137],[-357,129],[-241,55],[-321,119],[-356,128],[-345,147],[-319,118],[-336,113],[3,-83],[-139,29],[-270,22],[-334,144],[-332,89],[-337,102],[-349,137],[-250,65],[-331,88],[-317,120],[-215,34],[-342,113],[-324,59],[-320,113],[-310,97],[-187,61],[-294,79],[-347,149],[-301,86],[-324,81],[-344,120],[-344,145],[-357,140],[-354,126],[-343,142],[-355,126],[-346,141],[-352,132],[-182,23],[-341,114],[-344,139],[-347,133],[-341,133],[-349,124],[-342,133],[-349,143],[-347,124],[-263,108],[-325,146],[-373,179],[-375,175],[-361,170],[-376,174],[-260,102],[-366,169],[-351,152],[-318,122],[-361,160],[-324,122],[-375,176],[-334,121],[-352,140],[-360,160],[-370,166],[-356,172],[-375,175],[-335,142],[-331,120],[-330,118],[-104,38],[-348,136],[-371,164],[-364,178],[-328,68],[-356,150],[-342,147],[250,-3],[-307,138],[-359,169],[-367,170],[-348,158],[-337,150],[-329,154],[-332,131],[-362,160],[-363,177],[-364,178],[-21,23],[-374,174],[-373,161],[-360,165],[-334,127],[-317,121],[-342,152],[-364,157],[-341,161],[-332,128],[-369,165],[-322,143],[-359,151],[-328,104],[-334,156],[-350,150],[-336,158],[-338,132],[-346,152],[-333,123],[-323,153],[-352,155],[-352,168],[-348,153],[-325,155],[-330,131],[-353,151],[-339,153],[-345,145],[-62,9],[-346,154],[-280,117],[407,-25],[-139,-56],[-341,147],[-362,152],[-345,145],[-338,155],[-334,139],[-357,147],[-360,167],[-367,171],[-347,141],[-360,163],[-331,161],[-357,146],[-332,150],[-361,159],[-199,105],[-305,89],[854,91],[791,76],[749,38],[981,50],[854,89],[881,68],[860,34],[824,-3],[775,34],[719,-9],[782,37],[634,1],[752,37],[656,2],[825,96],[802,1],[708,45],[743,28],[869,64],[788,65],[741,33],[729,32],[817,12],[865,29],[681,-5],[742,13],[664,31],[875,64],[839,17],[892,111],[762,0],[730,71],[682,3],[617,37],[792,12],[834,33],[709,47],[677,-48],[709,5],[810,73],[889,204],[801,63],[905,203],[680,-10],[785,-2],[846,32],[735,75],[689,-40],[740,-26],[817,81],[865,60],[703,60],[801,86],[838,55],[762,58],[757,-10],[720,35],[672,-47],[714,58],[719,-11],[685,58],[714,-26],[784,86],[743,76],[673,10],[804,74],[875,61],[795,84],[867,201],[861,59],[792,65],[783,60],[702,7],[785,85],[774,60],[882,6],[804,20],[674,-3],[718,11],[714,14],[749,-41],[715,30],[720,-13],[713,-34],[796,70],[688,20],[755,77],[698,-32],[616,-7],[778,32],[758,-37],[-224,-137],[-166,-182],[-89,-187],[-219,-195],[-204,-70],[-230,-295],[-201,-250],[-185,-156],[-167,-217],[-160,-199],[-255,-310],[-257,-310],[-209,-182],[-149,-172],[-231,-336],[-296,-371],[-222,-273],[-264,-331],[-176,-99],[-284,-369],[-229,-166],[-213,-123],[50,-97],[387,-100],[131,-127],[196,-142],[-232,-312],[-218,-219],[-226,-169],[132,-195],[-242,-325],[-26,-254],[-266,-116],[-183,-303],[-268,-110],[151,-146],[5,-212],[-227,-197],[-213,-214],[-191,-295],[-222,-75],[-277,-198],[-235,-227],[-117,-179],[-280,-329],[-240,-186],[-258,-127],[-282,-326],[-188,-172],[-201,-225],[-285,-429],[-197,-339],[-158,-173],[-189,-297],[-256,-430],[-185,-221],[-220,-221],[-238,-285],[-170,-189],[-232,-339],[-180,-310],[-212,-224],[-282,-436],[-264,-345],[-119,-275],[-251,-260],[-209,-189],[-226,-263],[-200,-228],[-197,-172],[-102,-170],[-290,-385],[-264,-327],[-201,-253],[-307,-415],[-247,-271],[-232,-151],[-281,-336],[-213,-267],[-264,-328],[-212,-301],[-177,-214],[-206,-227],[-178,-200],[-283,-179],[-304,-79],[-210,-233],[-179,-177],[787,29],[864,18],[901,130],[845,191],[949,-41],[788,7],[843,-2],[858,17],[819,-52],[892,142],[707,-46],[881,68],[863,19],[783,20],[857,67],[815,-53],[1000,30],[699,49],[901,197],[763,0],[798,53],[806,21],[808,-49],[770,4],[787,41],[721,48],[863,63],[806,46],[857,18],[976,-35],[713,19],[808,22],[752,20],[788,28],[882,191],[863,19],[765,-3],[816,-2],[887,66],[687,52],[821,37],[714,-46],[748,-54],[775,71],[896,134],[947,-46],[712,57],[766,8],[798,38],[774,-55],[946,-31],[906,138],[814,48],[970,-43],[858,111],[802,46],[801,39],[864,20],[883,69],[762,8],[780,-5],[871,62],[743,-35],[833,93],[898,130],[825,88],[798,91],[879,105],[900,193],[844,15],[804,23],[877,68],[651,37],[937,-27],[769,1],[879,70],[854,33],[1000,34],[685,50],[727,-25],[781,-27],[726,-8],[754,-7]]};
+const BG='#14161a', FG='#eef0f4', INK='#c4cad6', MUTE='#8a93a6', LINE='#323844', ACC='#ff8a3d', PANEL='#181b21', FRAME='#3d4450';
+const SET=['#2a78d6','#eb6834','#1baf7a','#eda100','#e87ba4','#008300','#6250d6','#e34948'];
+const SANS='Inter, system-ui, sans-serif', SERIF='"Source Serif 4", Charter, Georgia, serif';
+const CAVEAT="We're still working on a version that works well for sequence models like LLMs and incorporates the KV cache. This is a hacky version that is not principled: I am showing it just to illustrate that this technique applies in principle to Transformer LLMs.";
+const NS='http://www.w3.org/2000/svg';
+function E(p,tag,a={}){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+function T(p,x,y,str,o={}){const e=E(p,'text',{x,y,'font-family':o.family||SANS,'font-size':o.size||26,fill:o.fill||INK,'text-anchor':o.anchor||'start','font-weight':o.weight||400});
+  if(o.italic)e.setAttribute('font-style','italic'); if(o.ls)e.setAttribute('letter-spacing',o.ls);
+  // simple markup: segments [text, {fill, italic, family, weight}]
+  if(Array.isArray(str)){for(const seg of str){const t=E(e,'tspan');if(typeof seg==='string')t.textContent=seg;else{t.textContent=seg[0];const s=seg[1];if(s.fill)t.setAttribute('fill',s.fill);if(s.italic)t.setAttribute('font-style','italic');if(s.family)t.setAttribute('font-family',s.family);if(s.weight)t.setAttribute('font-weight',s.weight);if(s.size)t.setAttribute('font-size',s.size)}}}
+  else e.textContent=str; return e}
+function defs(svg){const d=E(svg,'defs');for(const [id,c] of [['ah',INK],['aho',ACC],['ahm',MUTE]]){const m=E(d,'marker',{id:svg.id+id,viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'});E(m,'path',{d:'M0,0 L10,5 L0,10 z',fill:c})}}
+function arrow(svg,x1,y1,x2,y2,o={}){const c=o.color||INK;const id=svg.id+(c===ACC?'aho':c===MUTE?'ahm':'ah');
+  const a={x1,y1,x2,y2,stroke:c,'stroke-width':o.w||2.4,'marker-end':`url(#${id})`};if(o.dash)a['stroke-dasharray']=o.dash;return E(svg,'line',a)}
+function curve(svg,d,o={}){const c=o.color||INK;const id=svg.id+(c===ACC?'aho':c===MUTE?'ahm':'ah');return E(svg,'path',{d,fill:'none',stroke:c,'stroke-width':o.w||2.4,'marker-end':`url(#${id})`})}
+function wrap(p,x,y,str,maxw,o={}){ // crude word wrap using a hidden measure
+  const size=o.size||22; const words=str.split(' '); let line='', lines=[]; const m=T(p,0,-100,'',{size});
+  for(const w of words){const t=line?line+' '+w:w; m.textContent=t; if(m.getComputedTextLength()>maxw&&line){lines.push(line);line=w}else line=t}
+  lines.push(line); m.remove(); const lh=o.lh||size*1.35;
+  lines.forEach((l,i)=>T(p,o.anchor==='middle'?x:x,y+i*lh,l,{size,fill:o.fill||MUTE,anchor:o.anchor||'start',italic:o.italic})); return lines.length*lh}
+function head(svg,kicker,title,claim){
+  T(svg,80,80,kicker.toUpperCase(),{size:24,fill:ACC,weight:700,ls:'2.2'});
+  T(svg,80,142,title,{size:56,fill:FG,family:SERIF,weight:500});
+  if(claim)T(svg,80,192,claim,{size:28,fill:INK,family:SERIF});
+}
+function caveat(svg,x,y,w,o={}){return wrap(svg,x,y,CAVEAT,w,{size:o.size||22,fill:o.fill||MUTE,anchor:o.anchor,lh:o.lh})}
+
+// the transformer glyph: token positions as rows, layers as columns, causal hairlines (row j at layer k feeds rows i >= j at layer k+1)
+function xf(svg,{x,y,w,h,words,cols=5,on=null,col=null,shadow=false,r=6.5,wsize=26,layerLab=true,dim=1}){
+  const g=E(svg,'g'); const rows=words.length;
+  const X=k=>x+w*k/(cols-1), Y=i=>y+h*i/(rows-1);
+  if(shadow){const s=E(g,'g',{opacity:0.22,transform:'translate(22,-22)'});
+    for(let k=0;k<cols-1;k++)for(let i=0;i<rows;i++)for(let j=0;j<=i;j++)E(s,'line',{x1:X(k),y1:Y(j),x2:X(k+1),y2:Y(i),stroke:MUTE,'stroke-width':1});
+    for(let k=0;k<cols;k++)for(let i=0;i<rows;i++)E(s,'circle',{cx:X(k),cy:Y(i),r,fill:BG,stroke:MUTE,'stroke-width':1.6});}
+  for(let k=0;k<cols-1;k++)for(let i=0;i<rows;i++)for(let j=0;j<=i;j++)E(g,'line',{x1:X(k),y1:Y(j),x2:X(k+1),y2:Y(i),stroke:MUTE,'stroke-width':1.1,opacity:0.55*dim});
+  for(let k=0;k<cols;k++)for(let i=0;i<rows;i++){const hot=(on&&on[0]===i&&on[1]===k)||(col!==null&&col===k);
+    E(g,'circle',{cx:X(k),cy:Y(i),r:hot?r+1.5:r,fill:hot?ACC:'#2a2f38',stroke:hot?ACC:INK,'stroke-width':1.6});}
+  words.forEach((wd,i)=>T(g,x-24,Y(i)+9,wd,{size:wsize,fill:on&&on[0]===i?FG:INK,anchor:'end',family:SERIF,italic:true}));
+  if(layerLab){T(g,X(0),y+h+44,'layer 0',{size:22,fill:MUTE,anchor:'middle'});T(g,X(cols-1),y+h+44,'16',{size:22,fill:MUTE,anchor:'middle'});
+    arrow(g,X(0)+50,y+h+37,X(cols-1)-26,y+h+37,{color:MUTE,w:1.6});}
+  return {g,X,Y};
+}
+// supra-graph cartoon: rows = inputs (or token positions), columns = layers.
+// depth edges: same row, next column. sim: within-column similarity arcs. attn: earlier row at k -> later row at k+1 (orange).
+function supra(svg,{x,y,w,h,rows=5,cols=4,attn=false,attnAll=true,r=7,depthCol=INK,nodeFill='#2a2f38'}){
+  const g=E(svg,'g'); const X=k=>x+w*k/(cols-1), Y=i=>y+h*i/(rows-1);
+  const sims=[[0,2],[1,3],[2,4],[0,1],[3,4]].filter(([a,b])=>a<rows&&b<rows);
+  for(let k=0;k<cols;k++)sims.forEach(([a,b],n)=>{const bul=(b-a)*12+6;E(g,'path',{d:`M${X(k)},${Y(a)} Q${X(k)-bul},${(Y(a)+Y(b))/2} ${X(k)},${Y(b)}`,fill:'none',stroke:MUTE,'stroke-width':1.4,opacity:0.8})});
+  if(attn)for(let k=0;k<cols-1;k++)for(let i=1;i<rows;i++)for(let j=0;j<i;j++){if(!attnAll&&i-j>2)continue;
+    E(g,'line',{x1:X(k),y1:Y(j),x2:X(k+1),y2:Y(i),stroke:ACC,'stroke-width':1.7,opacity:0.85})}
+  for(let k=0;k<cols-1;k++)for(let i=0;i<rows;i++)E(g,'line',{x1:X(k),y1:Y(i),x2:X(k+1),y2:Y(i),stroke:depthCol,'stroke-width':2.6});
+  for(let k=0;k<cols;k++)for(let i=0;i<rows;i++)E(g,'circle',{cx:X(k),cy:Y(i),r,fill:nodeFill,stroke:INK,'stroke-width':1.6});
+  return {g,X,Y};
+}
+// a boxed plot panel with the placeholder scatter
+let BOUNDS=null;
+function bounds(){if(BOUNDS)return BOUNDS;const xs=PTS.a.map(p=>p[0]).sort((a,b)=>a-b),ys=PTS.a.map(p=>p[1]).sort((a,b)=>a-b);
+  const q=(v,f)=>v[Math.floor(f*(v.length-1))];BOUNDS=[q(xs,.004),q(xs,.996),q(ys,.025),q(ys,.995)];return BOUNDS}
+function panel(svg,x,y,w,h,which,title,o={}){
+  E(svg,'rect',{x,y,width:w,height:h,rx:12,fill:PANEL,stroke:FRAME,'stroke-width':1.5});
+  if(title)T(svg,o.tx??x+2,o.ty??y-16,title,{size:o.tsize||28,fill:FG,weight:600,anchor:o.tanchor||'start'});
+  const [x0,x1,y0,y1]=bounds(),pad=o.pad||26,top=o.top||0,sx=(w-2*pad)/(x1-x0),sy=(h-2*pad-top)/(y1-y0),s=Math.min(sx,sy);
+  const cx=x+w/2-(x0+x1)/2*s, cy=y+top+(h-top)/2-(y0+y1)/2*s, g=E(svg,'g');
+  const P=PTS[which];P.forEach((p,i)=>{let px=cx+p[0]*s,py=cy+p[1]*s;px=Math.max(x+8,Math.min(x+w-8,px));py=Math.max(y+8+top,Math.min(y+h-8,py));
+    E(g,'circle',{cx:px.toFixed(1),cy:py.toFixed(1),r:o.dot||3.2,fill:SET[PTS.lab[i]],opacity:0.85})});
+}
+function slider(svg,x,y,w,o={}){ // slim stand-in for the player's controls
+  E(svg,'circle',{cx:x+16,cy:y,r:16,fill:'none',stroke:ACC,'stroke-width':2});E(svg,'path',{d:`M${x+11},${y-8} L${x+23},${y} L${x+11},${y+8}z`,fill:ACC});
+  E(svg,'line',{x1:x+46,y1:y,x2:x+w-150,y2:y,stroke:LINE,'stroke-width':4,'stroke-linecap':'round'});
+  const f=x+46+(w-196)*10/16;E(svg,'line',{x1:x+46,y1:y,x2:f,y2:y,stroke:ACC,'stroke-width':4,'stroke-linecap':'round'});E(svg,'circle',{cx:f,cy:y,r:8,fill:ACC});
+  T(svg,x+w,y+8,'layer 10 of 16',{size:22,fill:MUTE,anchor:'end'});
+}
+const LEGEND='one dot = one token · colour = document class';
+const WORDS=['The','cat','sat','on','the','mat'];
+
+/* ---------------- A ---------------- */
+(function(){const S=document.getElementById('A');defs(S);
+  head(S,'Preliminary results · language models','Language Models','Same method, tokens instead of images');
+  // stage 1: transformer glyph
+  T(S,80,250,'two transformers, trained separately',{size:22,fill:MUTE});
+  const t=xf(S,{x:190,y:300,w:250,h:220,words:WORDS,cols:5,on:[2,3],shadow:true,r:6.5});
+  // arrow from hot node to the panels
+  curve(S,`M${t.X(3)+12},${t.Y(2)} C ${t.X(4)},${t.Y(2)+40} ${t.X(4)+20},${t.Y(2)} 552,${t.Y(2)}`,{color:ACC,w:2.6});
+  T(S,505,t.Y(2)-18,'one dot',{size:24,fill:ACC,anchor:'middle',weight:600});
+  // stage 2: panels
+  slider(S,570,240,950);
+  const pw=440,ph=275,py=300; panel(S,570,py,pw,ph,'a','model A');panel(S,1080,py,pw,ph,'b','model B');
+  T(S,1050,py+ph/2+20,'≈',{size:56,fill:FG,anchor:'middle'});
+  T(S,1520,py+ph+38,LEGEND,{size:22,fill:MUTE,anchor:'end'});
+  // stage 3: strip
+  E(S,'line',{x1:80,y1:636,x2:1520,y2:636,stroke:LINE,'stroke-width':1.5});
+  T(S,80,678,'Extending',{size:28,fill:FG,weight:600});T(S,80,712,'to sequences',{size:28,fill:FG,weight:600});
+  T(S,80,748,'positions × layers',{size:22,fill:MUTE});
+  // now
+  T(S,420,672,'now',{size:24,fill:INK,weight:600,anchor:'middle'});
+  supra(S,{x:345,y:690,w:150,h:76,rows:4,cols:4,r:6});
+  T(S,420,804,'same token, next layer',{size:22,fill:MUTE,anchor:'middle'});
+  arrow(S,560,728,700,728,{color:ACC,w:2.6});
+  T(S,630,708,'+ attention',{size:22,fill:ACC,anchor:'middle',weight:600});
+  T(S,630,764,'(KV cache)',{size:22,fill:ACC,anchor:'middle'});
+  // in progress
+  T(S,840,672,'in progress',{size:24,fill:INK,weight:600,anchor:'middle'});
+  supra(S,{x:765,y:690,w:150,h:76,rows:4,cols:4,attn:true,r:6});
+  T(S,840,804,'+ earlier tokens, previous layer',{size:22,fill:MUTE,anchor:'middle'});
+  // same eigenproblem
+  T(S,1010,738,'→',{size:40,fill:INK,anchor:'middle'});
+  T(S,1060,720,['same eigenproblem  ',['L φ = λ φ',{family:SERIF,italic:true,fill:FG,size:30}]],{size:24,fill:INK});
+  T(S,1060,758,'one more kind of edge, nothing else changes',{size:22,fill:MUTE});
+  caveat(S,80,846,1440,{size:21,lh:27});
+})();
+
+/* ---------------- B ---------------- */
+(function(){const S=document.getElementById('B');defs(S);
+  head(S,'Preliminary results · language models','Language Models','Same method, tokens instead of images');
+  const num=(x,y,n,lab)=>{E(S,'circle',{cx:x+17,cy:y-9,r:17,fill:'none',stroke:INK,'stroke-width':2});T(S,x+17,y,String(n),{size:22,fill:FG,anchor:'middle',weight:700});T(S,x+46,y,lab,{size:28,fill:FG,weight:600})};
+  // column 1
+  num(80,262,1,'What a dot is');
+  const t=xf(S,{x:190,y:330,w:240,h:240,words:WORDS,cols:5,on:[2,3],shadow:true,r:7});
+  curve(S,`M${t.X(3)+12},${t.Y(2)} C ${t.X(4)},${t.Y(2)+40} ${t.X(4)+20},${t.Y(2)} 566,${t.Y(2)}`,{color:ACC,w:2.6});
+  T(S,520,t.Y(2)-16,'one dot',{size:24,fill:ACC,anchor:'middle',weight:600});
+  T(S,80,670,'token × layer → one dot',{size:24,fill:INK});
+  T(S,80,704,'two models, trained separately',{size:22,fill:MUTE});
+  // column 2: panels stacked
+  num(580,262,2,'Result');
+  const px=580,pw=470,ph=260; panel(S,px,300,pw,ph,'a',null,{top:34});panel(S,px,610,pw,ph-30,'b',null,{top:34});
+  T(S,px+16,334,'model A',{size:24,fill:FG,weight:600});T(S,px+16,644,'model B',{size:24,fill:FG,weight:600});
+  T(S,px+pw/2,598,'≈',{size:44,fill:FG,anchor:'middle'});
+  T(S,px,875,LEGEND,{size:21,fill:MUTE});
+  // column 3: now -> in progress
+  E(S,'line',{x1:1110,y1:240,x2:1110,y2:840,stroke:LINE,'stroke-width':1.5});
+  num(1150,262,3,'Next');
+  T(S,1150,330,'now',{size:24,fill:INK,weight:600});T(S,1215,330,'each token through depth alone',{size:22,fill:MUTE});
+  supra(S,{x:1215,y:360,w:240,h:120,rows:5,cols:4,r:6.5});
+  T(S,1190,372,'token',{size:22,fill:MUTE,anchor:'end'});T(S,1190,400,'position',{size:22,fill:MUTE,anchor:'end'});
+  T(S,1335,518,'layer →',{size:22,fill:MUTE,anchor:'middle'});
+  arrow(S,1250,534,1250,594,{color:ACC,w:2.6});
+  T(S,1272,572,'+ attention (KV cache)',{size:22,fill:ACC,weight:600});
+  T(S,1150,630,'in progress',{size:24,fill:INK,weight:600});
+  supra(S,{x:1215,y:660,w:240,h:120,rows:5,cols:4,attn:true,r:6.5});
+  T(S,1150,826,['same eigenproblem  ',['L φ = λ φ',{family:SERIF,italic:true,fill:FG,size:28}]],{size:22,fill:INK});
+  // caveat: small, under column 1
+  caveat(S,80,758,450,{size:19,lh:23});
+})();
+
+/* ---------------- C1 ---------------- */
+(function(){const S=document.getElementById('C1');defs(S);
+  head(S,'Preliminary results · language models','Language Models',null);
+  // slim pipeline line: text -> transformer -> one dot per token per layer
+  T(S,80,236,'text',{size:26,fill:FG,weight:600});
+  T(S,80,270,['“',['The cat sat on the mat',{family:SERIF,italic:true}],' …”'],{size:24,fill:INK});
+  T(S,80,300,'8 kinds of document',{size:22,fill:MUTE});
+  arrow(S,370,262,440,262,{w:2.4});
+  const t=xf(S,{x:560,y:206,w:220,h:112,words:['The','cat','sat','on','the'],cols:5,on:[2,3],shadow:false,r:5.5,wsize:23,layerLab:false});
+  T(S,670,350,'transformer, layers 0 … 16',{size:22,fill:MUTE,anchor:'middle'});
+  curve(S,`M${t.X(3)+10},${t.Y(2)} C ${t.X(4)+40},${t.Y(2)} 860,262 900,262`,{color:ACC,w:2.6});
+  T(S,930,256,'one dot = one token at one layer',{size:26,fill:ACC,weight:600});
+  T(S,930,290,'2,048 tokens · two models, trained separately',{size:22,fill:MUTE});
+  // result, large
+  slider(S,80,392,1440);
+  const pw=690,ph=350,py=430; panel(S,80,py,pw,ph,'a','',{dot:3.6,top:40});panel(S,830,py,pw,ph,'b','',{dot:3.6,top:40});
+  T(S,100,py+40,'model A',{size:26,fill:FG,weight:600});T(S,850,py+40,'model B',{size:26,fill:FG,weight:600});
+  T(S,800,py+ph/2+18,'≈',{size:52,fill:FG,anchor:'middle'});
+  T(S,1520,py+ph+34,LEGEND,{size:22,fill:MUTE,anchor:'end'});
+  caveat(S,80,py+ph+34,900,{size:19,lh:23});
+})();
+
+/* ---------------- C2 ---------------- */
+(function(){const S=document.getElementById('C2');defs(S);
+  head(S,'Preliminary results · language models','Extending to Sequence Models','Same construction, one more kind of edge');
+  const cols=[[80,'images','done'],[600,'language models','now (hacky)'],[1120,'language models','in progress']];
+  const W=330,H=210,Y0=345;
+  cols.forEach(([x,a,b],n)=>{T(S,x,268,a,{size:28,fill:FG,weight:600});T(S,x,304,b,{size:24,fill:n===2?ACC:MUTE,weight:n===2?600:400});});
+  // stage 1: images: inputs as rows
+  supra(S,{x:140,y:Y0,w:W-60,h:H,rows:5,cols:4,r:8});
+    // little image tiles at rows
+  for(let i=0;i<5;i++){const yy=Y0+H*i/4;E(S,'rect',{x:84,y:yy-13,width:26,height:26,rx:3,fill:'#2a2f38',stroke:SET[[0,2,3,6,7][i]],'stroke-width':2})}
+  // stage 2: tokens, same ladder
+  supra(S,{x:690,y:Y0,w:W-60,h:H,rows:5,cols:4,r:8});
+  ['The','cat','sat','on','the'].forEach((w,i)=>T(S,670,Y0+H*i/4+9,w,{size:24,fill:INK,anchor:'end',family:SERIF,italic:true}));
+  // stage 3: tokens, lattice with attention edges
+  supra(S,{x:1210,y:Y0,w:W-60,h:H,rows:5,cols:4,attn:true,r:8});
+  ['The','cat','sat','on','the'].forEach((w,i)=>T(S,1190,Y0+H*i/4+9,w,{size:24,fill:INK,anchor:'end',family:SERIF,italic:true}));
+  // arrows between stages
+  arrow(S,470,Y0+H/2,560,Y0+H/2,{w:2.6});arrow(S,990,Y0+H/2,1100,Y0+H/2,{color:ACC,w:3});
+  T(S,1045,Y0+H/2-20,'+',{size:34,fill:ACC,anchor:'middle',weight:700});
+  // edge legends under each stage
+  const leg=(x,y,kind,label)=>{if(kind==='depth')E(S,'line',{x1:x,y1:y-8,x2:x+44,y2:y-8,stroke:INK,'stroke-width':2.6});
+    else if(kind==='sim')E(S,'path',{d:`M${x+22},${y-22} Q${x+6},${y-8} ${x+22},${y+6}`,fill:'none',stroke:MUTE,'stroke-width':1.6});
+    else E(S,'line',{x1:x,y1:y-20,x2:x+44,y2:y+4,stroke:ACC,'stroke-width':2.4});
+    T(S,x+60,y,label,{size:22,fill:kind==='attn'?ACC:MUTE,weight:kind==='attn'?600:400})};
+  const ly=Y0+H+84;
+  leg(80,ly,'depth','same input, next layer');leg(80,ly+40,'sim','similar inputs, same layer');
+  leg(600,ly,'depth','same token, next layer');leg(600,ly+40,'sim','similar tokens, same layer');
+  leg(1120,ly,'attn','attends to earlier tokens');T(S,1180,ly+34,'(keys and values: KV cache)',{size:22,fill:ACC});
+  T(S,1120,ly+120,['same eigenproblem  ',['L φ = λ φ',{family:SERIF,italic:true,fill:FG,size:28}]],{size:22,fill:INK});
+  // layer axis label once
+  T(S,140+(W-60)/2,Y0+H+34,'layer →',{size:22,fill:MUTE,anchor:'middle'});
+  T(S,690+(W-60)/2,Y0+H+34,'layer →',{size:22,fill:MUTE,anchor:'middle'});T(S,1210+(W-60)/2,Y0+H+34,'layer →',{size:22,fill:MUTE,anchor:'middle'});
+  T(S,660,ly+80,'no edges between positions',{size:22,fill:MUTE,italic:true});
+  // where it goes in the method: the four-step strip, step 3 lit
+  E(S,'line',{x1:80,y1:792,x2:1520,y2:792,stroke:LINE,'stroke-width':1.5});
+  T(S,80,846,'in the method:',{size:24,fill:MUTE});
+  [['1','Graph'],['2','Embed'],['3','Couple'],['4','Overlay']].forEach(([n,w],k)=>{const x=[300,480,660,1200][k],hot=k===2;
+    E(S,'circle',{cx:x+17,cy:837,r:17,fill:hot?ACC:'none',stroke:hot?ACC:MUTE,'stroke-width':2});T(S,x+17,845,n,{size:22,fill:hot?BG:MUTE,anchor:'middle',weight:700});
+    T(S,x+46,846,w,{size:26,fill:hot?ACC:MUTE,weight:hot?700:400})});
+  T(S,820,846,'+ edges along the sequence',{size:24,fill:ACC,weight:400});
+})();
+</script></body></html>

@@ -1,0 +1,74 @@
+/* Talk tab, second pass: the coarse-graining slide (t-coarse; js/talk_v2_coarse.js, section in content/talk.html).
+   A local colour key shared by the picture and the theorem: --cg-x for X and layer ℓ, --cg-y for Y and layer ℓ+1,
+   the accent (orange) for the block B(X). Everything else is grey. In the KaTeX the terms are written
+   \textcolor{#9085e9}{…} (X), \textcolor{#199e70}{…} (Y), \textcolor{#f59e5b}{…} (block): the dark-theme
+   values. The browser serialises them as rgb(…) in the style attribute; the rules below swap in the theme's colours. */
+.talk #t-coarse { --cg-x: color-mix(in srgb, var(--c-set-6) 85%, var(--fg)); --cg-y: color-mix(in srgb, var(--c-set-2) 85%, var(--fg)); position: relative; }
+.talk #t-coarse .katex [style*="144, 133, 233"] { color: var(--cg-x) !important; }
+.talk #t-coarse .katex [style*="25, 158, 112"] { color: var(--cg-y) !important; }
+.talk #t-coarse .katex [style*="245, 158, 91"] { color: var(--accent) !important; }
+.talk #t-coarse .cg-xc { color: var(--cg-x); } .talk #t-coarse .cg-yc { color: var(--cg-y); } .talk #t-coarse .cg-bc { color: var(--accent); }
+
+/* three stages left to right: why | lump | theorem, joined by arrows */
+.talk #t-coarse .cg-grid { display: grid; grid-template-columns: minmax(0, 280px) 30px minmax(0, 350px) 30px minmax(0, 1fr); column-gap: 14px; align-items: start; margin-top: 22px; }
+.talk #t-coarse .cg-col > .tfig { margin: 0; }
+.talk #t-coarse .cg-h { font: 650 23px/1.25 var(--sans); color: var(--fg); margin: 0 0 14px; min-height: 29px; }
+.talk #t-coarse .cg-to { align-self: center; height: 12px; position: relative; margin-top: 40px; }
+.talk #t-coarse .cg-to::before { content: ""; position: absolute; left: 0; right: 6px; top: 50%; border-top: 2px solid var(--ink-2); }
+.talk #t-coarse .cg-to::after { content: ""; position: absolute; right: 0; top: 50%; transform: translateY(-50%); border: 7px solid transparent; border-left: 10px solid var(--ink-2); border-right: 0; }
+.talk #t-coarse .tfig-body svg.cg-svg { width: 100%; max-height: calc(100vh - 290px); font-family: var(--sans); }
+
+/* picture */
+.talk .cg-svg .v2-net-n.cg-x { fill: var(--cg-x); stroke: var(--cg-x); }
+.talk .cg-svg .v2-net-n.cg-y { fill: var(--cg-y); stroke: var(--cg-y); }
+.talk .cg-svg .v2-net-e.cg-step { stroke: var(--ink-2); stroke-opacity: .6; }
+.talk .cg-svg .cg-dots { font: 400 28px var(--sans); fill: var(--mute); }
+.talk .cg-svg .cg-p { font: italic 400 23px var(--serif); fill: var(--ink-2); }
+.talk .cg-svg .cg-pl { fill: var(--fg); font-size: 26px; }
+.talk .cg-svg .cg-lay { font: 500 19px var(--sans); }
+.talk .cg-svg .cg-xt { fill: var(--cg-x); } .talk .cg-svg .cg-yt { fill: var(--cg-y); }
+.talk .cg-svg .cg-note { font: 400 22px var(--sans); fill: var(--mute); }
+.talk .cg-svg .cg-eq { font: italic 400 26px var(--serif); fill: var(--fg); }
+.talk .cg-svg .cg-head { font: 500 23px var(--sans); }
+.talk .cg-svg .cg-head .cg-var { font: italic 500 26px var(--serif); }
+.talk .cg-svg .cg-row { font: 400 20px var(--sans); fill: var(--ink-2); }
+.talk .cg-svg .cg-out { font: 600 20px var(--sans); fill: var(--accent); }
+.talk .cg-svg .cg-box { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.talk .cg-svg .cg-cut { stroke: var(--ink-2); stroke-width: 1.6; stroke-dasharray: 7 6; stroke-opacity: .85; }
+.talk .cg-svg .cg-dot { fill: var(--mute); fill-opacity: .9; }
+.talk .cg-svg .cg-dot.on { fill: var(--accent); fill-opacity: 1; }
+.talk .cg-svg .cg-trail path { fill: none; stroke: var(--accent); stroke-width: 1.1; stroke-opacity: .4; }
+.talk .cg-svg .cg-move circle { fill: var(--accent); stroke: var(--bg); stroke-width: 1.2; }
+
+.talk .cg-svg .cg-zoom { fill: none; stroke: var(--mute); stroke-width: 1.2; stroke-dasharray: 3 5; }
+.talk .cg-svg .cg-mtrail path { fill: none; stroke: var(--mute); stroke-width: .9; stroke-opacity: .55; }
+.talk .cg-svg .cg-mdot { fill: var(--ink-2); fill-opacity: .9; }
+.talk .cg-svg .cg-lab2 { font: 400 22px var(--sans); fill: var(--ink-2); }
+.talk .cg-svg .cg-lab2.cg-strong { fill: var(--fg); font-weight: 600; }
+.talk .cg-svg .cg-sm { font-size: 20px; }
+.talk .cg-svg .cg-arrow { stroke: var(--ink-2); stroke-width: 2; fill: none; } .talk .cg-svg .cg-arrowh { fill: var(--ink-2); }
+.talk .cg-svg .cg-seg { stroke: var(--mute); stroke-width: 1.1; stroke-opacity: .7; }
+.talk .cg-svg .cg-seg.on { stroke: var(--accent); stroke-opacity: .9; stroke-width: 1.4; }
+.talk .cg-svg .cg-mean { fill: var(--bg); stroke: var(--ink-2); stroke-width: 2.2; }
+.talk .cg-svg .cg-mean.on { stroke: var(--accent); }
+
+/* theorem column */
+.talk #t-coarse .cg-thm { border-left: 1.5px solid var(--line); padding: 0 0 0 24px; font: 400 19.5px/1.36 var(--serif); color: var(--fg); }
+.talk #t-coarse .cg-thm > * { margin: 0; }
+.talk #t-coarse .cg-thm > .cg-h { margin-bottom: 14px; }
+.talk #t-coarse .cg-thm b { font-weight: 650; }
+.talk #t-coarse .cg-eq1, .talk #t-coarse .cg-eq2 { font-size: 22px; white-space: nowrap; margin-top: 8px; }
+.talk #t-coarse .cg-eq2 { margin: 2px 0 0 18px; }
+.talk #t-coarse .cg-lab { font: 400 17px/1.25 var(--sans); color: var(--ink-2); margin: 0 0 0 14px; }
+.talk #t-coarse .cg-eq2 + .cg-lab { margin-left: 70px; }
+.talk #t-coarse .cg-where { margin-top: 10px; font-size: 17.5px; color: var(--ink-2); }
+.talk #t-coarse .cg-so { margin-top: 12px; }
+.talk #t-coarse .cg-it { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); font: 400 18px/1.4 var(--sans); color: var(--fg); }
+.talk #t-coarse .cg-it > span { font-weight: 600; margin-right: 6px; }
+.talk #t-coarse .cg-it small { display: block; font-size: 16px; color: var(--mute); }
+.talk #t-coarse .cg-it .katex { font-size: 1.12em; }
+.talk #t-coarse details.t-how { margin-top: 10px; font-size: 15px; }
+.talk #t-coarse details.t-how > p { margin: 6px 0 0; }
+/* presenting (wider slide, more height): the theorem a little larger */
+body.t-present .talk #t-coarse .cg-thm { font-size: 21px; }
+body.t-present .talk #t-coarse .cg-eq1, body.t-present .talk #t-coarse .cg-eq2 { font-size: 24px; }

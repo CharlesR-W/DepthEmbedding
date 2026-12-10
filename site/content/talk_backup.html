@@ -1,0 +1,330 @@
+<section class="tslide t-backup-index" id="t-backup" data-part="backup">
+  <p class="t-kicker">Backup</p>
+  <h2>Backup slides</h2>
+  <nav class="t-index" aria-label="Backup slides"></nav>
+</section>
+
+<section class="tslide" id="b-hook" data-part="backup" data-title="The picture: four networks">
+  <p class="t-kicker">Backup · context</p>
+  <h2>Four networks sort the same images as they process them.</h2>
+  <figure class="pfig p-wide" data-fig="player" data-view="depth-modes" data-size="hero" data-scores="|||">
+    <div class="pfig-body"></div>
+    <figcaption>One dot per CIFAR-10 test image, the same 2,000 in every panel, coloured by class; Play steps through depth.</figcaption>
+  </figure>
+</section>
+
+<section class="tslide" id="b-scale" data-part="backup" data-title="Too many pieces to list">
+  <p class="t-kicker">Backup · context</p>
+  <h2>Plateaus suggest a nearly piecewise-constant network, with far too many pieces to list.</h2>
+  <figure class="tfig" data-tfig="cells">
+    <div class="tfig-body"></div>
+    <figcaption>Small cells where the output barely moves, and coarser groupings of them.</figcaption>
+  </figure>
+</section>
+
+<section class="tslide" id="b-bridge" data-part="backup" data-title="Plateaus and neighbours: the link">
+  <p class="t-kicker">Backup · context</p>
+  <h2>If cells are the network's states, images in one cell sit close together and are treated alike downstream.</h2>
+  <figure class="tfig" data-tfig="bridge">
+    <div class="tfig-body"></div>
+    <figcaption>One activation and its perturbations, beside probe images with nearby activations.</figcaption>
+  </figure>
+</section>
+
+<section class="tslide" id="b-commit" data-part="backup" data-title="What I ask of a method">
+  <p class="t-kicker">Backup · context</p>
+  <h2>I want structure found without labels, at a chosen scale, only where it exists.</h2>
+  <ul class="t-points">
+    <li><b>No labels in advance.</b> No concept list.</li>
+    <li><b>Scale is a dial.</b> Big eddies first.</li>
+    <li><b>Structure only if it is there.</b> Untrained must look different.</li>
+    <li><b>Activations, on chosen inputs.</b> Blind to permuting or rotating units.</li>
+  </ul>
+</section>
+
+<section class="tslide" id="b-chi2" data-part="backup" data-title="The χ² identity">
+  <p class="t-kicker">Backup · theory</p>
+  <h2>With χ² information, grouping loses exactly the spread inside the groups.</h2>
+  <div class="p-eq t-eqbig">$$I_{\chi^2}(X;Y)\;-\;I_{\chi^2}\big(B(X);Y\big)\;=\;\sum_x \pi(x)\,\big\lVert \Phi(x)-\bar\Phi_{B(x)}\big\rVert^2$$</div>
+  <ul class="t-points">
+    <li><b>Terms.</b> $X$ state, $Y$ next state, $B(X)$ its block, $\pi$ the law of $X$; $\Phi(x) = (\sigma_r u_r(x))_{r\ge1}$ from the SVD of $g \mapsto \mathbb{E}[g(Y)\mid X]$, $L^2(p_Y)\to L^2(\pi)$, constant pair omitted; $\bar\Phi_b$ the $\pi$-weighted mean of $\Phi$ over block $b$.</li>
+    <li><b>Proof.</b> $I_{\chi^2}(X;Y) = \mathbb{E}\,\lVert p(\cdot\mid X)/p_Y - 1\rVert^2_{L^2(p_Y)}$, and $\Phi(x)$ is the coordinate vector of $p(\cdot\mid x)/p_Y - 1$ in the right singular basis, so $I_{\chi^2}(X;Y) = \mathbb{E}\lVert\Phi(X)\rVert^2 = \sum_r\sigma_r^2$. A block's density ratio is the $\pi$-weighted mean of its members', so $I_{\chi^2}(B(X);Y) = \mathbb{E}\lVert\bar\Phi_{B(X)}\rVert^2$. Subtract.</li>
+    <li><b>Scope.</b> Fixed coupling of $X$ and $Y$; full embedding.</li>
+    <li><b>Consequence.</b> Best $k$ blocks = weighted k-means on the full embedding.</li>
+    <li><b>Causal states.</b> The coarsest zero-loss blocks for the whole future.</li>
+  </ul>
+  <p class="t-src">Note by Charles R-W, November 2026</p>
+</section>
+
+<section class="tslide" id="b-precedents" data-part="backup" data-title="Where the mathematics comes from">
+  <p class="t-kicker">Backup · theory</p>
+  <h2>Images are fluid parcels, layers are time; a coherent set is what the flow keeps together.</h2>
+  <ul class="t-points">
+    <li><b>Coherent sets, from fluid dynamics.</b> Transfer operators, dynamic Laplacian.</li>
+    <li><b>Multilayer networks.</b> The same matrix is a supra-Laplacian.</li>
+    <li><b>Metastable states, from molecular dynamics.</b> PCCA+ and SEBA.</li>
+    <li><b>Why cut along eigenvectors.</b> Cheeger inequalities motivate the cut; they do not certify it.</li>
+  </ul>
+  <p class="t-src"><a class="p-cite" href="https://arxiv.org/abs/1008.1613" target="_blank" rel="noopener">Froyland, Santitissadeekorn &amp; Monahan 2010</a> · <a class="p-cite" href="https://arxiv.org/abs/1411.7186" target="_blank" rel="noopener">Froyland 2015</a> · <a class="p-cite" href="https://arxiv.org/abs/2103.16286" target="_blank" rel="noopener">Froyland &amp; Koltai 2023</a> · <a class="p-cite" href="https://arxiv.org/abs/2409.11984" target="_blank" rel="noopener">Froyland, Kalia &amp; Koltai 2024</a> · <a class="p-cite" href="https://arxiv.org/abs/1505.04583" target="_blank" rel="noopener">Froyland &amp; Padberg-Gehle 2015</a> · <a class="p-cite" href="https://arxiv.org/abs/1603.04709" target="_blank" rel="noopener">Banisch &amp; Koltai 2017</a> · <a class="p-cite" href="https://arxiv.org/abs/1207.2788" target="_blank" rel="noopener">Gómez et al. 2013</a> · Deuflhard &amp; Weber 2005 · Meilă &amp; Shi 2001 · Kannan, Vempala &amp; Vetta 2004 · <a class="p-cite" href="https://arxiv.org/abs/1111.1055" target="_blank" rel="noopener">Lee, Oveis Gharan &amp; Trevisan 2014</a> · <a class="p-cite" href="https://arxiv.org/abs/1812.02787" target="_blank" rel="noopener">SEBA 2019</a></p>
+</section>
+
+<section class="tslide" id="b-relations" data-part="backup" data-title="Relation to other programmes">
+  <p class="t-kicker">Backup · context</p>
+  <h2>Each approach picks a unit of description; mine is a group of inputs travelling together.</h2>
+  <ul class="t-points">
+    <li><b>Directions in activation space.</b> SAEs, linear representations.</li>
+    <li><b>Pieces of the weights.</b> APD, SPD.</li>
+    <li><b>Belief states.</b> Computational mechanics.</li>
+    <li><b>Shared geometry.</b> CKA, Platonic representations; local neighbourhoods.</li>
+  </ul>
+  <p class="t-src"><a class="p-cite" href="https://arxiv.org/abs/2501.14926" target="_blank" rel="noopener">APD 2025</a> · <a class="p-cite" href="https://arxiv.org/abs/2506.20790" target="_blank" rel="noopener">SPD 2025</a> · <a class="p-cite" href="https://arxiv.org/abs/2405.15943" target="_blank" rel="noopener">Shai et al. 2024</a> · <a class="p-cite" href="https://arxiv.org/abs/2405.07987" target="_blank" rel="noopener">Huh et al. 2024</a> · <a class="p-cite" href="https://arxiv.org/abs/2602.14486" target="_blank" rel="noopener">Gröger, Wen &amp; Brbić 2026</a> · <a class="p-cite" href="https://charlesr-w.github.io/crw-blog/What-if-not-Circuits/" target="_blank" rel="noopener">What if not Circuits?</a> · <a class="p-cite" href="https://charlesr-w.github.io/crw-blog/Gradients-and-Circuits/" target="_blank" rel="noopener">Slouching Towards Interpretability</a></p>
+</section>
+
+<section class="tslide" id="b-loss" data-part="backup" data-title="Why not score by reconstruction loss">
+  <p class="t-kicker">Backup · context</p>
+  <h2>Recovered loss is a blunt score, so I check other things.</h2>
+  <ul class="t-points">
+    <li><b>Small loss gaps can be large.</b> GPT-4 with a 16-million-latent SAE: about 10% of the compute.</li>
+    <li><b>One number for everything.</b> Averaged over all inputs.</li>
+    <li><b>A reference I can measure.</b> Untrained ViT-B: 0.20.</li>
+    <li><b>An intervention test.</b> Cross corresponding boundaries.</li>
+  </ul>
+  <p class="t-src"><a class="p-cite" href="https://arxiv.org/abs/2406.04093" target="_blank" rel="noopener">Gao et al. 2024, §4.1</a> · <a class="p-cite" href="https://www.lesswrong.com/posts/tEPHGZAb63dfq2v8n/how-useful-is-mechanistic-interpretability" target="_blank" rel="noopener">Greenblatt, Nanda, Shlegeris &amp; Habryka 2023 (dialogue)</a></p>
+</section>
+
+<section class="tslide" id="b-fit" data-part="backup" data-title="Comparing two networks: depth matching and Procrustes">
+  <p class="t-kicker">Backup · method</p>
+  <h2>Two embeddings of the same images are compared after matching depths and fitting one orthogonal matrix.</h2>
+  <figure class="tfig" data-tfig="compare-fit">
+    <div class="tfig-body"></div>
+  </figure>
+  <div class="t-key2">
+    <b>Residual</b><span>$\displaystyle R=\min_{Q\in O(8)}\frac{\sum_{(\ell,m)}\lVert\Phi^A_\ell-\Phi^B_mQ\rVert_F^2}{\sum_{(\ell,m)}\lVert\Phi^A_\ell\rVert_F^2}$<small>depth pairs $(\ell,m)$ from dynamic time warping · 0 = identical</small></span>
+    <b>Cosine similarity</b><span>$\displaystyle C_\ell=\frac{\langle\Phi^A_\ell,\;\Phi^B_\ell Q\rangle_F}{\lVert\Phi^A_\ell\rVert_F\,\lVert\Phi^B_\ell Q\rVert_F}$<small>$Q\in O(16)$ fitted on 1,000 images, $C_\ell$ computed on the other 1,000 · 1 = same embedding, shuffled images ≈ 0</small></span>
+  </div>
+  <details class="t-how"><summary>What is fitted, and on which images</summary>
+    <p>Eigenvectors are defined up to an orthogonal transformation, so one $Q$ per network is the only freedom removed. Residual: 8 coordinates, each layer scaled to unit Frobenius norm, depth correspondence and $Q$ fitted together on all 2,000 images (used for the pictures). Cosine similarity: 16 coordinates, same architecture so layer $\ell$ is paired with layer $\ell$; $Q$ is fitted by least squares on half the images over all layers and the cosine is computed on the other half. All 2,000 images were used to build each network's embedding; the split only keeps the fit of $Q$ from inflating the score.</p>
+  </details>
+</section>
+
+<section class="tslide" id="b-data-viewer" data-part="backup" data-title="Training data: the embeddings">
+  <p class="t-kicker">Backup · experiments</p>
+  <h2>ResNet-20s trained on different data, shown the same CIFAR-10 images.</h2>
+  <figure class="pfig p-wide" data-fig="player" data-view="data-modes" data-size="wide" data-scores="reference|cosine similarity 0.75|cosine similarity 0.80|cosine similarity 0.36">
+    <div class="pfig-body"></div>
+    <figcaption>ResNet-20s trained on CIFAR-10, CIFAR-100, ImageNet (32 px) and SVHN; one dot per CIFAR-10 test image, coloured by class; axes: first two of eight embedding coordinates, each network orthogonally aligned to the CIFAR-10 one. Score: cosine similarity $C_\ell$ with CIFAR-10-trained networks at the last residual block, mean over pairs of training runs (1 = identical embeddings; images shuffled ≈ 0).</figcaption>
+  </figure>
+</section>
+
+<section class="tslide" id="b-objective-viewer" data-part="backup" data-title="Training recipes: the embeddings">
+  <p class="t-kicker">Backup · experiments</p>
+  <h2>ViT-B trained with labels, with DINO, with MAE, and untrained.</h2>
+  <figure class="pfig p-wide" data-fig="player" data-view="vitb-modes" data-size="wide" data-scores="reference|cosine similarity 0.91|cosine similarity 0.28|cosine similarity 0.20">
+    <div class="pfig-body"></div>
+    <figcaption>ViT-B on the 2,000 CIFAR-10 test images upsampled to 224 px; one dot per image, coloured by class; class-token embedding, first two of eight coordinates, each network orthogonally aligned to DeiT. Score: cosine similarity $C_\ell$ with the label-trained DeiT at the last layer (1 = identical embeddings).</figcaption>
+  </figure>
+</section>
+
+<section class="tslide" id="b-seeds" data-part="backup" data-title="Across Random Seeds">
+  <p class="t-kicker">Backup · experiments</p>
+  <h2>Across Random Seeds</h2>
+  <p class="t-lede">Two seeds give similar embeddings. Early layers match image by image; late layers match mostly by class.</p>
+  <figure class="tfig" data-tfig="chart-within">
+    <div class="tfig-body"></div>
+  </figure>
+  <p class="t-cdef"><span class="t-cf">$\displaystyle C_\ell=\frac{\langle\Phi^A_\ell,\;\Phi^B_\ell Q\rangle_F}{\lVert\Phi^A_\ell\rVert_F\,\lVert\Phi^B_\ell Q\rVert_F}$</span> <span>$\Phi_\ell\in\mathbb{R}^{N\times 16}$: each network's embedding coordinates of the images at layer $\ell$. $Q\in O(16)$ fitted on 1,000 images over all layers, $C_\ell$ computed on the other 1,000. 1 = same embedding, shuffled images ≈ 0. (<a href="#talk/b-fit">backup</a>)</span></p>
+  <details class="t-how"><summary>How this is computed</summary><p>Each network's embedding has 16 coordinates per image and layer (its 16 lowest supra-Laplacian eigenvectors), built from all 2,000 images. $Q\in O(16)$ is fitted by least squares on 1,000 of the images over all layers, and $C_\ell=\langle\Phi^A_\ell,\Phi^B_\ell Q\rangle_F/(\lVert\Phi^A_\ell\rVert_F\lVert\Phi^B_\ell Q\rVert_F)$ is computed on the other 1,000; the split only keeps the fit of $Q$ from inflating the score. Two ResNet-20s trained on CIFAR-10 from different seeds; probe: 2,000 CIFAR-10 test images; layers: stem and residual blocks 1 to 9. Same image: image $i$ of network A is paired with image $i$ of network B. Another image of its class: each of B's images is replaced by another image of the same class (9 of 2,000 stay in place), then $Q$ is fitted again. Images shuffled: network B's images are put in random order before $Q$ is fitted, each permutation with its own fit.</p></details>
+</section>
+
+<section class="tslide" id="b-recipes" data-part="backup" data-title="Training Objectives: Cosine Similarity">
+  <p class="t-kicker">Backup · experiments</p>
+  <h2>Training Objectives: Cosine Similarity</h2>
+  <figure class="tfig" data-tfig="chart-recipes">
+    <div class="tfig-body"></div>
+  </figure>
+  <details class="t-how"><summary>How this is computed</summary><p>Each network's embedding has 16 coordinates per image and layer (its 16 lowest supra-Laplacian eigenvectors), built from all 2,000 images. $Q\in O(16)$ is fitted by least squares on 1,000 of the images over all layers, and $C_\ell=\langle\Phi^A_\ell,\Phi^B_\ell Q\rangle_F/(\lVert\Phi^A_\ell\rVert_F\lVert\Phi^B_\ell Q\rVert_F)$ is computed on the other 1,000; the split only keeps the fit of $Q$ from inflating the score. Here the embedding follows each model's class token, and $C_\ell$ is read at the last layer. Each row compares a label-trained ViT-B (DeiT) with a ViT-B from another recipe; one published checkpoint each, so no spread over training runs. Left probe: 2,000 CIFAR-10 test images upsampled to 224 pixels. Right probe: 2,000 ImageNet validation photos, 50 from each of 40 classes. Images shuffled: network B's images are put in random order before $Q$ is fitted, each permutation with its own fit. The grey bar spans DeiT against each other ViT-B, both probes.</p></details>
+</section>
+
+<section class="tslide" id="b-lm-overlap" data-part="backup" data-title="Language models: the numbers">
+  <p class="t-kicker">Backup · experiments</p>
+  <h2>Pythia-1b and OLMo-1B's first 16 eigenvectors overlap 0.65; re-pairing within word pieces leaves 0.43.</h2>
+  <p class="t-sub">Random-weight models also showed strong document structure (separate experiment).</p>
+  <figure class="tfig" data-tfig="chart-lm">
+    <div class="tfig-body"></div>
+    <figcaption>Overlap of the subspaces spanned by the two models' first 16 eigenvectors, all layers, 32 texts (1 = the same subspace, 0 = orthogonal). Filled dot: each token matched to itself. Open dots: controls with the token correspondence broken.</figcaption>
+  </figure>
+</section>
+
+<section class="tslide" id="b-sets" data-part="backup" data-title="Sparse readout: sets with thumbnails (DINOv2)">
+  <p class="t-kicker">Backup · experiments</p>
+  <h2>DINOv2's sets mix unrelated images at layer 1 and are recognisable groups by layers 9–12.</h2>
+  <figure class="tfig t-img t-paper">
+    <img src="assets/talk/cm-dinov2-sets.png" alt="Four scatter plots of 2,000 images coloured by set at layers 1, 6, 9 and 9–12 of DINOv2 ViT-S/14, each above eight rows of example thumbnails, one row per set. By layers 9–12 the rows show small dogs, keyboards, football players, insects, towers, pasta, herons and ambulances." width="1320" height="946" loading="lazy">
+    <figcaption>DINOv2 ViT-S/14, 2,000 images. Top: one dot per image, coloured by set. Below: each set's top five images.</figcaption>
+  </figure>
+</section>
+
+<section class="tslide" id="b-training" data-part="backup" data-title="Coherent sets over training">
+  <p class="t-kicker">Backup · experiments</p>
+  <h2>Four sets at ResNet block 9 partly separate by step 1,024 and persist to the end of training.</h2>
+  <figure class="tfig t-img t-paper">
+    <img src="assets/talk/cm-training.png" alt="Eight scatter plots of one ResNet-20 layer at training steps 0 to 64,000. Dots are mixed at step 0 and fall into four coloured groups by step 1,024." width="1200" height="630" loading="lazy">
+    <figcaption>ResNet-20 block 9 at eight checkpoints. One dot per test image, coloured by its set; grey is unassigned.</figcaption>
+  </figure>
+</section>
+
+<section class="tslide" id="b-arch" data-part="backup" data-title="Across architectures">
+  <p class="t-kicker">Backup · experiments</p>
+  <h2>ConvNeXt-T lines up closely with ResNet-50; the two vision transformers much less.</h2>
+  <figure class="pfig p-wide" data-fig="player" data-view="arch-modes" data-size="wide">
+    <div class="pfig-body"></div>
+    <figcaption>One dot per CIFAR-10 test image at 224 px, coloured by class; axes: ResNet-50's first two of eight embedding coordinates, each other network orthogonally aligned to them. Score: residual $R$ against ResNet-50 (0 = identical).</figcaption>
+  </figure>
+  <table class="p-table">
+    <thead><tr><th>CIFAR-10 networks: residual against ResNet-20</th><th>ResNet-32</th><th>ResNet-56</th><th>VGG-16</th></tr></thead>
+    <tbody>
+      <tr><th>This method</th><td>0.09</td><td>0.11</td><td>0.47</td></tr>
+      <tr><th>Per-layer PCA, chained</th><td>0.28</td><td>0.28</td><td>0.37</td></tr>
+      <tr><th>Per-layer UMAP, chained (2-D)</th><td>0.43</td><td>0.38</td><td>0.38</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="tslide" id="b-atlas" data-part="backup" data-title="23 networks at once">
+  <p class="t-kicker">Backup · experiments</p>
+  <h2>Among 23 networks, similarly trained ones share the most neighbours; MAE and untrained ones share few.</h2>
+  <figure class="tfig t-img t-paper">
+    <img src="assets/fig/x_pre-pipelines_atlas_c10up.webp" alt="A 23 by 23 heatmap of neighbour overlap between published networks. Rows for ViT-B MAE and the two untrained networks are pale; blocks of self-supervised ResNet-50s and of DINO-family transformers are darker." loading="lazy">
+    <figcaption>Cell: share of nearest neighbours two networks have in common at the last layer. Darker is more (0–80%).</figcaption>
+  </figure>
+</section>
+
+<section class="tslide" id="b-ae" data-part="backup" data-title="Autoencoder versus classifier">
+  <p class="t-kicker">Backup · experiments</p>
+  <h2>An autoencoder's embedding is closer to an untrained network's than to a classifier's.</h2>
+  <figure class="tfig t-img">
+    <img src="assets/fig/x_ae-objective_thumb.webp" alt="Four rainbow-coloured scatter plots: a reference autoencoder, a second autoencoder (cosine similarity 0.97), an untrained network (0.75) and a classifier (0.52). The first three keep the same colour pattern; the classifier's is scrambled." loading="lazy">
+    <figcaption>Layer 1 of four ResNet-20s, one dot per test image. Colour: position in the reference autoencoder's embedding. Bar: cosine similarity $C_\ell$ with the reference (1 = identical embeddings).</figcaption>
+  </figure>
+</section>
+
+<section class="tslide" id="b-adversarial" data-part="backup" data-title="Adversarial images and decision paths">
+  <p class="t-kicker">Backup · experiments</p>
+  <h2>On average, the wrong class overtakes an attacked image's neighbours only at layer 7 or 10.</h2>
+  <figure class="tfig t-img">
+    <img src="assets/fig/x_x3-adversarial_thumb.webp" alt="A grid of three rows by ten layers. Each cell is 15 squares coloured blue for the original class, orange for the wrong class and grey for others. The attacked row turns entirely orange only at layer 10." loading="lazy">
+    <figcaption>One image. Rows: unchanged, attacked, speckle. Columns: layers 1–10. Squares: its nearest clean images (blue own class, orange wrong class, grey other).</figcaption>
+  </figure>
+</section>
+
+<section class="tslide" id="b-inversion" data-part="backup" data-title="Going back: decoding and out-of-sample images">
+  <p class="t-kicker">Backup · experiments</p>
+  <h2>Rebuilding a layer from the embedding often keeps the network's answer; the activation itself is not recovered.</h2>
+  <figure class="tfig t-img">
+    <img src="assets/fig/x_inv-back_thumb.webp" alt="Line chart of the share of probe images whose answer survives when one layer is rebuilt from the embedding, for layers 1 to 10 and pooled. The nearest embedded image stays above 70%; the plain average of 15 neighbours stays below 20% until layer 6, then rises to about 95%." loading="lazy">
+    <figcaption>Share of 2,000 probe images keeping the answer when one ResNet-20 layer is rebuilt from the embedding. Black: nearest embedded image; orange: average of its nearest neighbours; dashed: that average at own or neighbours' length; grey: the mean alone.</figcaption>
+  </figure>
+</section>
+
+<section class="tslide" id="b-lm-layers" data-part="backup" data-title="Language models: more detail">
+  <p class="t-kicker">Backup · experiments</p>
+  <h2>In Pythia-1b, arithmetic digits stay at one end of eigenvector 1; the other end changes with depth.</h2>
+  <figure class="tfig t-img">
+    <img src="assets/talk/tm-mode1.png" alt="Viewer screenshot listing tokens in context at the two ends of eigenvector 1 at three layers. Low ends: insurance and policy words, then abstract nouns, then function words. High ends: digits inside arithmetic expressions." loading="lazy">
+    <figcaption>Eigenvector 1 at the token-embedding layer, layer 8 and layer 16: the eight tokens at each end, in context.</figcaption>
+  </figure>
+</section>
+
+<section class="tslide" id="b-layerspace" data-part="backup" data-title="LayerSpace: a map of layers across networks">
+  <p class="t-kicker">Backup · side projects</p>
+  <h2>On a map of layers, each network's nearest neighbour shares its architecture type; untrained ones sit apart.</h2>
+  <figure class="tfig t-img">
+    <img src="assets/talk/layerspace-map.png" alt="Viewer screenshot: a 3-D layout of 399 layers from 23 ImageNet networks, one line per network, coloured by relative depth, beside a box scoring the layout at 0.88 rank correlation and 63% of neighbours kept." loading="lazy">
+    <figcaption>One point per layer of 23 ImageNet networks, one line per network. Colour: relative depth (0 first, 1 output).</figcaption>
+  </figure>
+</section>
+
+<section class="tslide" id="b-neurons" data-part="backup" data-title="Neurons as set detectors; neural matrix factorisation">
+  <p class="t-kicker">Backup · side projects</p>
+  <h2>A side project asks which matrix problem a circuit solves.</h2>
+  <ul class="t-points">
+    <li><b>Neurons as set detectors.</b> Pughe-Sanford et al. 2025.</li>
+    <li><b>Similarity matching.</b> One layer solves a matrix factorisation.</li>
+    <li><b>Neural matrix factorisation.</b> Which problem does a circuit solve?</li>
+    <li><b>Written up.</b> A post, 27 November.</li>
+  </ul>
+  <p class="t-src"><a class="p-cite" href="https://arxiv.org/abs/2510.26955" target="_blank" rel="noopener">Pughe-Sanford et al. 2025</a> · <a class="p-cite" href="https://arxiv.org/abs/1703.07914" target="_blank" rel="noopener">Pehlevan, Sengupta &amp; Chklovskii 2018</a> · <a class="p-cite" href="https://proceedings.neurips.cc/paper_files/paper/2018/hash/ee14c41e92ec5c97b54cf9b74e25bd99-Abstract.html" target="_blank" rel="noopener">Sengupta et al. 2018</a> · <a class="p-cite" href="https://charlesr-w.github.io/crw-blog/Neural-Circuits-as-Variational-Linear-Algebra/" target="_blank" rel="noopener">Neural Circuits as Variational Linear Algebra</a></p>
+</section>
+
+<section class="tslide" id="b-adders" data-part="backup" data-title="Same function, different circuit: the adders">
+  <p class="t-kicker">Backup · earlier work</p>
+  <h2>Two adders compute the same sum; their total routing counts are 18 and 92.</h2>
+  <figure class="tfig t-img t-paper">
+    <img src="assets/talk/adders-routing.png" alt="Top: wiring of a four-slice ripple-carry adder, linking only adjacent slices, and a Kogge-Stone adder with connections spanning slices. Bottom: two 4 by 4 routing matrices, nearly diagonal with mass 18 for ripple-carry and dense with mass 92 for Kogge-Stone." width="1290" height="810" loading="lazy">
+    <figcaption>Top: ripple-carry and Kogge-Stone wiring. Bottom: routing matrix R; a cell counts hidden wires linking input slice i to output slice j.</figcaption>
+  </figure>
+</section>
+
+<section class="tslide" id="b-pcca" data-part="backup" data-title="June: tangent kernel and PCCA+">
+  <p class="t-kicker">Backup · earlier work</p>
+  <h2>June: four PCCA+ groups on GPT-2's residual stream tracked the four coarse labels in the middle layers.</h2>
+  <figure class="tfig t-img t-paper">
+    <img src="assets/talk/pcca-gpt2-depth.png" alt="Two line charts of agreement with ground-truth labels against GPT-2 layer, for four representations. With 4 macrostates the residual stream rises to about 0.9 from layer 5 to 10 and drops at layer 11; with 16 macrostates all lines stay between about 0.4 and 0.7." width="1784" height="652" loading="lazy">
+    <figcaption>GPT-2 layers 0–11, PCCA+ per layer; one line per representation. Height: agreement (NMI) with labels. Left 4 macrostates, right 16.</figcaption>
+  </figure>
+</section>
+
+<section class="tslide" id="b-levy" data-part="backup" data-title="June: power laws and discrete codes">
+  <p class="t-kicker">Backup · earlier work</p>
+  <h2>June: with heavier-tailed noise, the best code uses more codewords, less evenly, with a central gap.</h2>
+  <figure class="tfig t-img t-paper">
+    <img src="assets/talk/levy-codebooks.png" alt="Three stem plots of probability mass against codeword for Gaussian, Lévy and Cauchy noise: 10, 12 and 14 atoms, with capacity 2.52, 2.19 and 1.81 bits. The Cauchy panel has no atoms near zero." width="1953" height="587" loading="lazy">
+    <figcaption>Each spike is a codeword and its probability, for Gaussian, Lévy and Cauchy noise; titles give the codeword count and capacity C.</figcaption>
+  </figure>
+</section>
+
+
+<section class="tslide" id="b-next" data-part="backup" data-title="Programme: done and open">
+  <p class="t-kicker">Backup · next</p>
+  <h2>Next: test the plateau link, place new inputs, and intervene on the coarse variables.</h2>
+  <ul class="t-road">
+    <li class="done"><b>One embedding through depth.</b> Every layer of a vision network.</li>
+    <li class="done"><b>Agreement in degrees.</b> Against untrained networks.</li>
+    <li class="done"><b>A first language-model comparison.</b> Two models, shuffle controls.</li>
+    <li class="open"><b>Test the plateau link.</b> Same-group pairs at equal distance.</li>
+    <li class="open"><b>New inputs without recomputing.</b> 89–98% of a refit's squared coordinate size, one ResNet.</li>
+    <li class="open"><b>Interventions.</b> Cross corresponding boundaries.</li>
+    <li class="open"><b>Larger language models.</b> Repeat at scale.</li>
+  </ul>
+</section>
+
+<section class="tslide" id="b-future" data-part="backup" data-title="Directions I would like help with">
+  <p class="t-kicker">Backup · next</p>
+  <h2>The shared coordinates suggest four next steps.</h2>
+  <ul class="t-points">
+    <li><b>New inputs without recomputing.</b> Nyström extension.</li>
+    <li><b>Crossing boundaries.</b> Adversarial inputs; moving between networks.</li>
+    <li><b>A better neighbour graph.</b> SNEkhorn affinities.</li>
+    <li><b>Longer contexts.</b> Key-value cache; Mamba.</li>
+  </ul>
+  <p class="t-src"><a class="p-cite" href="https://arxiv.org/abs/2305.13797" target="_blank" rel="noopener">Van Assel et al. 2023</a></p>
+</section>
+
+<section class="tslide" id="b-projections" data-part="backup" data-title="One network through depth: PCA, UMAP, SLaTE">
+  <p class="t-kicker">Backup · one real network</p>
+  <h2>One Network Through Depth</h2>
+  <figure class="tfig t-trio t-trio3">
+    <div class="t-trio-top"><button type="button" class="t-playall" data-playall>Play all</button><span>one dot = one image · colour = class</span></div>
+    <div class="t-trio-row">
+      <div><h3>PCA</h3>
+        <figure class="pfig" data-fig="player" data-view="depth-pca" data-nets="r20s0" data-size="small" data-autoplay data-minimal data-minimal-note="none"><div class="pfig-body"></div></figure></div>
+      <div><h3>UMAP</h3>
+        <figure class="pfig" data-fig="player" data-view="depth-umap" data-nets="r20s0" data-size="small" data-autoplay data-minimal data-minimal-note="none"><div class="pfig-body"></div></figure></div>
+      <div><h3>SLaTE</h3>
+        <figure class="pfig" data-fig="player" data-view="depth-modes" data-nets="r20s0" data-size="small" data-autoplay data-minimal data-minimal-note="none"><div class="pfig-body"></div></figure></div>
+    </div>
+  </figure>
+  <figure class="tfig t-fitmarks" data-tfig="fit-brackets"><div class="tfig-body"></div></figure>
+  <details class="t-how"><summary>How these are drawn</summary><p>One ResNet-20 trained on CIFAR-10; 2,000 CIFAR-10 test images. PCA: principal components 1 and 2 of the activations at each layer, fitted at that layer alone. UMAP: a 2-dimensional UMAP fitted at each layer alone. For both, each layer's picture is orthogonally aligned (Procrustes) to the one before, so that the animation does not jump by rotations or reflections. SLaTE: embedding coordinates 1 and 2 of 8, $\Phi(i,\ell)$, from one supra-Laplacian over all layers; no alignment between layers is applied.</p></details>
+</section>
+

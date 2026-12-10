@@ -13,6 +13,9 @@ net     A toy "network": 240 points carried through 10 layers by a flow that spl
         each into two. Each layer gets its own neighbour graph (same rule). Shipped: the layer pictures, each layer's
         own two-mode map (independent eigenproblems), and the joint through-depth modes (invert/dm.py:joint_modes,
         relative site units) at three multiples of the balance coupling t*.
+
+net2    A second toy network for the talk's Graph and Overlay slides: the same inputs and flow, 4 layers, each layer in
+        its own bent coordinates (see net2()). Shipped: its layer pictures and the PCA / coupled-embedding overlays.
 """
 from __future__ import annotations
 
@@ -161,13 +164,74 @@ def net():
                 factors=FACTORS, tstar=round(float(tstar), 4), joint=joint, share=share)
 
 
+NET2_LAYERS = [0, 3, 6, 9]                   # network 2 sees the flow at these depths of network 1 (4 layers, not 10)
+NET2_BEND = 1.4                              # strength of each layer's angle-preserving bend, w = exp(b * e^{i theta} z)
+
+
+def unit_rms(y: np.ndarray) -> np.ndarray:
+    y = y - y.mean(-2, keepdims=True)
+    return y / np.sqrt((y ** 2).sum(-1).mean())
+
+
+def best_rotation(target: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """Orthogonal R (2 x 2) minimising |y R - target| (Schoenemann 1966)."""
+    u, _, vt = np.linalg.svd(y.T @ target)
+    return u @ vt
+
+
+def pca2(y: np.ndarray) -> np.ndarray:
+    y = y - y.mean(0)
+    return y @ np.linalg.svd(y, full_matrices=False)[2].T
+
+
+def net2(net1: dict):
+    """A second toy network: the same 240 inputs and the same flow, but only 4 layers (at depths 1, 4, 7, 10 of
+    network 1), and each layer drawn in its own coordinates: a random turn, then the angle-preserving bend
+    z -> exp(b z) of the plane (as complex numbers). The bend keeps small neighbourhoods' shapes and changes
+    distances between far-apart points a lot, so nearest neighbours mostly agree with network 1 and global geometry
+    does not. Its coupled embedding is computed exactly as network 1's (same graph rule, same coupling rule).
+
+    Shipped for the overlay: at the 4 shared depths, both networks' PCA pictures (each layer centred, unit rms;
+    network 2's turned by the best rotation onto network 1's, separately at every layer, which favours PCA) and
+    both networks' coupled embeddings (default coupling; each layer unit rms; network 2's turned by ONE best
+    rotation for all its layers)."""
+    x, g = net_positions()
+    rng = np.random.default_rng(11)
+    x2 = []
+    for l in NET2_LAYERS:
+        xl = x[l] / np.abs(x[l]).max()
+        z = (xl[:, 0] + 1j * xl[:, 1]) * np.exp(1j * rng.uniform(0, 2 * np.pi))
+        w = np.exp(NET2_BEND * z)
+        x2.append(np.stack([w.real, w.imag], 1))
+    x2 = np.stack(x2)
+    n = x2.shape[1]
+    shared = []
+    for a, b in zip(x[NET2_LAYERS], x2):
+        na, nb = knn_lists(a), knn_lists(b)
+        shared.append(round(float(np.mean([len(set(na[i]) & set(nb[i])) for i in range(n)])), 2))
+    j1 = np.stack([unit_rms(np.asarray(v)[:, :2]) for v in np.asarray(net1["joint"][1])[NET2_LAYERS]])
+    jm = dm.joint_modes(np.stack([walk(xl) for xl in x2]), k=4, coupling=1.0, scale="own")
+    j2 = np.stack([unit_rms(v) for v in jm["vecs"][:, :, :2]])
+    j2 = j2 @ best_rotation(j1.reshape(-1, 2), j2.reshape(-1, 2))
+    p1 = np.stack([unit_rms(pca2(x[l])) for l in NET2_LAYERS])
+    p2 = np.stack([unit_rms(pca2(b)) for b in x2])
+    p2 = np.stack([p2[k] @ best_rotation(p1[k], p2[k]) for k in range(len(p1))])
+    gap = lambda a, b: rnd(np.sqrt(((a - b) ** 2).sum(-1).mean(-1)), 3)
+    return dict(L=len(NET2_LAYERS), at=NET2_LAYERS, bend=NET2_BEND, x=rnd(x2 / np.abs(x2).max((1, 2), keepdims=True), 3),
+                shared=shared, tstar=round(float(jm["tstar"]), 4),
+                pca1=rnd(p1, 3), pca2=rnd(p2, 3), slate1=rnd(j1, 3), slate2=rnd(j2, 3),
+                gapPca=gap(p1, p2), gapSlate=gap(j1, j2))
+
+
 def main():
     out = dict(strip=strip(), net=net())
+    out["net2"] = net2(out["net"])
     dst = ROOT / "site" / "assets" / "primer" / "toys.json"
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(json.dumps(out, separators=(",", ":")))
     print(f"{dst}  {dst.stat().st_size / 1e3:.0f} kB   strip: {out['strip']['sharedMean']} of {K_NN} neighbours shared on average"
-          f"   net t* {out['net']['tstar']}")
+          f"   net t* {out['net']['tstar']}   net2: shared {out['net2']['shared']} of {K_NN}, gap PCA"
+          f" {out['net2']['gapPca']} vs SLaTE {out['net2']['gapSlate']}")
 
 
 if __name__ == "__main__":

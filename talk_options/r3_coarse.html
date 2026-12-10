@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>t-coarse: three alternatives (round 3)</title>
+<link rel="stylesheet" href="../site/vendor/katex/katex.min.css">
+<script src="../site/vendor/katex/katex.min.js"></script>
+<style>
+@font-face { font-family: "Inter"; src: url(../site/vendor/fonts/inter-latin-opsz-normal.woff2) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Inter"; src: url(../site/vendor/fonts/inter-greek-opsz-normal.woff2) format("woff2"); font-weight: 100 900; unicode-range: U+0370-03FF; }
+@font-face { font-family: "Source Serif 4"; src: url(../site/vendor/fonts/source-serif-4-latin-opsz-normal.woff2) format("woff2"); font-weight: 200 900; }
+@font-face { font-family: "Source Serif 4"; src: url(../site/vendor/fonts/source-serif-4-latin-opsz-italic.woff2) format("woff2"); font-weight: 200 900; font-style: italic; }
+@font-face { font-family: "Source Serif 4"; src: url(../site/vendor/fonts/source-serif-4-greek-opsz-normal.woff2) format("woff2"); font-weight: 200 900; unicode-range: U+0370-03FF; }
+@font-face { font-family: "Source Serif 4"; src: url(../site/vendor/fonts/source-serif-4-greek-opsz-italic.woff2) format("woff2"); font-weight: 200 900; font-style: italic; unicode-range: U+0370-03FF; }
+html, body { margin: 0; background: #0c0d10; color: #eef0f4; font-family: Inter, system-ui, sans-serif; }
+.page { max-width: 1600px; margin: 0 auto; padding: 24px 24px 60px; }
+.page > h1 { font: 600 20px/1.3 Inter, sans-serif; margin: 0 0 4px; }
+.page > p.intro { font: 400 14px/1.45 Inter, sans-serif; color: #8a93a6; margin: 0 0 18px; }
+.opt { margin: 0 0 40px; }
+.opt h2.lab { font: 600 15px/1.3 Inter, sans-serif; margin: 0 0 4px; color: #eef0f4; }
+.opt p.why { font: 400 13px/1.45 Inter, sans-serif; margin: 0 0 8px; color: #8a93a6; }
+.frame { position: relative; width: 100%; aspect-ratio: 16/9; background: #14161a; border-radius: 6px; overflow: hidden; margin-bottom: 14px; }
+.frame > .in { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
+.frame > .in > svg { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; }
+.frame .kick { position: absolute; left: 80px; top: 44px; font: 700 20px/1 Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #ff8a3d; }
+.frame .ttl { position: absolute; left: 80px; top: 76px; font: 500 52px/1.1 "Source Serif 4", Georgia, serif; color: #eef0f4; margin: 0; }
+.frame .m { position: absolute; color: #eef0f4; font: 400 24px/1.4 "Source Serif 4", Georgia, serif; }
+.frame .m .hd { font-weight: 650; }
+.frame .m .lbl { font: 400 22px/1.25 Inter, sans-serif; color: #c4cad6; }
+.frame .m .dim { color: #c4cad6; }
+.frame .eq { display: grid; grid-template-columns: auto auto auto; column-gap: 16px; row-gap: 4px; align-items: baseline; justify-content: start; }
+.frame .eq .lbl { text-align: center; justify-self: center; max-width: 400px; }
+.frame .eq > span:not(.lbl) { white-space: nowrap; }
+.frame a { color: inherit; }
+.frame .play { position: absolute; font: 500 20px Inter, sans-serif; color: #8a93a6; background: none; border: 1px solid #3a4150; border-radius: 16px; padding: 4px 14px; cursor: pointer; }
+.frame .play:hover { color: #eef0f4; border-color: #8a93a6; }
+body.solo .page { padding: 0; max-width: none; }
+body.solo .page > h1, body.solo .page > p.intro, body.solo .opt h2.lab, body.solo .opt p.why { display: none; }
+body.solo .opt { margin: 0; }
+body.solo .frame { border-radius: 0; margin: 0; }
+</style>
+<body>
+<div class="page">
+<h1>t-coarse (Coarse-Graining): three alternatives</h1>
+<p class="intro">Each frame is a 1600×900 slide. Dots are a toy cartoon (not data). Orange marks the one block the slide follows. Motion loops; the resting frame is the still.</p>
+
+<section class="opt" id="A">
+  <h2 class="lab">A. One flow, two lumpings drawn over it</h2>
+  <p class="why">Bets on: columns = layers. The network sits on top; the same flow is shown twice underneath, once with a lumping that follows it and once with one that cuts across it; the theorem is a slim band at the bottom.</p>
+  <div class="frame"><div class="in" id="fa"></div></div>
+</section>
+
+<section class="opt" id="B">
+  <h2 class="lab">B. Zoom into one step P<sub>ℓ</sub>: bad lumping against good, theorem at the side</h2>
+  <p class="why">Bets on: the theorem is about one step, so show exactly one step large, with the block's points drawn travelling (fan out into two places, or land in one); the network is a small key at the top that says which step.</p>
+  <div class="frame"><div class="in" id="fb"></div></div>
+</section>
+
+<section class="opt" id="C">
+  <h2 class="lab">C. Two slides: motivation, then the theorem</h2>
+  <p class="why">Bets on: one slide cannot hold both the picture and the statement at a readable size. C1 builds the intuition (network, points moving, good and bad lumping, information-theory link); C2 states the theorem large and ties Φ to the graph Laplacian used later.</p>
+  <div class="frame"><div class="in" id="fc1"></div></div>
+  <div class="frame"><div class="in" id="fc2"></div></div>
+</section>
+</div>
+
+<script>
+// ---------------------------------------------------------------- basics
+const NS = "http://www.w3.org/2000/svg";
+const C = { bg: "#14161a", fg: "#eef0f4", ink2: "#c4cad6", mute: "#8a93a6", mute2: "#5d6577", line: "#343b48", acc: "#ff8a3d", dot: "#aeb5c2" };
+const SANS = "Inter, system-ui, sans-serif", SERIF = "'Source Serif 4', Georgia, serif";
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+// text with _{sub} and ^{sup}; o: {s size, a anchor, c colour, w weight, f:'serif', i italic}
+function T(p, x, y, str, o = {}) {
+  const sz = o.s || 24;
+  const t = el("text", { x, y, "text-anchor": o.a || "start", "font-size": sz, "font-family": o.f === "serif" ? SERIF : SANS,
+    "font-style": o.i ? "italic" : "normal", "font-weight": o.w || 400, fill: o.c || C.ink2 }, p);
+  const re = /([_^])\{([^}]*)\}/g; let last = 0, m, shift = 0;
+  const span = (s, kind) => {
+    const a = {};
+    let dy = -shift;
+    if (kind === "_") { dy += sz * 0.28; shift = sz * 0.28; a["font-size"] = sz * 0.72; }
+    else if (kind === "^") { dy -= sz * 0.38; shift = -sz * 0.38; a["font-size"] = sz * 0.72; }
+    else shift = 0;
+    if (dy) a.dy = dy;
+    const sp = el("tspan", a, t); sp.textContent = s;
+  };
+  while ((m = re.exec(str))) { if (m.index > last) span(str.slice(last, m.index)); span(m[2], m[1]); last = re.lastIndex; }
+  if (last < str.length) span(str.slice(last));
+  return t;
+}
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const lerp = (a, b, f) => a + (b - a) * f, ease = f => f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+const tex = s => s.replace(/\$([^$]+)\$/g, (_, m) => katex.renderToString(m, { throwOnError: false }));
+function html(root, x, y, w, inner, cls = "m", style = "") {
+  const d = document.createElement("div"); d.className = cls;
+  d.style.cssText = `left:${x}px;top:${y}px;${w ? `width:${w}px;` : ""}${style}`;
+  d.innerHTML = tex(inner); root.appendChild(d); return d;
+}
+function frame(id, kicker, title) {
+  const root = document.getElementById(id);
+  const svg = el("svg", { viewBox: "0 0 1600 900" }); root.appendChild(svg);
+  const defs = el("defs", {}, svg);
+  for (const [n, c] of [["g", C.mute], ["o", C.acc], ["w", C.ink2]]) {
+    const mk = el("marker", { id: `${id}-ah-${n}`, viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
+    el("path", { d: "M0,0 L10,5 L0,10 z", fill: c }, mk);
+  }
+  const k = document.createElement("div"); k.className = "kick"; k.textContent = kicker; root.appendChild(k);
+  const h = document.createElement("h2"); h.className = "ttl"; h.textContent = title; root.appendChild(h);
+  return { root, svg, ah: n => `url(#${id}-ah-${n})` };
+}
+function arrow(p, x1, y1, x2, y2, F, o = {}) {
+  return el("path", { d: `M${x1},${y1} L${x2},${y2}`, stroke: o.c || C.mute, "stroke-width": o.w || 2, fill: "none", "marker-end": F.ah(o.h || "g"), "stroke-dasharray": o.dash || "none" }, p);
+}
+function stage(p, x, y, n, label, o = {}) { // numbered stage marker: circled number + label
+  el("circle", { cx: x + 16, cy: y - 8, r: 16, fill: "none", stroke: C.ink2, "stroke-width": 1.6 }, p);
+  T(p, x + 16, y, String(n), { s: 20, a: "middle", c: C.fg, w: 600 });
+  if (label) T(p, x + 44, y, label, { s: o.s || 24, c: C.fg, w: 600 });
+}
+
+// network glyph: columns of small nodes joined by hairlines (the deck's net()); xs = column positions
+function net(p, { xs, y, h = 56, nodes = 5, on = [], skip = [], r = 5.5, dim = false }) {
+  const g = el("g", {}, p);
+  const n = k => Array.isArray(nodes) ? nodes[k % nodes.length] : nodes;
+  const nmax = Math.max(...xs.map((_, k) => n(k))), step = h / (nmax - 1);
+  const ny = (k, j) => y + (j - (n(k) - 1) / 2) * step;
+  for (let k = 0; k < xs.length - 1; k++) {
+    if (skip.includes(k)) continue;
+    for (let i = 0; i < n(k); i++) for (let j = 0; j < n(k + 1); j++)
+      el("line", { x1: xs[k], y1: ny(k, i), x2: xs[k + 1], y2: ny(k + 1, j), stroke: C.mute, "stroke-width": 1, "stroke-opacity": dim ? .2 : .38 }, g);
+  }
+  xs.forEach((x, k) => { for (let j = 0; j < n(k); j++)
+    el("circle", { cx: x, cy: ny(k, j), r, fill: on.includes(k) ? C.acc : C.bg, stroke: on.includes(k) ? C.acc : (dim ? C.mute : C.ink2), "stroke-width": 1.4 }, g); });
+  return { top: y - h / 2, bottom: y + h / 2 };
+}
+
+// ---------------------------------------------------------------- toy flow (a cartoon, not data)
+// One blob at layer 0; four latent groups (its quadrants) drift apart along the diagonals with depth.
+const PTS = (() => {
+  const r = rng(7), N = 60, out = [];
+  for (let i = 0; i < N; i++) {
+    const rad = 0.66 * Math.sqrt((i + 0.5) / N) + (r() - .5) * .05;
+    let th = i * 2.39996323 + (r() - .5) * .25;
+    let deg = ((th * 180 / Math.PI) % 360 + 360) % 360;
+    const off = deg % 45; if (off < 5) deg += 5 - off; if (off > 40) deg -= off - 40; // keep clear of both sets of cuts
+    th = deg * Math.PI / 180;
+    const x = rad * Math.cos(th), y = rad * Math.sin(th);
+    out.push({ x, y, deg, g: (y > 0 ? 0 : 2) + (x > 0 ? 1 : 0) });
+  }
+  return out;
+})();
+const DIR = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([a, b]) => [a / Math.SQRT2, b / Math.SQRT2]);
+const SC = [1, .6, .42, .3], SH = [0, .36, .56, .68];
+const pos = (p, l) => [SC[l] * p.x + SH[l] * DIR[p.g][0], SC[l] * p.y + SH[l] * DIR[p.g][1]];
+const GOOD = p => p.g === 0;                      // block = top-left quadrant: one of the four groups
+const BAD = p => p.deg > 45 && p.deg < 135;       // block = top wedge: half of two groups
+
+function plotBox(p, x, y, w, h) { el("rect", { x, y, width: w, height: h, rx: 10, fill: "none", stroke: C.line, "stroke-width": 1.5 }, p); }
+const toScr = (b, q) => [b.x + b.w / 2 + q[0] * b.w * .44, b.y + b.h / 2 - q[1] * b.h * .44];
+function cloud(p, b, l, block, o = {}) {
+  const g = el("g", {}, p), r = o.r || 5;
+  PTS.forEach(q => { if (!block(q)) { const [cx, cy] = toScr(b, pos(q, l)); el("circle", { cx, cy, r, fill: C.dot, "fill-opacity": .8 }, g); } });
+  PTS.forEach(q => { if (block(q)) { const [cx, cy] = toScr(b, pos(q, l)); el("circle", { cx, cy, r: r + .6, fill: C.acc }, g); } });
+  return g;
+}
+function cuts(p, b, kind) { // the lumping at the source layer: 4 blocks cut by the axes ("follow") or by the diagonals ("across")
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2, R = b.w / 2 - 6, g = el("g", {}, p);
+  const angs = kind === "follow" ? [0, 90] : [45, 135];
+  angs.forEach(a => { const dx = R * Math.cos(a * Math.PI / 180), dy = R * Math.sin(a * Math.PI / 180);
+    el("line", { x1: cx - dx, y1: cy - dy, x2: cx + dx, y2: cy + dy, stroke: C.ink2, "stroke-width": 1.6, "stroke-dasharray": "7 6", "stroke-opacity": .85 }, g); });
+  return g;
+}
+// animate orange "travellers" along a list of boxes (layer l0, l0+1, ...); paths: function(q, k, f) -> screen point
+function travel(p, block, stops, { r = 6.5, seg = 1100, hold = 900, path } = {}) {
+  const qs = PTS.filter(block), g = el("g", {}, p);
+  const cs = qs.map(() => el("circle", { r, fill: C.acc, stroke: C.bg, "stroke-width": 1.2, opacity: 0 }, g));
+  const total = (stops.length - 1) * (seg + 250) + hold;
+  function frameAt(t) {
+    t = t % total;
+    const moving = (stops.length - 1) * (seg + 250);
+    let k = Math.min(stops.length - 2, Math.floor(t / (seg + 250))), f = Math.min(1, (t - k * (seg + 250)) / seg);
+    let op = .95;
+    if (t >= moving) { k = stops.length - 2; f = 1; op = .95 * (1 - (t - moving) / hold); }
+    else if (k === 0 && t < 200) op = .95 * t / 200;
+    qs.forEach((q, i) => {
+      const [x, y] = path ? path(q, k, ease(f)) : (() => {
+        const a = toScr(stops[k].b, pos(q, stops[k].l)), b = toScr(stops[k + 1].b, pos(q, stops[k + 1].l));
+        return [lerp(a[0], b[0], ease(f)), lerp(a[1], b[1], ease(f))];
+      })();
+      cs[i].setAttribute("cx", x); cs[i].setAttribute("cy", y); cs[i].setAttribute("opacity", op);
+    });
+  }
+  ANIMS.push(frameAt);
+}
+const ANIMS = [];
+const STILL = new URLSearchParams(location.search).has("still");
+
+// small info-theory diagram: X --P--> Y ; X -> B(X) (lump) ; B(X) ..> Y ; I(B(X);Y) <= I(X;Y)
+function infoNote(F, x, y, o = {}) {
+  const p = F.svg, s = o.s || 23;
+  T(p, x, y, "in information theory", { s: 22, c: C.mute, w: 600 });
+  const y1 = y + 50, y2 = y + 116, xX = x + 14, xY = x + 210;
+  T(p, xX, y1, "X", { s: 28, f: "serif", i: 1, c: C.fg });
+  arrow(p, xX + 30, y1 - 9, xY - 12, y1 - 9, F, { c: C.mute });
+  T(p, (xX + xY) / 2 + 8, y1 - 18, "P", { s: 22, f: "serif", i: 1, c: C.ink2, a: "middle" });
+  T(p, xY, y1, "Y", { s: 28, f: "serif", i: 1, c: C.fg });
+  arrow(p, xX + 9, y1 + 10, xX + 9, y2 - 30, F, { c: C.mute });
+  T(p, xX + 22, (y1 + y2) / 2 - 2, "lump", { s: 20, c: C.mute });
+  T(p, xX - 4, y2, "B(X)", { s: 28, f: "serif", i: 1, c: C.acc });
+  el("path", { d: `M${xX + 66},${y2 - 12} Q${xY - 40},${y2 - 18} ${xY + 4},${y1 + 12}`, stroke: C.acc, "stroke-width": 1.8, fill: "none", "stroke-dasharray": "5 5", "marker-end": F.ah("o") }, p);
+  T(p, x, y2 + 48, "I(B(X);Y) ≤ I(X;Y)", { s: s, f: "serif", i: 1, c: C.fg });
+  T(p, x, y2 + 84, o.l1 || "keep the most about Y:", { s: 22, c: C.ink2 });
+  T(p, x, y2 + 114, o.l2 || "information bottleneck", { s: 22, c: C.ink2 });
+  if (o.l3 !== "") T(p, x, y2 + 144, o.l3 || "(here χ² in place of KL)", { s: 22, c: C.mute });
+}
+function cmLink(F, x, y, a = "end") { // Coherent Modes -> SLaTE, small, at the edge
+  const p = F.svg;
+  const A = el("a", { href: "https://charlesr-w.github.io/CoherentModes/", target: "_blank" }, p);
+  T(A, a === "end" ? x - 210 : x, y, "Coherent Modes ↗", { s: 23, c: C.ink2, a: a === "end" ? "end" : "start", w: 500 });
+  const x0 = a === "end" ? x - 190 : x + 205;
+  arrow(p, x0, y - 8, x0 + 46, y - 8, F, { c: C.mute, w: 1.6 });
+  T(p, x0 + 58, y, "SLaTE", { s: 23, c: C.fg, w: 600 });
+  T(p, a === "end" ? x - 210 : x, y + 28, "earlier, direct attempt", { s: 20, c: C.mute, a: a === "end" ? "end" : "start" });
+  T(p, x0 + 58, y + 28, "this talk", { s: 20, c: C.mute });
+}
+
+const EQL = String.raw`I_{\chi^2}(X;Y) - I_{\chi^2}\big(B(X);Y\big)`;
+const EQR = String.raw`\sum_x \pi(x)\,\big\lVert \Phi(x) - \bar\Phi_{B(x)} \big\rVert^2`;
+function eqGrid(lab1, lab2, ds = "\\displaystyle") {
+  return `<div class="eq"><span>$${ds} ${EQL}$</span><span>$=$</span><span>$${ds} ${EQR}$</span>` +
+    `<span class="lbl">${lab1}</span><span></span><span class="lbl">${lab2}</span></div>`;
+}
+
+// ================================================================ A
+(function A() {
+  const F = frame("fa", "The problem · coarse-graining", "Coarse-Graining a Network");
+  const p = F.svg;
+  cmLink(F, 1520, 72);
+  const W = 186, xs = [420, 706, 992, 1278], yN = 218;
+  // 1 network
+  stage(p, 80, yN + 8, 1, "network");
+  net(p, { xs, y: yN, h: 64, nodes: [4, 5, 5, 3], skip: [2], r: 4.5 });
+  T(p, (xs[2] + xs[3]) / 2, yN + 9, "⋯", { s: 30, a: "middle", c: C.mute });
+  ["P_{1}", "P_{2}", "P_{L}"].forEach((s, k) => T(p, (xs[k] + xs[k + 1]) / 2, yN - 42, s, { s: 26, f: "serif", i: 1, c: C.fg, a: "middle" }));
+  ["layer 0", "layer 1", "layer 2", "layer L"].forEach((s, k) => T(p, xs[k], yN + 60, s, { s: 20, c: C.mute, a: "middle" }));
+  T(p, 1390, yN - 6, "whole network", { s: 22, c: C.mute });
+  T(p, 1390, yN + 26, "P_{L} ⋯ P_{2} P_{1}", { s: 28, f: "serif", i: 1, c: C.fg });
+  // 2 two lumpings over the same flow
+  const rows = [{ y: 294, kind: "follow", block: GOOD, a: "blocks follow", b: "the flow", o1: "block stays", o2: "together" },
+                { y: 498, kind: "across", block: BAD, a: "blocks cut", b: "across the flow", o1: "block", o2: "splits" }];
+  stage(p, 80, 330, 2, "lump");
+  rows.forEach((rw, ri) => {
+    const boxes = xs.map(x => ({ x: x - W / 2, y: rw.y, w: W, h: W }));
+    T(p, 124, rw.y + 90, rw.a, { s: 24, c: C.fg });
+    T(p, 124, rw.y + 120, rw.b, { s: 24, c: C.fg });
+    boxes.forEach((b, k) => {
+      plotBox(p, b.x, b.y, b.w, b.h);
+      cloud(p, b, k, rw.block, { r: 4.6 });
+      if (k < 3) arrow(p, b.x + W + 16, b.y + W / 2, b.x + 286 - 16 - 8, b.y + W / 2, F, { c: C.mute2 });
+    });
+    cuts(p, boxes[0], rw.kind);
+    T(p, 1390, rw.y + 90, rw.o1, { s: 24, c: C.acc, w: 600 });
+    T(p, 1390, rw.y + 120, rw.o2, { s: 24, c: C.acc, w: 600 });
+    if (!STILL) travel(p, rw.block, boxes.map((b, k) => ({ b, l: k })), { r: 5.5 });
+  });
+  // 3 theorem band
+  el("line", { x1: 80, y1: 708, x2: 1520, y2: 708, stroke: C.line, "stroke-width": 1.5 }, p);
+  stage(p, 80, 766, 3, "least loss");
+  html(F.root, 300, 716, 900,
+    eqGrid("information lost by lumping", "spread of Φ inside the blocks", ""), "m", "font-size:30px;");
+  html(F.root, 300, 816, 940,
+    `<span class="lbl" style="color:#eef0f4">best $k$ blocks = π-weighted $k$-means on the points $\\Phi(x)$</span><br><span class="lbl">$\\Phi(x) = (\\sigma_r u_r(x))_{r\\ge1}$: singular values and functions of one step</span>`, "m", "line-height:1.3;white-space:nowrap");
+  // 4 information theory, compact
+  infoNoteSmall(F, 1300, 748);
+})();
+
+function infoNoteSmall(F, x, y) {
+  const p = F.svg;
+  T(p, x, y, "information theory", { s: 21, c: C.mute, w: 600 });
+  T(p, x, y + 44, "I(B(X);Y) ≤ I(X;Y)", { s: 25, f: "serif", i: 1, c: C.fg });
+  T(p, x, y + 80, "keep the most:", { s: 22, c: C.ink2 });
+  T(p, x, y + 108, "information bottleneck", { s: 22, c: C.ink2 });
+}
+
+// ================================================================ B
+(function B() {
+  const F = frame("fb", "The problem · coarse-graining", "Coarse-Graining a Network");
+  const p = F.svg;
+  // 1 network key with one step highlighted
+  const xs = [110, 200, 290, 380, 470, 560], yN = 226;
+  stage(p, 80, 186, 1, "");
+  net(p, { xs: xs.map(x => x + 40), y: yN, h: 44, nodes: [3, 4, 4, 4, 4, 3], on: [2, 3], skip: [3], r: 5 });
+  T(p, (xs[3] + xs[4]) / 2 + 40, yN + 9, "⋯", { s: 26, a: "middle", c: C.mute });
+  ["P_{1}", "P_{2}", "P_{ℓ}", "", "P_{L}"].forEach((s, k) => s && T(p, (xs[k] + xs[k + 1]) / 2 + 40, yN - 34, s, { s: 23, f: "serif", i: 1, c: k === 2 ? C.acc : C.ink2, a: "middle" }));
+  T(p, 640, yN - 4, "network", { s: 22, c: C.mute });
+  T(p, 640, yN + 28, "= P_{L} ⋯ P_{2} P_{1}", { s: 27, f: "serif", i: 1, c: C.fg });
+  // zoom lines from the highlighted step to the comparison
+  const lb = { x: 270, w: 210 }, rb = { x: 690, w: 210 }, rowY = [334, 590], H = 210;
+  T(p, lb.x + lb.w / 2, 320, "X: layer ℓ", { s: 22, c: C.ink2, a: "middle" });
+  T(p, rb.x + rb.w / 2, 320, "Y: layer ℓ+1", { s: 22, c: C.ink2, a: "middle" });
+  // 2 bad then good
+  stage(p, 80, 360, 2, "lump");
+  const rows = [{ kind: "across", block: BAD, a: "blocks cut", b: "across", c: "the flow", o: ["lands in", "two places"] },
+                { kind: "follow", block: GOOD, a: "blocks", b: "follow", c: "the flow", o: ["lands in", "one place"] }];
+  rows.forEach((rw, ri) => {
+    const y = rowY[ri], L = { x: lb.x, y, w: lb.w, h: H }, R = { x: rb.x, y, w: rb.w, h: H };
+    T(p, 124, y + 82, rw.a, { s: 24, c: C.fg }); T(p, 124, y + 112, rw.b, { s: 24, c: C.fg }); T(p, 124, y + 142, rw.c, { s: 24, c: C.fg });
+    plotBox(p, L.x, L.y, L.w, L.h); plotBox(p, R.x, R.y, R.w, R.h);
+    // trails of the block's points from X to Y
+    const qs = PTS.filter(rw.block);
+    const bez = (q, f) => {
+      const a = toScr(L, pos(q, 0)), b = toScr(R, pos(q, 3));
+      const c1 = [a[0] + 140, a[1]], c2 = [b[0] - 140, b[1]];
+      const u = 1 - f;
+      return [u * u * u * a[0] + 3 * u * u * f * c1[0] + 3 * u * f * f * c2[0] + f * f * f * b[0], u * u * u * a[1] + 3 * u * u * f * c1[1] + 3 * u * f * f * c2[1] + f * f * f * b[1]];
+    };
+    qs.forEach(q => { const a = toScr(L, pos(q, 0)), b = toScr(R, pos(q, 3));
+      el("path", { d: `M${a[0]},${a[1]} C${a[0] + 140},${a[1]} ${b[0] - 140},${b[1]} ${b[0]},${b[1]}`, stroke: C.acc, "stroke-width": 1.1, "stroke-opacity": .38, fill: "none" }, p); });
+    cloud(p, L, 0, rw.block, { r: 5 }); cloud(p, R, 3, rw.block, { r: 5 });
+    cuts(p, L, rw.kind);
+    T(p, (lb.x + lb.w + rb.x) / 2, y - 6 + (ri === 0 ? 0 : 0), "", {});
+    T(p, 924, y + 96, rw.o[0], { s: 24, c: C.acc, w: 600 }); T(p, 924, y + 126, rw.o[1], { s: 24, c: C.acc, w: 600 });
+    if (!STILL) travel(p, rw.block, [{ b: L, l: 0 }, { b: R, l: 3 }], { r: 6, seg: 1500, hold: 1200, path: (q, k, f) => bez(q, f) });
+  });
+  // the P_l label over the trails
+  T(p, (lb.x + lb.w + rb.x) / 2, 320, "P_{ℓ}", { s: 26, f: "serif", i: 1, c: C.acc, a: "middle" });
+  // 3 theorem at the side
+  el("line", { x1: 1060, y1: 180, x2: 1060, y2: 860, stroke: C.line, "stroke-width": 1.5 }, p);
+  stage(p, 1100, 214, 3, "which lumping loses least");
+  html(F.root, 1100, 238, 440,
+    `<div><span class="hd">Theorem.</span> $X$ a point, $Y$ where it goes in one step, $B(X)$ its block:</div>` +
+    `<div style="font-size:25px;margin:10px 0 0 0">$\\displaystyle ${EQL}$</div>` +
+    `<div class="lbl" style="margin:2px 0 6px 18px">information lost by lumping</div>` +
+    `<div style="font-size:25px;margin-left:30px">$\\displaystyle = ${EQR}$</div>` +
+    `<div class="lbl" style="margin:2px 0 12px 60px">spread of Φ inside the blocks</div>` +
+    `<div>so the best $k$ blocks are the <span class="hd" style="white-space:nowrap">π-weighted $k$-means</span> of the points $\\Phi(x)$.</div>` +
+    `<div class="lbl" style="margin-top:10px">$\\Phi(x) = (\\sigma_r u_r(x))_{r\\ge1}$: singular values and functions of the step; for a random walk, eigenvectors of the graph Laplacian</div>`,
+    "m", "font-size:23px;line-height:1.35");
+  // 4 info theory + 5 link
+  infoNoteSmall(F, 1100, 744);
+  cmLink(F, 1520, 72);
+})();
+
+// ================================================================ C1
+(function C1() {
+  const F = frame("fc1", "The problem · coarse-graining", "Coarse-Graining a Network");
+  const p = F.svg;
+  cmLink(F, 1520, 72);
+  const W = 210, xs = [380, 676, 972, 1268], yP = 178, yN = 456;
+  stage(p, 80, 210, 1, "");
+  T(p, 80, 262, "a network", { s: 24, c: C.fg, w: 600 });
+  T(p, 80, 292, "moves points", { s: 24, c: C.fg, w: 600 });
+  const boxes = xs.map(x => ({ x: x - W / 2, y: yP, w: W, h: W }));
+  boxes.forEach((b, k) => { plotBox(p, b.x, b.y, b.w, b.h); cloud(p, b, k, () => false, { r: 4.8 }); });
+  net(p, { xs, y: yN, h: 76, nodes: [4, 5, 5, 3], skip: [2], r: 5 });
+  T(p, (xs[2] + xs[3]) / 2, yN + 9, "⋯", { s: 30, a: "middle", c: C.mute });
+  ["layer 0", "layer 1", "layer 2", "layer L"].forEach((s, k) => T(p, xs[k], yN + 72, s, { s: 20, c: C.mute, a: "middle" }));
+  boxes.forEach((b, k) => el("line", { x1: xs[k], y1: b.y + W + 8, x2: xs[k], y2: yN - 40, stroke: C.line, "stroke-width": 1.2, "stroke-dasharray": "2 4" }, p));
+  ["P_{1}", "P_{2}", "P_{L}"].forEach((s, k) => {
+    const xm = (xs[k] + xs[k + 1]) / 2;
+    arrow(p, boxes[k].x + W + 16, yP + W / 2, boxes[k + 1].x - 16, yP + W / 2, F, { c: C.mute });
+    T(p, xm, yP + W / 2 - 16, s, { s: 28, f: "serif", i: 1, c: C.fg, a: "middle" });
+  });
+  T(p, 1400, yN - 4, "whole network", { s: 22, c: C.mute });
+  T(p, 1400, yN + 28, "P_{L} ⋯ P_{2} P_{1}", { s: 28, f: "serif", i: 1, c: C.fg });
+  T(p, 1400, yP + 98, "P_{ℓ}", { s: 26, f: "serif", i: 1, c: C.fg });
+  T(p, 1400, yP + 130, "where points at", { s: 22, c: C.mute });
+  T(p, 1400, yP + 158, "layer ℓ go next", { s: 22, c: C.mute });
+  if (!STILL) {
+    // the whole cloud travels: grey points with the same motion
+    const g = el("g", {}, p), cs = PTS.map(() => el("circle", { r: 5, fill: C.fg, opacity: 0 }, g));
+    const seg = 1100, gap = 250, hold = 900, total = 3 * (seg + gap) + hold;
+    ANIMS.push(t => { t %= total; const mv = 3 * (seg + gap); let k = Math.min(2, Math.floor(t / (seg + gap))), f = Math.min(1, (t - k * (seg + gap)) / seg), op = .9;
+      if (t >= mv) { k = 2; f = 1; op = .9 * (1 - (t - mv) / hold); }
+      PTS.forEach((q, i) => { const a = toScr(boxes[k], pos(q, k)), b = toScr(boxes[k + 1], pos(q, k + 1));
+        cs[i].setAttribute("cx", lerp(a[0], b[0], ease(f))); cs[i].setAttribute("cy", lerp(a[1], b[1], ease(f))); cs[i].setAttribute("opacity", op); }); });
+  }
+  // 2 lumping: good vs bad, as sentences
+  el("line", { x1: 80, y1: 560, x2: 1520, y2: 560, stroke: C.line, "stroke-width": 1.5 }, p);
+  stage(p, 80, 612, 2, "");
+  T(p, 80, 662, "lump points", { s: 24, c: C.fg, w: 600 });
+  T(p, 80, 692, "into blocks", { s: 24, c: C.fg, w: 600 });
+  const S = 170, y2 = 600;
+  [{ x: 300, kind: "follow", block: GOOD, o: ["knowing the block", "tells where it goes"], col: C.fg },
+   { x: 830, kind: "across", block: BAD, o: ["knowing the block", "does not"], col: C.ink2 }].forEach(c => {
+    const L = { x: c.x, y: y2, w: S, h: S }, R = { x: c.x + S + 90, y: y2, w: S, h: S };
+    plotBox(p, L.x, L.y, S, S); plotBox(p, R.x, R.y, S, S);
+    cloud(p, L, 0, c.block, { r: 4 }); cloud(p, R, 3, c.block, { r: 4 }); cuts(p, L, c.kind);
+    arrow(p, L.x + S + 12, y2 + S / 2, R.x - 12, y2 + S / 2, F, { c: C.mute });
+    T(p, L.x + S + 45, y2 + S / 2 - 14, "P", { s: 24, f: "serif", i: 1, c: C.fg, a: "middle" });
+    T(p, c.x, y2 + S + 40, c.o[0], { s: 23, c: C.acc, w: 600 });
+    T(p, c.x, y2 + S + 70, c.o[1], { s: 23, c: C.acc, w: 600 });
+  });
+  T(p, 300, y2 - 14, "good", { s: 22, c: C.mute }); T(p, 830, y2 - 14, "bad", { s: 22, c: C.mute });
+  infoNote(F, 1300, 612, { l1: "keep the most", l2: "about where it goes", l3: "" });
+})();
+
+// ================================================================ C2
+(function C2() {
+  const F = frame("fc2", "The problem · coarse-graining", "Which Lumping Loses Least");
+  const p = F.svg;
+  // Phi-plane: the points at their spectral coordinates, 4 k-means blocks, spread to block means
+  const b = { x: 80, y: 190, w: 440, h: 440 };
+  plotBox(p, b.x, b.y, b.w, b.h);
+  const r = rng(3), ph = [];
+  const gs = () => (r() + r() + r() - 1.5) * .26;
+  for (let g = 0; g < 4; g++) for (let i = 0; i < 9; i++) ph.push({ g, x: DIR[g][0] * .78 + gs(), y: DIR[g][1] * .78 + gs() });
+  const means = [0, 1, 2, 3].map(g => { const m = ph.filter(q => q.g === g); return [m.reduce((a, q) => a + q.x, 0) / m.length, m.reduce((a, q) => a + q.y, 0) / m.length]; });
+  const sc = q => toScr(b, q);
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+  el("line", { x1: cx, y1: b.y + 8, x2: cx, y2: b.y + b.h - 8, stroke: C.ink2, "stroke-width": 1.5, "stroke-dasharray": "7 6", "stroke-opacity": .7 }, p);
+  el("line", { x1: b.x + 8, y1: cy, x2: b.x + b.w - 8, y2: cy, stroke: C.ink2, "stroke-width": 1.5, "stroke-dasharray": "7 6", "stroke-opacity": .7 }, p);
+  ph.forEach(q => { const a = sc([q.x, q.y]), m = sc(means[q.g]); el("line", { x1: a[0], y1: a[1], x2: m[0], y2: m[1], stroke: C.acc, "stroke-width": 1.4, "stroke-opacity": .75 }, p); });
+  ph.forEach(q => { const a = sc([q.x, q.y]); el("circle", { cx: a[0], cy: a[1], r: 5.5, fill: C.fg }, p); });
+  means.forEach(m => { const a = sc(m); el("circle", { cx: a[0], cy: a[1], r: 8, fill: C.acc, stroke: C.bg, "stroke-width": 2 }, p); });
+  T(p, cx, b.y + b.h + 34, "Φ_{1}", { s: 24, f: "serif", i: 1, c: C.ink2, a: "middle" });
+  T(p, b.x - 12, cy + 8, "Φ_{2}", { s: 24, f: "serif", i: 1, c: C.ink2, a: "end" });
+  // labels on the picture
+  const m0 = sc(means[0]);
+  html(F.root, b.x + 14, b.y + 8, 60, `$\\bar\\Phi_b$`, "m", "font-size:24px;color:#ff8a3d");
+  el("line", { x1: b.x + 44, y1: b.y + 42, x2: m0[0] - 8, y2: m0[1] - 6, stroke: C.ink2, "stroke-width": 1.2 }, p);
+  T(p, b.x, b.y + b.h + 76, "each point x at Φ(x); blocks = k-means", { s: 22, c: C.ink2 });
+  T(p, b.x, b.y + b.h + 104, "toy picture", { s: 20, c: C.mute });
+  // theorem
+  html(F.root, 600, 186, 920,
+    `<div><span class="hd">Theorem.</span> Let $X, Y$ be random variables on finite sets with joint law $p$ and marginals $\\pi, p_Y > 0$, and let $B$ be a partition of the values of $X$. Then</div>` +
+    `<div style="font-size:31px;margin:18px 0 18px">${eqGrid("information lost by describing $X$ only through its block $B(X)$", "π-weighted variance of Φ inside the blocks")}</div>` +
+    `<div class="dim" style="font-size:22px">where $\\Phi(x) = \\big(\\sigma_r\\,u_r(x)\\big)_{r\\ge 1}$: singular values and left singular functions of $Tg(x) = \\mathbb{E}[g(Y)\\mid X=x]$, constant pair omitted; $\\bar\\Phi_b$ the π-weighted mean of Φ over block $b$.</div>` +
+    `<div style="margin-top:16px"><span class="hd">Corollary.</span> Among partitions into $k$ blocks, the loss is smallest for the optimal <span style="color:#ff8a3d">π-weighted $k$-means</span> partition of the points $\\Phi(x)$.</div>`,
+    "m", "font-size:24px;line-height:1.42");
+  // tie to the method: random walk -> Laplacian eigenvectors
+  el("line", { x1: 600, y1: 712, x2: 1520, y2: 712, stroke: C.line, "stroke-width": 1.5 }, p);
+  const yy = 770;
+  T(p, 600, yy, "one step of the random walk W", { s: 23, c: C.fg });
+  T(p, 600, yy + 30, "on a layer's similarity graph", { s: 23, c: C.fg });
+  arrow(p, 942, yy - 6, 986, yy - 6, F, { c: C.mute });
+  html(F.root, 998, yy - 34, 200, `$\\Phi = (\\lambda_r u_r)$<br><span style="font-size:21px">$W u_r = \\lambda_r u_r$</span>`, "m", "font-size:24px;line-height:1.3");
+  arrow(p, 1176, yy - 6, 1220, yy - 6, F, { c: C.mute });
+  T(p, 1232, yy, "eigenvectors of the", { s: 23, c: C.fg });
+  T(p, 1232, yy + 30, "graph Laplacian L", { s: 23, c: C.acc, w: 600 });
+  T(p, 1232, yy + 60, "(method, step 2)", { s: 21, c: C.mute });
+  T(p, 600, yy + 60, "(X drawn from the walk's stationary law π)", { s: 20, c: C.mute });
+  const A = el("a", { href: "#" }, p); T(A, 1520, 868, "proof and scope: backup", { s: 20, c: C.mute, a: "end" });
+})();
+
+// ---------------------------------------------------------------- scaling + animation loop
+function fit() { document.querySelectorAll(".frame").forEach(f => { f.firstElementChild.style.transform = `scale(${f.clientWidth / 1600})`; }); }
+addEventListener("resize", fit); fit();
+const solo = new URLSearchParams(location.search).get("only");
+if (solo) { document.body.classList.add("solo"); document.querySelectorAll(".opt").forEach(o => { if (o.id !== solo[0]) o.style.display = "none"; });
+  if (solo.length > 1) document.querySelectorAll("#C .frame").forEach((f, i) => { if (String(i + 1) !== solo[1]) f.style.display = "none"; }); fit(); }
+const t0 = performance.now();
+if (!STILL) (function loop(now) { ANIMS.forEach(f => f(Math.max(0, now - t0))); requestAnimationFrame(loop); })(t0);
+</script>
+</body>
+</html>

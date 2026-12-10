@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Depth embedding</title>
+<title>Supra-Laplacian Trajectory Embedding (SLaTE)</title>
 <meta name="description" content="CIFAR-10 probe images moving through network layers, in the low space of one operator per network. Interactive viewer, method notes and exploratory experiments.">
 <link rel="preload" href="vendor/fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
@@ -15,6 +15,32 @@
 <link rel="stylesheet" href="css/primer.css">
 <link rel="stylesheet" href="css/primer-fig.css">
 <link rel="stylesheet" href="css/xstory.css">
+<link rel="stylesheet" href="css/talk.css">
+<link rel="stylesheet" href="css/talk_charts.css">
+<link rel="stylesheet" href="css/talk_fig_toy.css">
+<link rel="stylesheet" href="css/talk_fig_idea.css">
+<link rel="stylesheet" href="css/talk_fig_method.css">
+<link rel="stylesheet" href="css/talk_fig_concept.css">
+<link rel="stylesheet" href="css/talk_fig_close.css">
+<link rel="stylesheet" href="css/talk_fig_prob.css">
+<link rel="stylesheet" href="css/talk_fig_plat.css">
+<link rel="stylesheet" href="css/talk_fig_lineup.css">
+<link rel="stylesheet" href="css/talk_fig_modes.css">
+<link rel="stylesheet" href="css/talk_fig_agenda.css">
+<link rel="stylesheet" href="css/talk_fig_motiv.css">
+<link rel="stylesheet" href="css/talk_fig_local.css">
+<link rel="stylesheet" href="css/talk_fig_supra.css">
+<link rel="stylesheet" href="css/talk_fig_aim.css">
+<link rel="stylesheet" href="css/talk_v2_common.css">
+<link rel="stylesheet" href="css/talk_v2_cells.css">
+<link rel="stylesheet" href="css/talk_v2_ideas.css">
+<link rel="stylesheet" href="css/talk_v2_frame.css">
+<link rel="stylesheet" href="css/talk_v2_steps.css">
+<link rel="stylesheet" href="css/talk_v2_results.css">
+<link rel="stylesheet" href="css/talk_v2_close.css">
+<link rel="stylesheet" href="css/talk_v2_coarse.css">
+<link rel="stylesheet" href="css/talk_v2_lm.css">
+<link rel="stylesheet" href="css/talk_v2_sets.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='4' cy='11' r='2.6' fill='%232a78d6'/%3E%3Ccircle cx='8' cy='7' r='2.6' fill='%23eb6834'/%3E%3Ccircle cx='12' cy='4' r='2.6' fill='%231baf7a'/%3E%3C/svg%3E">
 </head>
 <body data-tab="embedding">
@@ -27,12 +53,13 @@
 </div>
 <nav class="tabs" aria-label="Sections">
   <div class="tabs-inner">
-    <a class="tabs-home" href="#embedding" title="Depth embedding">Depth embedding</a>
+    <a class="tabs-home" href="#embedding" title="Supra-Laplacian Trajectory Embedding (SLaTE)">Supra-Laplacian Trajectory Embedding (SLaTE)</a>
     <div class="tablist" role="tablist">
       <a role="tab" href="#primer" data-tab="primer">Primer</a>
       <a role="tab" href="#embedding" data-tab="embedding">Viewer</a>
       <a role="tab" href="#experiments" data-tab="experiments">Experiments</a>
       <a role="tab" href="#method" data-tab="method">Method</a>
+      <a role="tab" href="#talk" data-tab="talk">Talk</a>
     </div>
     <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to the light theme" title="Switch to the light theme"><span class="tt-moon" aria-hidden="true">☾</span><span class="tt-sun" aria-hidden="true">☀</span></button>
   </div>
@@ -44,6 +71,11 @@
   <section class="tab-panel" id="tab-primer" data-tab="primer" hidden>
     <article class="primer" id="primer-root">
 {{CONTENT_PRIMER}}
+    </article>
+  </section>
+  <section class="tab-panel" id="tab-talk" data-tab="talk" hidden>
+    <article class="primer talk" id="talk-root">
+{{CONTENT_TALK}}
     </article>
   </section>
   <section class="tab-panel" id="tab-experiments" data-tab="experiments" hidden>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<base href="../../build/r6_problem/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choice 2, option b: t-coarse</title>
+<meta name="description" content="CIFAR-10 probe images moving through network layers, in the low space of one operator per network. Interactive viewer, method notes and exploratory experiments.">
+<link rel="preload" href="vendor/fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script>(function () { var t = "dark"; try { t = localStorage.getItem("de-theme") || "dark"; } catch (e) {} document.documentElement.dataset.theme = t; })();</script>
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/experiments.css">
+<link rel="stylesheet" href="css/primer.css">
+<link rel="stylesheet" href="css/primer-fig.css">
+<link rel="stylesheet" href="css/xstory.css">
+<link rel="stylesheet" href="css/talk.css">
+<link rel="stylesheet" href="css/talk_charts.css">
+<link rel="stylesheet" href="css/talk_fig_toy.css">
+<link rel="stylesheet" href="css/talk_fig_idea.css">
+<link rel="stylesheet" href="css/talk_fig_method.css">
+<link rel="stylesheet" href="css/talk_fig_concept.css">
+<link rel="stylesheet" href="css/talk_fig_close.css">
+<link rel="stylesheet" href="css/talk_fig_prob.css">
+<link rel="stylesheet" href="css/talk_fig_plat.css">
+<link rel="stylesheet" href="css/talk_fig_lineup.css">
+<link rel="stylesheet" href="css/talk_fig_modes.css">
+<link rel="stylesheet" href="css/talk_fig_agenda.css">
+<link rel="stylesheet" href="css/talk_fig_motiv.css">
+<link rel="stylesheet" href="css/talk_fig_local.css">
+<link rel="stylesheet" href="css/talk_fig_supra.css">
+<link rel="stylesheet" href="css/talk_fig_aim.css">
+<link rel="stylesheet" href="css/talk_v2_common.css">
+<link rel="stylesheet" href="css/talk_v2_cells.css">
+<link rel="stylesheet" href="css/talk_v2_ideas.css">
+<link rel="stylesheet" href="css/talk_v2_frame.css">
+<link rel="stylesheet" href="css/talk_v2_steps.css">
+<link rel="stylesheet" href="css/talk_v2_results.css">
+<link rel="stylesheet" href="css/talk_v2_close.css">
+<link rel="stylesheet" href="css/talk_v2_coarse.css">
+<link rel="stylesheet" href="css/talk_v2_lm.css">
+<link rel="stylesheet" href="css/talk_v2_sets.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='4' cy='11' r='2.6' fill='%232a78d6'/%3E%3Ccircle cx='8' cy='7' r='2.6' fill='%23eb6834'/%3E%3Ccircle cx='12' cy='4' r='2.6' fill='%231baf7a'/%3E%3C/svg%3E">
+
+<style>
+.banner { display: none !important; }
+.mock-tag { position: fixed; left: 12px; top: 6px; z-index: 50; font: 600 14px/1.3 var(--sans); color: var(--mute); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; max-width: 46em; }
+.mock-tag b { color: var(--fg); }
+/* Choice 2 option b: theorem large and central under a strip */
+#t-coarse.cg-optb .cg-strip-wrap { margin: 18px 0 6px; }
+#t-coarse.cg-optb .cg-strip-wrap svg { width: 100%; max-height: 200px; }
+#t-coarse.cg-optb .cg-thm { border-left: 0; border-top: 1.5px solid var(--line); padding: 18px 0 0; max-width: 1060px; margin: 0 auto; font-size: 23px; }
+#t-coarse.cg-optb .cg-big { display: grid; grid-template-columns: auto auto; justify-content: center; column-gap: 14px; margin: 14px 0 6px; }
+#t-coarse.cg-optb .cg-big .katex { font-size: 30px; }
+#t-coarse.cg-optb .cg-big .cg-lab { text-align: center; margin: 2px 0 0; font-size: 18px; }
+#t-coarse.cg-optb .cg-where { font-size: 19px; }
+#t-coarse.cg-optb .cg-pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; margin-top: 12px; }
+#t-coarse.cg-optb .cg-pair .cg-it { margin-top: 0; border-top: 0; padding-top: 0; }
+/* Choice 2 option c: the identity drawn; formula small beneath */
+#t-coarse.cg-optc .cg-grid { grid-template-columns: minmax(0, 260px) 26px minmax(0, 320px) 26px minmax(0, 1fr); }
+#t-coarse.cg-optc .cg-thm { border-left: 0; padding-left: 0; }
+.talk #t-coarse.cg-optc .tfig-body svg.cg-phi { max-height: 440px; width: auto; max-width: 100%; display: block; }
+#t-coarse.cg-optc .cg-small { font-size: 16px; color: var(--ink-2); margin-top: 6px; white-space: nowrap; }
+#t-coarse.cg-optc .cg-small .katex { font-size: 1.05em; }
+#t-coarse.cg-optc .cg-so { font-size: 17px; margin-top: 6px; }
+#t-coarse.cg-optc .cg-it { font-size: 16px; margin-top: 8px; }
+</style>
+</head>
+<script>if (!location.hash) history.replaceState(null, "", "#talk");</script>
+<body data-tab="embedding">
+<a class="skip" href="#main">Skip to content</a>
+<div class="banner" role="note">
+  <span class="banner-tag">Exploratory</span>
+  <span>Probe images moving through networks: a viewer and one night of experiments.</span>
+  <a href="https://github.com/CharlesR-W/DepthEmbedding">Repository</a>
+  <a href="https://charlesr-w.github.io/CoherentModes/">Coherent Modes site</a>
+</div>
+<nav class="tabs" aria-label="Sections">
+  <div class="tabs-inner">
+    <a class="tabs-home" href="#embedding" title="Supra-Laplacian Trajectory Embedding (SLaTE)">Supra-Laplacian Trajectory Embedding (SLaTE)</a>
+    <div class="tablist" role="tablist">
+      <a role="tab" href="#primer" data-tab="primer">Primer</a>
+      <a role="tab" href="#embedding" data-tab="embedding">Viewer</a>
+      <a role="tab" href="#experiments" data-tab="experiments">Experiments</a>
+      <a role="tab" href="#method" data-tab="method">Method</a>
+      <a role="tab" href="#talk" data-tab="talk">Talk</a>
+    </div>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to the light theme" title="Switch to the light theme"><span class="tt-moon" aria-hidden="true">☾</span><span class="tt-sun" aria-hidden="true">☀</span></button>
+  </div>
+</nav>
+<main id="main">
+  <section class="tab-panel" id="tab-embedding" data-tab="embedding">
+
+  </section>
+  <section class="tab-panel" id="tab-primer" data-tab="primer" hidden>
+    <article class="primer" id="primer-root">
+
+    </article>
+  </section>
+  <section class="tab-panel" id="tab-talk" data-tab="talk" hidden>
+    <article class="primer talk" id="talk-root">
+<section class="tslide cg-optb" id="t-coarse" data-part="main">
+  <h2>Coarse-Graining a Network</h2>
+  <div class="cg-strip-wrap"><figure class="tfig" data-tfig="coarse-strip"><div class="tfig-body"></div></figure></div>
+  <div class="cg-thm">
+    <p class="cg-h">What is the optimal coarse-graining?</p>
+    <p><b>Theorem.</b> Let $(\textcolor{#9085e9}{X},\textcolor{#199e70}{Y})$ be random variables on finite sets with joint law $p$, $\textcolor{#9085e9}{X}\sim\pi$, and let $B$ be a partition of the values of $\textcolor{#9085e9}{X}$. Then</p>
+    <div class="cg-big"><span>$\displaystyle I_{\chi^2}(\textcolor{#9085e9}{X};\textcolor{#199e70}{Y}) - I_{\chi^2}\big(\textcolor{#f59e5b}{B(X)};\textcolor{#199e70}{Y}\big)$</span><span>$\displaystyle = \sum_x \pi(x)\,\big\lVert \textcolor{#199e70}{\Phi(x)} - \textcolor{#199e70}{\bar\Phi}_{\textcolor{#f59e5b}{B(x)}} \big\rVert^2$</span><p class="cg-lab">information lost</p><p class="cg-lab">within-block variance of <span class="cg-yc">Φ</span></p></div>
+    <p class="cg-where">where $\textcolor{#199e70}{\Phi(x)}=(\sigma_r u_r(x))_{r\ge1}$, with $\sigma_r, u_r$ the singular values and left singular functions of $g\mapsto\mathbb E[g(\textcolor{#199e70}{Y})\mid \textcolor{#9085e9}{X}=\cdot\,]$, and $\bar\Phi_b=\mathbb E[\Phi(X)\mid B(X)=b]$.</p>
+    <div class="cg-pair"><p class="cg-so"><b>Corollary.</b> The optimal $k$-block coarse-graining is the $\pi$-weighted $k$-means partition of $\{\textcolor{#199e70}{\Phi(x)}\}$.</p><p class="cg-it"><span>Data processing inequality</span> $I(\textcolor{#f59e5b}{B(X)};\textcolor{#199e70}{Y}) \le I(\textcolor{#9085e9}{X};\textcolor{#199e70}{Y})$<small>information bottleneck</small></p></div>
+    <details class="t-how"><summary>Precise statement</summary><p>As in the deck (unchanged).</p></details>
+  </div>
+</section>
+    </article>
+  </section>
+  <section class="tab-panel" id="tab-experiments" data-tab="experiments" hidden>
+    <header class="page-head xp-head"><h1>Experiments</h1></header>
+    <article class="xp">
+
+    </article>
+  </section>
+  <section class="tab-panel" id="tab-method" data-tab="method" hidden>
+    <header class="page-head"><h1>Method</h1></header>
+    <article class="prose">
+
+    </article>
+  </section>
+</main>
+<footer class="foot">
+  <div>Built . Static page; no tracking, no external requests. By Charles R-W.</div>
+  <div>Type: Source Serif 4, Inter, JetBrains Mono (SIL OFL). Maths: KaTeX (MIT). GIF export: gifenc (MIT).</div>
+</footer>
+<div id="tooltip" class="tooltip" hidden></div>
+<script defer src="vendor/katex/katex.min.js"></script>
+<script defer src="vendor/katex/auto-render.min.js"></script>
+<script type="module" src="js/main.js"></script>
+<div class="mock-tag"><b>Choice 2 (how to show the coarse-graining theorem), option b:</b> the theorem large and central; why and lumping as a strip above. Option a (three stages left to right) is in the deck.</div>
+</body>
+</html>

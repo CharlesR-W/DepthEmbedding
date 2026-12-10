@@ -1,0 +1,44 @@
+/* Talk tab: motivation slide (talk_fig_motiv.js). Neutral column (faces of the problem), blue column (--c-set-0,
+   what I am thinking about), the talk's route as stations (same glyph as the dividers; SLaTE in the accent box). */
+.talk .tm-root { position: relative; display: grid; grid-template-columns: 0.95fr 1fr 1fr; grid-template-rows: auto repeat(3, minmax(108px, auto)); column-gap: 100px; row-gap: 30px; align-items: center; margin-top: 34px; }
+.talk .tm-head { font: 650 25px var(--sans); color: var(--ink-2); align-self: end; margin-bottom: -6px; }
+.talk .tm-head.tm-c2 { color: var(--c-set-0); }
+.talk .tm-box { position: relative; z-index: 1; font: 600 29px/1.25 var(--sans); color: var(--fg); padding: 20px 24px; border-radius: 10px; background: var(--surface); border: 2px solid var(--mute); }
+.talk .tm-box small { display: block; margin-top: 6px; font: 400 20px/1.25 var(--sans); color: var(--ink-2); }
+.talk .tm-box.tm-q { font-weight: 500; font-size: 26px; }
+.talk .tm-box.tm-c2 { color: var(--c-set-0); border-color: var(--c-set-0); background: color-mix(in srgb, var(--c-set-0) 9%, var(--surface)); }
+/* the route */
+.talk .tm-st { position: relative; z-index: 1; display: grid; grid-template-columns: 26px auto; column-gap: 16px; row-gap: 2px; align-items: center; justify-self: start; }
+.talk .tm-dot { grid-row: 1 / 3; width: 14px; height: 14px; border-radius: 50%; justify-self: center; background: var(--bg); border: 2px solid var(--mute); }
+.talk .tm-stn { font: 600 29px/1.2 var(--sans); color: var(--fg); }
+.talk .tm-stn small { display: block; margin-top: 6px; font: 500 19px/1.25 var(--sans); color: var(--fg); }
+.talk .tm-tag { font: 500 18px/1.2 var(--sans); color: var(--mute); }
+.talk .tm-now .tm-dot { width: 20px; height: 20px; background: var(--fg); border-color: var(--fg); box-shadow: 0 0 0 5px var(--bg), 0 0 0 7px color-mix(in srgb, var(--fg) 45%, transparent); }
+.talk .tm-now .tm-tag { color: var(--fg); font-weight: 650; text-transform: uppercase; letter-spacing: .06em; font-size: 16px; }
+.talk .tm-slate { padding: 22px 26px 22px 0; border-radius: 12px; }
+.talk .tm-slate .tm-dot { width: 22px; height: 22px; background: var(--accent); border-color: var(--accent); }
+.talk .tm-slate .tm-stn { color: var(--accent); font-size: 36px; font-weight: 700; }
+.talk .tm-root:not(.tm-b) .tm-slate { justify-self: stretch; border: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); padding-left: 18px; grid-template-columns: 26px 1fr; margin-left: -20px; }
+.talk .tm-head.tm-c3h, .talk .tm-rowh.tm-c3h { color: var(--ink-2); }
+.talk .tfig-body svg.tm-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; max-height: none; z-index: 0; }
+.talk .tm-edge { fill: none; stroke-width: 3; }
+.talk .tm-e-c2 { stroke: var(--c-set-0); }
+.talk .tm-e-c3 { stroke: var(--ink-2); stroke-width: 2.4; }
+.talk .tm-head-c2 { fill: var(--c-set-0); }
+.talk .tm-head-c3 { fill: var(--ink-2); }
+.talk .tm-rail { stroke: color-mix(in srgb, var(--mute) 55%, transparent); stroke-width: 2; }
+
+/* option b (mock-up): along the divider rail; row labels at the left, one column per part of the talk */
+.talk .tm-root.tm-b { grid-template-columns: 150px 1.25fr 1.05fr 1.25fr 0.5fr 0.5fr 0.5fr; grid-template-rows: auto auto auto; column-gap: 26px; row-gap: 60px; }
+.talk .tm-b .tm-rowh { font: 650 21px/1.25 var(--sans); color: var(--ink-2); }
+.talk .tm-b .tm-rowh.tm-c2 { color: var(--c-set-0); }
+.talk .tm-b .tm-rowh.tm-c3h { align-self: start; margin-top: -8px; }
+.talk .tm-b .tm-box { text-align: center; font-size: 26px; padding: 18px 16px; align-self: stretch; display: grid; align-content: center; }
+.talk .tm-b .tm-box.tm-q { font-size: 23px; }
+.talk .tm-b .tm-hst { align-self: start; justify-self: center; grid-template-columns: auto; justify-items: center; text-align: center; row-gap: 8px; }
+.talk .tm-b .tm-hst .tm-dot { grid-row: auto; }
+.talk .tm-b .tm-stn { font-size: 25px; white-space: nowrap; }
+.talk .tm-b .tm-slate { padding: 0; }
+.talk .tm-b .tm-slate .tm-stn { font-size: 32px; }
+.talk .tm-b .tm-later .tm-stn { color: var(--mute); font-weight: 500; font-size: 20px; }
+.talk .tm-b .tm-later .tm-tag { font-size: 15px; }

@@ -1,4 +1,4 @@
-# Depth embedding
+# Supra-Laplacian Trajectory Embedding (SLaTE)
 
 An interactive viewer of how a fixed set of 2,000 CIFAR-10 probe images moves through the layers of a trained
 network, for seven networks (ResNet-20/32/56, two seeds each, and one VGG-16-BN), plus ResNet-20s trained on other

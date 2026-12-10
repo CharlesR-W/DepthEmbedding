@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Choice 1, option a: bottom progress line (in the deck)</title><style id="s"></style></head>
+<body><h1>Choice 1, option a: bottom progress line (in the deck)</h1><p class="what">Choice 1 is a choice of how content slides show where we are in the talk, now that the orange kicker is gone. Option a: a quiet line of the six parts at the bottom edge, current one lit. To remove it, add class t-noprog to the .talk article in site/index.html.</p><div id="host"></div>
+<script type="module">
+import { frame, CSS } from "./deckframe.js"; document.getElementById("s").textContent = CSS; const host = document.getElementById("host");
+for (const s of ["t-neighbours", "t-lineup"]) frame(host, { slide: s, title: `Option a on ${s}` });
+</script></body></html>

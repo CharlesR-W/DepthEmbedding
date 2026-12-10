@@ -1,0 +1,11 @@
+<!doctype html><html data-theme="dark"><head><link rel="stylesheet" href="../site/css/site.css"><link rel="stylesheet" href="../site/css/talk_v2_common.css">
+<style>:root{--bg:#0d1017;--fg:#eef0f4;--ink-2:#c4cad6;--mute:#8a93a6;--accent:#f4a261;--sans:system-ui}body{background:#0d1017;margin:20px}</style></head><body class="talk"><svg id="a" viewBox="0 0 960 300" width="960"></svg>
+<script type="module">
+import { net } from "../site/js/talk_v2_common.js";
+const svg = document.getElementById("a");
+net(svg, { x: 80, y: 60, w: 800, h: 50, layers: 8, nodes: 3, on: [4], labels: { input: "input", output: "output" } });
+net(svg, { x: 80, y: 160, w: 380, h: 46, layers: 6, nodes: [3,4,4,4,4,3] });
+net(svg, { x: 560, y: 160, w: 300, h: 30, layers: 10, nodes: 3 });
+net(svg, { x: 80, y: 250, w: 160, h: 22, layers: 6, nodes: 3, dim: true, on: [2] });
+net(svg, { x: 400, y: 250, w: 400, h: 40, layers: 5, nodes: [2,4,5,4,2] });
+</script></body></html>

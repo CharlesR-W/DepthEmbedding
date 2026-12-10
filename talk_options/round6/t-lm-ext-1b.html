@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Choice 1, option b: What About LLMs? (vision at left, problems at right)</title>
+<script>(function () { var t = "dark"; try { t = localStorage.getItem("de-theme") || "dark"; } catch (e) {} document.documentElement.dataset.theme = t; })();</script>
+<link rel="stylesheet" href="../../build/site/css/tokens.css">
+<link rel="stylesheet" href="../../site/css/site.css">
+<link rel="stylesheet" href="../../site/css/primer.css">
+<link rel="stylesheet" href="../../site/css/talk.css">
+<link rel="stylesheet" href="../../site/css/talk_v2_common.css">
+<link rel="stylesheet" href="../../site/css/talk_v2_lm.css">
+<style>
+  .opt-head { max-width: 1240px; margin: 18px auto 0; font: 400 15px/1.45 var(--sans); color: var(--mute); }
+  .opt-head b { color: var(--fg); }
+</style>
+</head><body>
+<p class="opt-head"><b>Choice 1 (layout of the "What About LLMs?" slide), option b:</b> the vision classifier at the left, a vertical divider, and the two problems stacked at the right.
+  Option a (in the deck, slide t-lm-ext) puts the vision classifier in a band on top, the divider across the middle, and the two problems side by side below.
+  With this layout the note says "at the left" instead of "above".</p>
+<article class="primer talk" id="talk-root">
+<section class="tslide" id="t-lm-ext" data-part="main">
+  <h2>What About LLMs?</h2>
+  <figure class="tfig" data-tfig="lm-point" data-layout="cols"><div class="tfig-body"></div></figure>
+  <p class="lm-note">For the ViTs at the left, there is a classification token ('CLS') which all image patches write to, so we use only that token's activations. For transformer language models there is no such canonical choice.</p>
+</section>
+</article>
+<script type="module">
+  import { V2LM } from "../../site/js/talk_v2_lm.js";
+  const f = document.querySelector("figure.tfig");
+  V2LM["lm-point"](f.querySelector(".tfig-body"), f);
+</script>
+</body></html>

@@ -1,0 +1,331 @@
+<section class="tslide t-title" id="t-title" data-part="main">
+  <div class="t-logo" data-logo="a"></div>
+  <p class="t-kicker">Iliad Rosetta seminar · 10 December 2026</p>
+  <h1>Supra-Laplacian Trajectory Embedding <span class="t-acro">(SLaTE)</span></h1>
+  <p class="t-sub">A similarity graph at every layer, coupled through depth by a supra-Laplacian, gives each input a trajectory that can be compared across networks.</p>
+  <p class="t-credits">Charles R-W · joint work with Brianna Grado-White and Adrià Garriga-Alonso · mentor Dmitry Vaintrob</p>
+  <p class="t-credits t-thanks">Supported by Iliad · thanks to Richard Ngo and Marcel Mroczek</p>
+</section>
+
+<section class="tslide t-divider" id="t-sec-1" data-part="main">
+  <p class="t-kicker">Part 1 of 6</p>
+  <h1>The Problem of Interpretability</h1>
+  <p class="t-divsub">Coarse-Graining and Computational State</p>
+  <figure class="tfig t-path" data-tfig="path" data-at="Problem"><div class="tfig-body"></div></figure>
+</section>
+
+<section class="tslide" id="t-motivation" data-part="main">
+  <p class="t-kicker">The problem</p>
+  <h2>The Fundamental Problem of Interpretability</h2>
+  <figure class="tfig" data-tfig="motivation">
+    <div class="tfig-body"></div>
+  </figure>
+</section>
+
+<section class="tslide" id="t-coarse" data-part="main">
+  <p class="t-kicker">The problem · coarse-graining</p>
+  <h2>Coarse-Graining a Network</h2>
+  <div class="cg-grid">
+    <div class="cg-col"><p class="cg-h">Why coarse-grain?</p><figure class="tfig" data-tfig="coarse-why"><div class="tfig-body"></div></figure></div>
+    <span class="cg-to" aria-hidden="true"></span>
+    <div class="cg-col"><p class="cg-h">Lump points into blocks</p><figure class="tfig" data-tfig="coarse-lump"><div class="tfig-body"></div></figure></div>
+    <span class="cg-to" aria-hidden="true"></span>
+    <div class="cg-thm">
+      <p class="cg-h">What is the optimal coarse-graining?</p>
+      <p><b>Theorem.</b> Let $(\textcolor{#9085e9}{X},\textcolor{#199e70}{Y})$ be random variables on finite sets with joint law $p$, $\textcolor{#9085e9}{X}\sim\pi$, and let $B$ be a partition of the values of $\textcolor{#9085e9}{X}$. Then</p>
+      <p class="cg-eq1">$\displaystyle I_{\chi^2}(\textcolor{#9085e9}{X};\textcolor{#199e70}{Y}) - I_{\chi^2}\big(\textcolor{#f59e5b}{B(X)};\textcolor{#199e70}{Y}\big)$</p>
+      <p class="cg-lab">information lost</p>
+      <p class="cg-eq2">$\displaystyle = \sum_x \pi(x)\,\big\lVert \textcolor{#199e70}{\Phi(x)} - \textcolor{#199e70}{\bar\Phi}_{\textcolor{#f59e5b}{B(x)}} \big\rVert^2,$</p>
+      <p class="cg-lab">within-block variance of <span class="cg-yc">Φ</span></p>
+      <p class="cg-where">where $\textcolor{#199e70}{\Phi(x)}=(\sigma_r u_r(x))_{r\ge1}$, with $\sigma_r, u_r$ the singular values and left singular functions of $g\mapsto\mathbb E[g(\textcolor{#199e70}{Y})\mid \textcolor{#9085e9}{X}=\cdot\,]$, and $\bar\Phi_b=\mathbb E[\Phi(X)\mid B(X)=b]$.</p>
+      <p class="cg-so"><b>Corollary.</b> The optimal $k$-block coarse-graining is the $\pi$-weighted $k$-means partition of $\{\textcolor{#199e70}{\Phi(x)}\}$.</p>
+      <p class="cg-it"><span>Data processing inequality</span> $I(\textcolor{#f59e5b}{B(X)};\textcolor{#199e70}{Y}) \le I(\textcolor{#9085e9}{X};\textcolor{#199e70}{Y})$<small>information bottleneck</small></p>
+      <details class="t-how"><summary>Precise statement</summary>
+        <p>$X, Y$ random variables on finite sets with joint law $p$ and marginals $\pi, p_Y &gt; 0$; $B$ a partition of the values of $X$. $I_{\chi^2}(X;Y) = \sum_{x,y} \frac{p(x,y)^2}{\pi(x)\,p_Y(y)} - 1$ is the $\chi^2$ mutual information. $\Phi(x) = \big(\sigma_r\,u_r(x)\big)_{r\ge 1}$, with $\sigma_r, u_r$ the singular values and left singular functions of $T: L^2(p_Y) \to L^2(\pi)$, $Tg(x) = \mathbb{E}[g(Y)\mid X=x]$, omitting the constant pair $\sigma_0 = 1,\ u_0 = 1$. $\bar\Phi_b = \mathbb{E}[\Phi(X) \mid B(X) = b]$, the $\pi$-weighted mean of $\Phi$ over block $b$. "Where $x$ goes": $\lVert \Phi(x) - \Phi(x') \rVert^2 = \sum_y \big(p(y\mid x) - p(y\mid x')\big)^2 / p_Y(y)$.</p>
+        <p><b>Corollary.</b> Among partitions into $k$ blocks, the loss is smallest for the optimal $\pi$-weighted $k$-means partition of the points $\Phi(x)$.</p>
+        <p>Example: $X$ a uniformly drawn image, $Y$ one step of the random walk $W_\ell = I - L_\ell$ on the layer-$\ell$ similarity graph (doubly stochastic, so the uniform law is its stationary law). Then $\Phi(i) = (\lambda_r u_r(i))_{r \ge 1}$ with $W_\ell u_r = \lambda_r u_r$: the spectral embedding of layer $\ell$. <a href="#talk/b-chi2">Proof and scope: backup</a></p>
+        <p><b>Remark.</b> For a deterministic injective map $Y=f(X)$ the statement is vacuous: $I_{\chi^2}(B(X);Y)=k-1$ for every partition into $k$ blocks, so all coarse-grainings lose the same amount. The construction in this talk supplies the noise: $Y$ is one step of a random walk on the layer's neighbour graph, a discrete diffusion on the point cloud, in the same way that a small diffusion is added to a deterministic flow to define coherent sets (Froyland 2013, <a class="p-cite" href="https://arxiv.org/abs/1411.7186" target="_blank" rel="noopener">Froyland 2015</a>).</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="tslide t-divider" id="t-sec-2" data-part="main">
+  <p class="t-kicker">Part 2 of 6</p>
+  <h1>Activation Cells</h1>
+  <p class="t-divsub">Do LLMs Compute in Discrete States?</p>
+  <figure class="tfig t-path" data-tfig="path" data-at="Cells"><div class="tfig-body"></div></figure>
+</section>
+
+<section class="tslide" id="t-plateaus" data-part="main">
+  <p class="t-kicker">Activation cells · group work in progress</p>
+  <h2>Activation Plateaus and Cells</h2>
+  <figure class="tfig" data-tfig="cells-measure">
+    <div class="tfig-body"></div>
+  </figure>
+  <p class="t-note">These cells are mostly only observed in LLMs and in other large/deep models. The method discussed in this talk is inspired by, but agnostic to, whether models have these cells.</p>
+  <p class="t-src">Joint work in progress with Brianna Grado-White and Adrià Garriga-Alonso. &ensp; <a class="p-cite" href="https://www.lesswrong.com/posts/LajDyGyiyX8DNNsuF">Heimersheim &amp; Mendel</a> · <a class="p-cite" href="https://arxiv.org/abs/2409.17113">Janiak et al. 2024</a> · <a class="p-cite" href="https://www.lesswrong.com/posts/WMfSbt7AAcJdHzysB">Shinkle &amp; Heimersheim 2025</a></p>
+</section>
+
+<section class="tslide" id="t-cells" data-part="main">
+  <p class="t-kicker">Activation cells · the scale we can reach</p>
+  <h2>Mesoscale Structure</h2>
+  <figure class="tfig" data-tfig="mesoscale">
+    <div class="tfig-body"></div>
+  </figure>
+</section>
+
+<section class="tslide" id="t-idea" data-part="main">
+  <p class="t-kicker">Activation cells · two ideas</p>
+  <h2 class="t-claim"><b>Idea 1</b> A network sees two inputs as similar to the extent that it processes them similarly</h2>
+  <figure class="tfig" data-tfig="idea-paths">
+    <div class="tfig-body"></div>
+  </figure>
+</section>
+
+<section class="tslide" id="t-hard" data-part="main">
+  <p class="t-kicker">Activation cells · the comparison problem</p>
+  <h2>Comparing Two Networks Is Hard</h2>
+  <figure class="tfig" data-tfig="cmp-hard">
+    <div class="tfig-body"></div>
+  </figure>
+</section>
+
+<section class="tslide" id="t-two-nets" data-part="main">
+  <p class="t-kicker">Activation cells · two ideas</p>
+  <h2 class="t-claim"><b>Idea 2</b> Two networks compute similarly to the extent that they process the same groups of inputs similarly</h2>
+  <figure class="tfig" data-tfig="idea-nets">
+    <div class="tfig-body"></div>
+  </figure>
+</section>
+
+<section class="tslide t-divider" id="t-sec-3" data-part="main">
+  <p class="t-kicker">Part 3 of 6</p>
+  <h1>Building SLaTE</h1>
+  <p class="t-divsub">Eigendecompose the World</p>
+  <figure class="tfig t-path" data-tfig="path" data-at="SLaTE"><div class="tfig-body"></div></figure>
+</section>
+
+<section class="tslide" id="t-method" data-part="main">
+  <p class="t-kicker">Building SLaTE · overview</p>
+  <h2>SLaTE in Three Steps</h2>
+  <figure class="tfig" data-tfig="method-four">
+    <div class="tfig-body"></div>
+  </figure>
+</section>
+
+<section class="tslide" id="t-neighbours" data-part="main" data-mstep="1">
+  <p class="t-kicker">Building SLaTE · 1 Graph</p>
+  <h2>Similarity Graph</h2>
+  <figure class="tfig" data-tfig="step-graph"><div class="tfig-body"></div></figure>
+  <div class="tl-hows">
+    <details class="t-how"><summary>Details of the per-layer operator</summary>
+      <p>$u_i=\dfrac{h_i-\bar h}{\lVert h_i-\bar h\rVert}$ &ensp;→&ensp; $k$-NN graph in cosine distance, symmetrised &ensp;→&ensp; Sinkhorn: $P=DKD$, $P\mathbf{1}=\mathbf{1}$ &ensp;→&ensp; $L_\ell = I-\tfrac12(I+P)$</p>
+      <p>Activations at a site are flattened, centred over the $N$ images and scaled to unit norm. $K_{ij}=1$ if $j$ is among the $k$ nearest neighbours of $i$ in cosine distance $1-u_i^\top u_j$ or the reverse (here $k=15$), $10^{-6}$ otherwise, $K_{ii}=0$. Symmetric Sinkhorn scaling finds a positive diagonal $D$ with $P=DKD$ doubly stochastic, so every image has the same total weight. $W=\tfrac12(I+P)$ is the lazy walk, with spectrum in $[0,1]$, and $L_\ell=I-W$ is the graph Laplacian of the layer. The kernel is a choice: I now prefer symmetric entropic affinities to a $k$-NN graph <a class="p-cite" href="https://arxiv.org/abs/2305.13797">(SNEkhorn; Van Assel, Vayer, Flamary &amp; Courty, NeurIPS 2023)</a>.</p>
+      <p>On the slide: toy network 1 at layer 7, $k=10$ so the drawing stays legible. Network 2 is the same 240 points and the same flow, read at network 1's layers 1, 4, 7 and 10; each of its layers is turned by a random angle and then bent by $z\mapsto e^{1.4z}$ (the plane as complex numbers). The bend keeps the shape of small neighbourhoods and changes distances between far-apart points; 92% of the 15 nearest neighbours agree with network 1 at this layer. A is a point whose 10 nearest neighbours are identical in both.</p>
+    </details>
+    <details class="t-how"><summary>On CKA</summary>
+      <p>Linear CKA weights directions by the variance they explain; removing the first principal component nearly erased the block patterns seen in CKA plots <a class="p-cite" href="https://arxiv.org/abs/1905.00414">(Kornblith et al. 2019;</a> <a class="p-cite" href="https://arxiv.org/abs/2010.15327">Nguyen et al. 2021)</a>.</p>
+      <p>The Platonic Representation Hypothesis paper measures alignment by mutual nearest-neighbour overlap; CKA showed only a very weak trend there <a class="p-cite" href="https://arxiv.org/abs/2405.07987">(Huh et al. 2024)</a>.</p>
+      <p>Calibrating the scores largely removed the apparent convergence in global measures; agreement about neighbours persisted <a class="p-cite" href="https://arxiv.org/abs/2602.14486">(Gröger, Wen &amp; Brbić 2026)</a>.</p>
+    </details>
+  </div>
+  <p class="t-why"><b>Why</b>Different networks tend to preserve neighbourhood structure, but not global distance structure. <span><a class="p-cite" href="https://arxiv.org/abs/2405.07987">Huh et al. 2024</a> · <a class="p-cite" href="https://arxiv.org/abs/2602.14486">Gröger, Wen &amp; Brbić 2026</a></span></p>
+</section>
+
+<section class="tslide" id="t-modes" data-part="main" data-mstep="2">
+  <p class="t-kicker">Building SLaTE · 2 Embed</p>
+  <h2>Spectral Embedding</h2>
+  <figure class="tfig" data-tfig="step-embed"><div class="tfig-body"></div></figure>
+  <details class="t-how"><summary>Random-walk distance</summary><p>With $W=I-L_\ell$, orthonormal eigenvectors and $0=\lambda_0\le\lambda_1\le\dots$ ($\phi^{(0)}$ constant): $\sum_{r\ge1}(1-\lambda_r)^{2s}\bigl(\phi^{(r)}_i-\phi^{(r)}_j\bigr)^2=\lVert W^s e_i-W^s e_j\rVert^2$, the distance between the walks started at $i$ and $j$ after $s$ steps. Keeping the first $K$ coordinates approximates it. The graph joins each image to its $k=15$ nearest neighbours. On the slide: the toy's layer 7 with $k=10$; $\phi_1,\phi_2$ are the eigenvectors of $L$ with the two smallest non-zero eigenvalues.</p></details>
+  <p class="t-why"><b>Why</b>The least-lossy grouping is k-means in these coordinates, weighted by λ (the theorem). <span><a class="p-cite" href="https://doi.org/10.1162/089976603321780317">Belkin &amp; Niyogi 2003</a> · <a class="p-cite" href="https://doi.org/10.1016/j.acha.2006.04.006">Coifman &amp; Lafon 2006</a></span></p>
+</section>
+
+<section class="tslide" id="t-graph" data-part="main" data-mstep="3">
+  <p class="t-kicker">Building SLaTE · 3 Couple</p>
+  <h2>Coupling the Layers</h2>
+  <figure class="tfig" data-tfig="step-couple"><div class="tfig-body"></div></figure>
+  <details class="t-how"><summary>The matrix</summary>
+    <figure class="tfig" data-tfig="supra-matrix"><div class="tfig-body"></div></figure>
+    <p>$\mathcal{L}_t=\mathrm{diag}_\ell(L_\ell/c_\ell)+t\,\Delta_{\text{path}}\otimes I_N$, an $NL\times NL$ block-tridiagonal matrix: diagonal blocks $L_\ell/c_\ell+t\,\deg(\ell)\,I$ ($\deg=1$ at the two ends, 2 inside), off-diagonal blocks $-tI$. Each layer graph: $k=15$ nearest neighbours in cosine distance, symmetrised, Sinkhorn-normalised.</p>
+    <p>$\displaystyle f^\top\mathcal{L}_t f=\sum_\ell\frac{1}{c_\ell}\,\underbrace{\tfrac12\sum_{i,j}W^\ell_{ij}\,(f_{\ell,i}-f_{\ell,j})^2}_{\text{neighbours within a layer}}\;+\;t\sum_\ell\underbrace{\lVert f_{\ell+1}-f_\ell\rVert^2}_{\text{the same image at consecutive layers}}$</p>
+    <p>$c_\ell$ is the mean of the eight smallest non-zero eigenvalues of $L_\ell$, so each layer enters in its own spectral units. The eigenvectors kept have zero mean over the images at every layer. This is the graph form of the inflated dynamic Laplacian used to find coherent sets in fluid flows, with images as particles and layers as time.</p>
+    <p>On the slide: the toy network (240 points, 10 layers). The sheets show layers 6 to 10 and 25 of the points. "Each layer separately": every layer's own two lowest eigenvectors, solved separately, so their signs and order can change from one layer to the next and the paths flip and cross. "All layers jointly": the two lowest modes of $\mathcal{L}_t$ at the default coupling $t=t^*$. The block matrix on the slide is drawn for the whole toy (10 layers); the sheets show layers 6 to 10. Paths: A and one point from each other group.</p>
+  </details>
+  <p class="t-why"><b>Why</b>One eigenproblem for all layers: one coordinate system. <span><a class="p-cite" href="https://arxiv.org/abs/1207.2788">Gómez et al. 2013</a> · <a class="p-cite" href="https://arxiv.org/abs/1411.7186">Froyland 2015</a> · <a class="p-cite" href="https://arxiv.org/abs/2103.16286">Froyland &amp; Koltai 2023</a></span></p>
+</section>
+
+<section class="tslide" id="t-compare" data-part="main">
+  <p class="t-kicker">Building SLaTE · comparing</p>
+  <h2>Comparing Two Networks</h2>
+  <figure class="tfig" data-tfig="cmp-overlay"><div class="tfig-body"></div></figure>
+  <details class="t-how"><summary>How the pictures are made</summary>
+    <p>Network 2: the same 240 points and flow as network 1, read at network 1's layers 1, 4, 7 and 10, each layer turned by a random angle and bent by $z\mapsto e^{1.4z}$. Between 90% and 93% of the 15 nearest neighbours agree with network 1; distances between far-apart points do not.</p>
+    <p>PCA: each layer's two principal components, centred and scaled to unit root-mean-square; network 2's picture is turned onto network 1's by the best rotation, separately at every layer, which favours PCA. SLaTE: each network's coupled embedding is computed on its own; network 2's is turned onto network 1's by one rotation for all its layers <a class="p-cite" href="https://doi.org/10.1007/BF02289451">(orthogonal Procrustes; Schönemann 1966)</a>. Remaining gap, root-mean-square over points: PCA 0.43 to 0.54, SLaTE 0.09 to 0.12. More in the <a href="#talk/b-fit">backup</a>.</p>
+    <p>The player moves through the four shared depths; between them the points glide along straight lines (drawing only). PCA fixes its axes only up to a turn, so each depth's PCA pair is turned onto the depth before for display.</p>
+  </details>
+</section>
+
+<section class="tslide t-divider" id="t-sec-4" data-part="main">
+  <p class="t-kicker">Part 4 of 6</p>
+  <h1>Preliminary Results</h1>
+  <p class="t-divsub">Glimpses of a Universal Interpretability</p>
+  <figure class="tfig t-path" data-tfig="path" data-at="Results"><div class="tfig-body"></div></figure>
+</section>
+
+<section class="tslide" id="t-lineup" data-part="main">
+  <p class="t-kicker">Preliminary results · 1</p>
+  <h2>Across Architectures</h2>
+  <figure class="pfig p-wide" data-fig="player" data-view="depth-modes" data-size="wide" data-emit-depth data-minimal data-minimal-note="none">
+    <div class="pfig-body"></div>
+  </figure>
+  <figure class="tfig rs-fig" data-tfig="res-lineup">
+    <div class="tfig-body"></div>
+  </figure>
+  <details class="t-how"><summary>How the chart is computed</summary><p>Chart: the distance between the two networks' spectral projectors at each layer, $D_\ell=\lVert P^A_\ell-P^B_\ell\rVert_F^2/(\lVert P^A_\ell\rVert_F^2+\lVert P^B_\ell\rVert_F^2)$ with $P_\ell=\Phi_\ell\Phi_\ell^{\top}$, where $\Phi_\ell$ holds the $K=8$ embedding coordinates of the 2,000 images at layer $\ell$ (the layer-$\ell$ block of the projector onto the $K$ lowest supra-Laplacian eigenvectors), each $\Phi_\ell$ scaled to unit Frobenius norm. It needs no alignment of the two embeddings: 0 = the same, and about 1 when one network's images are put in random order ("images shuffled"). The selector beside the chart switches to the residual $R_\ell=\lVert\Phi^A_\ell-\Phi^B_\ell Q\rVert_F^2/\lVert\Phi^A_\ell\rVert_F^2$ with one orthogonal $Q$ fitted over all layers<span data-needs="cka">, or to one minus linear CKA of the two networks' raw activations at each layer (flattened, centred over the probe images; no embedding)</span><span data-needs="cos">, or to one minus the cosine between the two networks' image-by-image cosine-similarity matrices of those raw activations</span>; both are drawn so that 0 = same. Layers of different networks are paired by the depth matching below; "other seed": a second ResNet-20 trained on CIFAR-10. Numbers: assets/talk/results_curves.json (site/primer/talk_results_curves/). Residual, as before: $R_\ell=\lVert\Phi^{\mathrm{R20}}_\ell-\Phi^{B}_{m}Q\rVert_F^2/\lVert\Phi^{\mathrm{R20}}_\ell\rVert_F^2$, 0 = identical; one orthogonal $Q\in O(8)$ for all layers; depth pairs $(\ell,m)$ from dynamic time warping (monotone); "overall" is the ratio of the sums over $\ell$. Dots: the 2,000 probe images, CIFAR-10 test images (colour = class, as the rims of the thumbnails) in ResNet-20's embedding coordinates 1 and 2; each network is embedded from its own activations alone. Network pictures: one rectangle per residual block (two convolution layers) off a line that carries the skip connections: 9, 15 and 27 blocks; rectangle height grows with the channel width of its stage. VGG-16-BN has 13 convolution layers in series (then one linear layer) and no skip connections, drawn as 7 rectangles in series (one per two layers) at the same spacing, so lengths compare depths. Details: <a href="#talk/b-fit">backup</a>.</p></details>
+</section>
+
+<section class="tslide" id="t-data" data-part="main">
+  <p class="t-kicker">Preliminary results · 2</p>
+  <h2>Across Training Data</h2>
+  <figure class="pfig p-wide" data-fig="player" data-view="x1-data" data-size="wide" data-autoplay data-emit-depth data-minimal data-minimal-note="none" data-nets="c10-s0,c10-s1,in32-s0,c100-s0,svhn-s0,init-s0">
+    <div class="pfig-body"></div>
+  </figure>
+  <figure class="tfig rs-fig" data-tfig="res-data">
+    <div class="tfig-body"></div>
+  </figure>
+  <details class="t-how"><summary>How this is computed</summary><p>Chart: the distance between the two networks' spectral projectors at each layer, $D_\ell=\lVert P^A_\ell-P^B_\ell\rVert_F^2/(\lVert P^A_\ell\rVert_F^2+\lVert P^B_\ell\rVert_F^2)$ with $P_\ell=\Phi_\ell\Phi_\ell^{\top}$, where $\Phi_\ell$ holds the $K=16$ embedding coordinates of the 2,000 images at layer $\ell$ (the layer-$\ell$ block of the projector onto the $K$ lowest supra-Laplacian eigenvectors), each $\Phi_\ell$ scaled to unit Frobenius norm. It needs no alignment of the two embeddings: 0 = the same, and about 1 when one network's images are put in random order ("images shuffled"). The selector beside the chart switches to the residual $R_\ell=\lVert\Phi^A_\ell-\Phi^B_\ell Q\rVert_F^2/\lVert\Phi^A_\ell\rVert_F^2$ with one orthogonal $Q$ fitted over all layers<span data-needs="cka">, or to one minus linear CKA of the two networks' raw activations at each layer (flattened, centred over the probe images; no embedding)</span><span data-needs="cos">, or to one minus the cosine between the two networks' image-by-image cosine-similarity matrices of those raw activations</span>; both are drawn so that 0 = same. Thumbnails: examples of each training set (ImageNet at 32 px from its validation split and SVHN from its test split, for illustration only); the strip: probe images, CIFAR-10 test images (rim = class). Earlier score (cosine similarity at block 9): ResNet-20s trained on the named data, all shown the same 2,000 probe images (one dot each, colour = class); slider: layer ℓ. Each embedding is built from that network's activations alone. Each panel plots $\Phi^B_\ell Q$ on the reference's embedding coordinates 1 and 2 of 16, with the $Q\in O(16)$ of the score beneath it. Each network's embedding has 16 coordinates per image and layer (its 16 lowest supra-Laplacian eigenvectors), built from all 2,000 images. $Q\in O(16)$ is fitted by least squares on 1,000 of the images over all layers, and the cosine similarity ($C_\ell=\langle\Phi^A_\ell,\Phi^B_\ell Q\rangle_F/(\lVert\Phi^A_\ell\rVert_F\lVert\Phi^B_\ell Q\rVert_F)$) is computed on the other 1,000; the split only keeps the fit of $Q$ from inflating the score. Each row compares a ResNet-20 trained on CIFAR-10 with a ResNet-20 trained on the named data, at the last residual block (block 9); every network is shown the same 2,000 probe images (CIFAR-10 test images). Thin tick: one pair of networks with different training seeds. Dot: mean over those pairs (3 for the CIFAR-10 row, 6 for the others). Untrained: random weights. Images shuffled: network B's images are put in random order before $Q$ is fitted, each permutation with its own fit. The open dot is the mean over all ordered pairs of the 18 networks. Panels: one network per training set (seed 0, plus CIFAR-10 seed 1); each network's 16 coordinates are multiplied by the $Q$ fitted for its pair with the reference (CIFAR-10, seed 0) and coordinates 1 and 2 are plotted, one zoom per layer shared by all panels.</p></details>
+</section>
+
+<section class="tslide" id="t-objective" data-part="main">
+  <p class="t-kicker">Preliminary results · 3</p>
+  <h2>Across Training Objectives</h2>
+  <figure class="pfig p-wide" data-fig="player" data-view="vitb-modes" data-size="wide" data-autoplay data-emit-depth data-minimal data-minimal-note="none">
+    <div class="pfig-body"></div>
+  </figure>
+  <figure class="tfig rs-fig" data-tfig="res-objective">
+    <div class="tfig-body"></div>
+  </figure>
+  <details class="t-how"><summary>How this is computed</summary><p>Chart: the distance between the two networks' spectral projectors at each layer, $D_\ell=\lVert P^A_\ell-P^B_\ell\rVert_F^2/(\lVert P^A_\ell\rVert_F^2+\lVert P^B_\ell\rVert_F^2)$ with $P_\ell=\Phi_\ell\Phi_\ell^{\top}$, where $\Phi_\ell$ holds the $K=16$ embedding coordinates of the 2,000 images at layer $\ell$ (the layer-$\ell$ block of the projector onto the $K$ lowest supra-Laplacian eigenvectors), each $\Phi_\ell$ scaled to unit Frobenius norm. It needs no alignment of the two embeddings: 0 = the same, and about 1 when one network's images are put in random order ("images shuffled"). The selector beside the chart switches to the residual $R_\ell=\lVert\Phi^A_\ell-\Phi^B_\ell Q\rVert_F^2/\lVert\Phi^A_\ell\rVert_F^2$ with one orthogonal $Q$ fitted over all layers<span data-needs="cka">, or to one minus linear CKA of the two networks' raw activations at each layer (flattened, centred over the probe images; no embedding)</span><span data-needs="cos">, or to one minus the cosine between the two networks' image-by-image cosine-similarity matrices of those raw activations</span>; both are drawn so that 0 = same. The chart uses each network's 16-coordinate embedding; the panels show its 8-coordinate one. Recipe pictograms: input, arrow, training target; the arrow stands for the one ViT-B drawn above (each recipe trains its own copy). Earlier score (cosine similarity at the last layer): Four ViT-B networks (vision transformers, 12 blocks), one published checkpoint each: trained with labels (DeiT); trained without labels by self-distillation (DINO: the network's output on one crop of an image is trained to match a slowly updated copy of itself on another crop); trained without labels as a masked autoencoder (MAE: 75% of the image patches are hidden and the network reconstructs them); untrained (random weights). Probe images: the 2,000 CIFAR-10 test images upsampled to 224 pixels; the embedding follows each network's class token. Each network's embedding has 16 coordinates per image and layer (its 16 lowest supra-Laplacian eigenvectors), built from all 2,000 images. $Q\in O(16)$ is fitted by least squares on 1,000 of the images over all layers, and the cosine similarity ($C_\ell=\langle\Phi^A_\ell,\Phi^B_\ell Q\rangle_F/(\lVert\Phi^A_\ell\rVert_F\lVert\Phi^B_\ell Q\rVert_F)$) is computed on the other 1,000, here at the last layer; the split only keeps the fit of $Q$ from inflating the score. Images shuffled: one network's images are put in random order before $Q$ is fitted. Panels: each network's coordinates after its orthogonal alignment to the label-trained one, coordinates 1 and 2 of 8. The same comparison on ImageNet photos: <a href="#talk/b-recipes">backup</a>.</p></details>
+</section>
+
+<section class="tslide" id="t-lm-ext" data-part="main">
+  <p class="t-kicker">Language models</p>
+  <h2>What About LLMs?</h2>
+  <figure class="tfig" data-tfig="lm-point">
+    <div class="tfig-body"></div>
+  </figure>
+  <p class="lm-note">For the ViTs above, there is a classification token ('CLS') which all image patches write to, so we use only that token's activations. For transformer language models there is no such canonical choice.</p>
+</section>
+
+<section class="tslide" id="t-lm" data-part="main">
+  <p class="t-kicker">Preliminary results · 4</p>
+  <h2>A First Look: Pythia and OLMo</h2>
+  <figure class="tfig" data-tfig="lm-head">
+    <div class="tfig-body"></div>
+  </figure>
+  <figure class="pfig p-wide" data-fig="player" data-view="lm-depth" data-size="wide" data-autoplay data-minimal data-minimal-note="none">
+    <div class="pfig-body"></div>
+  </figure>
+  <p class="lm-caveat">We're still working on a version that works well for sequence models like LLMs and incorporates the KV cache. This is a hacky version that is not principled: I am showing it just to illustrate that this technique applies in principle to Transformer LLMs. <a class="p-cite" href="https://charlesr-w.github.io/TransformerModes/#depth?m=both&amp;s=d08&amp;t=tstar&amp;x=1&amp;y=2&amp;c=text&amp;o=none&amp;fix=0&amp;sq=0&amp;lim=all&amp;l=16.00&amp;fit=pythia&amp;fk=16">live viewer</a></p>
+</section>
+
+<section class="tslide t-divider" id="t-sec-sets" data-part="main">
+  <p class="t-kicker">Part 5 of 6</p>
+  <h1>Coherent Sets</h1>
+  <p class="t-divsub"></p>
+  <figure class="tfig t-path" data-tfig="path" data-at="Sets"><div class="tfig-body"></div></figure>
+</section>
+
+<section class="tslide" id="t-seba" data-part="main">
+  <h2>From Eigenvectors to Sets</h2>
+  <figure class="tfig" data-tfig="seba-intro"><div class="tfig-body"></div></figure>
+  <details class="t-how"><summary>SEBA and the Cheeger cut</summary>
+    <p>Cartoon: hand-placed points, not data. k-means: the coarse-graining theorem (slide Coarse-Graining a Network) says the $\pi$-weighted within-block spread of $\Phi$ is the $\chi^2$ information lost by lumping, so the best $k$ blocks are the $\pi$-weighted $k$-means of $\Phi$: spectral clustering. Every point is put in a block.</p>
+    <p>SEBA (sparse eigenbasis approximation): given the first $r$ eigenvectors $V\in\mathbb{R}^{N\times r}$, find a rotation $R$ and a sparse $S$ minimising $\tfrac12\lVert V - SR\rVert_F^2+\mu\lVert S\rVert_1$ (alternating soft-thresholding and an orthogonal Procrustes step); each column of $S$, signed and scaled to maximum 1 and clipped at 0, is a soft set. Points with no positive entry belong to no set. Froyland, Rock &amp; Sakellariou 2019, Algorithm 3.1.</p>
+    <p>Cheeger: for a set $S$, $h(S)=\mathrm{cut}(S,S^c)/\mathrm{vol}(S)$ is the chance that one step of the random walk started in $S$ (in proportion to degree) leaves it. With $\lambda_2$ the second-smallest eigenvalue of the normalised Laplacian, $\lambda_2/2\le\min_S h(S)\le\sqrt{2\lambda_2}$, and a threshold cut of the second eigenvector attains the upper bound. SEBA reads several such low-leakage sets off several eigenvectors at once: an approximate multi-way Cheeger cut (a heuristic, not a guarantee).</p>
+  </details>
+  <p class="t-why"><span><a class="p-cite" href="https://doi.org/10.1016/j.cnsns.2019.04.012">Froyland, Rock &amp; Sakellariou 2019</a></span></p>
+</section>
+
+<section class="tslide" id="t-seba-supra" data-part="main">
+  <h2>Coherent Sets Through Depth</h2>
+  <figure class="tfig" data-tfig="seba-supra"><div class="tfig-body"></div></figure>
+  <details class="t-how"><summary>How the sets are computed</summary>
+    <p>ResNet-20 trained on CIFAR-10 (seed 0, final weights), 2,000 CIFAR-10 test images as the probe, 12 sites (stem, the 9 residual blocks, pooling, logits). SEBA is applied to the $K$ lowest eigenvectors of the supra-Laplacian $\mathcal{L}$ as functions on all (image, layer) pairs at once, so one set has a weight for every image at every layer. Band thickness at a layer: the set's total weight there (soft size); colours: the CIFAR-10 classes of that weight, read off afterwards (labels play no part in finding the sets). Images: the set's highest-weight images at the layer where its weight is largest. Shown: $K = 16$ at the viewer's default coupling $t = t^*$; the 11 of 16 sets that SEBA marks reliable, ordered by the layer where their weight sits. At this coupling every set is early or late: the early sets fade out by b6 while the late ones grow from about b3, the hand-off; at a quarter of the coupling, some sets live only in the middle layers. Data and format: assets/talk/sets/README.md.</p>
+  </details>
+</section>
+
+<section class="tslide" id="t-seba-train" data-part="main">
+  <h2>Coherent Sets Through Training</h2>
+  <figure class="tfig" data-tfig="seba-train"><div class="tfig-body"></div></figure>
+  <details class="t-how"><summary>How this is computed</summary>
+    <p>The same construction with training checkpoints in place of layers: at one fixed site of the same ResNet-20, one similarity graph per checkpoint on the same 2,000 probe images, each image tied to itself at the next checkpoint, one supra-Laplacian, SEBA on its lowest eigenvectors. Bands: as on the previous slide, with the training step on the horizontal axis (checkpoints evenly spaced; the steps grow roughly geometrically). Lower chart: the projector distance between consecutive checkpoints' embeddings, $D=\lVert P_a-P_b\rVert_F^2/(\lVert P_a\rVert_F^2+\lVert P_b\rVert_F^2)$ with $P=\Phi\Phi^\top$ (as on the results slides): 0 = the same, about 1 = unrelated.</p>
+  </details>
+</section>
+
+<section class="tslide" id="t-cm" data-part="main">
+  <h2>An Aside: Coherent Modes</h2>
+  <p class="cm-note">From another project not covered today, which I call pro tem “Coherent Modes”</p>
+  <div class="cm-grid">
+    <figure class="tfig" data-tfig="cm-aside"><div class="tfig-body"></div></figure>
+    <figure class="cm-shot">
+      <img src="assets/talk/cm-r20-sets.png" alt="Coherent Modes explorer, ResNet-20 on CIFAR-10 at the end of training, layers b7 to pool: four coherent sets with their most typical images (frogs; cars; ships; horses) and their class make-up." loading="lazy">
+      <figcaption><b>ResNet-20, end of training</b>, layers b7 → pool · <a class="p-cite" href="https://charlesr-w.github.io/CoherentModes/#explorer?tour=late-layers" target="_blank" rel="noopener">Coherent Modes ↗</a></figcaption>
+    </figure>
+  </div>
+  <details class="t-how"><summary>Product and average</summary>
+    <p>This is similar to SLaTE, but where SLaTE couples layers and uses the supra-Laplacian, Coherent Modes considers the graph of the product operator over a chosen set of layers (or checkpoints): under certain assumptions which seem to hold empirically, this is the same as considering the average of those graphs' layers.</p>
+    <p>Product ≈ average: for lazy random walks $M_\ell$ on the same inputs whose leading eigenvectors are close, $M_{b}\cdots M_{a}$ and $\bar M=\frac{1}{b-a+1}\sum_{\ell=a}^{b}M_\ell$ have nearly the same leading eigenvectors. The shot: the explorer's tour "late layers at the end of training" (sites b7 to pool at step 64,000, kNN graph $k=15$, $r=4$ SEBA sets of $\bar M$); its colours are the explorer's own.</p>
+  </details>
+</section>
+
+<section class="tslide t-divider" id="t-sec-5" data-part="main">
+  <p class="t-kicker">Part 6 of 6</p>
+  <h1>Summary and Agenda</h1>
+  <p class="t-divsub">Solving Neuroscience on a Deadline</p>
+  <figure class="tfig t-path" data-tfig="path" data-at="Agenda"><div class="tfig-body"></div></figure>
+</section>
+
+<section class="tslide" id="t-end" data-part="main">
+  <p class="t-kicker">Summary and agenda</p>
+  <h2>Summary</h2>
+  <!-- TODO (through training): once that result exists, set data-slots="4" below to show a fourth boxed group,
+       "through training", and fill TILES[3] (view, site, checkpoints) in site/js/talk_v2_close.js. -->
+  <figure class="tfig" data-tfig="summary2" data-slots="3"><div class="tfig-body"></div></figure>
+</section>
+
+<section class="tslide" id="t-future" data-part="main">
+  <h2>Future Work</h2>
+  <!-- data-layout="side" (Choice 1, option b) puts the list in a column at the right; default: the list underneath -->
+  <figure class="tfig" data-tfig="future"><div class="tfig-body"></div></figure>
+  <ul class="tcl-more">
+    <li class="tcl-mh">Also</li>
+    <li>Adversarial examples</li>
+    <li>Re-embedding new inputs</li>
+    <li>Cross-model transfer by re-embedding<!-- TODO cite: "plato key" paper, awaiting Charles --></li>
+  </ul>
+</section>
+
+<section class="tslide" id="t-agenda" data-part="main">
+  <p class="t-kicker">Summary and agenda</p>
+  <h2>Research Agenda</h2>
+  <figure class="tfig" data-tfig="agenda2">
+    <div class="tfig-body"></div>
+  </figure>
+</section>
+
+<section class="tslide" id="t-tally" data-part="main">
+  <p class="t-kicker">Summary and agenda · scorecard</p>
+  <h2>Restraint Shown</h2>
+  <figure class="tfig" data-tfig="tally">
+    <div class="tfig-body"></div>
+  </figure>
+</section>
+
+<section class="tslide" id="t-final" data-part="main">
+  <h2>Supra-Laplacian Trajectory Embedding (SLaTE)</h2>
+  <figure class="tfig" data-tfig="leave-up">
+    <div class="tfig-body"></div>
+  </figure>
+</section>

@@ -611,6 +611,7 @@ class Builder:
         for key, val in (("{{EMBEDDING}}", (HERE / "embedding_tab.html").read_text()),
                          ("{{CONTENT_METHOD}}", (HERE / "content" / "method.html").read_text()),
                          ("{{CONTENT_PRIMER}}", (HERE / "content" / "primer.html").read_text()),
+                         ("{{CONTENT_TALK}}", (HERE / "content" / "talk.html").read_text() + (HERE / "content" / "talk_backup.html").read_text()),
                          ("{{CONTENT_EXPERIMENTS}}", build_x.experiments_html(self)),
                          ("{{BUILD_DATE}}", dt.date.today().isoformat())):
             page = page.replace(key, val)
@@ -650,6 +651,7 @@ class Builder:
             self.write_meta()
         build_x.build_experiments(self)
         shutil.copytree(HERE / "assets" / "primer", self.out / "assets" / "primer", dirs_exist_ok=True)   # the Primer tab's toy data, view exports, images
+        shutil.copytree(HERE / "assets" / "talk", self.out / "assets" / "talk", dirs_exist_ok=True)       # the Talk tab's static figures
         for folder in ("css", "vendor", "assets"):
             for css in (self.out / folder).rglob("*.css"):
                 build_x.check_css(css.read_text(encoding="utf-8"), css)

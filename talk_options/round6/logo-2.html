@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Choice 2: the logo</title>
+<style>
+  body { margin: 0; padding: 24px 32px; background: #0e1117; color: #e6e8ee; font: 15px/1.45 Inter, system-ui, sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 4px; } p.what { color: #9aa3b2; margin: 0 0 18px; max-width: 70em; }
+  .grid { display: grid; grid-template-columns: 160px repeat(4, 1fr); gap: 0; border: 1px solid #333a46; border-radius: 10px; overflow: hidden; }
+  .grid > div { padding: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+  .hd { font-weight: 650; color: #c4cad6; text-align: center; }
+  .rl { font-size: 13px; color: #9aa3b2; align-items: flex-start !important; }
+  .dark { background: #0f121a; color: #e6e8ee; } .light { background: #fafaf8; color: #16161a; }
+  .big svg { width: 190px; height: auto; display: block; }
+  .corner { position: relative; width: 100%; height: 90px; border-radius: 6px; border: 1px dashed color-mix(in srgb, currentColor 25%, transparent); }
+  .corner svg { position: absolute; left: 12px; bottom: 10px; width: 30px; height: auto; color: color-mix(in srgb, currentColor 55%, transparent); }
+  .corner span { position: absolute; right: 10px; bottom: 10px; font-size: 12px; opacity: .55; }
+  img.orig { width: 190px; border-radius: 8px; }
+  .note { font-size: 13px; color: #9aa3b2; text-align: center; max-width: 22em; }
+</style>
+</head>
+<body>
+<h1>Choice 2: the logo</h1>
+<p class="what">Choice 2 is a choice of logo (title slide, and the mark alone in the bottom-left corner of every other slide). All three are drawn in the text colour, so they follow the theme. Files: site/assets/talk/slate-logo-{a,b,c}.svg (with wordmark) and -mark.svg (mark only). Preview any of them in the deck by adding ?logo=b (or c) to the deck's URL.</p>
+<div class="grid" id="g"></div>
+<script type="module">
+import { logo } from "../../site/js/talk_logo.js";
+const g = document.getElementById("g");
+const cell = (cls, html) => { const d = document.createElement("div"); d.className = cls; d.innerHTML = html; g.append(d); return d; };
+const V = [["a", "Option a: faithful redraw", "heavy rounded triangle; a thin curve enters at the lower-left corner and ends in a node"],
+           ["b", "Option b: Δ and a trajectory", "a thin triangle read as the Laplacian's Δ; the curve passes through four nodes, one per layer"],
+           ["c", "Option c: slate", "a solid slate with the trajectory cut out of it; reads best when tiny"]];
+cell("hd", ""); cell("hd", "GPT original"); V.forEach(([, t]) => cell("hd", t));
+cell("rl", ""); cell("note", "for reference"); V.forEach(([, , n]) => cell("note", n));
+for (const th of ["dark", "light"]) {
+  cell("rl " + th, `title slide<br>(${th})`); cell(th + " big", `<img class="orig" src="logo_gpt.png" alt="">`);
+  V.forEach(([v]) => cell(th + " big", logo(v, { word: true })));
+  cell("rl " + th, `corner, 30 px<br>(${th})`); cell(th, `<div class="corner"><span>slide corner</span></div>`);
+  V.forEach(([v]) => cell(th, `<div class="corner">${logo(v)}<span>slide corner</span></div>`));
+}
+</script>
+</body>
+</html>

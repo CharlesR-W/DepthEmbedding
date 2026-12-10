@@ -1,0 +1,80 @@
+<section class="experiment x-story" id="x-sets-training">
+  <h2>Do the groups of images change when training changes?</h2>
+  <p class="x-answer"><strong>The neighbour graph changes much more slowly after each learning-rate drop; the groups change less than that suggests (preliminary).</strong> At layers 6 and 10 of one ResNet-20, the change between checkpoints falls at each drop. At layer 10, {{fact:x.sets-training.l10.only_late}} get a group of their own only in the second half of training, while the other classes keep mostly the same images throughout. Measured on {{fact:x.sets-training.n.images}} test images and {{fact:x.sets-training.ckpt.lin}} checkpoints of one run.</p>
+
+  <div class="x-slide">
+    <h3>Fix a layer and compare its neighbour graph from checkpoint to checkpoint</h3>
+    <figure class="x-static">
+      <div class="x-net" style="--n:12" role="img" aria-label="ResNet-20: layers 6 and 10 are used"><div class="x-net-cap">ResNet-20: layer 1 is the stem, layers 2–10 its nine residual blocks</div><i>1</i><i class="res">2</i><i class="res">3</i><i class="res">4</i><i class="res">5</i><i class="on res">6</i><i class="res">7</i><i class="res">8</i><i class="res">9</i><i class="on res">10</i><i>pool</i><i>out</i></div>
+      <figcaption>Layer 6 is the middle residual block (resblock 5), layer 10 the last (resblock 9). The run: {{fact:x.sets-training.steps.total}} steps, learning rate 0.1, divided by 10 at step {{fact:x.sets-training.lr.drop1}} and again at {{fact:x.sets-training.lr.drop2}}; {{fact:x.sets-training.ckpt.all}} checkpoints saved, of which every {{fact:x.sets-training.ckpt.gap}} steps are used here.</figcaption>
+    </figure>
+    <p>At each checkpoint, the same images’ neighbour graph at one layer. D measures how far the graph’s first {{fact:x.sets-training.k}} eigenvectors moved between consecutive checkpoints: 0 is the same subspace, {{fact:x.sets-training.d.unrelated}} unrelated.<sup class="x-n"><a href="#experiments/n-st-1">1</a></sup></p>
+  </div>
+
+  <div class="x-slide">
+    <h3>The graph stops changing quickly at each drop of the learning rate</h3>
+    <figure class="x-static">
+      <img src="assets/fig/x_sets-training_monitor.png" width="1200" height="690" alt="Line chart of D against training step for layers 6 and 10. After a first point near 0.9, both hover around 0.2 to 0.3 until step 32,000, fall below 0.1 at the first learning-rate drop and lower again after 48,000. Below, test accuracy jumps from about 0.86 to 0.91 at step 32,000.">
+      <figcaption>Each point is one pair of consecutive checkpoints, {{fact:x.sets-training.ckpt.gap}} steps apart, drawn at its midpoint. Dashed red: learning-rate drops. Dotted grey: D with one checkpoint’s images shuffled. Lower panel: test accuracy at each checkpoint.</figcaption>
+    </figure>
+    <p>At layer 10 the mean D is {{fact:x.sets-training.l10.d.pre}} before step {{fact:x.sets-training.lr.drop1}}, {{fact:x.sets-training.l10.d.mid}} between the drops and {{fact:x.sets-training.l10.d.post}} after; the pair across the first drop gives {{fact:x.sets-training.l10.d.drop}}, while test accuracy goes from {{fact:x.sets-training.acc.before}} to {{fact:x.sets-training.acc.after}}. Layer 6 shows the same steps: {{fact:x.sets-training.l6.d.pre}}, {{fact:x.sets-training.l6.d.mid}}, {{fact:x.sets-training.l6.d.post}}.<sup class="x-n"><a href="#experiments/n-st-2">2</a></sup></p>
+  </div>
+
+  <div class="x-slide">
+    <h3>At layer 10, joined over checkpoints, some classes have a set only in the second half</h3>
+    <figure class="x-static">
+      <img src="assets/fig/x_sets-training_l10.png" width="1800" height="1623" alt="Sixteen rows, one per set, over training steps. Six rows (automobile, airplane, ship, truck, horse, frog) are dark from the start and fade between about step 28,000 and 44,000. One automobile row is dark in the middle. Nine rows (deer, bird, dog, airplane, ship, horse, truck, frog, automobile) are pale before about step 27,000 and dark to the end.">
+      <figcaption>Join the checkpoints’ graphs as the layers were joined on the depth page (each image linked to itself at the next checkpoint) and cut the result into {{fact:x.sets-training.k}} sets. One row per set: share of its weight at each checkpoint (darker = more; ▾ the checkpoint with most weight) and its eight highest-weight images there. Under each name, the span of checkpoints holding at least 20% of the peak weight, and the largest class’s share at the peak.</figcaption>
+    </figure>
+    <p>{{fact:x.sets-training.l10.n.early}} sets hold from the start and fade between steps {{fact:x.sets-training.l10.early.end.min}} and {{fact:x.sets-training.l10.early.end.max}}; {{fact:x.sets-training.l10.n.late}} begin between {{fact:x.sets-training.l10.late.start.min}} and {{fact:x.sets-training.l10.late.start.max}} and last to the end, covering all {{fact:x.sets-training.l10.late.n_classes}} classes (dog and cat share a set). What is new is which classes have a set when: {{fact:x.sets-training.l10.only_late}} only in the second half.</p>
+  </div>
+
+  <div class="x-slide">
+    <h3>What this does not show</h3>
+    <ul class="x-limits">
+      <li><strong>A change of membership.</strong> An early set and the late set of the same class are mostly the same images (shared fraction {{fact:x.sets-training.l10.jaccard.min}}–{{fact:x.sets-training.l10.jaccard.max}} at their peaks), so the hand-over is mostly one group split in time.</li>
+      <li><strong>That the split is caused by the drop.</strong> With equally spaced checkpoints, step {{fact:x.sets-training.lin.mid_step}} is also the middle of the chain, where a split in time would fall anyway. With a differently spaced set of checkpoints, {{fact:x.sets-training.log.near.n}} late sets still begin at {{fact:x.sets-training.log.near.min}}–{{fact:x.sets-training.log.near.max}} but {{fact:x.sets-training.log.early.n}} begin at {{fact:x.sets-training.log.early.min}}–{{fact:x.sets-training.log.early.max}}.<sup class="x-n"><a href="#experiments/n-st-3">3</a></sup> The D curve above, not the sets, is the clean detector of the drops.</li>
+      <li><strong>A split at every coupling.</strong> How strongly neighbouring checkpoints are tied together is a choice. At layer 10, with 4 times the coupling {{fact:x.sets-training.l10.cp.x4.whole}} of {{fact:x.sets-training.k}} sets span the whole run and the rest still split (early sets end at {{fact:x.sets-training.l10.cp.x4.end.min}}–{{fact:x.sets-training.l10.cp.x4.end.max}}, {{fact:x.sets-training.l10.cp.x4.begin.n}} late sets begin at {{fact:x.sets-training.l10.cp.x4.begin.min}}–{{fact:x.sets-training.l10.cp.x4.begin.max}}); with 16 times, all {{fact:x.sets-training.l10.cp.x16.whole}} span it. At layer 6 all {{fact:x.sets-training.l6.cp.x4.whole}} already span the run at 4 times, and at a quarter of the coupling none do.<sup class="x-n"><a href="#experiments/n-st-5">5</a></sup></li>
+      <li><strong>What the untrained network groups.</strong> Neighbouring checkpoints of the joined graph are nearly identical (D at most {{fact:x.sets-training.l10.supra_d.max}}), so membership changes slowly by construction; a set’s images at step 0 are not the untrained network’s own groups.</li>
+    </ul>
+  </div>
+
+  <details class="x-check">
+    <summary>A check: at layer 6 the sets do not hand over; most last through training and mix classes</summary>
+    <figure class="x-static">
+      <img src="assets/fig/x_sets-training_l6.png" width="1800" height="1623" alt="Sixteen rows over training steps for layer 6. Several rows are dark throughout training; others start between about step 6,000 and 27,000 and last to the end; three fade early.">
+      <figcaption>As the layer-10 figure, for layer 6.</figcaption>
+    </figure>
+    <p>Of {{fact:x.sets-training.k}} sets at layer 6, {{fact:x.sets-training.l6.n.whole}} hold through the whole run, {{fact:x.sets-training.l6.n.later}} begin between steps {{fact:x.sets-training.l6.later.start.min}} and {{fact:x.sets-training.l6.later.start.max}} and last to the end, and {{fact:x.sets-training.l6.n.early}} fade; the largest class’s share at each set’s peak is {{fact:x.sets-training.l6.purity.min}}–{{fact:x.sets-training.l6.purity.max}}.</p>
+  </details>
+
+  <details class="x-check">
+    <summary>A check: as a partition of (image, checkpoint) pairs, class split into before and after beats class alone at layer 10</summary>
+    <p>Share of the most that any partition into that many blocks can keep of one step of the joined walk (χ² information; a lower bound). Layer 10: the {{fact:x.sets-training.k}} sets {{fact:x.sets-training.l10.chi.seba}}, k-means {{fact:x.sets-training.l10.chi.kmeans}}, class at every checkpoint {{fact:x.sets-training.l10.chi.class}}, class crossed with first or second half of training {{fact:x.sets-training.l10.chi.class_half}}. Layer 6: {{fact:x.sets-training.l6.chi.seba}}, {{fact:x.sets-training.l6.chi.kmeans}}, {{fact:x.sets-training.l6.chi.class}}, {{fact:x.sets-training.l6.chi.class_half}}.<sup class="x-n"><a href="#experiments/n-st-5">5</a></sup></p>
+  </details>
+
+  <details class="x-check">
+    <summary>A check: shuffling the images between checkpoints destroys every set</summary>
+    <p>With the images relabelled at random independently at every checkpoint before joining, the first eigenvalue rises from {{fact:x.sets-training.l10.eig1}} to {{fact:x.sets-training.l10.shuf.eig1}}, and no layer-10 set matches a shuffled one at cosine above {{fact:x.sets-training.l10.shuf.max}}.</p>
+  </details>
+
+  <details class="x-notes-wrap">
+    <summary>Notes</summary>
+    <ol class="x-notes">
+      <li id="n-st-1"><b>D.</b> $D = \lVert AA^\top - BB^\top\rVert_F^2 / (\lVert AA^\top\rVert_F^2 + \lVert BB^\top\rVert_F^2)$, where $A$ and $B$ are each checkpoint’s first {{fact:x.sets-training.k}} non-trivial eigenvectors of its own neighbour walk at the layer ({{fact:x.sets-training.n.images}} × {{fact:x.sets-training.k}}, scaled to unit Frobenius norm). The shuffled ceiling is D between the last two checkpoints with one of them’s images shuffled.</li>
+      <li id="n-st-2"><b>Phases.</b> Means over the pairs of checkpoints lying wholly inside one learning-rate phase. The first pair, from initialisation to step {{fact:x.sets-training.ckpt.gap}}, is left out of the first phase (D = {{fact:x.sets-training.l10.d.first}} at layer 10, {{fact:x.sets-training.l6.d.first}} at layer 6), leaving {{fact:x.sets-training.n.pre}} pairs; the pair from {{fact:x.sets-training.drop.from}} to {{fact:x.sets-training.drop.to}}, the first trained at the lower rate, is in the second phase. At layer 6, that pair gives {{fact:x.sets-training.l6.d.drop}}. The run’s final test accuracy is {{fact:x.sets-training.acc.final}}.</li>
+      <li id="n-st-3"><b>The other checkpoint subset.</b> {{fact:x.sets-training.log.ckpt}} checkpoints: 0, 1, 2, 4, …, 1,024, then every 1,280 steps; the middle of that chain falls between steps {{fact:x.sets-training.log.mid.a}} and {{fact:x.sets-training.log.mid.b}}. Coupling and K as for the main figure, whose coupling is t* = {{fact:x.sets-training.l10.t.star}} (layer 6: {{fact:x.sets-training.l6.t.star}}), set by the same balance rule as on the depth page.</li>
+      <li id="n-st-4"><b>Not done.</b> Coupling images across layers and checkpoints at once (a graph on (image, layer, checkpoint)), which would show where in depth a change during training happens; and any second training seed.</li>
+      <li id="n-st-5"><b>Coupling and χ².</b> Sets recomputed at a quarter, 4 times and 16 times t* (<code>train_coupling.json</code>); a set spans the run if its span, by the rule of the figure, covers every checkpoint. At a quarter of t*, {{fact:x.sets-training.l10.cp.q.whole}} sets span the run at either layer. χ²: X a uniformly drawn (image, checkpoint) pair, Y one step of the heat kernel exp(−L) of the joined graph, truncated to its computed modes; each image goes to its strongest set (<code>seba_cm</code> in <code>chi2.json</code>, the Coherent Modes convention).</li>
+    </ol>
+  </details>
+
+  <details class="x-defs">
+    <summary>Exact definitions</summary>
+    <p><b>Sets, share, purity, span.</b> As on the depth page, with checkpoints in place of layers: SEBA on the constant and the first K − 1 slice-mean-zero eigenvectors of the supra-Laplacian on (image, checkpoint) pairs; span = the unbroken run of checkpoints around the peak whose summed weight is at least 20% of the peak’s.</p>
+    <p><b>Early, middle, late.</b> Early: the span starts at the first checkpoint and ends before the last; late: it ends at the last and starts after the first; whole run (layer 6 only): both; middle: neither.</p>
+    <p><b>Shared fraction.</b> For each early set, the late set with the same largest class: Jaccard index of the images with weight above 0.5 at each set’s peak checkpoint ({{fact:x.sets-training.l10.jaccard.n}} pairs). Numbers are rounded once from the stored values, with halves rounded away from zero.</p>
+  </details>
+
+  <p class="x-links">Code: <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/sets_export.py">sets_export.py</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/sets_modal.py">sets_modal.py</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/site/xsite/gen_sets.py">gen_sets.py</a> · <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/SPEC_SPACETIME.md">Specification</a> · <a href="assets/x/sets-training.json">Page data</a></p>
+</section>

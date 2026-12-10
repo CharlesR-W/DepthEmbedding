@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<title>Round 6, Comparing Two Networks Is Hard: Choice 1, option b (static)</title>
+<link rel="stylesheet" href="../../build/site/css/tokens.css">
+<link rel="stylesheet" href="../../site/css/site.css">
+<link rel="stylesheet" href="../../site/css/talk.css">
+<link rel="stylesheet" href="../../site/css/talk_v2_common.css">
+<link rel="stylesheet" href="../../site/css/talk_v2_ideas.css">
+<style>
+  body { margin: 0; } main.talk { max-width: 1240px; margin: 0 auto; padding: 28px 20px 60px; }
+  .opt-note { font: 15px/1.5 var(--sans); color: var(--mute); margin: 0 0 6px; }
+  .opt-note b { color: var(--fg); }
+  .theme { float: right; font: 13px var(--sans); background: none; color: var(--mute); border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; cursor: pointer; }
+</style></head>
+<body><main class="talk">
+  <button class="theme" type="button" onclick="const r=document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'">light / dark</button>
+  <p class="opt-note"><b>Choice 1 (comparing slide): how the "Comparing Two Networks Is Hard" figure moves.</b> Option a (in the deck): one slow pass, coloured dots travel through both networks and the clouds light in turn, then a long rest. <b>This page is option b: static</b>, the final state only.</p>
+  <section class="tslide" id="t-hard">
+    <h2>Comparing Two Networks Is Hard</h2>
+    <figure class="tfig" data-tfig="cmp-hard" data-opt="static"><div class="tfig-body"></div></figure>
+  </section>
+</main>
+<script type="module">
+  import { V2IDEAS } from "../../site/js/talk_v2_ideas.js";
+  V2IDEAS["cmp-hard"](document.querySelector('[data-tfig="cmp-hard"] .tfig-body'));
+</script>
+</body></html>

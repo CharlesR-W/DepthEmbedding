@@ -1,0 +1,80 @@
+<section class="experiment x-story" id="x-sets-depth">
+  <h2>Which groups of images stay together through the layers?</h2>
+  <p class="x-answer"><strong>Two kinds, in one ResNet-20 on CIFAR-10 (preliminary).</strong> Groups that build up from the middle layers and are mostly one class at the last layer, and groups of mixed class that hold from layer 1 and fade by layer {{fact:x.sets-depth.early.end.min}}–{{fact:x.sets-depth.early.end.max}}; their top images share colour or background. No group lives only in the middle layers at this coupling. Measured on {{fact:x.sets-depth.n.images}} test images at {{fact:x.sets-depth.n.layers}} layers, with no class labels used to find the groups.</p>
+
+  <div class="x-slide">
+    <h3>Join the layers’ neighbour graphs into one graph, then cut it into groups</h3>
+    <figure class="x-static">
+      <div class="x-net" style="--n:12" role="img" aria-label="ResNet-20: a stem, nine residual blocks, pooling and the output scores; all twelve are used"><div class="x-net-cap">ResNet-20: layer 1 is the stem, layers 2–10 its nine residual blocks, 11 the pooled vector, 12 the scores</div><i class="on">1</i><i class="on res">2</i><i class="on res">3</i><i class="on res">4</i><i class="on res">5</i><i class="on res">6</i><i class="on res">7</i><i class="on res">8</i><i class="on res">9</i><i class="on res">10</i><i class="on">11</i><i class="on">12</i><div class="x-net-brace" style="grid-column:1 / 13"><span>one neighbour graph per layer, each image linked to itself at the next layer</span></div></div>
+      <figcaption>At each layer the {{fact:x.sets-depth.n.images}} images are joined to their closest images. Linking every image to its own copy one layer on gives one graph on {{fact:x.sets-depth.n.pairs}} (image, layer) pairs.</figcaption>
+    </figure>
+    <p>The joined graph’s matrix is the supra-Laplacian (one Laplacian for all layers at once).<sup class="x-n"><a href="#experiments/n-sd-1">1</a></sup> Its first {{fact:x.sets-depth.k}} eigenvectors are cut into {{fact:x.sets-depth.k}} sparse groups by SEBA, a method that turns eigenvectors into separate, non-negative “sets”.<sup class="x-n"><a href="#experiments/n-sd-2">2</a></sup> A set gives each (image, layer) pair a weight, so it can begin and end at particular layers.</p>
+  </div>
+
+  <div class="x-slide">
+    <h3>Eight sets build up from the middle layers and end as one class</h3>
+    <figure class="x-static">
+      <img src="assets/fig/x_sets-depth_late.png" width="1800" height="879" alt="Eight rows, one per set. Each row's strip is pale at layers 1 to 3 and darkens towards layer 12. The top images of each row are almost all of one class: automobiles, trucks, horses, ships, frogs, deer, airplanes, and dogs with cats.">
+      <figcaption>One row per set. Strip: the share of the set’s weight at each layer (darker = more; each row scaled to its own largest share); ▾ marks the layer with most weight. Images: the set’s eight highest-weight images at that layer. Under each name, the share of the set’s weight at layer 12 that falls on its largest class.</figcaption>
+    </figure>
+    <p>These sets have weight from about layer {{fact:x.sets-depth.late.start.min}}–{{fact:x.sets-depth.late.start.max}} onward. At layer 12 they are automobile ({{fact:x.sets-depth.late.purity.automobile}}), truck ({{fact:x.sets-depth.late.purity.truck}}), horse ({{fact:x.sets-depth.late.purity.horse}}), ship ({{fact:x.sets-depth.late.purity.ship}}), frog ({{fact:x.sets-depth.late.purity.frog}}), deer ({{fact:x.sets-depth.late.purity.deer}}), airplane ({{fact:x.sets-depth.late.purity.airplane}}) and one dog + cat set ({{fact:x.sets-depth.late.purity.dogcat}} dog). Bird and cat have no set of their own.</p>
+  </div>
+
+  <div class="x-slide">
+    <h3>Eight sets start at layer 1, mix classes, and share colour or background</h3>
+    <figure class="x-static">
+      <img src="assets/fig/x_sets-depth_early.png" width="1800" height="879" alt="Eight rows, one per set. Each strip is darkest at layer 1 or 2 and fades to white by layer 5 to 8. Top images: red vehicles; brown horses on grass; objects on blue sky or water; animals on green; airplanes and vehicles on grey runways; cars and trucks; grey objects on white; brown animals.">
+      <figcaption>As above. Under each name, the two most common classes at the set’s strongest layer; the largest class holds {{fact:x.sets-depth.early.purity.min}}–{{fact:x.sets-depth.early.purity.max}} of the weight there.</figcaption>
+    </figure>
+    <p>Read across a row of images: red vehicles of three classes, horses on grass, objects on blue sky or water, animals on green. These descriptions are read off the top images by eye, not measured.</p>
+  </div>
+
+  <div class="x-slide">
+    <h3>The sets recur in another network, and need each image linked to itself across layers</h3>
+    <figure class="x-static">
+      <img src="assets/fig/x_sets-depth_controls.png" width="1200" height="480" alt="Dot chart over the sixteen sets. Filled dots, the match in another training seed, sit between 0.92 and 0.98 for fifteen sets and at 0.15 for one. Open dots, the match after shuffling the layers, sit near zero for the eight late sets and between 0.24 and 0.41 for the eight early ones.">
+      <figcaption>For each set, its best cosine with any set found the same way in a control. Filled: a second ResNet-20 trained from another seed, same images. Open: this network, but with the images relabelled at random independently at every layer before the layers are joined, which keeps each layer’s graph and destroys the link between layers.</figcaption>
+    </figure>
+    <p>{{fact:x.sets-depth.seed.recur}} of {{fact:x.sets-depth.k}} sets recur in the second network (cosine {{fact:x.sets-depth.seed.cos.min}}–{{fact:x.sets-depth.seed.cos.max}}). With the layers shuffled, no set is a class set and all sit within layers 1–{{fact:x.sets-depth.shuf.last_layer}}; the late sets match at most {{fact:x.sets-depth.shuf.late.max}}. The early sets still match {{fact:x.sets-depth.shuf.early.min}}–{{fact:x.sets-depth.shuf.early.max}}: one layer’s own clusters survive the shuffle, the persistence through depth does not.</p>
+  </div>
+
+  <div class="x-slide">
+    <h3>What this does not show</h3>
+    <ul class="x-limits">
+      <li><strong>How general it is.</strong> One architecture, one dataset, {{fact:x.sets-depth.n.images}} images; a set is defined only on these images.</li>
+      <li><strong>How many sets there are.</strong> The eigenvalues show no gap that picks the number of sets; {{fact:x.sets-depth.k}} is a choice.<sup class="x-n"><a href="#experiments/n-sd-3">3</a></sup></li>
+      <li><strong>Independence from the coupling.</strong> The strength of the link between layers is set by a rule; at a quarter of it, {{fact:x.sets-depth.mid.quarter}} sets that live only in the middle layers appear.<sup class="x-n"><a href="#experiments/n-sd-1">1</a></sup></li>
+    </ul>
+  </div>
+
+  <details class="x-check">
+    <summary>A comparison: averaging the walk over a chosen layer range finds one kind of set per range</summary>
+    <p>Average the layers’ neighbour walks over a hand-chosen range and cut that one walk into {{fact:x.sets-depth.cm.early.k}} sets (no layer axis). Layers 1–6: {{fact:x.sets-depth.cm.early.n_match}} of the sets match the early sets above (best cosine within layers 1–5: {{fact:x.sets-depth.cm.early.cos.min}}–{{fact:x.sets-depth.cm.early.cos.max}}). Layers 7–12: all {{fact:x.sets-depth.cm.late.n_match}} match the late sets ({{fact:x.sets-depth.cm.late.cos.min}}–{{fact:x.sets-depth.cm.late.cos.max}} within layers 8–10). All 12 layers: sets of {{fact:x.sets-depth.cm.all.purity.min}}–{{fact:x.sets-depth.cm.all.purity.max}} one class, and the mixed colour sets do not appear. The joined graph returns both kinds in one cut, each with its own layer range.<sup class="x-n"><a href="#experiments/n-sd-4">4</a></sup></p>
+  </details>
+
+  <details class="x-check">
+    <summary>A check: as a partition, the sets keep somewhat less of the walk than k-means does, and far more than chance</summary>
+    <p>Give every image to its strongest set, as the Coherent Modes code does (an image with no weight in any set goes to one leftover block), and ask how much of one step of the walk the partition keeps (χ² information, as a share of the most any partition into that many blocks can keep), at 10 sets. Walk averaged over all layers: {{fact:x.sets-depth.chi.avg_all.seba}} (k-means {{fact:x.sets-depth.chi.avg_all.kmeans}}); layers 7–12: {{fact:x.sets-depth.chi.avg_late.seba}} ({{fact:x.sets-depth.chi.avg_late.kmeans}}); layers 1–6: {{fact:x.sets-depth.chi.avg_early.seba}} ({{fact:x.sets-depth.chi.avg_early.kmeans}}). For the product of the layers’ walks: {{fact:x.sets-depth.chi.prod_all.seba}} ({{fact:x.sets-depth.chi.prod_all.kmeans}}), {{fact:x.sets-depth.chi.prod_late.seba}} ({{fact:x.sets-depth.chi.prod_late.kmeans}}), {{fact:x.sets-depth.chi.prod_early.seba}} ({{fact:x.sets-depth.chi.prod_early.kmeans}}). Random partitions of the same sizes keep {{fact:x.sets-depth.chi.random.min}}–{{fact:x.sets-depth.chi.random.max}}. Kept only where an image’s weight is above 0.5, the sets are cores: {{fact:x.sets-depth.chi.core.unassigned.min}}–{{fact:x.sets-depth.chi.core.unassigned.max}} of images are in no set, and they keep {{fact:x.sets-depth.chi.core.kept.min}}–{{fact:x.sets-depth.chi.core.kept.max}}. Agreement with class is {{fact:x.sets-depth.chi.class.late}} for layers 7–12 and {{fact:x.sets-depth.chi.class.early}} for layers 1–6. For the joined graph itself the same share needs a chosen step: {{fact:x.sets-depth.chi.supra.seba.min}}–{{fact:x.sets-depth.chi.supra.seba.max}} for the sets and {{fact:x.sets-depth.chi.supra.kmeans.min}}–{{fact:x.sets-depth.chi.supra.kmeans.max}} for k-means over 2–16 sets (a lower bound).<sup class="x-n"><a href="#experiments/n-sd-5">5</a></sup></p>
+  </details>
+
+  <details class="x-notes-wrap">
+    <summary>Notes</summary>
+    <ol class="x-notes">
+      <li id="n-sd-1"><b>Graph and coupling.</b> ResNet-20 seed 0, CIFAR-10, final weights. At each of the 12 sites (stem, resblocks 1–9 as layers 2–10, pooled, logits) a Sinkhorn-normalised 15-nearest-neighbour walk on the {{fact:x.sets-depth.n.images}} probe images. The supra-Laplacian is the block-diagonal sum of the layers’ Laplacians plus a coupling of strength t between each (image, layer) and (image, next layer). t* = {{fact:x.sets-depth.t.star}} is set by a balance rule, not tuned (see <code>SPEC_SPACETIME.md</code>); the quarter coupling is t = {{fact:x.sets-depth.t.quarter}}. At t* no set lives only in the middle ({{fact:x.sets-depth.mid.tstar}} sets).</li>
+      <li id="n-sd-2"><b>SEBA.</b> Sparse eigenbasis approximation, from Froyland, Rock and Sakellariou, ‘<a href="https://doi.org/10.1016/j.cnsns.2019.04.012">Sparse eigenbasis approximation: multiple feature extraction across spatiotemporal scales with application to coherent set identification</a>’ (2019). It rotates the K eigenvectors (the constant and the first K − 1 slice-mean-zero ones) towards a sparse basis and clips each to non-negative weights. Each set carries SEBA’s reliability (the minimum of its unclipped vector; near 0 is clean). Sets are listed by the layer of most weight; “late” means most weight at layer 7 or later.</li>
+      <li id="n-sd-3"><b>No gap.</b> The ratios of consecutive eigenvalues are {{fact:x.sets-depth.eig.ratio1}}, {{fact:x.sets-depth.eig.ratio2}}, then at most {{fact:x.sets-depth.eig.ratio_rest_max}}, so K = 8 and K = 16 were both computed; this page shows K = 16. The set that does not recur in the second network (cosine {{fact:x.sets-depth.seed.miss.cos}}) is the least reliable by SEBA’s criterion ({{fact:x.sets-depth.seed.miss.rel}}). In the shuffled control the first eigenvalue rises from {{fact:x.sets-depth.real.eig1}} to {{fact:x.sets-depth.shuf.eig1}}, and its sets’ largest class share is at most {{fact:x.sets-depth.shuf.purity.max}}.</li>
+      <li id="n-sd-4"><b>Averaged walks.</b> This is the Coherent Modes construction: one walk, the average of the layers’ walks over the range, cut by SEBA on its first K singular vectors. Match: cosine between the averaged-walk set and the best-matching joined-graph set restricted to one layer, taking the largest over the stated layers. One of the {{fact:x.sets-depth.cm.early.k}} sets from layers 1–6, a set of cats of low purity, matches the late dog + cat set instead.</li>
+      <li id="n-sd-5"><b>χ² measurements.</b> X is a uniformly drawn image, Y one step of the walk from X. Kept information: Σ over blocks of ‖sum of the block’s rows of P‖² / block size − 1; the bound is the sum of the n − 1 largest squared singular values after the first. Average walks are taken without the lazy half-step. The sets’ partition is <code>seba_cm</code> in the file; <code>seba</code> is the weight-above-0.5 version and <code>seba_all</code> forces every image into a set. For the joined graph a point is an (image, layer) pair, so an image can be in different sets at different layers. For the joined graph the operator is the heat kernel exp(−L) truncated to its computed modes; the step 1 is a choice. Exact statements are in <code>chi2.json</code> (<code>notes</code>).</li>
+    </ol>
+  </details>
+
+  <details class="x-defs">
+    <summary>Exact definitions</summary>
+    <p><b>Share at a layer.</b> For set $s$, $\text{share}_s(\ell) = \sum_i w_s(i,\ell) \big/ \sum_{i,\ell'} w_s(i,\ell')$, with $w \in [0,1]$ the SEBA weight of image $i$ at layer $\ell$.</p>
+    <p><b>Purity.</b> At layer $\ell$, the largest class’s fraction of $\sum_i w_s(i,\ell)$.</p>
+    <p><b>Range of a set.</b> The unbroken run of layers around the set’s peak layer whose summed weight is at least 20% of the peak layer’s. “Build up from layer a–b” gives the range of first layers over the late sets; “fade by layer a–b” the range of last layers over the early sets.</p>
+    <p><b>Match.</b> Cosine between two sets’ weight vectors on all {{fact:x.sets-depth.n.pairs}} (image, layer) pairs, best over the other run’s sets; a set “recurs” if this is at least 0.5. Numbers are rounded once from the stored values, with halves rounded away from zero.</p>
+  </details>
+
+  <p class="x-links">Code: <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/sets_analysis.py">sets_analysis.py</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/sets_export.py">sets_export.py</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/sets_chi2.py">sets_chi2.py</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/site/xsite/gen_sets.py">gen_sets.py</a> · <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/SPEC_SPACETIME.md">Specification</a> · <a href="assets/x/sets-depth.json">Page data</a></p>
+</section>

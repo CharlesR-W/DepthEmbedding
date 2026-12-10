@@ -18,7 +18,7 @@ const T = {
   stripA: "Network 1: rolled up", stripB: "Network 2: bent into an S",
   stripShared: (k, n) => `${k} of ${n} nearest neighbours are the same in both layouts`,
   stripDist: (a, b) => `Straight-line distance from A to B: ${a} strip-widths rolled, ${b} as an S`,
-  stripKey: ["A, the chosen point", "its 15 nearest neighbours", "B, far from A along the strip, close in the roll", "colour: straight-line distance from A (near → about 4 strip-widths or more)"],
+  stripKey: ["A, the chosen point", "its nearest neighbours", "B, far from A along the strip, close in the roll", "colour: straight-line distance from A (near → about 4 strip-widths or more)"],
   smoothA: "1 · Average with neighbours, repeatedly", smoothB1: "2 · Smoothest colouring", smoothB2: "Second smoothest", smoothC: "3 · Each point placed at its two values",
   rounds: n => n === 0 ? "A blob of colour on point A" : `Averaged ${n.toLocaleString("en")} time${n === 1 ? "" : "s"}`,
   avgOnce: "Average once", valuesOf: (x, y) => `A = (${x}, ${y})`,
@@ -90,7 +90,7 @@ class Cv {
   // the CSS size, without touching what is drawn (for hit tests)
   measure() { this.w = Math.max(1, this.el.clientWidth); this.h = Math.max(1, this.el.clientHeight); }
   // pointer position in CSS pixels
-  at(e) { const r = this.el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  at(e) { const r = this.el.getBoundingClientRect(), k = this.el.offsetWidth / (r.width || 1) || 1; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; }   // k: a scaled ancestor (the talk's zoom)
 }
 function dot(g, x, y, r) { g.moveTo(x + r, y); g.arc(x, y, r, 0, 6.2832); }
 function text(g, s, x, y, col, opt = {}) {
@@ -150,7 +150,7 @@ class Fig {
   constructor(fig, body) { this.fig = fig; this.body = body; this.visible = false; this.playing = false; this.queued = false; }
   redraw() { if (this.queued) return; this.queued = true; requestAnimationFrame(() => { this.queued = false; if (this.ready) this.draw(); }); }
   setVisible(v) { this.visible = v; if (v) { this.redraw(); if (this.playing) this.loop(); if (this.onShow) this.onShow(); } }
-  play(on) { this.playing = on; this.last = 0; if (this.playBtn) { this.playBtn.textContent = on ? T.pause : T.play; this.playBtn.setAttribute("aria-pressed", String(on)); } if (on) this.loop(); }
+  play(on) { this.playing = on; this.last = 0; if (this.playBtn) { this.playBtn.textContent = this.minimal ? (on ? "Pause" : "Play") : (on ? T.pause : T.play); this.playBtn.setAttribute("aria-pressed", String(on)); } if (on) this.loop(); }
   loop() {
     if (this.looping) return; this.looping = true;
     const step = now => {
@@ -176,12 +176,13 @@ class Player extends Fig {
     this.ids = (d.views || d.view).split(",").map(s => s.trim());
     this.labels = (d.viewLabels || "").split("|").map(s => s.trim());
     this.only = d.nets ? d.nets.split(",").map(s => s.trim()) : null;
-    this.hero = d.size === "hero"; this.small = d.size === "small";
+    this.hero = d.size === "hero"; this.small = d.size === "small"; this.minimal = d.minimal !== undefined;
+    this.loops = this.hero || d.autoplay !== undefined;     // hero, or opt-in data-autoplay: play by itself when shown, loop
     this.pr = await probe();
     const root = this.root = el("div", "pf-player" + (this.small ? " pf-small" : ""));
-    if (this.hero) root.append(el("div", "pf-hint", T.heroHint));
+    if (this.hero && !this.minimal) root.append(el("div", "pf-hint", T.heroHint));
     const bar = el("div", "pf-bar");
-    this.playBtn = button(bar, T.play, "pf-play");
+    this.playBtn = button(bar, this.minimal ? "Play" : T.play, "pf-play");
     this.playBtn.addEventListener("click", () => { if (!this.v) return; this.userPaused = this.playing; if (!this.playing && (!this.moved || this.depth >= this.v.La - 1 - 1e-6)) this.depth = 0; this.moved = true; this.play(!this.playing); });
     const sw = el("div", "pf-slide");
     this.range = el("input", "pf-range"); Object.assign(this.range, { type: "range", min: 0, step: 0.01, value: 0 }); this.range.setAttribute("aria-label", "Layer");
@@ -194,17 +195,18 @@ class Player extends Fig {
     this.grid = el("div", "pf-panels"); root.append(this.grid);
     const foot = el("div", "pf-foot");
     this.legend = el("div", "pf-key pf-classes"); foot.append(this.legend);
-    const tr = el("div", "pf-track"); this.thumbCv = el("canvas", "pf-thumb"); this.thumbCv.width = this.thumbCv.height = 64;
+    const tr = this.trackEl = el("div", "pf-track"); this.thumbCv = el("canvas", "pf-thumb"); this.thumbCv.width = this.thumbCv.height = 64;
     this.trackText = el("span"); tr.append(this.thumbCv, this.trackText); foot.append(tr);
     this.link = el("a", "pf-open", T.open); foot.append(this.link);
     root.append(foot);
+    if (this.minimal && d.minimalNote !== "none") bar.append(el("div", "pf-min-note", d.minimalNote || "one dot = one image · colour = class"));
     this.body.replaceChildren(root);
     this.sel = Math.max(0, this.pr.labels.indexOf(7));      // a horse, by default
     const segs = this.seg ? [...this.seg.children] : []; segs.forEach(b => { b.disabled = true; });
     await this.setView(this.ids[0]);
     segs.forEach(b => { b.disabled = false; });
     this.ready = true;
-    if (this.hero && !reduced()) { this.auto = true; if (this.visible) this.play(true); }
+    if (this.loops && !reduced()) { this.auto = true; if (this.visible) this.play(true); }
     this.draw();
   }
   onShow() { if (this.auto && !this.userPaused && !this.playing && this.ready) this.play(true); }
@@ -217,22 +219,26 @@ class Player extends Fig {
     this.v = v; this.id = id;
     this.idx = m.nets.map((n, j) => j).filter(j => !this.only || this.only.includes(m.nets[j].id));
     this.range.max = v.La - 1;
-    this.depth = frac === null ? (this.hero ? 0 : Math.max(0, v.La - 3)) : Math.round(frac * (v.La - 1));
-    this.ticks.replaceChildren(...m.sites.map((s, a) => { const t = el("span", "pf-tick", a === 0 || a === v.La - 1 || (v.La > 6 && a === Math.round((v.La - 1) / 2)) ? nice(s, m.nets[0].id) : ""); t.style.left = `${100 * a / (v.La - 1)}%`; return t; }));
+    this.depth = frac === null ? (this.loops ? 0 : Math.max(0, v.La - 3)) : Math.round(frac * (v.La - 1));
+    this.ticks.replaceChildren(...m.sites.map((s, a) => { const t = el("span", "pf-tick", this.minimal ? "" : (a === 0 || a === v.La - 1 || (v.La > 6 && a === Math.round((v.La - 1) / 2)) ? nice(s, m.nets[0].id) : "")); t.style.left = `${100 * a / (v.La - 1)}%`; return t; }));
     this.grid.replaceChildren(); this.panels = [];
     this.grid.dataset.n = this.idx.length;
     for (const j of this.idx) {
       const n = m.nets[j], p = el("div", "pf-panel"), h = el("div", "pf-ptitle");
       const nm = el("b", null, n.label), res = el("span", "pf-psub"), sub = el("span", "pf-psub");
-      res.textContent = this.only ? "" : n.resid == null ? T.reference : `${T.residual} ${n.resid.toFixed(2)}`;
+      res.textContent = this.minimal ? "" : n.sub != null ? n.sub : this.only ? "" : n.resid == null ? T.reference : `${T.residual} ${n.resid.toFixed(2)}`;
       const subs = el("span", "pf-psubs"); subs.append(res, sub); h.append(nm, subs); p.append(h);
-      const cv = new Cv(p, "pf-cv", 1);
+      const cv = new Cv(p, "pf-cv", m.aspect || 1);
       cv.el.addEventListener("click", e => this.pick(cv, j, e));
       cv.el.addEventListener("pointermove", e => { if (e.pointerType === "mouse") this.pick(cv, j, e, 9); });
+      cv.el.addEventListener("pointerleave", () => { if (this.minimal && this.hoverSel != null) { this.hoverSel = null; this.draw(); } });
       this.grid.append(p); this.panels.push({ j, n, cv, sub });
     }
-    this.byClass = Array.from({ length: this.pr.classes.length }, () => []);
-    for (let i = 0; i < v.N; i++) this.byClass[this.pr.labels[i]].push(i);
+    // optional view fields (a non-CIFAR view, e.g. lm-depth): labels/classes, palette "set", frame, aspect, dot, thumb, where, href
+    this.lab = m.labels ? { classes: m.classes, labels: m.labels } : this.pr;
+    this.byClass = Array.from({ length: this.lab.classes.length }, () => []);
+    for (let i = 0; i < v.N; i++) this.byClass[this.lab.labels[i]].push(i);
+    this.trackEl.hidden = m.thumb === false;
     this.legendDrawn = false;
     if (this.ready) this.draw();
   }
@@ -240,7 +246,7 @@ class Player extends Fig {
     const end = this.v.La - 1;
     if (this.hold > 0) { this.hold -= dt; if (this.hold <= 0 && this.depth >= end) this.depth = 0; return; }
     this.depth = Math.min(end, this.depth + dt / 0.75);
-    if (this.depth >= end) { if (this.hero) this.hold = 1.6; else this.play(false); }
+    if (this.depth >= end) { if (this.loops) this.hold = 1.6; else this.play(false); }
   }
   // the zoom at the current depth: the largest cloud among the shown networks fills the panel (same zoom in every panel)
   zoom() {
@@ -249,32 +255,51 @@ class Player extends Fig {
     return z || this.v.zoom;
   }
   // screen position of point i of network j at the current depth
-  xy(j, i, sc, cx, cy) {
+  xy(j, i, sc, cx, cy, sy = sc) {
     const { data, La, N } = this.v, a = clamp(Math.floor(this.depth), 0, La - 2), t = clamp(this.depth - a, 0, 1), o = (j * La + a) * N * 2 + i * 2, s = N * 2;
     const f = c => t < 1e-4 ? data[o + c] : t > 1 - 1e-4 ? data[o + s + c] : herm(a > 0 ? data[o - s + c] : undefined, data[o + c], data[o + s + c], a + 2 < La ? data[o + 2 * s + c] : undefined, t);
-    return [cx + sc * f(0), cy - sc * f(1)];
+    return [cx + sc * f(0), cy - sy * f(1)];
+  }
+  // the x and y scales of a w x h panel: the view's per-layer frame [Rx, Ry] fills it (less 12 px), else the shared zoom
+  scales(w, h) {
+    const fr = this.v.meta.frame;
+    if (!fr) { const sc = Math.min(w, h) * 0.44 / this.zoom(); return [sc, sc]; }
+    const La = this.v.La, a = clamp(Math.floor(this.depth), 0, La - 2), t = clamp(this.depth - a, 0, 1), R = c => fr[a][c] + (fr[a + 1][c] - fr[a][c]) * t;
+    return [(w / 2 - 12) / R(0), (h / 2 - 12) / R(1)];
   }
   pick(cv, j, e, reach = 18) {
-    const [mx, my] = cv.at(e), sc = Math.min(cv.w, cv.h) * 0.44 / this.zoom(); let best = -1, bd = reach * reach;
-    for (let i = 0; i < this.v.N; i++) { const [x, y] = this.xy(j, i, sc, cv.w / 2, cv.h / 2), d = (x - mx) ** 2 + (y - my) ** 2; if (d < bd) { bd = d; best = i; } }
+    if (this.v.meta.thumb === false) return;
+    const [mx, my] = cv.at(e), [sc, sy] = this.scales(cv.w, cv.h); let best = -1, bd = reach * reach;
+    for (let i = 0; i < this.v.N; i++) { const [x, y] = this.xy(j, i, sc, cv.w / 2, cv.h / 2, sy), d = (x - mx) ** 2 + (y - my) ** 2; if (d < bd) { bd = d; best = i; } }
+    if (this.minimal) { if (best !== this.hoverSel) { this.hoverSel = best < 0 ? null : best; this.draw(); } return; }
     if (best >= 0 && best !== this.sel) { this.sel = best; this.draw(); }
   }
   draw() {
     const th = theme(), v = this.v, m = v.meta, a0 = clamp(Math.round(this.depth), 0, v.La - 1);
     this.range.value = this.depth;
-    this.where.textContent = T.layerOf(nice(m.sites[a0], m.nets[0].id), a0 + 1, v.La);
-    if (this.linkAt !== `${this.id}:${a0}`) { this.linkAt = `${this.id}:${a0}`; this.link.href = `${m.hash}&depth=${a0}`; }
-    const zoom = this.zoom();
+    this.where.textContent = this.minimal ? "" : m.where ? m.where[a0] : T.layerOf(nice(m.sites[a0], m.nets[0].id), a0 + 1, v.La);
+    if (this.fig.dataset.emitDepth !== undefined) this.fig.dispatchEvent(new CustomEvent("pf-depth", { detail: { depth: this.depth, La: v.La } }));   // opt-in: talk slide t-lineup
+    if (this.linkAt !== `${this.id}:${a0}`) { this.linkAt = `${this.id}:${a0}`; this.link.href = m.href || `${m.hash}&depth=${a0}`; }
+    const pal = m.palette === "set" ? th.set : th.cls;
     for (const p of this.panels) {
-      const g = p.cv.size(), w = p.cv.w, h = p.cv.h, sc = Math.min(w, h) * 0.44 / zoom, cx = w / 2, cy = h / 2;
+      const g = p.cv.size(), w = p.cv.w, h = p.cv.h, [sc, scy] = this.scales(w, h), cx = w / 2, cy = h / 2;
       g.strokeStyle = rgba(th.line, 1); g.lineWidth = 1; g.beginPath(); g.moveTo(cx, 6); g.lineTo(cx, h - 6); g.moveTo(6, cy); g.lineTo(w - 6, cy); g.stroke();
-      const r = clamp(w / 230, 1.05, 2.1);
+      const r = m.dot || clamp(w / 230, 1.05, 2.1), fr = !!m.frame, edge = [];
       for (let c = 0; c < this.byClass.length; c++) {
-        g.fillStyle = rgba(th.cls[c], 0.8); g.beginPath();
-        for (const i of this.byClass[c]) { const [x, y] = this.xy(p.j, i, sc, cx, cy); dot(g, x, y, r); }
+        g.fillStyle = rgba(pal[c], 0.8); g.beginPath();
+        for (const i of this.byClass[c]) {
+          const [x, y] = this.xy(p.j, i, sc, cx, cy, scy);
+          if (fr && (x < 11 || x > w - 11 || y < 11 || y > h - 11)) { edge.push(c, clamp(x, 12, w - 12), clamp(y, 12, h - 12)); continue; }   // beyond the frame: open circle on its edge
+          dot(g, x, y, r);
+        }
         g.fill();
       }
-      const [sx, sy] = this.xy(p.j, this.sel, sc, cx, cy), selCol = rgba(th.cls[this.pr.labels[this.sel]], 1);
+      g.lineWidth = 1.2;
+      for (let k = 0; k < edge.length; k += 3) { g.strokeStyle = rgba(pal[edge[k]], 0.9); g.beginPath(); dot(g, edge[k + 1], edge[k + 2], r); g.stroke(); }
+      if (m.thumb === false) { p.sub.textContent = ""; continue; }
+      const ring = this.minimal ? this.hoverSel : this.sel;
+      if (this.minimal && ring == null) { p.sub.textContent = ""; continue; }
+      const [sx, sy] = this.xy(p.j, ring, sc, cx, cy, scy), selCol = rgba(pal[this.lab.labels[ring]], 1);
       if (sx < 4 || sx > w - 4 || sy < 4 || sy > h - 4) {
         const ex = clamp(sx, 12, w - 12), ey = clamp(sy, 12, h - 12), ang = Math.atan2(sy - ey, sx - ex);
         g.save(); g.translate(ex, ey); g.rotate(ang); g.beginPath(); g.moveTo(8, 0); g.lineTo(-5, -6.5); g.lineTo(-5, 6.5); g.closePath();
@@ -284,16 +309,17 @@ class Player extends Fig {
         g.lineWidth = 2; g.strokeStyle = rgba(th.fg, 1); g.beginPath(); dot(g, sx, sy, 8); g.stroke();
         g.fillStyle = selCol; g.beginPath(); dot(g, sx, sy, 3.2); g.fill();
       }
-      p.sub.textContent = `at ${p.n.pos ? nice(p.n.pos[a0], p.n.id) : ""}`;
+      p.sub.textContent = this.minimal ? "" : `at ${p.n.pos ? nice(p.n.pos[a0], p.n.id) : ""}`;
     }
-    if (!this.legendDrawn) {
-      this.legend.replaceChildren(...this.pr.classes.map((c, k) => { const s = el("span", "pf-keyi"), i = el("i", "pf-sw"); i.dataset.cls = k; s.append(i, document.createTextNode(c)); return s; }));
+    if (this.minimal) { this.legend.replaceChildren(); this.trackEl.hidden = true; this.link.hidden = true; }
+    if (!this.legendDrawn && !this.minimal) {
+      this.legend.replaceChildren(...(m.labels ? [el("span", "pf-keyi", "colour = source text:")] : []), ...this.lab.classes.map((c, k) => { const s = el("span", "pf-keyi"), i = el("i", "pf-sw"); i.dataset.cls = k; s.append(i, document.createTextNode(c)); return s; }));
       this.legendDrawn = true;
     }
-    this.legend.querySelectorAll("i").forEach(i => { i.style.setProperty("--sw", rgba(th.cls[+i.dataset.cls])); });
-    if (this.drawnSel !== this.sel) {
+    this.legend.querySelectorAll("i").forEach(i => { i.style.setProperty("--sw", rgba(pal[+i.dataset.cls])); });
+    if (!this.minimal && m.thumb !== false && this.drawnSel !== this.sel) {
       const g = this.thumbCv.getContext("2d"); g.clearRect(0, 0, 64, 64); thumb(g, this.pr, this.sel, 0, 0, 64);
-      this.trackText.textContent = `${T.tracked}: ${this.pr.classes[this.pr.labels[this.sel]]}.${this.small ? "" : " " + T.tapHint}`; this.drawnSel = this.sel;
+      this.trackText.textContent = `${T.tracked}: ${this.lab.classes[this.lab.labels[this.sel]]}.${this.small ? "" : " " + T.tapHint}`; this.drawnSel = this.sel;
     }
   }
 }

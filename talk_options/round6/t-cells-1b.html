@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Round 6 · Mesoscale Structure · Choice 1, option b</title>
+<link rel="stylesheet" href="../../build/site/css/tokens.css">
+<link rel="stylesheet" href="../../build/site/css/site.css">
+<link rel="stylesheet" href="../../site/css/talk.css">
+<link rel="stylesheet" href="../../site/css/talk_v2_common.css">
+<link rel="stylesheet" href="../../site/css/talk_v2_cells.css">
+<style>
+  body { margin: 0; padding: 28px 0 60px; background: var(--bg); color: var(--fg); font-family: var(--sans); }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  .note { font: 400 15px/1.5 var(--sans); color: var(--mute); margin: 0 0 4px; }
+  .note b { color: var(--fg); font-weight: 600; }
+  h2.ttl { font: 500 40px/1.15 var(--serif); margin: 26px 0 14px; color: var(--fg); }
+  .talk .tfig[data-tfig="mesoscale"] svg.v2c-svg { max-height: none; width: 100%; }
+</style></head>
+<body>
+<div class="wrap">
+  <p class="note"><b>Choice 1 (how to show the mesoscale), option b:</b> a dendrogram beside the layer-ℓ box, cut at three heights (cells · mesoscale · coarse); the box itself keeps only the cell outlines and the one highlighted mesoscale group.</p>
+  <p class="note">Option a (nested outlines: cells inside mesoscale groups inside coarse groups, drawn on the layer-ℓ box) is the one built into the deck, slide <i>Mesoscale Structure</i>.</p>
+  <div class="talk">
+    <h2 class="ttl">Mesoscale Structure</h2>
+    <figure class="tfig" data-tfig="mesoscale" data-variant="b"><div class="tfig-body"></div></figure>
+  </div>
+</div>
+<script type="module">
+  import { V2CELLS } from "../../site/js/talk_v2_cells.js";
+  const f = document.querySelector("figure.tfig");
+  V2CELLS.mesoscale(f.querySelector(".tfig-body"), f);
+</script>
+</body></html>
