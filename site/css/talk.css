@@ -489,3 +489,18 @@ body.t-present .talk .tslide { padding-bottom: 96px; }
 .talk .t-title .t-credits:not(.t-author):not(.t-thanks) { font-size: clamp(16px, 1.25vw, 24px); color: var(--ink-2); }
 .talk .t-title .t-credits.t-thanks { margin-top: clamp(20px, 1.8vw, 34px); font-size: clamp(14px, 1vw, 19px); color: var(--mute); }
 .talk .t-title > .t-logo { width: clamp(150px, 15.5vw, 300px); }
+
+/* epigraph on the title and final slides. Source Serif 4 ships no polytonic Greek (U+1F00-1FFF), so the Greek line is set in Gentium Plus throughout */
+@font-face { font-family: "Gentium Plus Greek"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(../vendor/fonts/gentium-plus-greek-400-normal.woff2) format("woff2");
+  unicode-range: U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF; }
+@font-face { font-family: "Gentium Plus Greek"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(../vendor/fonts/gentium-plus-greek-ext-400-normal.woff2) format("woff2");
+  unicode-range: U+1F00-1FFF; }
+.talk .t-epi { margin: clamp(26px, 2.6vw, 50px) 0 0; max-width: none; }
+.talk .t-epi p { margin: 0; max-width: none; text-wrap: balance; }
+.talk .t-epi .t-epi-gr { font: 400 clamp(19px, 1.5vw, 29px)/1.4 "Gentium Plus Greek", var(--serif); color: var(--fg); }
+.talk .t-epi .t-epi-en { font: italic 400 clamp(15px, 1.1vw, 21px)/1.45 var(--serif); color: var(--ink-2); margin-top: 4px; }
+.talk .t-epi .t-epi-by { font: 500 clamp(12px, .85vw, 16px)/1.3 var(--sans); letter-spacing: .05em; color: var(--mute); margin-top: 10px; }
+.talk .t-epi .t-epi-by::before { content: "\2014\00a0"; }
+.talk #t-final > .t-epi { text-align: center; margin-top: clamp(30px, 3vw, 58px); }
