@@ -1,0 +1,119 @@
+/* Talk tab, third pass: frame figures (talk_v2_frame.js). Prefix fr-. */
+
+/* ---------- pictograms ---------- */
+.fr-pic { display: block; flex: none; overflow: visible; }
+.fr-pic .fr-tile { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+.fr-pic.lit .fr-tile { stroke: color-mix(in srgb, var(--mute) 60%, transparent); }
+.fr-pic .fr-d { stroke: var(--bg); stroke-width: 1.4; }
+.fr-pic .fr-e { stroke: var(--ink-2); stroke-width: 2.6; stroke-linecap: round; opacity: .75; }
+.fr-pic .fr-ax { fill: none; stroke: var(--ink-2); stroke-width: 3; stroke-linejoin: round; }
+.fr-pic .fr-ah { fill: var(--ink-2); }
+.fr-pic .fr-sheet { fill: color-mix(in srgb, var(--fg) 7%, transparent); stroke: var(--mute); stroke-width: 2; stroke-linejoin: round; }
+.fr-pic .fr-tie { stroke: var(--fg); stroke-width: 2.4; stroke-linecap: round; opacity: .8; }
+.fr-pic .fr-ring { fill: none; stroke-width: 2.2; }
+.fr-pic.dim { opacity: .5; filter: grayscale(.8); }
+
+/* ---------- orientation strip under the title of each method slide: compact, centred, names beneath ---------- */
+.talk .t-orient.fr-strip {
+  display: flex; align-items: flex-start; justify-content: center; gap: clamp(14px, 1.6vw, 26px);
+  width: min(100%, 34em); margin: -4px auto 10px; padding: 0;
+}
+.fr-strip .fr-si { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.fr-strip .fr-pic { width: 40px; height: 40px; }
+.fr-strip .fr-si.on .fr-tile { stroke: var(--accent); stroke-width: 5; }
+.fr-strip .fr-lab { font: 500 clamp(13px, 1.05vw, 15px)/1 var(--sans); color: var(--mute); white-space: nowrap; }
+.fr-strip .fr-lab b { font-weight: 650; margin-right: .15em; }
+.fr-strip .fr-si.on .fr-lab { color: var(--accent); font-weight: 650; }
+.fr-strip .fr-sarrow { margin-top: 15px; }
+.fr-strip .fr-sarrow, .fr-four .fr-parrow { flex: 1 1 0; max-width: 120px; min-width: 24px; height: 10px; position: relative; }
+.fr-strip .fr-sarrow::before, .fr-four .fr-parrow::before { content: ""; position: absolute; left: 0; right: 6px; top: 50%; border-top: 1.5px solid var(--mute); }
+.fr-strip .fr-sarrow::after, .fr-four .fr-parrow::after { content: ""; position: absolute; right: 0; top: 50%; width: 0; height: 0; transform: translateY(-50%);
+  border-left: 8px solid var(--mute); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+
+/* ---------- section dividers ---------- */
+.talk .tfig.t-path { margin-top: clamp(40px, 8vh, 90px); }
+.fr-path { display: block; width: 100%; height: auto; overflow: visible; }
+.fr-path .fr-rail { stroke: color-mix(in srgb, var(--mute) 55%, transparent); stroke-width: 2; }
+.fr-path .fr-rail.done { stroke: var(--ink-2); stroke-width: 2.5; }
+.fr-path .fr-st.done { fill: var(--ink-2); }
+.fr-path .fr-st.now { fill: var(--accent); }
+.fr-path .fr-st.next { fill: var(--bg); stroke: var(--mute); stroke-width: 2; }
+.fr-path .fr-halo { fill: none; stroke: var(--accent); stroke-width: 2; opacity: .45; }
+.fr-path .fr-stn { font: 500 22px var(--sans); fill: var(--mute); }
+.fr-path .fr-stn.done { fill: var(--ink-2); }
+.fr-path .fr-stn.now { fill: var(--accent); font-weight: 700; }
+
+/* ---------- method overview: a quiet outline, then a boxed preview ---------- */
+.fr-four { display: flex; flex-direction: column; gap: clamp(10px, 2vh, 22px); }
+/* outline: unboxed, centred, greys, small */
+.fr-four .fr-outline { display: flex; align-items: center; justify-content: center; gap: clamp(16px, 2vw, 32px); }
+.fr-four .fr-seclab { font: 650 13px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+.fr-four .fr-pipe { display: flex; align-items: flex-start; gap: clamp(14px, 1.6vw, 26px); }
+.fr-four .fr-pst { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.talk .tfig-body .fr-four .fr-pic { width: clamp(42px, 5.6vh, 54px); height: auto; max-height: none; }
+.fr-four .fr-plab { font: 500 clamp(14px, 1.15vw, 17px)/1 var(--sans); color: var(--ink-2); white-space: nowrap; }
+.fr-four .fr-plab b { color: var(--mute); font-weight: 650; margin-right: .2em; }
+.fr-four .fr-parrow { flex: none; width: clamp(40px, 5vw, 80px); height: 10px; position: relative; margin-top: clamp(18px, 2.5vh, 24px); }
+.fr-four .fr-parrow::before { content: ""; position: absolute; left: 0; right: 6px; top: 50%; border-top: 1.5px solid var(--mute); }
+.fr-four .fr-parrow::after { content: ""; position: absolute; right: 0; top: 50%; transform: translateY(-50%); border-left: 8px solid var(--mute); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.fr-strip .fr-sarrow { flex: none; width: clamp(30px, 3.4vw, 56px); height: 10px; position: relative; }
+.fr-strip .fr-sarrow::before { content: ""; position: absolute; left: 0; right: 6px; top: 50%; border-top: 1.5px solid var(--mute); }
+.fr-strip .fr-sarrow::after { content: ""; position: absolute; right: 0; top: 50%; transform: translateY(-50%); border-left: 8px solid var(--mute); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+/* preview: one labelled box around the whole result */
+.fr-four .fr-preview { position: relative; border: 1.5px solid color-mix(in srgb, var(--mute) 55%, transparent); border-radius: 14px; padding: 22px 18px 10px;
+  background: color-mix(in srgb, var(--fg) 2.5%, transparent); }
+.fr-four .fr-ptag { position: absolute; top: -11px; left: 18px; padding: 2px 10px; border-radius: 6px; background: var(--bg); border: 1.5px solid color-mix(in srgb, var(--mute) 55%, transparent);
+  font: 700 13px/1.2 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.fr-four .fr-pgrid { display: grid; grid-template-columns: minmax(300px, 340px) repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch;
+  max-width: calc(340px + 3 * ((100vh - 540px) / 2 + 20px) + 42px); margin: 0 auto; }
+.fr-four .fr-pnets { position: relative; min-height: 120px; }
+.talk .tfig-body .fr-four svg.fr-pnetsvg { position: absolute; inset: 0; display: block; max-height: none; overflow: visible; }
+.fr-four .fr-mbox { border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px 8px; display: flex; flex-direction: column; min-width: 0; }
+.fr-four .fr-mbox.lit { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+.fr-four .fr-mname { font: 650 clamp(15px, 1.25vw, 18px)/1.2 var(--sans); color: var(--ink-2); text-align: center; margin-bottom: 6px; }
+.fr-four .fr-mbox.lit .fr-mname { color: var(--accent); }
+.fr-four .fr-pfig { margin: 0; }
+.talk .fr-four .fr-mhold .pf-bar, .talk .fr-four .fr-mhold .pf-foot, .talk .fr-four .fr-mhold .pf-ptitle, .talk .fr-four .fr-mhold .pf-seg { display: none !important; }
+.fr-four.fr-rows .fr-mhold .pf-panels { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.fr-four.fr-cols .fr-mhold .pf-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.fr-four .fr-pbar { display: flex; align-items: center; gap: 14px; max-width: 760px; margin: 10px auto 0; }
+.fr-four .fr-pbar .pf-range { flex: 1; }
+.fr-four .fr-pwhere { min-width: 5.5em; font: 500 14px var(--sans); color: var(--ink-2); }
+.fr-pnetsvg .fr-probe { stroke: var(--bg); stroke-width: 1.5; }
+.fr-pnetsvg .fr-plabel { font: 500 13px var(--sans); fill: var(--mute); }
+.fr-pnetsvg .fr-pnetname { font: 600 14px var(--sans); fill: var(--ink-2); }
+.fr-pnetsvg .fr-pfeed { fill: none; stroke: var(--mute); stroke-width: 1.4; }
+/* Choice 4, option b: networks above, each method box holds both networks side by side */
+.fr-four.fr-cols .fr-pgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: calc(3 * (100vh - 470px) * 2 + 60px); }
+.fr-four.fr-cols .fr-pnets { grid-column: 1 / -1; min-height: 110px; }
+
+/* ---------- projections: fit brackets under the three players ---------- */
+.talk .tfig.t-fitmarks { margin-top: 6px; }
+.fr-fits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.fr-fit { display: block; width: 100%; height: auto; overflow: visible; }
+.fr-fit .fr-br { fill: none; stroke: var(--mute); stroke-width: 2; stroke-linejoin: round; transition: stroke .15s; }
+.fr-fit .fr-br.cur { stroke: var(--fg); stroke-width: 3; }
+.fr-fit .fr-long { stroke: var(--accent); stroke-width: 3; }
+.fr-fit .fr-mark { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.fr-fit .fr-fitlab { font: 500 19px var(--sans); fill: var(--ink-2); }
+.fr-fit .fr-fitlab.one { fill: var(--accent); font-weight: 650; }
+
+/* ---------- the scorecard ---------- */
+.fr-tally { display: flex; flex-direction: column; gap: clamp(8px, 2vh, 22px); margin-top: clamp(6px, 2vh, 24px); }
+.fr-tally .fr-trow {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(200px, 24vw, 360px); align-items: center; gap: 40px;
+  width: 100%; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); background: none;
+  text-align: left; cursor: pointer; color: inherit; font: inherit; user-select: none;
+}
+.fr-tally .fr-trow:last-child { border-bottom: 0; }
+.fr-tally .fr-tq { font: 400 clamp(24px, 2.6vw, 38px)/1.2 var(--serif); text-wrap: balance; }
+.fr-tally .fr-tpre { color: var(--ink-2); }
+.fr-tally .fr-twhat { color: var(--fg); }
+.talk .tfig-body .fr-tally .fr-marks { display: block; height: clamp(58px, 9.5vh, 92px); width: auto; max-height: none; justify-self: start; overflow: visible; }
+.fr-tally .fr-stroke { fill: none; stroke: var(--fg); stroke-width: 5.5; stroke-linecap: round; }
+.fr-tally .fr-stroke.fresh { stroke-dasharray: 1; stroke-dashoffset: 1; animation: fr-draw .28s ease-out forwards; }
+.fr-tally .fr-trow:hover .fr-stroke { stroke: color-mix(in srgb, var(--fg) 80%, var(--accent)); }
+@keyframes fr-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .fr-tally .fr-stroke.fresh { animation: none; stroke-dashoffset: 0; } }
+/* round 6b: step 4 Cluster, a soft outline round each set */
+.fr-pic .fr-set { fill: color-mix(in srgb, var(--fg) 6%, transparent); stroke: var(--mute); stroke-width: 2; }

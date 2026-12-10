@@ -1,0 +1,638 @@
+{
+  "kept.f.early.min": {
+    "value": 0.7335,
+    "text": "73%",
+    "tier": "P",
+    "source": "invert/runs/length/{stem,b1,b2,b3,b4}.npz:f|agree; mean over H; minimum"
+  },
+  "kept.f.early.max": {
+    "value": 0.834,
+    "text": "83%",
+    "tier": "P",
+    "source": "invert/runs/length/{stem,b1,b2,b3,b4}.npz:f|agree; mean over H; maximum"
+  },
+  "kept.a.early.min": {
+    "value": 0.0885,
+    "text": "9%",
+    "tier": "P",
+    "source": "invert/runs/length/{stem,b1,b2,b3,b4}.npz:a|agree; mean over H; minimum"
+  },
+  "kept.a.early.max": {
+    "value": 0.193,
+    "text": "19%",
+    "tier": "P",
+    "source": "invert/runs/length/{stem,b1,b2,b3,b4}.npz:a|agree; mean over H; maximum"
+  },
+  "kept.a.l5": {
+    "value": 0.1805,
+    "text": "18%",
+    "tier": "P",
+    "source": "invert/runs/length/b4.npz:a|agree; mean over H"
+  },
+  "kept.b.l5": {
+    "value": 0.7515,
+    "text": "75%",
+    "tier": "P",
+    "source": "invert/runs/length/b4.npz:b|agree; mean over H"
+  },
+  "kept.c.l5": {
+    "value": 0.751,
+    "text": "75%",
+    "tier": "P",
+    "source": "invert/runs/length/b4.npz:c|agree; mean over H"
+  },
+  "kept.f.l5": {
+    "value": 0.834,
+    "text": "83%",
+    "tier": "P",
+    "source": "invert/runs/length/b4.npz:f|agree; mean over H"
+  },
+  "kept.h.l5": {
+    "value": 0.7535,
+    "text": "75%",
+    "tier": "P",
+    "source": "invert/runs/length/b4.npz:h|agree; mean over H"
+  },
+  "kept.a.l10": {
+    "value": 0.9535,
+    "text": "95%",
+    "tier": "P",
+    "source": "invert/runs/length/b9.npz:a|agree; mean over H"
+  },
+  "kept.f.l10": {
+    "value": 0.9255,
+    "text": "93%",
+    "tier": "P",
+    "source": "invert/runs/length/b9.npz:f|agree; mean over H"
+  },
+  "recover.b": {
+    "value": 0.6564241269535787,
+    "text": "66%",
+    "tier": "P",
+    "source": "invert/runs/length/{stem,b1,b2,b3,b4}.npz:mean over layers of (b|agree mean − a|agree mean) / (f|agree mean − a|agree mean)"
+  },
+  "recover.c": {
+    "value": 0.6704349060639727,
+    "text": "67%",
+    "tier": "P",
+    "source": "invert/runs/length/{stem,b1,b2,b3,b4}.npz:mean over layers of (c|agree mean − a|agree mean) / (f|agree mean − a|agree mean)"
+  },
+  "recover.d": {
+    "value": 0.6798135109286744,
+    "text": "68%",
+    "tier": "P",
+    "source": "invert/runs/length/{stem,b1,b2,b3,b4}.npz:mean over layers of (d|agree mean − a|agree mean) / (f|agree mean − a|agree mean)"
+  },
+  "recover.min": {
+    "value": 0.6564241269535787,
+    "text": "66%",
+    "tier": "P",
+    "source": "invert/runs/length/{stem,b1,b2,b3,b4}.npz:equal-layer recoveries for b, c, d; minimum"
+  },
+  "recover.max": {
+    "value": 0.6798135109286744,
+    "text": "68%",
+    "tier": "P",
+    "source": "invert/runs/length/{stem,b1,b2,b3,b4}.npz:equal-layer recoveries for b, c, d; maximum"
+  },
+  "recover.b.l1": {
+    "value": 0.32007400555041626,
+    "text": "32%",
+    "tier": "P",
+    "source": "invert/runs/length/stem.npz:(b|agree mean − a|agree mean) / (f|agree mean − a|agree mean) at this layer"
+  },
+  "recover.b.l5": {
+    "value": 0.8737566947207345,
+    "text": "87%",
+    "tier": "P",
+    "source": "invert/runs/length/b4.npz:(b|agree mean − a|agree mean) / (f|agree mean − a|agree mean) at this layer"
+  },
+  "gap.fc.l1": {
+    "value": 34.35,
+    "text": "34",
+    "tier": "P",
+    "source": "invert/runs/length/stem.npz:f|agree and c|agree; difference of means in percentage points"
+  },
+  "gap.fc.l5": {
+    "value": 8.299999999999997,
+    "text": "8",
+    "tier": "P",
+    "source": "invert/runs/length/b4.npz:f|agree and c|agree; difference of means in percentage points"
+  },
+  "cos.a.l5": {
+    "value": 0.33232683869436963,
+    "text": "0.33",
+    "tier": "P",
+    "source": "invert/runs/length/b4.npz:a|cos; mean over H"
+  },
+  "cos.f.l5": {
+    "value": 0.18344119721302068,
+    "text": "0.18",
+    "tier": "P",
+    "source": "invert/runs/length/b4.npz:f|cos; mean over H"
+  },
+  "cd.diff.l5": {
+    "value": 0.40000000000000036,
+    "text": "0.4",
+    "tier": "P",
+    "source": "invert/runs/length/b4.npz:c|agree and d|agree; absolute difference of means in percentage points"
+  },
+  "len.a.early.min": {
+    "value": 0.39874733434820286,
+    "text": "0.40",
+    "tier": "P",
+    "source": "invert/runs/length/{stem,b1,b2,b3,b4}.npz:a|ratio; mean over H; minimum"
+  },
+  "len.a.early.max": {
+    "value": 0.5379329168484166,
+    "text": "0.54",
+    "tier": "P",
+    "source": "invert/runs/length/{stem,b1,b2,b3,b4}.npz:a|ratio; mean over H; maximum"
+  },
+  "c.gain.l5": {
+    "value": 1204,
+    "text": "1,204",
+    "tier": "P",
+    "source": "invert/runs/length/b4.npz:count(c|agree and not a|agree)"
+  },
+  "c.loss.l5": {
+    "value": 63,
+    "text": "63",
+    "tier": "P",
+    "source": "invert/runs/length/b4.npz:count(a|agree and not c|agree)"
+  },
+  "h.rmse.l5": {
+    "value": 0.05228993265234286,
+    "text": "0.052",
+    "tier": "P",
+    "source": "invert/runs/length/b4.npz:sqrt(mean(log(len_h / h_norm)^2)) over H"
+  },
+  "b.rmse.l5": {
+    "value": 0.0914557392465271,
+    "text": "0.091",
+    "tier": "P",
+    "source": "invert/runs/length/b4.npz:sqrt(mean(log(len_b / h_norm)^2)) over H"
+  },
+  "agree.share15.early.min": {
+    "value": 0.5711666666666667,
+    "text": "57%",
+    "tier": "P",
+    "source": "invert/runs/length/{stem,b1,b2,b3,b4}.npz:mean fraction of neighbours (nbr_pos) with map_orig equal to h_orig; minimum"
+  },
+  "agree.share15.early.max": {
+    "value": 0.7345666666666666,
+    "text": "73%",
+    "tier": "P",
+    "source": "invert/runs/length/{stem,b1,b2,b3,b4}.npz:mean fraction of neighbours (nbr_pos) with map_orig equal to h_orig; maximum"
+  },
+  "default.n5": {
+    "value": 13,
+    "text": "13",
+    "tier": "P",
+    "source": "invert/runs/length/b4.npz:map_orig[nbr_pos[669]] == h_orig[669]; count"
+  },
+  "net.acc.held": {
+    "value": 0.9175,
+    "text": "92%",
+    "tier": "P",
+    "source": "invert/runs/length/stem.npz:h_orig == h_label; mean over H"
+  },
+  "proj.l5.off": {
+    "value": 0.1485,
+    "text": "15%",
+    "tier": "P",
+    "source": "data/fetch/crw-depth-invert-results/decode/P2__pr300__L12/b4__b4.npz:H|16|pca|agree; mean over H"
+  },
+  "proj.l5.on": {
+    "value": 0.428,
+    "text": "43%",
+    "tier": "P",
+    "source": "data/fetch/crw-depth-invert-results/decode/P2__pr300__L12/b4__b4.npz:H|16|pca|agree_on; mean over H"
+  },
+  "agree.tuned16.early.max": {
+    "value": 0.1945,
+    "text": "19%",
+    "tier": "P",
+    "source": "data/fetch/crw-depth-invert-results/decode/P2__pr300__L12/<s>__<s>.npz:H|16|krr|agree; maximum layer mean over stem–b4"
+  },
+  "agree.tuned64.early.min": {
+    "value": 0.13,
+    "text": "13%",
+    "tier": "P",
+    "source": "data/fetch/crw-depth-invert-results/decode/P2__pr300__L12/<s>__<s>.npz:H|64|krr|agree; layer means over stem–b4; minimum"
+  },
+  "agree.tuned64.early.max": {
+    "value": 0.396,
+    "text": "40%",
+    "tier": "P",
+    "source": "data/fetch/crw-depth-invert-results/decode/P2__pr300__L12/<s>__<s>.npz:H|64|krr|agree; layer means over stem–b4; maximum"
+  },
+  "agree.tuned64.late.min": {
+    "value": 0.756,
+    "text": "76%",
+    "tier": "P",
+    "source": "data/fetch/crw-depth-invert-results/decode/P2__pr300__L12/<s>__<s>.npz:H|64|krr|agree; layer means over b5–pool; minimum"
+  },
+  "agree.tuned64.late.max": {
+    "value": 0.976,
+    "text": "98%",
+    "tier": "P",
+    "source": "data/fetch/crw-depth-invert-results/decode/P2__pr300__L12/<s>__<s>.npz:H|64|krr|agree; layer means over b5–pool; maximum"
+  },
+  "site.near.early.min": {
+    "value": 0.309,
+    "text": "31%",
+    "tier": "S",
+    "source": "data/invert/ddm_results.json:finals[site|16].<s>.nn1.agree[0]; stem–b4; minimum"
+  },
+  "site.near.early.max": {
+    "value": 0.5145,
+    "text": "51%",
+    "tier": "S",
+    "source": "data/invert/ddm_results.json:finals[site|16].<s>.nn1.agree[0]; stem–b4; maximum"
+  },
+  "site.blend.early.min": {
+    "value": 0.113,
+    "text": "11%",
+    "tier": "S",
+    "source": "data/invert/ddm_results.json:finals[site|16].<s>.nn15.agree[0]; stem–b4; minimum"
+  },
+  "site.blend.early.max": {
+    "value": 0.2005,
+    "text": "20%",
+    "tier": "S",
+    "source": "data/invert/ddm_results.json:finals[site|16].<s>.nn15.agree[0]; stem–b4; maximum"
+  },
+  "p8.near.early.min": {
+    "value": 0.6905,
+    "text": "69%",
+    "tier": "S",
+    "source": "data/invert/ddm_results.json:finals[joint|16].<s>.nn1.agree[0]; stem–b4; minimum"
+  },
+  "p8.near.early.max": {
+    "value": 0.8290000000000001,
+    "text": "83%",
+    "tier": "S",
+    "source": "data/invert/ddm_results.json:finals[joint|16].<s>.nn1.agree[0]; stem–b4; maximum"
+  },
+  "p8.vs.p2.max": {
+    "value": 4.300000000000004,
+    "text": "4.3",
+    "tier": "P",
+    "source": "data/invert/decode/P8__pr400__L12/summary.json:H|16|nn|agree(_on), data/invert/ddm_results.json:finals[joint|16].<s>.nn1.agree[0] vs invert/runs/length/<s>.npz:layer means for a/e/f, stem–pool; max absolute difference in points"
+  },
+  "p8.vs.p2.bound": {
+    "value": 5,
+    "text": "5",
+    "tier": "P",
+    "source": "data/invert/decode/P8__pr400__L12/summary.json:H|16|nn|agree(_on), data/invert/ddm_results.json:finals[joint|16].<s>.nn1.agree[0] vs invert/runs/length/<s>.npz:layer means for a/e/f, stem–pool; max absolute difference in points; asserted strict upper bound"
+  },
+  "own.share.min": {
+    "value": 0.1101636290550232,
+    "text": "11%",
+    "tier": "S",
+    "source": "data/invert/results.json:rt[P2__pr300__L12][<s>__K16][E1|share_ll]; stem–b9, H prefix of 256; minimum"
+  },
+  "own.share.max": {
+    "value": 0.20459459722042084,
+    "text": "20%",
+    "tier": "S",
+    "source": "data/invert/results.json:rt[P2__pr300__L12][<s>__K16][E1|share_ll]; stem–b9, H prefix of 256; maximum"
+  },
+  "own.corr.min": {
+    "value": 0.8289010524749756,
+    "text": "0.83",
+    "tier": "S",
+    "source": "data/invert/results.json:rt[P2__pr300__L12][<s>__K16][E1|corr]; stem–b9, H prefix of 256; minimum"
+  },
+  "own.corr.max": {
+    "value": 0.9081380367279053,
+    "text": "0.91",
+    "tier": "S",
+    "source": "data/invert/results.json:rt[P2__pr300__L12][<s>__K16][E1|corr]; stem–b9, H prefix of 256; maximum"
+  },
+  "rt.own.l5": {
+    "value": 2.0267438888549805,
+    "text": "2.03",
+    "tier": "S",
+    "source": "data/invert/results.json:rt[P2__pr300__L12][b4__K16][E2|krr|srel]; H prefix of 256"
+  },
+  "rt.joint.l5": {
+    "value": 0.3154104948043823,
+    "text": "0.32",
+    "tier": "S",
+    "source": "data/invert/results.json:rt[P2__pr300__L12][b4__K16][E2|krr|relerr_D]; H prefix of 256"
+  },
+  "rt.own.l10": {
+    "value": 0.13045227527618408,
+    "text": "0.13",
+    "tier": "S",
+    "source": "data/invert/results.json:rt[P2__pr300__L12][b9__K16][E2|krr|srel]; H prefix of 256"
+  },
+  "rt.joint.l10": {
+    "value": 0.02059157006442547,
+    "text": "0.02",
+    "tier": "S",
+    "source": "data/invert/results.json:rt[P2__pr300__L12][b9__K16][E2|krr|relerr_D]; H prefix of 256"
+  },
+  "rt8.own.l5": {
+    "value": 1.738184310227529,
+    "text": "1.74",
+    "tier": "S",
+    "source": "data/invert/ddm/P8__pr400__L12/b4.json:combos[joint|16].finals.nn15.rt_src[0]"
+  },
+  "rt8.joint.l5": {
+    "value": 0.20385179539302337,
+    "text": "0.20",
+    "tier": "S",
+    "source": "data/invert/ddm/P8__pr400__L12/b4.json:combos[joint|16].finals.nn15.rt_joint[0]"
+  },
+  "edit.l2": {
+    "value": 0.03941139206290245,
+    "text": "4%",
+    "tier": "S",
+    "source": "data/invert/results.json:rt[P2__pr300__L12][b1__K16][E4|resid|p_b]; H prefix of 256"
+  },
+  "edit.l5": {
+    "value": 0.2217080295085907,
+    "text": "22%",
+    "tier": "S",
+    "source": "data/invert/results.json:rt[P2__pr300__L12][b4__K16][E4|resid|p_b]; H prefix of 256"
+  },
+  "edit.l7": {
+    "value": 0.500758171081543,
+    "text": "50%",
+    "tier": "S",
+    "source": "data/invert/results.json:rt[P2__pr300__L12][b6__K16][E4|resid|p_b]; H prefix of 256"
+  },
+  "edit.l10": {
+    "value": 0.9300002455711365,
+    "text": "93%",
+    "tier": "S",
+    "source": "data/invert/results.json:rt[P2__pr300__L12][b9__K16][E4|resid|p_b]; H prefix of 256"
+  },
+  "edit.swap": {
+    "value": 0.9703961610794067,
+    "text": "97%",
+    "tier": "S",
+    "source": "data/invert/results.json:rt[P2__pr300__L12][b4__K16][E4|swap|p_b]; H prefix of 256"
+  },
+  "edit.match.l5": {
+    "value": 0.20913735032081604,
+    "text": "21%",
+    "tier": "S",
+    "source": "data/invert/results.json:rt[P2__pr300__L12][b4__K16][E4|resid+match|p_b]; H prefix of 256"
+  },
+  "edit.miss.l5.before": {
+    "value": 0.16030526161193848,
+    "text": "0.16",
+    "tier": "S",
+    "source": "data/invert/results.json:rt[P2__pr300__L12][b4__K16][E4|resid|miss_S]; H prefix of 256"
+  },
+  "edit.rand.max": {
+    "value": 0.0204167477786541,
+    "text": "2%",
+    "tier": "S",
+    "source": "data/invert/results.json:rt[P2__pr300__L12][<s>__K16][E4|rand~resid|p_b]; maximum over stem–pool"
+  },
+  "edit.miss.bound": {
+    "value": 0.001,
+    "text": "0.001",
+    "tier": "P",
+    "source": "data/invert/results.json:rt[P2__pr300__L12][b4__K16][E4|resid+match|miss_S]; asserted strict upper bound"
+  },
+  "ood.c100.l1_7": {
+    "value": 0.0274173067957163,
+    "text": "0.03",
+    "tier": "P",
+    "source": "data/fetch/crw-depth-invert-results/decode/P2__pr300__L12/<s>__<s>.npz:<set>|16|krr|cos_raw; difference of means; maximum absolute c100 − H over stem–b6"
+  },
+  "ood.c100.l10": {
+    "value": 0.1448517976105213,
+    "text": "0.14",
+    "tier": "P",
+    "source": "data/fetch/crw-depth-invert-results/decode/P2__pr300__L12/<s>__<s>.npz:<set>|16|krr|cos_raw; difference of means; H − c100 at b9"
+  },
+  "ood.svhn.max": {
+    "value": 0.26052766469866034,
+    "text": "0.26",
+    "tier": "P",
+    "source": "data/fetch/crw-depth-invert-results/decode/P2__pr300__L12/<s>__<s>.npz:<set>|16|krr|cos_raw; difference of means; maximum svhn − H over stem–b7"
+  },
+  "ood.noise.l1": {
+    "value": 0.270227677159477,
+    "text": "0.27",
+    "tier": "P",
+    "source": "data/fetch/crw-depth-invert-results/decode/P2__pr300__L12/<s>__<s>.npz:<set>|16|krr|cos_raw; difference of means; H − noise20 at stem"
+  },
+  "alt.gh.min": {
+    "value": 0.0050087571144104,
+    "text": "0.005",
+    "tier": "S",
+    "source": "data/invert/decode/P8__pr400__L12/summary.json[<s>__<s>]:H|64|<method>|cos_raw[0]; stem–logits; krr − gh; minimum"
+  },
+  "alt.gh.max": {
+    "value": 0.035878002643585205,
+    "text": "0.036",
+    "tier": "S",
+    "source": "data/invert/decode/P8__pr400__L12/summary.json[<s>__<s>]:H|64|<method>|cos_raw[0]; stem–logits; krr − gh; maximum"
+  },
+  "alt.lp.min": {
+    "value": 0.026690423488616943,
+    "text": "0.027",
+    "tier": "S",
+    "source": "data/invert/decode/P8__pr400__L12/summary.json[<s>__<s>]:H|64|<method>|cos_raw[0]; stem–logits; krr − lp; minimum"
+  },
+  "alt.lp.max": {
+    "value": 0.11035773158073425,
+    "text": "0.110",
+    "tier": "S",
+    "source": "data/invert/decode/P8__pr400__L12/summary.json[<s>__<s>]:H|64|<method>|cos_raw[0]; stem–logits; krr − lp; maximum"
+  },
+  "alt.mlp.ahead": {
+    "value": 0.005826056003570557,
+    "text": "0.006",
+    "tier": "S",
+    "source": "data/invert/decode/P8__pr400__L12/summary.json[<s>__<s>]:H|64|<method>|cos_raw[0]; stem–logits; maximum mlp − krr"
+  },
+  "alt.mlp.behind": {
+    "value": 0.02587980031967163,
+    "text": "0.026",
+    "tier": "S",
+    "source": "data/invert/decode/P8__pr400__L12/summary.json[<s>__<s>]:H|64|<method>|cos_raw[0]; stem–logits; maximum krr − mlp"
+  },
+  "alt.dw.min": {
+    "value": -0.0036991112594253715,
+    "text": "-0.004",
+    "tier": "S",
+    "source": "data/invert/dw_results.json:per_site.<s>.q1[{joint|64,source|64}].finals[wbest|None].d_vs_lead.cos[0]; stem–logits; minimum"
+  },
+  "alt.dw.max": {
+    "value": 0.000882709303997908,
+    "text": "0.001",
+    "tier": "S",
+    "source": "data/invert/dw_results.json:per_site.<s>.q1[{joint|64,source|64}].finals[wbest|None].d_vs_lead.cos[0]; stem–logits; maximum"
+  },
+  "alt.lh.min": {
+    "value": 0.0011369895719720833,
+    "text": "0.001",
+    "tier": "S",
+    "source": "data/invert/dw_results.json:per_site.<s>.q1[{joint|64,source|64}].finals[ridge].d_vs_lead.cos[0]; stem–logits; minimum"
+  },
+  "alt.lh.max": {
+    "value": 0.025356859845916672,
+    "text": "0.025",
+    "tier": "S",
+    "source": "data/invert/dw_results.json:per_site.<s>.q1[{joint|64,source|64}].finals[ridge].d_vs_lead.cos[0]; stem–logits; maximum"
+  },
+  "ddm.m.lo": {
+    "value": 256,
+    "text": "256",
+    "tier": "S",
+    "source": "data/invert/ddm_results.json:func[joint|64].b4[4].cut.cuts[5]"
+  },
+  "ddm.cos.lo": {
+    "value": 0.49582650660925126,
+    "text": "0.50",
+    "tier": "S",
+    "source": "data/invert/ddm_results.json:func[joint|64].b4[4].cut.cos[5] (cut 256)"
+  },
+  "ddm.agree.lo": {
+    "value": 0.3715,
+    "text": "37%",
+    "tier": "S",
+    "source": "data/invert/ddm_results.json:func[joint|64].b4[4].cut.agree[5] (cut 256)"
+  },
+  "ddm.size.lo": {
+    "value": 0.5346793320064211,
+    "text": "0.53",
+    "tier": "S",
+    "source": "data/invert/ddm_results.json:func[joint|64].b4[4].cut.norm_med[5] (cut 256)"
+  },
+  "ddm.m.hi": {
+    "value": 4096,
+    "text": "4,096",
+    "tier": "S",
+    "source": "data/invert/ddm_results.json:func[joint|64].b4[4].cut.cuts[10]"
+  },
+  "ddm.cos.hi": {
+    "value": 0.40817857037340305,
+    "text": "0.41",
+    "tier": "S",
+    "source": "data/invert/ddm_results.json:func[joint|64].b4[4].cut.cos[10] (cut 4096)"
+  },
+  "ddm.agree.hi": {
+    "value": 0.7155,
+    "text": "72%",
+    "tier": "S",
+    "source": "data/invert/ddm_results.json:func[joint|64].b4[4].cut.agree[10] (cut 4096)"
+  },
+  "ddm.size.hi": {
+    "value": 0.8450659040507819,
+    "text": "0.85",
+    "tier": "S",
+    "source": "data/invert/ddm_results.json:func[joint|64].b4[4].cut.norm_med[10] (cut 4096)"
+  },
+  "kern.shannon.two": {
+    "value": 46,
+    "text": "46",
+    "tier": "S",
+    "source": "data/invert/results.json:modeloc[P8__ea400__L12].top2[:64] > 0.1; count"
+  },
+  "kern.shannon.half": {
+    "value": 9,
+    "text": "9",
+    "tier": "S",
+    "source": "data/invert/results.json:modeloc[P8__ea400__L12].top2[:64] > 0.5; count"
+  },
+  "kern.modes.n": {
+    "value": 64,
+    "text": "64",
+    "tier": "R",
+    "source": "data/invert/results.json:modeloc[P8__ea400__L12].top2[:64] length"
+  },
+  "probe.n": {
+    "value": 2000,
+    "text": "2,000",
+    "tier": "R",
+    "source": "data/fetch/crw-depth-invert-results/splits.npz:P2 length"
+  },
+  "held.n": {
+    "value": 2000,
+    "text": "2,000",
+    "tier": "R",
+    "source": "data/fetch/crw-depth-invert-results/splits.npz:H length"
+  },
+  "p8.n": {
+    "value": 8000,
+    "text": "8,000",
+    "tier": "R",
+    "source": "data/fetch/crw-depth-invert-results/splits.npz:P8 length"
+  },
+  "sample.n": {
+    "value": 300,
+    "text": "300",
+    "tier": "R",
+    "source": "data/sitex/ops/r20s0-p2-pr300/ov/H.json:sample.pos length"
+  },
+  "default.test_id": {
+    "value": 3310,
+    "text": "3310",
+    "tier": "R",
+    "source": "data/sitex/ops/r20s0-p2-pr300/ov/H.json:images.ids[102]"
+  },
+  "emb.k": {
+    "value": 16,
+    "text": "16",
+    "tier": "R",
+    "source": "inv-back map coordinate count"
+  },
+  "emb.k64": {
+    "value": 64,
+    "text": "64",
+    "tier": "R",
+    "source": "earlier tuned decoder coordinate count"
+  },
+  "nbrs.k": {
+    "value": 15,
+    "text": "15",
+    "tier": "R",
+    "source": "length run neighbour count"
+  },
+  "proj.k": {
+    "value": 17,
+    "text": "17",
+    "tier": "R",
+    "source": "invert/stage_decode.py:w_pca(..., K + 1)"
+  },
+  "kern.pr.p2": {
+    "value": 300,
+    "text": "300",
+    "tier": "R",
+    "source": "P2__pr300__L12: participation-ratio tag"
+  },
+  "kern.pr.p8": {
+    "value": 400,
+    "text": "400",
+    "tier": "R",
+    "source": "P8__pr400__L12: participation-ratio tag"
+  },
+  "sketch.n": {
+    "value": 15,
+    "text": "15",
+    "tier": "R",
+    "source": "slide 1 sketch: number of unit arrows"
+  },
+  "sketch.deg": {
+    "value": 102,
+    "text": "102",
+    "tier": "R",
+    "source": "slide 1 sketch: angular half-span in degrees"
+  },
+  "sketch.len": {
+    "value": 0.4961906528865803,
+    "text": "0.50",
+    "tier": "P",
+    "source": "slide 1 sketch: norm of mean unit vector at linspace(-102°, 102°, 15)"
+  }
+}

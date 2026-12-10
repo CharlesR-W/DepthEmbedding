@@ -1,0 +1,98 @@
+{
+ "provenance": {
+  "what": "Entries copied unchanged (value, text, source) from the published facts of the sibling project TransformerModes, for the Talk tab's language-model chart (js/talk_charts.js, chart-lm). Keys are '<facts file stem>.<original key>'.",
+  "repository": "https://github.com/CharlesR-W/TransformerModes",
+  "branch": "gh-pages",
+  "commit": "f6d91618b2630cbe88efb31553b9b1d274ff863c",
+  "commit_date": "2026-12-07T10:05:17-08:00",
+  "site": "https://charlesr-w.github.io/TransformerModes/",
+  "extracted": "2026-12-08",
+  "how": "scratchpad make_talk_data.py: git show origin/gh-pages:<file>, then the listed keys",
+  "notes": [
+   "q4.agree.d32.construction.in_set.v: overlap of the two models' first 16 modes on the 32-text set's own tokens, true matching, all layers stacked, coupling strength t*.",
+   "q4.agree.d32.construction.in_set.ref: the same after one model's tokens are reordered within each word piece (mean of the reorderings, last entry of the running mean). .mov is the share of tokens that can move at all; the rest stay matched to their own occurrence.",
+   "q3.free.max: after reordering all tokens freely, the MAXIMUM over all 11 sets of the mean over the reorderings. It is an upper bound for the 32-text set, not that set's own value.",
+   "The overlap is 1 when the two sets of 16 coordinates span the same space (however rotated, mirrored or scaled inside it) and 0 when they share no direction (d1-depth page, 'How two spaces are compared')."
+  ]
+ },
+ "facts": {
+  "d1-depth.q4.agree.d32.construction.in_set.v": {
+   "value": 0.6475093223855428,
+   "text": "0.648",
+   "source": "aggregates.json permutations.records[set=d32, panel=construction, cohort=in_set, strength=tstar].scores.16.matched.stacked",
+   "file": "assets/x/d1-depth.facts.json"
+  },
+  "d1-depth.q4.agree.d32.construction.in_set.ref": {
+   "value": 0.42535816516663705,
+   "text": "0.425",
+   "source": "aggregates.json permutations.records[set=d32, panel=construction, cohort=in_set, strength=tstar].scores.16.within_id_and_cohort.mean[-1]",
+   "file": "assets/x/d1-depth.facts.json"
+  },
+  "d1-depth.q4.agree.d32.construction.in_set.mov": {
+   "value": 0.5986328125,
+   "text": "60%",
+   "source": "aggregates.json permutations.records[set=d32, panel=construction, cohort=in_set, strength=tstar].movable_share",
+   "file": "assets/x/d1-depth.facts.json"
+  },
+  "d1-depth.q3.free.max": {
+   "value": 0.004732056156127044,
+   "text": "0.005",
+   "source": "aggregates.json permutations.records[set=<set>, panel=construction, cohort=in_set, strength=tstar].scores.16.free.mean[-1] (mean of the draws), maximum over all sets",
+   "file": "assets/x/d1-depth.facts.json"
+  },
+  "d1-depth.k": {
+   "value": 16,
+   "text": "16",
+   "source": "gen_d1.py K: questions 2 and 3 compare the first 16 modes",
+   "file": "assets/x/d1-depth.facts.json"
+  },
+  "d1-depth.draws": {
+   "value": 20,
+   "text": "20",
+   "source": "aggregates.json permutations.n_draws",
+   "file": "assets/x/d1-depth.facts.json"
+  },
+  "d1-depth.set.d32.ctx": {
+   "value": "c00 to c31",
+   "text": "c00 to c31",
+   "source": "meta.json sets[d32].contexts",
+   "file": "assets/x/d1-depth.facts.json"
+  },
+  "d1-depth.set.d32.each": {
+   "value": 64,
+   "text": "64",
+   "source": "meta.json sets[d32].n / len(contexts)",
+   "file": "assets/x/d1-depth.facts.json"
+  },
+  "depth.model.pythia": {
+   "value": "Pythia-1b",
+   "text": "Pythia-1b",
+   "source": "probe.json models (display name)",
+   "file": "assets/x/depth.facts.json"
+  },
+  "depth.model.olmo": {
+   "value": "OLMo-1B",
+   "text": "OLMo-1B",
+   "source": "probe.json models (display name)",
+   "file": "assets/x/depth.facts.json"
+  },
+  "depth.layers": {
+   "value": 17,
+   "text": "17",
+   "source": "units/*/*/tstar/modes.npy shape[0]",
+   "file": "assets/x/depth.facts.json"
+  },
+  "depth.set.d32.n": {
+   "value": 2048,
+   "text": "2,048",
+   "source": "manifest.json sets.d32",
+   "file": "assets/x/depth.facts.json"
+  },
+  "depth.set.d32.texts": {
+   "value": 32,
+   "text": "32",
+   "source": "manifest.json sets.d32",
+   "file": "assets/x/depth.facts.json"
+  }
+ }
+}

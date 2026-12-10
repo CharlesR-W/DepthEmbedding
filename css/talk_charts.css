@@ -1,0 +1,79 @@
+/* Talk tab: the four result charts drawn by js/talk_charts.js (classes tk-*).
+   Sizes are in SVG user units of an 1100-wide drawing; the smallest text (16) stays at or above the
+   deck's 14.5px figure captions when the chart is shown at 1280x720 in presenting mode.
+   Colours: --c-set-0 trained networks with the true matching, --c-set-1 the re-pairing control,
+   --mute the two references (untrained, shuffled). All from theme variables, so both themes work. */
+
+.talk .tk-svg { font-family: var(--sans); }
+.talk .tk-svg text { fill: var(--fg); font-variant-numeric: tabular-nums; }
+
+.talk .tk-title { font-size: 20px; font-weight: 600; }
+.talk .tk-tag { font-size: 16.5px; font-weight: 600; }
+.talk .tk-tagbox { fill: none; stroke: var(--mute); stroke-width: 1.25; }
+.talk .tk-head { font-size: 19px; font-weight: 700; }
+.talk .tk-lab { font-size: 19.5px; font-weight: 600; }
+.talk .tk-svg .tk-sub { font-size: 16px; fill: var(--mute); }
+.talk .tk-svg .tk-tick { font-size: 16px; fill: var(--mute); }
+.talk .tk-svg .tk-axt { font-size: 17px; fill: var(--mute); }
+.talk .tk-val { font-size: 21px; font-weight: 700; }
+
+.talk .tk-grid { stroke: var(--line); stroke-width: 1; }
+.talk .tk-zero { stroke: var(--mute); stroke-width: 1.25; }
+.talk .tk-guide { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 5; }
+.talk .tk-brace { fill: none; stroke: var(--mute); stroke-width: 1.25; }
+
+.talk .tk-main { --tk: var(--c-set-0); }
+.talk .tk-ctl { --tk: var(--c-set-1); }
+.talk .tk-ref { --tk: var(--mute); }
+.talk .tk-dot { fill: var(--tk); stroke: var(--bg); stroke-width: 1.5; }
+.talk .tk-hollow { fill: var(--bg); stroke: var(--tk); stroke-width: 3; }
+.talk .tk-rug { stroke: var(--tk); stroke-width: 2; stroke-linecap: round; opacity: .8; }
+.talk .tk-range { stroke: var(--tk); stroke-width: 9; stroke-linecap: round; }
+.talk .tk-line { fill: none; stroke: var(--tk); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+.talk .tk-line.tk-dash { stroke-width: 2.5; stroke-dasharray: 7 6; }
+.talk .tk-svg text.tk-ref, .talk .tk-svg .tk-ref text { fill: var(--mute); }
+.talk .tk-svg text.tk-main { fill: var(--c-set-0); }
+.talk .tk-svg text.tk-ctl { fill: var(--c-set-1); }
+
+.talk .tk-fail { color: var(--mute); font-size: 16px; }
+
+/* slide t-data: the player of view x1-data with one score cell under each panel (chart-data) */
+.talk #t-data .pfig[data-fig="player"] { max-width: 100%; }
+.talk #t-data .pf-player { display: flex; flex-direction: column; }
+.talk #t-data .pf-foot { order: 1; grid-template-columns: auto 1fr; margin: 0 0 8px; }
+.talk #t-data .pf-foot .pf-key { grid-column: auto; }
+.talk #t-data .pf-panels { order: 2; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.talk #t-data .tfig[data-tfig="chart-data"] { margin-top: 4px; }
+.talk .tk-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+.talk .tk-strip svg { display: block; width: 100%; height: auto; overflow: visible; }
+.talk .tk-stripax { margin: 6px 0 0; font: 400 18px/1.35 var(--sans); color: var(--mute); }
+.talk .tk-stripax sub { font-size: 75%; }
+.talk .tk-shared-score { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--sans); }
+.talk .tk-shared-score text { fill: var(--fg); font-variant-numeric: tabular-nums; }
+.talk .tk-score-title { font-size: 15px; fill: var(--mute) !important; }
+.talk .tk-score-tick { font-size: 15px; fill: var(--mute) !important; }
+.talk .tk-score-value { font-size: 16px; font-weight: 700; }
+.talk .tk-shuffled { stroke: var(--mute); stroke-width: 1.5; stroke-dasharray: 7 5; }
+.talk .tk-shuffled-label { font-size: 15px; fill: var(--mute) !important; }
+.talk .tk-score-point { --tk: var(--c-set-0); }
+.talk #t-data .pfig[data-minimal] .pf-ptitle, .talk #t-objective .pfig[data-minimal] .pf-ptitle { white-space: nowrap; font-size: 16px; }
+.talk #t-data .pfig[data-minimal] .pf-ptitle b, .talk #t-objective .pfig[data-minimal] .pf-ptitle b { font-size: inherit; }
+.talk .tk-k { white-space: nowrap; margin-right: 12px; }
+.talk .tk-k i { display: inline-block; vertical-align: -1px; margin-right: 4px; }
+.talk .tk-kd { width: 13px; height: 13px; border-radius: 50%; background: var(--c-set-0); }
+.talk .tk-kr { width: 2px; height: 13px; background: var(--c-set-0); }
+.talk .tk-kh { width: 9px; height: 9px; border-radius: 50%; border: 2.5px solid var(--mute); }
+/* backup slide b-seeds (formerly t-within): the defining line of C_ℓ under the chart */
+.talk .t-cdef { display: flex; align-items: center; gap: 24px; margin: 4px 0 0; max-width: 1400px; font: 400 18px/1.4 var(--sans); color: var(--ink-2); }
+.talk .t-cdef .t-cf { flex: none; font-size: 22px; color: var(--fg); }
+/* slide t-objective: the player of view vitb-modes (titles rewritten in plain words) with a score cell under each panel */
+.talk #t-objective .pf-player { display: flex; flex-direction: column; }
+.talk #t-objective .pf-foot { order: 1; grid-template-columns: auto 1fr; margin: 0 0 8px; }
+.talk #t-objective .pf-foot .pf-key { grid-column: auto; }
+.talk #t-objective .pf-panels { order: 2; }
+.talk #t-objective .pf-ptitle b { font-size: 22px; }
+.talk #t-objective .pf-psub + .pf-psub { display: none; }
+body.t-present .talk #t-objective .pf-psub { font-size: 19px; }
+.talk #t-objective .pf-psub.t-obj-sub { color: var(--ink-2); }
+.talk .tk-strip.tk-strip4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.talk #t-objective .tfig[data-tfig="chart-objective"] { margin-top: 4px; }

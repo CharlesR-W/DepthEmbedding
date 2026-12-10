@@ -1,0 +1,440 @@
+{
+  "n.images": {
+    "value": 2000,
+    "text": "2,000",
+    "tier": "S",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "n.layers": {
+    "value": 12,
+    "text": "12",
+    "tier": "S",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "n.pairs": {
+    "value": 24000,
+    "text": "24,000",
+    "tier": "S",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "k": {
+    "value": 16,
+    "text": "16",
+    "tier": "S",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "t.star": {
+    "value": 8.3644,
+    "text": "8.36",
+    "tier": "S",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "t.quarter": {
+    "value": 2.0911,
+    "text": "2.09",
+    "tier": "S",
+    "source": "site/assets/talk/sets/supra_sets_k16_q.json"
+  },
+  "eig.ratio1": {
+    "value": 1.532280701754386,
+    "text": "1.53",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "eig.ratio2": {
+    "value": 1.2468513853904282,
+    "text": "1.25",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "eig.ratio_rest_max": {
+    "value": 1.0944533049796208,
+    "text": "1.09",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "n.late": {
+    "value": 8,
+    "text": "8",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "n.early": {
+    "value": 8,
+    "text": "8",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "late.purity.automobile": {
+    "value": 0.979,
+    "text": ".98",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "late.purity.ship": {
+    "value": 0.938,
+    "text": ".94",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "late.purity.frog": {
+    "value": 0.927,
+    "text": ".93",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "late.purity.truck": {
+    "value": 0.974,
+    "text": ".97",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "late.purity.dogcat": {
+    "value": 0.616,
+    "text": ".62",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "late.purity.airplane": {
+    "value": 0.739,
+    "text": ".74",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "late.purity.horse": {
+    "value": 0.964,
+    "text": ".96",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "late.purity.deer": {
+    "value": 0.9,
+    "text": ".90",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "late.start.min": {
+    "value": 3,
+    "text": "3",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "late.start.max": {
+    "value": 7,
+    "text": "7",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "early.end.min": {
+    "value": 5,
+    "text": "5",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "early.end.max": {
+    "value": 8,
+    "text": "8",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "early.purity.min": {
+    "value": 0.204,
+    "text": ".20",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "early.purity.max": {
+    "value": 0.608,
+    "text": ".61",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "mid.quarter": {
+    "value": 4,
+    "text": "4",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16_q.json"
+  },
+  "mid.tstar": {
+    "value": 0,
+    "text": "0",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "seed.recur": {
+    "value": 15,
+    "text": "15",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "seed.cos.min": {
+    "value": 0.922,
+    "text": ".92",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "seed.cos.max": {
+    "value": 0.979,
+    "text": ".98",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "seed.miss.cos": {
+    "value": 0.152,
+    "text": ".15",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "seed.miss.rel": {
+    "value": -0.647,
+    "text": "-0.65",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "seed.miss.least_reliable": {
+    "value": "yes",
+    "text": "yes",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "shuf.eig1": {
+    "value": 2.7459,
+    "text": "2.75",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "real.eig1": {
+    "value": 0.57,
+    "text": "0.57",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "shuf.last_layer": {
+    "value": 5,
+    "text": "5",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "shuf.purity.max": {
+    "value": 0.437,
+    "text": ".44",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "shuf.late.max": {
+    "value": 0.084,
+    "text": ".08",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "shuf.early.min": {
+    "value": 0.242,
+    "text": ".24",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "shuf.early.max": {
+    "value": 0.411,
+    "text": ".41",
+    "tier": "P",
+    "source": "site/assets/talk/sets/supra_sets_k16.json"
+  },
+  "cm.early.k": {
+    "value": 8,
+    "text": "8",
+    "tier": "P",
+    "source": "site/assets/talk/sets/cm_sets.json"
+  },
+  "cm.early.n_match": {
+    "value": 7,
+    "text": "7",
+    "tier": "P",
+    "source": "site/assets/talk/sets/cm_sets.json"
+  },
+  "cm.early.cos.min": {
+    "value": 0.926,
+    "text": ".93",
+    "tier": "P",
+    "source": "site/assets/talk/sets/cm_sets.json"
+  },
+  "cm.early.cos.max": {
+    "value": 0.992,
+    "text": ".99",
+    "tier": "P",
+    "source": "site/assets/talk/sets/cm_sets.json"
+  },
+  "cm.late.n_match": {
+    "value": 8,
+    "text": "8",
+    "tier": "P",
+    "source": "site/assets/talk/sets/cm_sets.json"
+  },
+  "cm.late.cos.min": {
+    "value": 0.985,
+    "text": ".98",
+    "tier": "P",
+    "source": "site/assets/talk/sets/cm_sets.json"
+  },
+  "cm.late.cos.max": {
+    "value": 0.997,
+    "text": "1.00",
+    "tier": "P",
+    "source": "site/assets/talk/sets/cm_sets.json"
+  },
+  "cm.all.purity.min": {
+    "value": 0.54,
+    "text": ".54",
+    "tier": "P",
+    "source": "site/assets/talk/sets/cm_sets.json"
+  },
+  "cm.all.purity.max": {
+    "value": 0.929,
+    "text": ".93",
+    "tier": "P",
+    "source": "site/assets/talk/sets/cm_sets.json"
+  },
+  "chi.avg_all.seba": {
+    "value": 0.69662,
+    "text": ".70",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.avg_all.kmeans": {
+    "value": 0.75279,
+    "text": ".75",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.avg_late.seba": {
+    "value": 0.84229,
+    "text": ".84",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.avg_late.kmeans": {
+    "value": 0.88672,
+    "text": ".89",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.avg_early.seba": {
+    "value": 0.66599,
+    "text": ".67",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.avg_early.kmeans": {
+    "value": 0.72184,
+    "text": ".72",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.prod_all.seba": {
+    "value": 0.71774,
+    "text": ".72",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.prod_all.kmeans": {
+    "value": 0.8308,
+    "text": ".83",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.prod_late.seba": {
+    "value": 0.80978,
+    "text": ".81",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.prod_late.kmeans": {
+    "value": 0.82967,
+    "text": ".83",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.prod_early.seba": {
+    "value": 0.68827,
+    "text": ".69",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.prod_early.kmeans": {
+    "value": 0.73909,
+    "text": ".74",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.random.min": {
+    "value": 0.00628,
+    "text": ".01",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.random.max": {
+    "value": 0.0679,
+    "text": ".07",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.core.unassigned.min": {
+    "value": 0.381,
+    "text": "38%",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.core.unassigned.max": {
+    "value": 0.755,
+    "text": "76%",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.core.kept.min": {
+    "value": 0.31897,
+    "text": ".32",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.core.kept.max": {
+    "value": 0.75857,
+    "text": ".76",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.class.late": {
+    "value": 0.81566,
+    "text": ".82",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.class.early": {
+    "value": 0.12635,
+    "text": ".13",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.supra.seba.min": {
+    "value": 0.50047,
+    "text": ".50",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.supra.seba.max": {
+    "value": 0.67287,
+    "text": ".67",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.supra.kmeans.min": {
+    "value": 0.76078,
+    "text": ".76",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "chi.supra.kmeans.max": {
+    "value": 0.84308,
+    "text": ".84",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  }
+}

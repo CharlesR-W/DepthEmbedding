@@ -1,0 +1,31 @@
+/* Talk tab: closing figures (limits2, goal2). Shares tc-* / td-* classes with talk_fig_concept.css and talk.css. */
+/* the two input swatches are literally a white and a black background, in both themes */
+.talk .tk-white { fill: #f6f6f4; stroke: var(--mute); stroke-width: 2; }
+.talk .tk-black { fill: #161616; stroke: var(--mute); stroke-width: 2; }
+.talk .tk-white-t { fill: #161616; }
+.talk .tk-black-t { fill: #f6f6f4; }
+.talk .tk-read { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+.talk .tk-acc { stroke: var(--accent); }
+.talk .tk-agree { fill: color-mix(in srgb, var(--c-set-2) 16%, var(--surface)); stroke: var(--line); stroke-width: 2; }
+.talk .tk-disagree { fill: color-mix(in srgb, var(--c-set-1) 16%, var(--surface)); stroke: var(--line); stroke-width: 2; }
+.talk .tg-knee { fill: var(--accent); stroke: var(--bg); stroke-width: 3; }
+
+/* summary slide (t-end): method on the left, real embeddings on the right, the owner's sentence underneath */
+.talk .tsum { display: grid; grid-template-columns: 46fr 54fr; gap: 0 40px; align-items: start; margin-top: 8px; }
+.talk .tsum .tfig { margin: 0; }
+.talk .tsum .tfig-body svg { max-height: none; }
+.talk .tsum .t-sig { margin: 6px 0 0; }
+.talk .tsum-svg { overflow: visible; }
+.talk .tsum-svg text { font-family: var(--sans); }
+.talk .tsum-h { font-size: 26px; font-weight: 700; fill: var(--fg); }
+.talk .tsum-step { font-size: 22px; font-weight: 600; fill: var(--fg); }
+.talk .tsum-idea { font-size: 22px; font-style: italic; fill: var(--accent); }
+.talk .tsum-halo { paint-order: stroke; stroke: var(--bg); stroke-width: 8px; stroke-linejoin: round; }
+.talk .tsum-lay { font-size: 20px; font-weight: 600; fill: var(--accent); }
+.talk .tsum-row { font-size: 24px; font-weight: 700; fill: var(--fg); }
+.talk .tsum-verdict { font-size: 22px; font-weight: 600; fill: var(--accent); }
+.talk .tsum-net { font-size: 20px; fill: var(--fg); }
+.talk .tsum-note { font-size: 20px; fill: var(--fg); }
+.talk .tsum-bg { fill: var(--bg); }
+.talk .tsum-panel { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.talk #t-end .t-lede.tsum-cap { font-size: 22px; max-width: none; margin-top: 14px; }

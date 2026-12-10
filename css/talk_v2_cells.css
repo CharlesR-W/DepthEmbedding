@@ -1,0 +1,49 @@
+/* Talk tab: cells figures (talk_v2_cells.js). Prefix v2c-. */
+.talk .tfig[data-tfig="cells-measure"] svg.v2c-svg, .talk .tfig[data-tfig="mesoscale"] svg.v2c-svg { max-height: calc(100vh - 300px); margin: 0 auto; }
+.talk .v2c-body { position: relative; }
+.talk .v2c-lab { font: 500 28px var(--sans); fill: var(--ink-2); }
+.talk .v2c-labb { font: 600 30px var(--sans); fill: var(--fg); }
+.talk .v2c-sub { font: 500 24px var(--sans); fill: var(--mute); }
+.talk .v2c-plab { font: 500 22px var(--sans); fill: var(--mute); }
+.talk .v2c-acc { fill: var(--accent); font-weight: 600; }
+.talk .v2c-big { font-size: 32px; font-weight: 700; }
+.talk .v2c-alpha { font: italic 600 26px var(--serif); }
+.talk .v2c-halo { paint-order: stroke; stroke: var(--bg); stroke-width: 7px; stroke-linejoin: round; }
+.talk .v2c-lead { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 3 5; }
+.talk .v2c-ptr { fill: none; stroke: var(--ink-2); stroke-width: 1.4; }
+.talk .v2c-ptr-acc { stroke: var(--accent); }
+.talk .v2c-box { fill: color-mix(in srgb, var(--fg) 3%, transparent); stroke: var(--line); stroke-width: 1.5; }
+.talk .v2c-h { stroke: var(--bg); stroke-width: 2; }
+
+/* cells-measure */
+.talk .v2c-wall { fill: none; stroke: var(--fg); stroke-width: 3.2; stroke-linecap: round; }
+.talk .v2c-maybe { fill: none; stroke: var(--mute); stroke-width: 2; stroke-dasharray: 7 7; stroke-linecap: round; }
+.talk .v2c-q { font: 600 30px var(--sans); fill: var(--mute); }
+.talk .v2c-seg { fill: none; stroke: var(--ink-2); stroke-width: 1.6; }
+.talk .v2c-funnel { fill: none; stroke: var(--ink-2); stroke-opacity: .16; stroke-width: 1; }
+.talk .v2c-jumpline { fill: none; stroke: var(--mute); stroke-width: 1.4; stroke-dasharray: 2 6; }
+.talk .v2c-axis { fill: none; stroke: var(--mute); stroke-width: 1.5; }
+.talk .v2c-curve { fill: none; stroke: var(--mute-2, var(--mute)); stroke-opacity: .5; stroke-width: 2; }
+.talk .v2c-traced { fill: none; stroke: var(--fg); stroke-width: 3.5; }
+.talk .v2c-trail { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; }
+.talk .v2c-mv { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.talk .v2c-ring { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.talk .v2c-link { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 4 6; }
+
+/* mesoscale: cells thin grey, mesoscale groups in the accent colour; dendrogram in greys, the picked-out group in the accent */
+.talk .v2c-cell { fill: none; stroke: var(--mute); stroke-width: 1.1; }
+.talk .v2c-meso-o { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-opacity: .75; }
+.talk .v2c-meso-o.on { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke-width: 2.6; stroke-opacity: 1; }
+.talk .v2c-tree { fill: none; stroke: var(--mute); stroke-width: 1.4; }
+.talk .v2c-tree.on { stroke: var(--accent); stroke-width: 3.2; }
+.talk .v2c-cut { stroke: var(--mute); stroke-width: 1.2; stroke-dasharray: 3 5; }
+.talk .v2c-cut.on { stroke: var(--accent); stroke-width: 1.6; }
+.talk .v2c-brk { fill: none; stroke: var(--accent); stroke-width: 2; }
+.talk .v2c-arrh { fill: var(--mute); }
+
+/* play/pause, top right of the figure */
+.talk .v2c-play { position: absolute; right: 0; top: 0; width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink-2); font: 17px var(--sans); cursor: pointer; }
+.talk .v2c-play:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Charles's note under the plateaus figure */
+.talk #t-plateaus .t-note { margin: 10px 0 0; font: 400 17px/1.45 var(--sans); color: var(--ink-2); max-width: 110ch; }

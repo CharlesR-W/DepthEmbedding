@@ -1,0 +1,74 @@
+/* Talk tab, third pass: the four method-step figures (talk_v2_steps.js). Dots in class colours, A in the accent,
+   eigenvector values in blue/red, structure in greys. Panels of plotted points sit in thin frames; schematics do not. */
+.talk .tfig-body svg.v2s-svg { font-family: var(--sans); touch-action: none; }
+.talk #t-neighbours .tfig-body svg.v2s-svg, .talk #t-modes .tfig-body svg.v2s-svg,
+.talk #t-graph .tfig-body svg.v2s-svg, .talk #t-compare .tfig-body svg.v2s-svg { max-height: calc(100vh - 300px); }
+.talk .v2s-frame { fill: none; stroke: var(--line); stroke-width: 1.4; }
+.talk .v2s-toybox { fill: none; stroke: var(--mute); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.talk .v2s-toyt { font: 650 22px var(--sans); fill: var(--fg); }
+.talk .v2s-toyl { font: 400 19px var(--sans); fill: var(--ink-2); }
+.talk .v2s-toysep { stroke: var(--line); stroke-width: 1; }
+.talk .v2s-tarrow { fill: none; stroke: var(--mute); stroke-width: 1.4; }
+.talk .v2s-tiny { stroke: none; }
+.talk .v2s-arrow { fill: none; stroke: var(--ink-2); stroke-width: 2; }
+.talk .v2s-arhead { fill: var(--ink-2); }
+.talk .v2s-alab { font: 500 22px var(--sans); fill: var(--fg); }
+.talk .v2s-math, .talk .v2s-sym, .talk .v2s-phi { font: italic 400 26px var(--serif, Georgia, serif); fill: var(--fg); }
+.talk .v2s-phi { font-size: 30px; }
+.talk .v2s-sym { font-size: 28px; fill: var(--ink-2); }
+.talk .v2s-lab { font: 500 22px var(--sans); fill: var(--ink-2); }
+.talk .v2s-colh { font: 600 23px var(--sans); fill: var(--fg); }
+.talk .v2s-claim { font: 600 24px var(--sans); fill: var(--fg); }
+.talk .v2s-edge { fill: none; stroke: var(--mute); stroke-width: .8; stroke-opacity: .42; }
+.talk .v2s-edge-sheet { stroke-width: 1.1; stroke-opacity: .6; }
+.talk .v2s-edge-on { fill: none; stroke: var(--accent); stroke-width: 2; }
+.talk .v2s-dot { stroke: var(--bg); stroke-width: .6; }
+.talk .v2s-faint { opacity: .5; stroke: none; }
+.talk .v2s-ring-a { fill: none; stroke: var(--accent); stroke-width: 3; }
+.talk .v2s-ring-n { fill: none; stroke: var(--accent); stroke-width: 1.8; }
+.talk .v2s-ring-b { fill: none; stroke: var(--fg); stroke-width: 2.4; }
+.talk .v2s-ab { fill: none; stroke: var(--fg); stroke-width: 2; stroke-dasharray: 6 5; }
+.talk .v2s-tag { font: 700 22px var(--sans); fill: var(--fg); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.talk .v2s-acc { fill: var(--accent); }
+.talk .v2s-phiA { font: italic 600 22px var(--serif, Georgia, serif); }
+.talk .v2s-lay { font: 500 20px var(--sans); fill: var(--accent); }
+.talk .v2s-lay2 { font: 500 20px var(--sans); fill: var(--ink-2); }
+.talk .v2s-rel { font: 400 56px var(--sans); fill: var(--fg); }
+.talk .v2s-sgn { font: 700 22px var(--sans); }
+.talk .v2s-neg { fill: #4a8fe0; } .talk .v2s-pos { fill: #e0564a; }
+.talk .v2s-amark { stroke: var(--accent); stroke-width: 3; fill: none; }
+.talk .v2s-drop { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 4 4; }
+.talk .v2s-zero { fill: none; stroke: var(--line); stroke-width: 1; }
+.talk .v2s-sheet { fill: var(--bg); fill-opacity: .82; stroke: var(--mute); stroke-width: 1.2; }
+.talk .v2s-tie { fill: none; stroke: var(--mute); stroke-width: 1; stroke-opacity: .75; }
+.talk .v2s-tie-a { fill: none; stroke: var(--accent); stroke-width: 3; }
+.talk .v2s-mat { fill: none; stroke: var(--mute); stroke-width: 1.2; }
+.talk .v2s-matd { fill: var(--mute); fill-opacity: .55; }
+.talk .v2s-mato { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+.talk .v2s-trk { stroke: var(--fg); stroke-width: 1.4; }
+.talk .v2s-trk-a { stroke: var(--accent); stroke-width: 2.6; }
+.talk .v2s-path { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-opacity: .9; }
+.talk .v2s-path-a { stroke: var(--accent); stroke-width: 3.4; stroke-opacity: 1; }
+/* Round 6: the toy box as a picture, the L-times-phi picture, the supra-Laplacian block matrix */
+.talk .v2s-toyframe { fill: none; stroke: var(--line); stroke-width: 1; }
+.talk .v2s-toylead { fill: none; stroke: var(--mute); stroke-width: 1; stroke-dasharray: 3 3; }
+.talk .v2s-toy .v2s-toyl { font-size: 18px; }
+.talk .v2s-num { font: 600 20px var(--sans); fill: var(--ink-2); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.talk .v2s-rel2 { font: 400 34px var(--sans); fill: var(--fg); }
+.talk .v2s-matoff { fill: var(--mute); }
+.talk .v2s-matdia { fill: var(--fg); }
+.talk .v2s-colbox { fill: none; stroke: var(--mute); stroke-width: 1; }
+.talk .v2s-rowA { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+.talk .v2s-blk { fill: color-mix(in srgb, var(--mute) 30%, transparent); stroke: none; }
+.talk .v2s-blk-dots { fill: color-mix(in srgb, var(--mute) 14%, transparent); }
+.talk .v2s-blklab { font: italic 400 22px var(--serif, Georgia, serif); fill: var(--fg); }
+.talk .v2s-blkdots { font: 400 24px var(--sans); fill: var(--ink-2); }
+.talk .v2s-cpl { fill: color-mix(in srgb, var(--mute) 10%, transparent); stroke: none; }
+.talk .v2s-cpld { fill: none; stroke: var(--ink-2); stroke-width: 2; }
+.talk .v2s-lead { fill: none; stroke: var(--ink-2); stroke-width: 1.2; }
+.talk .v2s-sym2 { font: italic 400 30px var(--serif, Georgia, serif); fill: var(--fg); }
+.talk .v2s-small { font-size: 19px; }
+.talk .v2s-colh2 { font-size: 21px; }
+.talk .v2s-vs { font: 500 22px var(--sans); fill: var(--ink-2); }
+.talk .v2s-zoom { font-size: 15px; fill: var(--mute); }
+.talk .v2s-phiA-lead { fill: none; stroke: var(--accent); stroke-width: 1.2; opacity: .7; }
