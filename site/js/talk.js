@@ -21,7 +21,7 @@ import { AIM } from "./talk_fig_aim.js";
 import { V2CELLS } from "./talk_v2_cells.js";
 import { V2IDEAS } from "./talk_v2_ideas.js";
 import { V2FRAME, orientStrip, progressLine, SECTIONS, secIndex } from "./talk_v2_frame.js";
-import { logo } from "./talk_logo.js";
+import { logo, LOGO_VARIANTS } from "./talk_logo.js";
 import { V2STEPS } from "./talk_v2_steps.js";
 import { V2RESULTS } from "./talk_v2_results.js";
 import { V2CLOSE } from "./talk_v2_close.js";
@@ -582,12 +582,23 @@ export async function mount(root) {
 
   // round 6: the logo (large on the title slide, [data-logo]; small in the bottom-left corner of every other slide),
   // and a quiet line of the sections at the bottom edge of content slides (off with class "t-noprog" on .talk).
-  const LOGO = new URLSearchParams(location.search).get("logo") || root.querySelector("[data-logo]")?.dataset.logo || "a";   // ?logo=b previews option b
+  // the logo is interchangeable: L cycles through the options on the sheet and the choice is remembered in this browser
+  // (localStorage "talk-logo"); ?logo=g sets it by URL; otherwise the title slide's data-logo is the default.
+  const LOGO_CYCLE = ["b", "d", "e", "f", "g", "h"].filter(v => LOGO_VARIANTS.includes(v));
+  const savedLogo = () => { try { const v = localStorage.getItem("talk-logo"); return LOGO_VARIANTS.includes(v) ? v : null; } catch { return null; } };
+  let LOGO = new URLSearchParams(location.search).get("logo") || savedLogo() || root.querySelector("[data-logo]")?.dataset.logo || "a";
   // mock-up pages preview a layout option by URL: ?talkopt=t-noprog,t-secword,t-preview-cols adds those classes to .talk
   for (const c of (new URLSearchParams(location.search).get("talkopt") || "").split(",")) if (/^t-[\w-]+$/.test(c)) root.classList.add(c);
   root.querySelectorAll("[data-logo]").forEach(h => { h.innerHTML = logo(LOGO, { word: true }); });
   const mark = el("div", "t-mark", logo(LOGO)), prog = el("div", "t-prog"), secName = el("span", "t-secname");
   root.append(mark, prog);
+  const setLogo = (v, save = true) => {
+    if (!LOGO_VARIANTS.includes(v)) return;
+    LOGO = v; if (save) { try { localStorage.setItem("talk-logo", v); } catch {} }
+    root.querySelectorAll("[data-logo]").forEach(h => { h.innerHTML = logo(v, { word: true }); });
+    mark.innerHTML = logo(v);
+  };
+  addEventListener("storage", e => { if (e.key === "talk-logo" && e.newValue) setLogo(e.newValue, false); });   // the presenting frame and this page stay in step
   // each main slide belongs to the section of the divider before it (dividers carry data-at on their path figure)
   const secOf = new Map(); let at = 0;
   for (const x of slides) {
@@ -797,6 +808,7 @@ export async function mount(root) {
     if (step) { e.preventDefault(); go(find() + step); }
     else if (k === "p" || k === "P") { e.preventDefault(); present(); }
     else if (k === "b" || k === "B") toBackup();
+    else if (k === "l" || k === "L") { const i = LOGO_CYCLE.indexOf(LOGO); setLogo(LOGO_CYCLE[(i + (e.shiftKey ? LOGO_CYCLE.length - 1 : 1)) % LOGO_CYCLE.length]); }
     else if (k === "Home") { e.preventDefault(); go(0); }
     else if (k === "End") { e.preventDefault(); go(slides.indexOf(main[main.length - 1])); }
     else if (k === "Escape" && deck) present(false);
