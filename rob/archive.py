@@ -12,8 +12,15 @@ import sys
 ROOT = Path(__file__).parent
 
 
+def stage_dirs(stage):
+    if stage.startswith("smooth-"):
+        return ROOT / "smooth-results", ROOT / "smooth-evidence"
+    return ROOT / "results", ROOT / "evidence"
+
+
 def pack(stage):
-    src = ROOT / "results" / stage
+    results, evidence = stage_dirs(stage)
+    src = results / stage
     rows = [json.loads(p.read_text()) for p in sorted(src.glob("*.json")) if p.name != "MANIFEST.json"]
     if not rows:
         raise ValueError("No worker records in " + str(src))
@@ -24,7 +31,7 @@ def pack(stage):
         written = {r["unit"]["name"] for r in rows}
         if named != written:
             raise ValueError((stage, sorted(named - written), sorted(written - named)))
-    dest = ROOT / "evidence" / (stage + ".json.gz")
+    dest = evidence / (stage + ".json.gz")
     dest.parent.mkdir(exist_ok=True)
     doc = dict(manifest=manifest, records=rows)
     dest.write_bytes(
@@ -33,8 +40,9 @@ def pack(stage):
 
 
 def unpack(stage):
-    doc = json.loads(gzip.decompress((ROOT / "evidence" / (stage + ".json.gz")).read_bytes()))
-    dest = ROOT / "results" / stage
+    results, evidence = stage_dirs(stage)
+    doc = json.loads(gzip.decompress((evidence / (stage + ".json.gz")).read_bytes()))
+    dest = results / stage
     dest.mkdir(parents=True, exist_ok=True)
     for row in doc["records"]:
         (dest / (row["unit"]["name"] + ".json")).write_text(json.dumps(row, allow_nan=False))

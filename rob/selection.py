@@ -37,17 +37,18 @@ class Record:
     @property
     def key(self):
         u = self.unit
+        variant = f"site-{u['site']}" if u["kind"] == "sea-site" else u.get("variant", "default")
         return (
             u.get("probe", "dev"),
             u["kind"],
             u.get("net", "c10-s0"),
             u.get("aff", "knn15"),
-            u.get("variant", "default"),
+            variant,
             u.get("bank", "full"),
         )
 
 
-def load_records(root=RESULTS, *, dev_selection_only=False):
+def load_records(root=RESULTS, *, dev_selection_only=False, kinds=None):
     """Skip pilots; prefer a successful retry to a failure. Ambiguous successful
     reruns with differing data require an explicitly named retry/revision stage.
     Development-selection mode never opens any fresh-probe record.
@@ -75,17 +76,22 @@ def load_records(root=RESULTS, *, dev_selection_only=False):
         if not isinstance(data, dict) or not isinstance(data.get("unit"), dict) or "ok" not in data:
             continue
         u = data["unit"]
+        if kinds is not None and u["kind"] not in kinds:
+            continue
         if dev_selection_only and u.get("probe", "dev") != "dev":
             raise ValueError(f"Unexpected probe in development file {path}")
         if dev_selection_only and (u.get("kind") not in ("selection", "split") or u.get("net") not in NETS[:2]):
             continue
         canonical = json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+        error = None if data["ok"] else data.get("error", "unit failed")
+        if u["kind"] == "sea-site" and not (data.get("result") or {}).get("valid"):
+            error = error or "affinity did not pass site validation"
         rec = Record(
             str(path.relative_to(root)),
             hashlib.sha256(canonical).hexdigest(),
             u,
             data.get("result", {}),
-            None if data["ok"] else data.get("error", "unit failed"),
+            error,
             float(data["seconds"]),
         )
         attempts.append(rec)

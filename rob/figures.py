@@ -27,6 +27,11 @@ import tempfile
 from html import escape
 from pathlib import Path
 
+try:
+    from rob import smooth_figures as SM
+except ImportError:
+    import smooth_figures as SM
+
 ROOT = Path(__file__).resolve().parents[1]
 FACTS = ROOT / "site/assets/x/robustness.facts.json"
 MEAS = ROOT / "site/assets/x/robustness.measurements.json"
@@ -99,6 +104,7 @@ def load():
         if k in F and F[k]["value"] != v["value"]:
             raise SystemExit(f"supplementary fact {k} disagrees with {FACTS.name}")
         F.setdefault(k, v)
+    F.update(SM.facts())   # follow-up and solver facts: refreshed from their own files on every run
 
 
 def _fact(value, source, digits=3):
@@ -672,6 +678,7 @@ def check_claims():
     # fresh deltas are kappa-5 minus kNN-15
     assert abs(V("fresh.delta.split") - (V("affinity.fresh.vmf5.split") - V("affinity.fresh.knn15.split"))) < 2e-3
     assert V("delta.vmf5.fractional_overlap.min") < 0
+    SM.check_claims(V, F)
 
 
 # ---------------------------------------------------------------- page assembly
@@ -694,6 +701,7 @@ BLOCKS = {
     "tab-gaps": tab_gaps,
     "tab-heat": tab_heat,
 }
+BLOCKS.update(SM.blocks(T, V, F))
 
 
 STANDALONE = [("kernels", fig_kernels), ("scores", fig_scores), ("main", fig_main), ("kcurve", fig_k), ("qdg", fig_qdg)]
@@ -801,7 +809,7 @@ def main():
         stale += [f"x_robustness_{n}.svg" for n, fn in STANDALONE
                   if not (FIG / f"x_robustness_{n}.svg").exists() or (FIG / f"x_robustness_{n}.svg").read_text() != light(fn()) + "\n"]
         facts = json.loads(FACTS.read_text())
-        unmerged = [k for k, v in supplementary().items() if facts.get(k, {}).get("value") != v["value"]]
+        unmerged = [k for k, v in (supplementary() | SM.facts()).items() if facts.get(k, {}) != v]
         if unmerged:
             stale.append(f"{FACTS.name} lacks {len(unmerged)} supplementary facts (run with --merge)")
         if stale:
@@ -814,6 +822,7 @@ def main():
     if args.merge:
         facts = json.loads(FACTS.read_text())
         facts.update(supp)
+        facts.update(SM.facts())
         FACTS.write_text(json.dumps(facts, ensure_ascii=False, indent=2) + "\n")
     CARD.write_text(json.dumps(c, ensure_ascii=False, indent=1) + "\n")
     for name, fn in STANDALONE:

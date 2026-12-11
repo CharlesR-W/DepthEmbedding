@@ -1,0 +1,227 @@
+{
+  "retrieved_at": "2026-12-10T18:09:35-08:00",
+  "currency": "USD",
+  "source": "modal billing report --for today --show-resources --json, matched by the five stopped follow-up app IDs",
+  "total_reported": "4.55098612",
+  "per_app_reported": {
+    "crw-depth-smooth-geometry-rows": "0.02236138",
+    "crw-depth-smooth-sea-batch": "3.17513291",
+    "crw-depth-smooth-geometry": "0.50216639",
+    "crw-depth-smooth-sea": "0.57851511",
+    "crw-depth-smooth-controls": "0.27281033"
+  },
+  "applications": [
+    {
+      "app_id": "ap-5M1VG21LDviTC6Z40vK2Wk",
+      "description": "crw-depth-smooth-geometry-rows",
+      "state": "stopped",
+      "tasks": "0",
+      "created_at": "2026-12-10 18:02:51-08:00",
+      "stopped_at": "2026-12-10 18:07:22-08:00"
+    },
+    {
+      "app_id": "ap-fbewxZ4S1muTc2p1mF2Jlc",
+      "description": "crw-depth-smooth-sea-batch",
+      "state": "stopped",
+      "tasks": "0",
+      "created_at": "2026-12-10 17:54:31-08:00",
+      "stopped_at": "2026-12-10 18:04:04-08:00"
+    },
+    {
+      "app_id": "ap-LZBvpelBWH1X7xGc8VWsL9",
+      "description": "crw-depth-smooth-geometry",
+      "state": "stopped",
+      "tasks": "0",
+      "created_at": "2026-12-10 17:51:48-08:00",
+      "stopped_at": "2026-12-10 18:06:55-08:00"
+    },
+    {
+      "app_id": "ap-GnHbvFhCOVgvoObeB9OgW3",
+      "description": "crw-depth-smooth-sea",
+      "state": "stopped",
+      "tasks": "0",
+      "created_at": "2026-12-10 17:51:17-08:00",
+      "stopped_at": "2026-12-10 17:57:19-08:00"
+    },
+    {
+      "app_id": "ap-qzqQcPeVxzQfkFMSJUcrWf",
+      "description": "crw-depth-smooth-controls",
+      "state": "stopped",
+      "tasks": "0",
+      "created_at": "2026-12-10 17:49:05-08:00",
+      "stopped_at": "2026-12-10 17:57:19-08:00"
+    }
+  ],
+  "resources": [
+    {
+      "object_id": "ap-5M1VG21LDviTC6Z40vK2Wk",
+      "description": "crw-depth-smooth-geometry-rows",
+      "environment": "main",
+      "interval_start": "2026-12-11T00:00:00",
+      "resource": "Memory",
+      "cost": "0.00749166"
+    },
+    {
+      "object_id": "ap-5M1VG21LDviTC6Z40vK2Wk",
+      "description": "crw-depth-smooth-geometry-rows",
+      "environment": "main",
+      "interval_start": "2026-12-11T00:00:00",
+      "resource": "CPU",
+      "cost": "0.01486336"
+    },
+    {
+      "object_id": "ap-5M1VG21LDviTC6Z40vK2Wk",
+      "description": "crw-depth-smooth-geometry-rows",
+      "environment": "main",
+      "interval_start": "2026-12-11T00:00:00",
+      "resource": "Network Egress",
+      "cost": "0.00000636"
+    },
+    {
+      "object_id": "ap-GnHbvFhCOVgvoObeB9OgW3",
+      "description": "crw-depth-smooth-sea",
+      "environment": "main",
+      "interval_start": "2026-12-11T00:00:00",
+      "resource": "Memory",
+      "cost": "0.02249153"
+    },
+    {
+      "object_id": "ap-GnHbvFhCOVgvoObeB9OgW3",
+      "description": "crw-depth-smooth-sea",
+      "environment": "main",
+      "interval_start": "2026-12-11T00:00:00",
+      "resource": "A100-40GB",
+      "cost": "0.51139048"
+    },
+    {
+      "object_id": "ap-GnHbvFhCOVgvoObeB9OgW3",
+      "description": "crw-depth-smooth-sea",
+      "environment": "main",
+      "interval_start": "2026-12-11T00:00:00",
+      "resource": "CPU",
+      "cost": "0.04462309"
+    },
+    {
+      "object_id": "ap-GnHbvFhCOVgvoObeB9OgW3",
+      "description": "crw-depth-smooth-sea",
+      "environment": "main",
+      "interval_start": "2026-12-11T00:00:00",
+      "resource": "Network Egress",
+      "cost": "0.00001001"
+    },
+    {
+      "object_id": "ap-LZBvpelBWH1X7xGc8VWsL9",
+      "description": "crw-depth-smooth-geometry",
+      "environment": "main",
+      "interval_start": "2026-12-11T00:00:00",
+      "resource": "Memory",
+      "cost": "0.16614547"
+    },
+    {
+      "object_id": "ap-LZBvpelBWH1X7xGc8VWsL9",
+      "description": "crw-depth-smooth-geometry",
+      "environment": "main",
+      "interval_start": "2026-12-11T00:00:00",
+      "resource": "CPU",
+      "cost": "0.33594359"
+    },
+    {
+      "object_id": "ap-LZBvpelBWH1X7xGc8VWsL9",
+      "description": "crw-depth-smooth-geometry",
+      "environment": "main",
+      "interval_start": "2026-12-11T00:00:00",
+      "resource": "Network Egress",
+      "cost": "0.00007733"
+    },
+    {
+      "object_id": "ap-fbewxZ4S1muTc2p1mF2Jlc",
+      "description": "crw-depth-smooth-sea-batch",
+      "environment": "main",
+      "interval_start": "2026-12-11T00:00:00",
+      "resource": "Memory",
+      "cost": "0.12339202"
+    },
+    {
+      "object_id": "ap-fbewxZ4S1muTc2p1mF2Jlc",
+      "description": "crw-depth-smooth-sea-batch",
+      "environment": "main",
+      "interval_start": "2026-12-11T00:00:00",
+      "resource": "A100-40GB",
+      "cost": "2.80524603"
+    },
+    {
+      "object_id": "ap-fbewxZ4S1muTc2p1mF2Jlc",
+      "description": "crw-depth-smooth-sea-batch",
+      "environment": "main",
+      "interval_start": "2026-12-11T00:00:00",
+      "resource": "CPU",
+      "cost": "0.24484979"
+    },
+    {
+      "object_id": "ap-fbewxZ4S1muTc2p1mF2Jlc",
+      "description": "crw-depth-smooth-sea-batch",
+      "environment": "main",
+      "interval_start": "2026-12-11T00:00:00",
+      "resource": "Network Egress",
+      "cost": "0.00164507"
+    },
+    {
+      "object_id": "ap-qzqQcPeVxzQfkFMSJUcrWf",
+      "description": "crw-depth-smooth-controls",
+      "environment": "main",
+      "interval_start": "2026-12-11T00:00:00",
+      "resource": "Memory",
+      "cost": "0.08918325"
+    },
+    {
+      "object_id": "ap-qzqQcPeVxzQfkFMSJUcrWf",
+      "description": "crw-depth-smooth-controls",
+      "environment": "main",
+      "interval_start": "2026-12-11T00:00:00",
+      "resource": "CPU",
+      "cost": "0.18358074"
+    },
+    {
+      "object_id": "ap-qzqQcPeVxzQfkFMSJUcrWf",
+      "description": "crw-depth-smooth-controls",
+      "environment": "main",
+      "interval_start": "2026-12-11T00:00:00",
+      "resource": "Network Egress",
+      "cost": "0.00004634"
+    }
+  ],
+  "coordinator_calls": {
+    "smooth-dev-sea50-fits": "fc-01M9HD4T246SJQ1N5YJX0RB1JQ",
+    "smooth-dev-sea150-fits": "fc-01M9HD6QF2SA38SETHJCVE294K",
+    "smooth-dev-sea50-scores": "fc-01M9HD6QF3AS3JN9GG9Y5435WG",
+    "smooth-dev-sea50-geometry": "fc-01M9HD6QF2RX9T0NP1PMHARPE9",
+    "smooth-dev-sea15-fits": "fc-01M9HD9EKX8RQKA25G1QJ9F22C",
+    "smooth-dev-sea150-scores": "fc-01M9HD9S7D55AZXGM9XVH6XAZ0",
+    "smooth-dev-sea150-geometry": "fc-01M9HD9SBQPCJ480VZCFWBTXVH",
+    "smooth-dev-sea15-scores": "fc-01M9HDBCGH3QTWGA82MSAG8J15",
+    "smooth-dev-sea15-geometry": "fc-01M9HDBCMVRHN6XPSW7P3AFZ6S",
+    "smooth-fresh-sea150-fits": "fc-01M9HDBV57AP37B2JQ0TDEHQRJ",
+    "smooth-fresh-sea50-fits": "fc-01M9HDD6EF88T0YZ0J7PPCBDE7",
+    "smooth-fresh-sea150-scores": "fc-01M9HDE227PWPBPSJZBDDNZV1E",
+    "smooth-fresh-sea150-geometry": "fc-01M9HDE2691VQ5J0E5XEDEYGGD",
+    "smooth-fresh-sea15-fits": "fc-01M9HDEXTAPQW2PRXZ4WJ981PG",
+    "smooth-fresh-sea50-scores": "fc-01M9HDFCFSNHE1CM1KAJSKX0KG",
+    "smooth-fresh-sea50-geometry": "fc-01M9HDFCKT5VXAEQKHTH7RC2VJ",
+    "smooth-fresh-sea15-scores": "fc-01M9HDGQEX7JYQKGVNGFMFP7ED",
+    "smooth-fresh-sea15-geometry": "fc-01M9HDGQJX9JJ1P3ZF3J7STFK7",
+    "smooth-conventional-fits": "fc-01M9HCN7E7B1RKGD612ZP1P14G",
+    "smooth-conventional-scores": "fc-01M9HCS96WDK0SPP05XRX23CKE",
+    "smooth-late-score": "fc-01M9HCSZFN3VAGQXSCB28CBHJP",
+    "smooth-pca-reference": "fc-01M9HCSZG5JMFPSKG22WE4EV2N",
+    "smooth-conventional-geometry": "fc-01M9HCVWW03F8MKXN0B84277NR",
+    "smooth-sea-pilot": "fc-01M9HCSDV45CZB98VCQFW6PR51",
+    "smooth-sea-reference-pilot": "fc-01M9HCVWVZM7RAX469B5XK5J24",
+    "smooth-image-recall": "fc-01M9HDK9QAYK8BRG13CGZNRJZJ",
+    "smooth-dev-sea15-sites": "fc-01M9HCZJ90HQJCXSPWWQ9SZQH8",
+    "smooth-dev-sea50-sites": "fc-01M9HCZHXS6BHHGCTSYJC45N80",
+    "smooth-dev-sea150-sites": "fc-01M9HCZHYBDR8JBVKJREHVC8MY",
+    "smooth-fresh-sea15-sites": "fc-01M9HD7E297F2KNH3A25SHX314",
+    "smooth-fresh-sea50-sites": "fc-01M9HD7E1W7B8769JKCTDWQEJ3",
+    "smooth-fresh-sea150-sites": "fc-01M9HD7E1GSG2806K6EBEZGCBR"
+  }
+}

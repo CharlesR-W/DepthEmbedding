@@ -32,3 +32,27 @@ Raw reports use the checkpoint, site and CIFAR test IDs in the source records. D
 The coupling supplement covers seven finite factors and both limits on all seven reference–target pairs. It uses 16-in-42 slice containment and K-independent heat estimates with matched image permutations. The 60 split supplements include both directions of stacked 16-in-16 and 16-in-42 containment, clustering agreement, and free and within-class permutations on common held-out identities. See `coupling_spectra` and `split_nulls` in the exported measurements. The expensive shuffled-link ResNet-56 solve used the preconditioned method in long_chain.py after the first attempt stalled. Its score and numerical residual are in the retry receipts.
 
 The original [pilot estimate](pilot-estimate.json), [supplement estimate](extras-estimate.json) and [Modal cost receipt](receipt.json) document compute. The receipt includes stopped app IDs and the charge reported for each resource at retrieval time. Generated data in the public entry are backed by the archives; [the independent check](check_report.py) also accepts the packed records directly.
+
+## Follow-up on smoothness and symmetric affinities
+
+[SMOOTHNESS.md](SMOOTHNESS.md) defines the separate development and fresh comparisons. The original recommendation, its candidate set, and selection.json remain the historical comparison. The follow-up computes measurements for all eligible arms on both probes. Its local records live under `rob/smooth-results` and its portable receipts under `rob/smooth-evidence`.
+
+Unpack both generations of receipts before rebuilding. From the repository root:
+
+```bash
+for f in rob/evidence/*.json.gz rob/smooth-evidence/*.json.gz; do
+    name=$(basename "$f" .json.gz)
+    python -m rob.archive unpack "$name"
+done
+uv run --with numpy python -m rob.sne_summary --require-complete
+uv run --with numpy python -m rob.smooth_report --sea sea15,sea50,sea150
+uv run --with numpy --with scipy --with scikit-learn python -m rob.recall_rows
+uv run --with numpy python -m rob.report --id robustness --require-complete
+python rob/figures.py --merge
+python rob/check_smooth.py
+python rob/check_report.py
+```
+
+The [per-image recall export](recall15.npz) uses keys of the form `fresh/c10-s0/sea15`. Each entry is a site-by-image array of neighbour hit counts. Divide by 15 for recall. The same prefix has `ids` (CIFAR-10 test indices in column order) and `sites` (layer names in row order). The collector checks every site's histogram against the separately computed geometry receipt. Use the `image-recall` stage of `rob.smooth_design` to regenerate the worker inputs. The [pilot estimate](smooth-estimate.json) and [billing receipt](smooth-receipt.json) cover this follow-up.
+
+The SNEkhorn site solver tests double-precision TorchDR, the authors' implementation pinned at 48178d4c16f00df171792dd115c7d742b0f73a38, and a SciPy dual minimization using float64 matrix operations. The latter starts with L-BFGS-B and refines the constrained residual with damped Newton steps. Sites that still fail can use the asymmetric entropic widths and row normalizers for initialization. A missing `tqdm` dependency in the first pilot was repaired, and all affected authors' runs were repeated. The method table counts only real solver trials. Each production site stores its dual variables, probability matrix and frozen held-out weights in `/results/rob/v1/smooth`; the compressed receipts hold the diagnostics. Generate the unit lists using `python -m rob.smooth_design <stage> <comma-separated-arms> <output.json>` in an environment with NumPy. The worker resolver in `rob.smooth_jobs` uses the same embedding, coupling, discovery splits and cross-seed scorer as the original runs. Set `ROB_FOLLOW=1` when using `rob.modal_job` to include the authors' pinned code and select the follow-up worker.

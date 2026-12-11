@@ -10,6 +10,8 @@ import json
 import math
 import re
 import struct
+import subprocess
+import sys
 from collections import defaultdict
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
@@ -712,9 +714,7 @@ def main():
                 fact(f"control.{variant}.delta.{metric}.{edge}", val)
     page = ROOT / "site/content/experiments/robustness.html"
     tokens = (
-        re.findall(r"\{\{\s*fact:x\.robustness\.([a-z0-9_.]+)\s*\}\}", page.read_text())
-        if page.exists()
-        else []
+        re.findall(r"\{\{\s*fact:x\.robustness\.([^{}\s]+)\s*\}\}", page.read_text()) if page.exists() else []
     )
     if tokens:
         vgg = get("dev", "pair", "v16s0")
@@ -794,7 +794,15 @@ def main():
                     key = f"fig.qdg.{a}.{scheme}.{metric}"
                     if key in facts:
                         fact(key, q[scheme]["mean_ari"][metric])
+    delegated = {key for key in tokens if key.startswith(("smooth.", "sne."))}
+    if delegated:
+        # Its success certifies both the worker-derived values and their final
+        # displayed copies under the smooth.* and sne.* namespaces.
+        subprocess.run([sys.executable, str(ROB / "check_smooth.py")], check=True)
+        checked.update(delegated)
     for key in tokens:
+        if key in delegated:
+            continue
         f = facts[key]
         if key not in checked and f["source"].startswith("rob/results/"):
             filename, *address = f["source"].removeprefix("rob/results/").split(" / ")

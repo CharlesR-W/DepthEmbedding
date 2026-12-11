@@ -10,6 +10,7 @@ import modal
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = os.environ.get("ROB_APP", "crw-depth-robustness-batch")
+FOLLOW = os.environ.get("ROB_FOLLOW", "") == "1"
 REV = os.environ.get("ROB_REV", "batch1")
 VOLUME = modal.Volume.from_name("crw-depth-xp-results")
 MOUNTS = {"/results": VOLUME, "/out": modal.Volume.from_name("cm-cifar-coherent").read_only()}
@@ -23,20 +24,35 @@ image = (
     .env(
         {
             "ROB_APP": APP,
+            "ROB_FOLLOW": "1" if FOLLOW else "0",
             "ROB_REV": REV,
             "ROB_REVISION": REV,
-            "PYTHONPATH": "/root/project:/root/project/xp:/root/project/opt:/root/zoo",
+            "PYTHONPATH": "/root/project:/root/project/xp:/root/project/opt:/root/zoo:/opt/sea_ref",
             "OMP_NUM_THREADS": "4",
             "MKL_NUM_THREADS": "4",
             "OPENBLAS_NUM_THREADS": "4",
         }
     )
 )
+if FOLLOW:
+    # Authors' code is used unmodified at a pinned public revision.
+    image = image.pip_install("tqdm").run_commands(
+        "python -c \"import urllib.request; urllib.request.urlretrieve('https://codeload.github.com/PythonOT/SNEkhorn/tar.gz/48178d4c16f00df171792dd115c7d742b0f73a38', '/tmp/sea-ref.tgz')\"",
+        "mkdir -p /opt/sea_ref && tar xzf /tmp/sea-ref.tgz --strip-components=1 -C /opt/sea_ref",
+    )
 for rel in ("rob", "opt", "xp", "upstream/spectral_align", "upstream/cifar_more"):
     image = image.add_local_dir(
         ROOT / rel,
         remote_path="/root/project/" + rel,
-        ignore=["**/__pycache__/**", "**/pages/**", "**/runs/**", "**/out/**", "**/.git/**", "**/results/**"],
+        ignore=[
+            "**/__pycache__/**",
+            "**/pages/**",
+            "**/runs/**",
+            "**/out/**",
+            "**/.git/**",
+            "**/results/**",
+            "**/smooth-results/**",
+        ],
     )
 for name in ("spacetime.py", "spacetime_stage.py", "coherent.py", "seba.py"):
     image = image.add_local_file(ROOT / name, remote_path="/root/project/" + name)
@@ -44,7 +60,10 @@ image = image.add_local_dir(Path.home() / "Programming/ModelZoo/src", remote_pat
 
 
 def execute(unit):
-    from rob.runner import run
+    if FOLLOW:
+        from rob.smooth_jobs import run
+    else:
+        from rob.runner import run
 
     start = time.monotonic()
     try:
@@ -154,7 +173,7 @@ if __name__ == "__main__":
         print(modal.FunctionCall.from_id(args[0]).get(timeout=float(args[1]) if len(args) > 1 else 0))
     elif action == "fetch":
         label = args[0]
-        dest = ROOT / "rob" / "results" / label
+        dest = ROOT / "rob" / ("smooth-results" if FOLLOW else "results") / label
         dest.mkdir(parents=True, exist_ok=True)
         entries = VOLUME.listdir(f"rob/v1/logs/{label}")
         bundle = next((e for e in entries if e.path.endswith("/records.json.gz")), None)

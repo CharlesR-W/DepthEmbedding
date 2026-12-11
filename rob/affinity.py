@@ -9,6 +9,7 @@ from scipy.optimize import brentq, minimize
 from scipy.special import logsumexp, xlogy
 
 from opt import sparse_core as sc
+from rob.linear import shifted_cosine
 from xp import dm
 
 
@@ -17,6 +18,8 @@ class AffinityFailure(ValueError):
 
 
 def _dense_weights(cosine, name):
+    if name == "linear":
+        return shifted_cosine(cosine)
     if name == "angular":
         return 1 - np.arccos(np.clip(cosine, -1, 1)) / np.pi
     return np.exp(float(name[3:]) * (cosine - 1))
@@ -158,14 +161,23 @@ def new_rows(cosine, kernel):
     if name.startswith(("knn", "ea")):
         return dm.rows(cosine, kernel)
     if name.startswith("sne"):
+        if kernel.get("retry"):
+            from rob.sne_retry import oos_rows
+            return oos_rows(cosine, {key: value for key, value in kernel.items() if key != "polish"})
         return _sne_rows(cosine, kernel)
     w = _dense_weights(cosine, name) * kernel["v"]
     w[~np.isfinite(cosine)] = 0
     return w / w.sum(axis=1, keepdims=True)
 
 
-def build(cosine, name, neighbors=None, device="cpu", *, cross=None):
+def build(cosine, name, neighbors=None, device="cpu", *, cross=None, sne_method=None):
     """Return a lazy walk, OOS state and JSON-safe diagnostic scalars."""
+    if sne_method is not None:
+        if not name.startswith("sne"):
+            raise ValueError("sne_method requires a SNEkhorn affinity")
+        from rob.sne_retry import solve_site
+        P, kernel, diagnostics = solve_site(cosine, int(name[3:]), method=sne_method, device=device, cross=cross)
+        return (P + np.eye(len(P))) / 2, kernel, diagnostics
     C = np.asarray(cosine, dtype=np.float64)
     n = len(C)
     if C.shape != (n, n) or not np.all(np.isfinite(C)):
@@ -204,7 +216,7 @@ def build(cosine, name, neighbors=None, device="cpu", *, cross=None):
             raise ValueError("ea100 needs more than 101 training images")
         ker = dm.ea_kernel(C, 100)
         P = ker.pop("P")
-    elif name == "angular" or name.startswith("vmf"):
+    elif name in ("linear", "angular") or name.startswith("vmf"):
         W = _dense_weights(C, name)
         np.fill_diagonal(W, 0)
         v, _ = dm.sinkhorn_sym(W)
