@@ -170,7 +170,7 @@ def dotplot(rows, cols, label, *, row_label, colour, shipped=None, group_break=N
         for j, t in enumerate(lines):
             b.append(text(x0, 11 + j * 13, t if "<tspan" in t else H.escape(t), "xch-label"))
         if c.get("sub"):
-            b.append(text(x0, 13 + len(lines) * 13, H.escape(c["sub"]), "xch-end"))
+            b.append(text(x0, 13 + len(lines) * 13 + (3 if any("<tspan" in t for t in lines) else 0), H.escape(c["sub"]), "xch-end"))
     nr = len(rows) + (1 if group_break else 0)
     bottom = top + nr * rh
     ship = set(shipped) if isinstance(shipped, tuple) else {shipped}
@@ -238,8 +238,8 @@ def fig_same_map():
     derive("sne.split.max", max(sp), rnd(max(sp), 2), src)
     g = lambda m: (lambda a: V(f"smooth.fresh.{a}.{m}"))
     cols = [
-        dict(title=["Overlap with", "15-NN map"], sub="1 = same", lo=0, hi=1, ticks=[0, .5, 1], get=g("map_knn15")),
-        dict(title=["Overlap with", "per-layer PCA"], sub="1 = PCA’s", lo=0, hi=1, ticks=[0, .5, 1], get=g("pca_unit_independent")),
+        dict(title=["Overlap", "with 15-NN"], sub="1 = same", lo=0, hi=1, ticks=[0, .5, 1], get=g("map_knn15")),
+        dict(title=["Overlap", "with PCA"], sub="1 = PCA’s", lo=0, hi=1, ticks=[0, .5, 1], get=g("pca_unit_independent")),
         dict(title=["15-NN recall"], sub="share kept", lo=0, hi=.4, ticks=[0, .2, .4], get=g("recall15"),
              refs=[(V("smooth.fresh.literal.pca_unit_recall15"), "PCA")], fmt=lambda v: rnd(v, 3)),
     ]
@@ -257,11 +257,11 @@ def fig_scores():
     derive("seedcal.min", v, rnd(v, 2), "min over the eleven arms of smooth.fresh.<arm>.seed_calibrated")
     g = lambda m: (lambda a: V(f"smooth.fresh.{a}.{m}"))
     cols = [
-        dict(title=["Map,", "split-half"], sub="overlap", lo=.6, hi=1, ticks=[.6, .8, 1], get=g("split16"),
+        dict(title=["Map", "split-half"], sub="overlap", lo=.6, hi=1, ticks=[.6, .8, 1], get=g("split16"),
              refs=[(V("smooth.fresh.literal.pca_unit_split_overlap"), "PCA")]),
-        dict(title=["Map,", "two seeds"], sub="cos, calib.", lo=.8, hi=1, ticks=[.8, 1], get=g("seed_calibrated")),
-        dict(title=["Clusters,", "split-half"], sub="ARI, calib.", lo=0, hi=1, ticks=[0, .5, 1], get=g("split_ari_calibrated")),
-        dict(title=["Clusters,", "two seeds"], sub="ARI, calib.", lo=0, hi=1, ticks=[0, .5, 1], get=g("seed_ari_calibrated")),
+        dict(title=["Map", "2 seeds"], sub="cos, calib.", lo=.8, hi=1, ticks=[.8, 1], get=g("seed_calibrated")),
+        dict(title=["Clusters", "split-half"], sub="ARI, calib.", lo=0, hi=1, ticks=[0, .5, 1], get=g("split_ari_calibrated")),
+        dict(title=["Clusters", "2 seeds"], sub="ARI, calib.", lo=0, hi=1, ticks=[0, .5, 1], get=g("seed_ari_calibrated")),
     ]
     label = ("Dot plot with the same eleven rows. Columns: split-half reproducibility of the map, seed agreement after one "
              "rotation (calibrated), cluster agreement between halves and between seeds (adjusted Rand index above within-class "
@@ -315,7 +315,7 @@ def fig_ladder():
     cw = W - lw - 40
     rh = 22
     top = 52
-    b = [text(lw, 11, f"cos(Φ{SB('A')}, fitted Φ{SB('B')})", "xch-label"), text(lw, 25, "held-out images", "xch-end")]
+    b = [text(lw, 11, f"cos(Φ{SB('A')}, fitted Φ{SB('B')})", "xch-label"), text(lw, 29, "held-out images", "xch-end")]
     X = lambda v: lw + (v - .7) / .3 * cw
     bottom = top + len(LADDER) * rh
     for t in (.7, .8, .9, 1):
@@ -395,6 +395,8 @@ KS = [4, 8, 16, 32, 64, 128, 256]
 def fig_k():
     cp("k.monotone", "k.pair.monotone")
     cp("k.n", "k.pair.n")
+    nm = OUT["k.n"]["value"] - OUT["k.monotone"]["value"]
+    derive("k.nonmono", nm, str(nm), "k.n − k.monotone (robustness k.pair.n − k.pair.monotone)")
     W, x0, x1 = 400, 40, 290
     top, bot = 22, 200
     X = lambda k: x0 + (math.log2(k) - 2) / 6 * (x1 - x0)
@@ -603,13 +605,16 @@ CG_SHA = "c254545ab9487ce3a040a19cdebd1a90428c69c0e2db8b1d268faddd3677ffe7"   # 
 CG_FACTS = ROOT / "site/assets/x/cg-patching.facts.json"
 CG_SITES = ("stem", *(f"b{i}" for i in range(1, 10)))                       # layer 1 = stem, layer k + 1 = b_k
 CG_T = "32"
-CG_LINES = [  # (method, label, colour, dash, width)
-    ("logit", "k-means on outputs", "var(--mute)", "4 3", 1.4),
+CG_LINES = [  # (method, label, colour, dash, width); panel A greys out the two not in CG_EMPH
+    ("logit", "k-means on outputs", "var(--x-set-anim)", "4 3", 1.6),
     ("td_full_src", "all layers, assigned at ℓ", "var(--x-set-svhn)", "5 3", 1.6),
-    ("sc_act", "Michaud et al. (adapted)", "var(--x-set-anim)", None, 1.6),
+    ("sc_act", "Michaud et al. (adapted)", "var(--x-set-in32)", None, 1.6),
     ("persite", "layer ℓ’s own clusters", "var(--x-set-c100)", None, 1.8),
     ("td_pairs", "through-depth clusters", "var(--fg)", None, 2.6),
 ]
+
+
+CG_EMPH = ("td_pairs", "persite", "logit")
 
 
 def cg_cell(P, site, m, key):
@@ -649,18 +654,18 @@ def fig_cg():
         cg_fact(f"cg.l9.{m}", P, "b8", m, "vs_rand", 2)
     for m in ("td_pairs", "persite", "rand"):
         cg_fact(f"cg.kept.l9.{m}", P, "b8", m, "kept_a1", 0, pct=True)
-    W, x0, x1 = 400, 40, 244
+    W, x0, x1 = 440, 40, 214
     X = lambda l: x0 + (l - 1) / 9 * (x1 - x0)
     b = []
     # panel A: against random sets
-    ta, ba = 34, 214
-    lo, hi = -5.6, 1.6
+    ta, ba = 52, 222
+    lo, hi = -5.6, 2.2
     Y = lambda v: ta + (hi - v) / (hi - lo) * (ba - ta)
-    b.append(text(x0, 11, f"y = ln(D{SB('C')} / D{SB('R')}) at each layer", "xch-label"))
-    b.append(text(x0, 25, "below 0: the cluster mean changes the output less", "xch-end"))
+    b.append(text(x0, 13, f"y = ln(D{SB('C')} / D{SB('R')}) at each layer", "xch-label"))
+    b.append(text(x0, 31, "below 0: the cluster mean changes the output less", "xch-end"))
     b.append(f'<rect x="{f1(X(4.5))}" y="{ta}" width="{f1(X(10) + 6 - X(4.5))}" height="{f1(ba - ta)}" style="fill:var(--x-set-in32);opacity:.08"/>')
-    b.append(text(X(4.5) + 4, Y(1.25), "every activation clustering below 0,", "xch-end", style="fill:var(--x-set-in32)"))
-    b.append(text(X(4.5) + 4, Y(1.25) + 12, f"in all {tok('cg.rep.n')} replicates", "xch-end", style="fill:var(--x-set-in32)"))
+    for i, s_ in enumerate(("every activation", "clustering below 0,", f"in all {tok('cg.rep.n')} replicates")):
+        b.append(text(X(4.5) + 4, ta + 13 + 12 * i, s_, "xch-end", style="fill:var(--x-set-in32)"))
     for v in (-4, -2, 0):
         b.append(line(x0, Y(v), x1 + 6, Y(v), "xch-grid"))
         b.append(text(x0 - 5, Y(v) + 4, f"{v:g}".replace("-", "−"), anchor="end"))
@@ -672,25 +677,31 @@ def fig_cg():
     td = [(l, r) for l, r in td if r]
     band = [(X(l), Y(r["min"])) for l, r in td] + [(X(l), Y(r["max"])) for l, r in reversed(td)]
     b.append(f'<path d="M{"L".join(f"{f1(x)},{f1(y)}" for x, y in band)}Z" style="fill:var(--fg);opacity:.12"/>')
-    ends = []
-    for m, name, col, dash, w in CG_LINES:
+    # muted series first (underneath), then the three emphasised ones; legend at the right with layer-9 values
+    order = [c for c in CG_LINES if c[0] not in CG_EMPH] + [c for c in CG_LINES if c[0] in CG_EMPH][::-1]
+    for m, name, col, dash, w in order:
         pts = [(l, cg_cell(P, s, m, "vs_rand")) for l, s in enumerate(CG_SITES, 1)]
         pts = [(X(l), Y(r["mean"])) for l, r in pts if r]
-        st = f"stroke:{col};stroke-width:{w}" + (f";stroke-dasharray:{dash}" if dash else "")
+        emph = m in CG_EMPH
+        st = (f"stroke:{col};stroke-width:{w}" if emph else "stroke:var(--mute);stroke-width:1.1;opacity:.6") + (
+            f";stroke-dasharray:{dash}" if dash else "")
         b.append(path(pts, st))
         if m == "td_pairs":
             for (l, r), (px, py) in zip(td, pts):
-                b.append(dot(px, py, col, 2.6, ring=True, title=f"through-depth, layer {l}: {rnd(r['mean'], 2)}"))
-        ends.append([pts[-1][1], name, col, m])
-    ends.sort()
-    orig = sum(e[0] for e in ends) / len(ends)
-    for i in range(1, len(ends)):
-        ends[i][0] = max(ends[i][0], ends[i - 1][0] + 11)
-    shift = orig - sum(e[0] for e in ends) / len(ends)
-    for e in ends:
-        e[0] += shift
-    for y, name, col, m in ends:
-        b.append(text(x1 + 10, y + 4, H.escape(name), "xch-end", "start", f"fill:{col};font-weight:{700 if m == 'td_pairs' else 500}"))
+                b.append(dot(px, py, col, 2.6, ring=True, title=f"through-depth, layer {l}: {rnd(r['mean'], 2)}".replace("-", "−")))
+    lx, ly = x1 + 14, Y(0) + 26
+    b.append(text(lx, ly, "y at layer 9", "xch-end", "start", "font-weight:700"))
+    rows = [c for c in CG_LINES if c[0] in CG_EMPH][::-1] + [c for c in CG_LINES if c[0] not in CG_EMPH][::-1]
+    for i, (m, name, col, dash, w) in enumerate(rows):
+        yy = ly + 18 + i * 17 + (6 if m not in CG_EMPH else 0)
+        emph = m in CG_EMPH
+        sc = col if emph else "var(--mute)"
+        st = f"stroke:{sc};stroke-width:{max(w, 1.6) if emph else 1.2}" + (f";stroke-dasharray:{dash}" if dash else "")
+        b.append(line(lx, yy - 4, lx + 16, yy - 4, "", st))
+        b.append(text(lx + 21, yy, f"{tok('cg.l9.' + m)}", "xch-end", "start",
+                      f"fill:{sc};font-weight:{700 if emph else 400}"))
+        b.append(text(lx + 61, yy, H.escape(name.replace("assigned at ℓ", "at ℓ")), "xch-end", "start",
+                      f"fill:{sc};font-weight:{600 if emph else 400}"))
     for l in range(1, 11):
         b.append(text(X(l), ba + 14, str(l), anchor="middle"))
     b.append(text((x0 + x1) / 2, ba + 30, "layer ℓ (1 = stem, 10 = last block)", "xch-axis", "middle"))
@@ -721,6 +732,11 @@ def fig_cg():
     b.append(text((x0 + x1) / 2, bb + 30, "layer (1 = stem, 10 = last block)", "xch-axis", "middle"))
     b.append(text(x1 + 10, Y2(0) + 4, "through-depth", "xch-end", "start", "fill:var(--fg);font-weight:700"))
     b.append(text(x1 + 10, Y2(0) + 18, "= 0", "xch-end", "start"))
+    for i, (m, name, col, dash, w) in enumerate(c for c in CG_LINES if c[0] not in ("td_pairs", "logit")):
+        yy = Y2(0) + 40 + i * 16
+        st = f"stroke:{col};stroke-width:{w}" + (f";stroke-dasharray:{dash}" if dash else "")
+        b.append(line(x1 + 10, yy - 4, x1 + 26, yy - 4, "", st))
+        b.append(text(x1 + 31, yy, H.escape(name), "xch-end", "start", f"fill:{col};font-weight:600"))
     label = ("Line chart, layers 2 to 10: the same log KL ratio measured relative to the through-depth clusters instead "
              "of random sets; below zero is a smaller output change than through-depth. The means for the layer's own clusters "
              "and for the all-layer clusters assigned at the layer are mostly slightly below zero, furthest at layer 9; the "
@@ -786,7 +802,7 @@ def map_cards():
         dict(step=2, status="mixed", href="#experiments/r10-basis", q="Measure eigenspaces, not eigenvectors",
              a="Overlap is basis-free; some site readouts are not"),
         dict(step=2, status="mixed", href="#experiments/r10-k", q="Much larger K; monotone in K?",
-             a="Monotone for one network pair only", n=f"{t('k.monotone')} of {t('k.n')} pairs"),
+             a=f"Not monotone: {t('k.nonmono')} of {t('k.n')} pairs"),
         dict(step=3, status="held", href="#experiments/r10-coupling", q="Other coupling strengths t",
              a="Default t* sits near the peak",
              n=f"overlap {t('tie.t1.overlap')} at t*, {t('tie.separate.overlap')} at t = 0"),

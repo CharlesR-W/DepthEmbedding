@@ -233,7 +233,7 @@ def sch_affinity():
     rng = [(0.0, 18), (0.7, 24), (1.5, 21), (2.3, 26), (3.1, 19), (3.8, 30), (4.6, 34), (5.4, 24),
            (0.35, 44), (1.1, 52), (2.0, 48), (2.75, 56), (3.5, 46), (4.25, 58), (5.0, 50), (5.8, 54)]
     names = [("k-NN graph", f"K{sub('ij')} ∈ {{0, 1}}", "var(--fg)"),
-             ("entropic / SNEkhorn", f"K{sub('ij')} = e{sup('−d²/ε')}, ε by perplexity", "var(--x-set-in32)"),
+             ("entropic / SNEkhorn", f"K{sub('ij')} = e{sup('−d²/ε')}", "var(--x-set-in32)"),
              ("vMF, 1 − arccos/π", f"K{sub('ij')} = e{sup('κ cos')}, every pair", "var(--accent)")]
     for p, (nm, form, col) in enumerate(names):
         cx, cy = 66 + p * 134, 80
@@ -250,14 +250,14 @@ def sch_affinity():
             b.append(C(x, y, 3.6, "var(--mute)"))
         b.append(C(cx, cy, 5.2, "var(--fg)"))
         b.append(T(cx, 18, nm, "xch-label", "middle", f"fill:{col}"))
-        b.append(T(cx, 152, form, "xch-end", "middle", "font-style:italic"))
-    b.append(T(66, 166, "10, 15 (default), 30", "xch-end", "middle"))
-    b.append(T(200, 166, "perplexity 15, 50, 150", "xch-end", "middle"))
-    b.append(T(334, 166, "κ = 5, 20; or 1 + cos", "xch-end", "middle"))
-    b.append(L(8, 180, W - 8, 180, "stroke:var(--line);stroke-width:1"))
-    b.append(formula(W / 2, 220, f"overlap(A, 15-NN) = tr(P{sub('A')} P{sub('15-NN')}) / 16", "middle", 14))
+        b.append(T(cx, 150, form, "xch-end", "middle", "font-style:italic"))
+    b.append(T(66, 169, "10, 15 (default), 30", "xch-end", "middle"))
+    b.append(T(200, 169, "ε: perplexity 15, 50, 150", "xch-end", "middle"))
+    b.append(T(334, 169, "κ = 5, 20; or 1 + cos", "xch-end", "middle"))
+    b.append(L(8, 184, W - 8, 184, "stroke:var(--line);stroke-width:1"))
+    b.append(formula(W / 2, 214, f"overlap(A, 15-NN) = tr(P{sub('A')} P{sub('15-NN')}) / 16", "middle", 14))
     n.append('same eigen-solve and coupling after this step; then compare the first 16 modes')
-    return svg(W, 196, "Schematic: one image (black) and its neighbours under three affinities. k-NN: hard edges to the "
+    return svg(W, 226, "Schematic: one image (black) and its neighbours under three affinities. k-NN: hard edges to the "
                "k nearest (10, 15 default, 30). Entropic and SNEkhorn: Gaussian weights whose width is set by perplexity "
                "(15, 50, 150). vMF and 1 minus arccos over pi: every pair weighted. Formula: overlap of map A with the "
                "15-NN map, trace of P_A P_15NN over 16.", 520, b) + note(n)
@@ -343,7 +343,7 @@ def sch_coupling():
     b.append(formula(W / 2, 168, f"𝓛{sub('t')} = diag{sub('ℓ')}(L{sub('ℓ')}) + t (Δ{sub('path')} ⊗ I{sub('N')})", "middle", 15))
     n.append('L_ℓ: one layer’s graph Laplacian; Δ_path joins each image to itself in the next layer')
     n.append('t swept from t*/64 to 64 t* (t* = default); end points: t = 0, and all layers averaged')
-    return svg(W, 186, "Schematic: two stacks of four layers with three images each. Left, small coupling t: thin edges "
+    return svg(W, 192, "Schematic: two stacks of four layers with three images each. Left, small coupling t: thin edges "
                "between each image and itself in the next layer, layers nearly separate. Right, large t: thick edges, "
                "positions pulled together. Formula: supra-Laplacian equals block diagonal of the layer Laplacians plus t "
                "times the path Laplacian Kronecker identity. t swept from t* over 64 to 64 t*.", 520, b) + note(n)
@@ -404,8 +404,8 @@ def sch_centroid():
     b.append(T(mc[0] - 8, mc[1] - 28, f"μ{sub('C')}: its cluster’s mean", "xch-end", "middle", "fill:var(--x-set-in32);font-weight:600"))
     b.append(arrow(xi[0] + 2, xi[1] + 4, mr[0] - 3, mr[1] - 5, "var(--ink-2)", 1.6, 7))
     b.append(f'<path d="M{mr[0]-5},{mr[1]} h10 M{mr[0]},{mr[1]-5} v10" style="stroke:var(--ink-2);stroke-width:2.2"/>')
-    b.append(T(mr[0] - 10, mr[1] + 20, f"μ{sub('R')}: random set, same size,", "xch-end", "end"))
-    b.append(T(mr[0] - 10, mr[1] + 33, "same distance moved", "xch-end", "end"))
+    b.append(T(mr[0] - 10, mr[1] + 18, f"μ{sub('R')}: random set, same size,", "xch-end", "end"))
+    b.append(T(mr[0] - 10, mr[1] + 34, "same distance moved", "xch-end", "end"))
     b.append(T(cx, 12, "activations at layer ℓ", "xch-label", "middle"))
     b.append(arrow(212, 68, 234, 68))
     b.append(f'<rect x="236" y="40" width="64" height="56" rx="8" style="fill:var(--surface);stroke:var(--line)"/>')
@@ -470,10 +470,10 @@ def sch_ladder(t_overlap):
         b.append(T(176, y + 4, form, "xch-end", style="font-style:italic;fill:var(--ink-2)"))
         if val:
             b.append(T(W - 14, y + 4, val, "xch-label", "end", "fill:var(--x-set-in32)"))
-    b.append(T(W - 14, 167, "each rung down fits more parameters", "xch-end", "end"))
-    b.append(formula(W / 2, 184, f"score = cos(Φ{sub('A')}, fitted Φ{sub('B')})  on held-out images", "middle", 14))
+    b.append(T(W - 14, 170, "each rung down fits more parameters", "xch-end", "end"))
+    b.append(formula(W / 2, 195, f"score = cos(Φ{sub('A')}, fitted Φ{sub('B')})  on held-out images", "middle", 14))
     n.append('rung 0 compares subspaces only; rungs 1–4 compare positions after the fit')
-    return svg(W, 200, "Schematic: alignment rungs from 0, none (subspace overlap), through one rotation Q (orthogonal "
+    return svg(W, 211, "Schematic: alignment rungs from 0, none (subspace overlap), through one rotation Q (orthogonal "
                "Procrustes), plus a scale per layer, a rotation per layer, to a linear map per layer. Score: cosine "
                "between Phi_A and the fitted Phi_B on held-out images.", 520, b) + note(n)
 

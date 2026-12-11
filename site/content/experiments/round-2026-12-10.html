@@ -3,7 +3,7 @@
   <p class="r10-scope">Your questions from the last round, each pinned to the step of the method it changes. Two ResNet-20 seeds on CIFAR-10 unless a figure says otherwise; full detail on <a href="#experiments/x-robustness">How much does the map depend on its settings?</a></p>
 
 <!-- gen:map -->
-<ol class="r10-map" aria-label="The method, step by step, with each question pinned to the step it changes"><li class="r10-step"><div class="r10-sh"><svg viewBox="-6 -6 112 112" width="44" height="44" class="fr-pic lit" aria-hidden="true"><rect x="-4" y="-4" width="108" height="108" rx="16" class="fr-tile"/><rect x="12" y="12" width="22" height="22" rx="4" style="fill:var(--c-class-3);opacity:.85"/><rect x="39" y="12" width="22" height="22" rx="4" style="fill:var(--c-class-1);opacity:.85"/><rect x="66" y="12" width="22" height="22" rx="4" style="fill:var(--c-class-0);opacity:.85"/><rect x="12" y="39" width="22" height="22" rx="4" style="fill:var(--c-class-1);opacity:.85"/><rect x="39" y="39" width="22" height="22" rx="4" style="fill:var(--c-class-0);opacity:.85"/><rect x="66" y="39" width="22" height="22" rx="4" style="fill:var(--c-class-3);opacity:.85"/><rect x="12" y="66" width="22" height="22" rx="4" style="fill:var(--c-class-0);opacity:.85"/><rect x="39" y="66" width="22" height="22" rx="4" style="fill:var(--c-class-3);opacity:.85"/><rect x="66" y="66" width="22" height="22" rx="4" style="fill:var(--c-class-1);opacity:.85"/></svg><div><b>0 · Probe images</b><span>N = 2,000 test images</span></div></div><div class="r10-qs"><div class="r10-q none"><span class="r10-qq">Another probe set: ImageNet, upscaled</span><span class="r10-qa">Not run this round</span></div></div></li><li class="r10-step"><div class="r10-sh"><svg viewBox="-6 -6 112 112" width="44" height="44" class="fr-pic lit" aria-hidden="true"><rect x="-4" y="-4" width="108" height="108" rx="16" class="fr-tile"/><line x1="22" y1="30" x2="36" y2="19" class="fr-e"/><line x1="36" y1="19" x2="37" y2="38" class="fr-e"/><line x1="22" y1="30" x2="37" y2="38" class="fr-e"/><line x1="68" y1="20" x2="81" y2="33" class="fr-e"/><line x1="81" y1="33" x2="64" y2="40" class="fr-e"/><line x1="68" y1="20" x2="64" y2="40" class="fr-e"/><line x1="34" y1="70" x2="50" y2="82" class="fr-e"/><line x1="50" y1="82" x2="58" y2="64" class="fr-e"/><line x1="34" y1="70" x2="58" y2="64" class="fr-e"/><line x1="37" y1="38" x2="64" y2="40" class="fr-e"/><line x1="37" y1="38" x2="58" y2="64" class="fr-e"/><line x1="64" y1="40" x2="58" y2="64" class="fr-e"/><line x1="36" y1="19" x2="68" y2="20" class="fr-e"/><circle cx="22" cy="30" r="6.2" fill="var(--c-class-3)" class="fr-d"/><circle cx="36" cy="19" r="6.2" fill="var(--c-class-3)" class="fr-d"/><circle cx="37" cy="38" r="6.2" fill="var(--c-class-3)" class="fr-d"/><circle cx="68" cy="20" r="6.2" fill="var(--c-class-1)" class="fr-d"/><circle cx="81" cy="33" r="6.2" fill="var(--c-class-1)" class="fr-d"/><circle cx="64" cy="40" r="6.2" fill="var(--c-class-1)" class="fr-d"/><circle cx="34" cy="70" r="6.2" fill="var(--c-class-0)" class="fr-d"/><circle cx="50" cy="82" r="6.2" fill="var(--c-class-0)" class="fr-d"/><circle cx="58" cy="64" r="6.2" fill="var(--c-class-0)" class="fr-d"/></svg><div><b>1 · Graph</b><span>affinity K, Sinkhorn</span></div></div><div class="r10-qs"><a class="r10-q held" href="#experiments/r10-same"><span class="r10-qq">k-NN with 10 or 30 neighbours; SNEkhorn</span><span class="r10-qa">Same subspace as 15-NN</span><span class="r10-qn">overlap {{fact:x.round-2026-12-10.same.min}}–{{fact:x.round-2026-12-10.same.max}}</span></a><a class="r10-q mixed" href="#experiments/r10-same"><span class="r10-qq">vMF and 1 − arccos/π kernels</span><span class="r10-qa">A different subspace, nearer PCA</span><span class="r10-qn">overlap {{fact:x.round-2026-12-10.smooth.min}}–{{fact:x.round-2026-12-10.smooth.max}}</span></a><a class="r10-q mixed" href="#experiments/r10-scores"><span class="r10-qq">SNEkhorn as the default?</span><span class="r10-qa">No affinity wins every measure</span><span class="r10-qn">split-half: SNEkhorn {{fact:x.round-2026-12-10.sne.split.min}}–{{fact:x.round-2026-12-10.sne.split.max}}, 15-NN {{fact:x.round-2026-12-10.aff.knn15.split16}}</span></a></div></li><li class="r10-step"><div class="r10-sh"><svg viewBox="-6 -6 112 112" width="44" height="44" class="fr-pic lit" aria-hidden="true"><rect x="-4" y="-4" width="108" height="108" rx="16" class="fr-tile"/><path d="M14,10 V88 H92" class="fr-ax"/><path d="M14,8 L9.7,15.9 L18.3,15.9 Z" class="fr-ah"/><path d="M94,88 L86.1,83.7 L86.1,92.3 Z" class="fr-ah"/><circle cx="29" cy="20" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="40" cy="21" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="34" cy="30" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="28" cy="29" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="73" cy="62" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="84" cy="63" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="78" cy="72" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="72" cy="71" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="35" cy="62" r="5.4" fill="var(--c-class-0)" class="fr-d"/><circle cx="46" cy="63" r="5.4" fill="var(--c-class-0)" class="fr-d"/><circle cx="40" cy="72" r="5.4" fill="var(--c-class-0)" class="fr-d"/><circle cx="34" cy="71" r="5.4" fill="var(--c-class-0)" class="fr-d"/></svg><div><b>2 · Embed</b><span>K eigenvectors per layer</span></div></div><div class="r10-qs"><a class="r10-q mixed" href="#experiments/r10-basis"><span class="r10-qq">Measure eigenspaces, not eigenvectors</span><span class="r10-qa">Overlap is basis-free; some site readouts are not</span></a><a class="r10-q mixed" href="#experiments/r10-k"><span class="r10-qq">Much larger K; monotone in K?</span><span class="r10-qa">Monotone for one network pair only</span><span class="r10-qn">{{fact:x.round-2026-12-10.k.monotone}} of {{fact:x.round-2026-12-10.k.n}} pairs</span></a></div></li><li class="r10-step"><div class="r10-sh"><svg viewBox="-6 -6 112 112" width="44" height="44" class="fr-pic lit" aria-hidden="true"><rect x="-4" y="-4" width="108" height="108" rx="16" class="fr-tile"/><path d="M8,19 L24,5 V81 L8,95 Z" class="fr-sheet"/><path d="M42,19 L58,5 V81 L42,95 Z" class="fr-sheet"/><path d="M76,19 L92,5 V81 L76,95 Z" class="fr-sheet"/><line x1="16" y1="26" x2="50" y2="30" class="fr-tie"/><line x1="16" y1="50" x2="50" y2="48" class="fr-tie"/><line x1="16" y1="74" x2="50" y2="72" class="fr-tie"/><line x1="50" y1="30" x2="84" y2="24" class="fr-tie"/><line x1="50" y1="48" x2="84" y2="52" class="fr-tie"/><line x1="50" y1="72" x2="84" y2="76" class="fr-tie"/><circle cx="16" cy="26" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="16" cy="50" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="16" cy="74" r="5.4" fill="var(--c-class-0)" class="fr-d"/><circle cx="50" cy="30" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="50" cy="48" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="50" cy="72" r="5.4" fill="var(--c-class-0)" class="fr-d"/><circle cx="84" cy="24" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="84" cy="52" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="84" cy="76" r="5.4" fill="var(--c-class-0)" class="fr-d"/></svg><div><b>3 · Couple</b><span>coupling t between layers</span></div></div><div class="r10-qs"><a class="r10-q held" href="#experiments/r10-coupling"><span class="r10-qq">Other coupling strengths t</span><span class="r10-qa">Default t* sits near the peak</span><span class="r10-qn">overlap {{fact:x.round-2026-12-10.tie.t1.overlap}} at t*, {{fact:x.round-2026-12-10.tie.separate.overlap}} at t = 0</span></a></div></li><li class="r10-step"><div class="r10-sh"><svg viewBox="-6 -6 112 112" width="44" height="44" class="fr-pic lit" aria-hidden="true"><rect x="-4" y="-4" width="108" height="108" rx="16" class="fr-tile"/><ellipse cx="31" cy="30" rx="21" ry="17" transform="rotate(-20 31 30)" class="fr-set"/><ellipse cx="74" cy="34" rx="17" ry="20" transform="rotate(15 74 34)" class="fr-set"/><ellipse cx="44" cy="75" rx="25" ry="15" transform="rotate(8 44 75)" class="fr-set"/><circle cx="20" cy="31" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="30" cy="20" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="41" cy="27" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="33" cy="40" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="70" cy="21" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="82" cy="30" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="68" cy="43" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="77" cy="46" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="27" cy="72" r="5.4" fill="var(--c-class-0)" class="fr-d"/><circle cx="41" cy="82" r="5.4" fill="var(--c-class-0)" class="fr-d"/><circle cx="51" cy="68" r="5.4" fill="var(--c-class-0)" class="fr-d"/><circle cx="62" cy="79" r="5.4" fill="var(--c-class-0)" class="fr-d"/></svg><div><b>4 · Cluster</b><span>k-means on Φ</span></div></div><div class="r10-qs"><a class="r10-q mixed" href="#experiments/r10-michaud"><span class="r10-qq">Michaud et al.’s spectral clustering</span><span class="r10-qa">Weak agreement, above the null</span><span class="r10-qn">ARI {{fact:x.round-2026-12-10.qdg.knn15.ari}}; null {{fact:x.round-2026-12-10.qdg.knn15.thr}}</span></a><a class="r10-q held" href="#experiments/r10-cg"><span class="r10-qq">Replace a cluster’s points by its centroid</span><span class="r10-qa">Output changes less than for random sets, from layer 5</span><span class="r10-qn">y = {{fact:x.round-2026-12-10.cg.l9.td_pairs}} at layer 9</span></a><a class="r10-q mixed" href="#experiments/r10-carry"><span class="r10-qq">One partition at every layer?</span><span class="r10-qa">Layer 10’s clusters beat the through-depth ones</span><span class="r10-qn">mean z {{fact:x.round-2026-12-10.cg.carry.k32.l10.mean}} vs {{fact:x.round-2026-12-10.cg.carry.k32.a2.mean}}</span></a></div></li><li class="r10-step"><div class="r10-sh"><svg viewBox="-6 -6 112 112" width="44" height="44" class="fr-pic lit" aria-hidden="true"><rect x="-4" y="-4" width="108" height="108" rx="16" class="fr-tile"/><circle cx="20" cy="28" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="39" cy="26" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="32" cy="45" r="5.4" fill="var(--c-class-0)" class="fr-d"/><circle cx="68.2" cy="54.5" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="81.9" cy="67.8" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="62.9" cy="74.6" r="5.4" fill="var(--c-class-0)" class="fr-d"/><path d="M64,20 A30,30 0 0 1 84,44" style="fill:none;stroke:var(--ink-2);stroke-width:3"/><path d="M85,47 L87.5,38.3 L79.1,40.2 Z" class="fr-ah"/><text x="88" y="22" style="font:italic 15px var(--serif);fill:var(--ink-2)">Q</text></svg><div><b>5 · Compare</b><span>two networks, Φ<sub>A</sub> vs Φ<sub>B</sub></span></div></div><div class="r10-qs"><a class="r10-q held" href="#experiments/r10-ladder"><span class="r10-qq">No Procrustes; minimal rescaling</span><span class="r10-qa">Overlap needs no alignment; one rotation is enough for seeds</span><span class="r10-qn">{{fact:x.round-2026-12-10.ctl.default.fractional_overlap}} unaligned; {{fact:x.round-2026-12-10.lad.seed.rotation}} after Q</span></a><a class="r10-q held" href="#experiments/r10-controls"><span class="r10-qq">Calibrated nulls (Gröger et al.)</span><span class="r10-qa">Seeds far above the within-class null</span><span class="r10-qn">{{fact:x.round-2026-12-10.ctl.default.rotation_displacement}} vs null {{fact:x.round-2026-12-10.ctl.within.move}}</span></a></div></li></ol><div class="r10-mapkey"><span class="r10-k held"><i></i>default holds</span><span class="r10-k mixed"><i></i>mixed or against</span><span class="r10-k none"><i></i>not run</span><span>click a card to jump to its figure</span></div>
+<ol class="r10-map" aria-label="The method, step by step, with each question pinned to the step it changes"><li class="r10-step"><div class="r10-sh"><svg viewBox="-6 -6 112 112" width="44" height="44" class="fr-pic lit" aria-hidden="true"><rect x="-4" y="-4" width="108" height="108" rx="16" class="fr-tile"/><rect x="12" y="12" width="22" height="22" rx="4" style="fill:var(--c-class-3);opacity:.85"/><rect x="39" y="12" width="22" height="22" rx="4" style="fill:var(--c-class-1);opacity:.85"/><rect x="66" y="12" width="22" height="22" rx="4" style="fill:var(--c-class-0);opacity:.85"/><rect x="12" y="39" width="22" height="22" rx="4" style="fill:var(--c-class-1);opacity:.85"/><rect x="39" y="39" width="22" height="22" rx="4" style="fill:var(--c-class-0);opacity:.85"/><rect x="66" y="39" width="22" height="22" rx="4" style="fill:var(--c-class-3);opacity:.85"/><rect x="12" y="66" width="22" height="22" rx="4" style="fill:var(--c-class-0);opacity:.85"/><rect x="39" y="66" width="22" height="22" rx="4" style="fill:var(--c-class-3);opacity:.85"/><rect x="66" y="66" width="22" height="22" rx="4" style="fill:var(--c-class-1);opacity:.85"/></svg><div><b>0 · Probe images</b><span>N = 2,000 test images</span></div></div><div class="r10-qs"><div class="r10-q none"><span class="r10-qq">Another probe set: ImageNet, upscaled</span><span class="r10-qa">Not run this round</span></div></div></li><li class="r10-step"><div class="r10-sh"><svg viewBox="-6 -6 112 112" width="44" height="44" class="fr-pic lit" aria-hidden="true"><rect x="-4" y="-4" width="108" height="108" rx="16" class="fr-tile"/><line x1="22" y1="30" x2="36" y2="19" class="fr-e"/><line x1="36" y1="19" x2="37" y2="38" class="fr-e"/><line x1="22" y1="30" x2="37" y2="38" class="fr-e"/><line x1="68" y1="20" x2="81" y2="33" class="fr-e"/><line x1="81" y1="33" x2="64" y2="40" class="fr-e"/><line x1="68" y1="20" x2="64" y2="40" class="fr-e"/><line x1="34" y1="70" x2="50" y2="82" class="fr-e"/><line x1="50" y1="82" x2="58" y2="64" class="fr-e"/><line x1="34" y1="70" x2="58" y2="64" class="fr-e"/><line x1="37" y1="38" x2="64" y2="40" class="fr-e"/><line x1="37" y1="38" x2="58" y2="64" class="fr-e"/><line x1="64" y1="40" x2="58" y2="64" class="fr-e"/><line x1="36" y1="19" x2="68" y2="20" class="fr-e"/><circle cx="22" cy="30" r="6.2" fill="var(--c-class-3)" class="fr-d"/><circle cx="36" cy="19" r="6.2" fill="var(--c-class-3)" class="fr-d"/><circle cx="37" cy="38" r="6.2" fill="var(--c-class-3)" class="fr-d"/><circle cx="68" cy="20" r="6.2" fill="var(--c-class-1)" class="fr-d"/><circle cx="81" cy="33" r="6.2" fill="var(--c-class-1)" class="fr-d"/><circle cx="64" cy="40" r="6.2" fill="var(--c-class-1)" class="fr-d"/><circle cx="34" cy="70" r="6.2" fill="var(--c-class-0)" class="fr-d"/><circle cx="50" cy="82" r="6.2" fill="var(--c-class-0)" class="fr-d"/><circle cx="58" cy="64" r="6.2" fill="var(--c-class-0)" class="fr-d"/></svg><div><b>1 · Graph</b><span>affinity K, Sinkhorn</span></div></div><div class="r10-qs"><a class="r10-q held" href="#experiments/r10-same"><span class="r10-qq">k-NN with 10 or 30 neighbours; SNEkhorn</span><span class="r10-qa">Same subspace as 15-NN</span><span class="r10-qn">overlap {{fact:x.round-2026-12-10.same.min}}–{{fact:x.round-2026-12-10.same.max}}</span></a><a class="r10-q mixed" href="#experiments/r10-same"><span class="r10-qq">vMF and 1 − arccos/π kernels</span><span class="r10-qa">A different subspace, nearer PCA</span><span class="r10-qn">overlap {{fact:x.round-2026-12-10.smooth.min}}–{{fact:x.round-2026-12-10.smooth.max}}</span></a><a class="r10-q mixed" href="#experiments/r10-scores"><span class="r10-qq">SNEkhorn as the default?</span><span class="r10-qa">No affinity wins every measure</span><span class="r10-qn">split-half: SNEkhorn {{fact:x.round-2026-12-10.sne.split.min}}–{{fact:x.round-2026-12-10.sne.split.max}}, 15-NN {{fact:x.round-2026-12-10.aff.knn15.split16}}</span></a></div></li><li class="r10-step"><div class="r10-sh"><svg viewBox="-6 -6 112 112" width="44" height="44" class="fr-pic lit" aria-hidden="true"><rect x="-4" y="-4" width="108" height="108" rx="16" class="fr-tile"/><path d="M14,10 V88 H92" class="fr-ax"/><path d="M14,8 L9.7,15.9 L18.3,15.9 Z" class="fr-ah"/><path d="M94,88 L86.1,83.7 L86.1,92.3 Z" class="fr-ah"/><circle cx="29" cy="20" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="40" cy="21" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="34" cy="30" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="28" cy="29" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="73" cy="62" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="84" cy="63" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="78" cy="72" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="72" cy="71" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="35" cy="62" r="5.4" fill="var(--c-class-0)" class="fr-d"/><circle cx="46" cy="63" r="5.4" fill="var(--c-class-0)" class="fr-d"/><circle cx="40" cy="72" r="5.4" fill="var(--c-class-0)" class="fr-d"/><circle cx="34" cy="71" r="5.4" fill="var(--c-class-0)" class="fr-d"/></svg><div><b>2 · Embed</b><span>K eigenvectors per layer</span></div></div><div class="r10-qs"><a class="r10-q mixed" href="#experiments/r10-basis"><span class="r10-qq">Measure eigenspaces, not eigenvectors</span><span class="r10-qa">Overlap is basis-free; some site readouts are not</span></a><a class="r10-q mixed" href="#experiments/r10-k"><span class="r10-qq">Much larger K; monotone in K?</span><span class="r10-qa">Not monotone: {{fact:x.round-2026-12-10.k.nonmono}} of {{fact:x.round-2026-12-10.k.n}} pairs</span></a></div></li><li class="r10-step"><div class="r10-sh"><svg viewBox="-6 -6 112 112" width="44" height="44" class="fr-pic lit" aria-hidden="true"><rect x="-4" y="-4" width="108" height="108" rx="16" class="fr-tile"/><path d="M8,19 L24,5 V81 L8,95 Z" class="fr-sheet"/><path d="M42,19 L58,5 V81 L42,95 Z" class="fr-sheet"/><path d="M76,19 L92,5 V81 L76,95 Z" class="fr-sheet"/><line x1="16" y1="26" x2="50" y2="30" class="fr-tie"/><line x1="16" y1="50" x2="50" y2="48" class="fr-tie"/><line x1="16" y1="74" x2="50" y2="72" class="fr-tie"/><line x1="50" y1="30" x2="84" y2="24" class="fr-tie"/><line x1="50" y1="48" x2="84" y2="52" class="fr-tie"/><line x1="50" y1="72" x2="84" y2="76" class="fr-tie"/><circle cx="16" cy="26" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="16" cy="50" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="16" cy="74" r="5.4" fill="var(--c-class-0)" class="fr-d"/><circle cx="50" cy="30" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="50" cy="48" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="50" cy="72" r="5.4" fill="var(--c-class-0)" class="fr-d"/><circle cx="84" cy="24" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="84" cy="52" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="84" cy="76" r="5.4" fill="var(--c-class-0)" class="fr-d"/></svg><div><b>3 · Couple</b><span>coupling t between layers</span></div></div><div class="r10-qs"><a class="r10-q held" href="#experiments/r10-coupling"><span class="r10-qq">Other coupling strengths t</span><span class="r10-qa">Default t* sits near the peak</span><span class="r10-qn">overlap {{fact:x.round-2026-12-10.tie.t1.overlap}} at t*, {{fact:x.round-2026-12-10.tie.separate.overlap}} at t = 0</span></a></div></li><li class="r10-step"><div class="r10-sh"><svg viewBox="-6 -6 112 112" width="44" height="44" class="fr-pic lit" aria-hidden="true"><rect x="-4" y="-4" width="108" height="108" rx="16" class="fr-tile"/><ellipse cx="31" cy="30" rx="21" ry="17" transform="rotate(-20 31 30)" class="fr-set"/><ellipse cx="74" cy="34" rx="17" ry="20" transform="rotate(15 74 34)" class="fr-set"/><ellipse cx="44" cy="75" rx="25" ry="15" transform="rotate(8 44 75)" class="fr-set"/><circle cx="20" cy="31" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="30" cy="20" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="41" cy="27" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="33" cy="40" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="70" cy="21" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="82" cy="30" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="68" cy="43" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="77" cy="46" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="27" cy="72" r="5.4" fill="var(--c-class-0)" class="fr-d"/><circle cx="41" cy="82" r="5.4" fill="var(--c-class-0)" class="fr-d"/><circle cx="51" cy="68" r="5.4" fill="var(--c-class-0)" class="fr-d"/><circle cx="62" cy="79" r="5.4" fill="var(--c-class-0)" class="fr-d"/></svg><div><b>4 · Cluster</b><span>k-means on Φ</span></div></div><div class="r10-qs"><a class="r10-q mixed" href="#experiments/r10-michaud"><span class="r10-qq">Michaud et al.’s spectral clustering</span><span class="r10-qa">Weak agreement, above the null</span><span class="r10-qn">ARI {{fact:x.round-2026-12-10.qdg.knn15.ari}}; null {{fact:x.round-2026-12-10.qdg.knn15.thr}}</span></a><a class="r10-q held" href="#experiments/r10-cg"><span class="r10-qq">Replace a cluster’s points by its centroid</span><span class="r10-qa">Output changes less than for random sets, from layer 5</span><span class="r10-qn">y = {{fact:x.round-2026-12-10.cg.l9.td_pairs}} at layer 9</span></a><a class="r10-q mixed" href="#experiments/r10-carry"><span class="r10-qq">One partition at every layer?</span><span class="r10-qa">Layer 10’s clusters beat the through-depth ones</span><span class="r10-qn">mean z {{fact:x.round-2026-12-10.cg.carry.k32.l10.mean}} vs {{fact:x.round-2026-12-10.cg.carry.k32.a2.mean}}</span></a></div></li><li class="r10-step"><div class="r10-sh"><svg viewBox="-6 -6 112 112" width="44" height="44" class="fr-pic lit" aria-hidden="true"><rect x="-4" y="-4" width="108" height="108" rx="16" class="fr-tile"/><circle cx="20" cy="28" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="39" cy="26" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="32" cy="45" r="5.4" fill="var(--c-class-0)" class="fr-d"/><circle cx="68.2" cy="54.5" r="5.4" fill="var(--c-class-3)" class="fr-d"/><circle cx="81.9" cy="67.8" r="5.4" fill="var(--c-class-1)" class="fr-d"/><circle cx="62.9" cy="74.6" r="5.4" fill="var(--c-class-0)" class="fr-d"/><path d="M64,20 A30,30 0 0 1 84,44" style="fill:none;stroke:var(--ink-2);stroke-width:3"/><path d="M85,47 L87.5,38.3 L79.1,40.2 Z" class="fr-ah"/><text x="88" y="22" style="font:italic 15px var(--serif);fill:var(--ink-2)">Q</text></svg><div><b>5 · Compare</b><span>two networks, Φ<sub>A</sub> vs Φ<sub>B</sub></span></div></div><div class="r10-qs"><a class="r10-q held" href="#experiments/r10-ladder"><span class="r10-qq">No Procrustes; minimal rescaling</span><span class="r10-qa">Overlap needs no alignment; one rotation is enough for seeds</span><span class="r10-qn">{{fact:x.round-2026-12-10.ctl.default.fractional_overlap}} unaligned; {{fact:x.round-2026-12-10.lad.seed.rotation}} after Q</span></a><a class="r10-q held" href="#experiments/r10-controls"><span class="r10-qq">Calibrated nulls (Gröger et al.)</span><span class="r10-qa">Seeds far above the within-class null</span><span class="r10-qn">{{fact:x.round-2026-12-10.ctl.default.rotation_displacement}} vs null {{fact:x.round-2026-12-10.ctl.within.move}}</span></a></div></li></ol><div class="r10-mapkey"><span class="r10-k held"><i></i>default holds</span><span class="r10-k mixed"><i></i>mixed or against</span><span class="r10-k none"><i></i>not run</span><span>click a card to jump to its figure</span></div>
 <!-- /gen:map -->
 
   <div class="x-slide r10-yard" id="r10-yard">
@@ -46,7 +46,7 @@
       <figure class="x-static r10-sch">
         <div class="x-figtitle">How it is measured</div>
 <!-- gen:s-aff -->
-<svg viewBox="0 0 400 196" role="img" aria-label="Schematic: one image (black) and its neighbours under three affinities. k-NN: hard edges to the k nearest (10, 15 default, 30). Entropic and SNEkhorn: Gaussian weights whose width is set by perplexity (15, 50, 150). vMF and 1 minus arccos over pi: every pair weighted. Formula: overlap of map A with the 15-NN map, trace of P_A P_15NN over 16." style="width:100%;max-width:520px;height:auto;display:block;font-family:var(--sans)">
+<svg viewBox="0 0 400 226" role="img" aria-label="Schematic: one image (black) and its neighbours under three affinities. k-NN: hard edges to the k nearest (10, 15 default, 30). Entropic and SNEkhorn: Gaussian weights whose width is set by perplexity (15, 50, 150). vMF and 1 minus arccos over pi: every pair weighted. Formula: overlap of map A with the 15-NN map, trace of P_A P_15NN over 16." style="width:100%;max-width:520px;height:auto;display:block;font-family:var(--sans)">
 <line x1="66" y1="80" x2="84" y2="80" style="stroke:var(--fg);stroke-width:2.2;opacity:0.9"/>
 <circle cx="84" cy="80" r="3.6" style="fill:var(--mute);"/>
 <line x1="66" y1="80" x2="84.4" y2="93.9" style="stroke:var(--fg);stroke-width:2.2;opacity:0.9"/>
@@ -73,7 +73,7 @@
 <circle cx="113.8" cy="57.4" r="3.6" style="fill:var(--mute);"/>
 <circle cx="66" cy="80" r="5.2" style="fill:var(--fg);"/>
 <text x="66" y="18" class="xch-label" text-anchor="middle" style="fill:var(--fg)">k-NN graph</text>
-<text x="66" y="152" class="xch-end" text-anchor="middle" style="font-style:italic">K<tspan dy="3" style="font-size:.72em">ij</tspan><tspan dy="-3"></tspan> ∈ {0, 1}</text>
+<text x="66" y="150" class="xch-end" text-anchor="middle" style="font-style:italic">K<tspan dy="3" style="font-size:.72em">ij</tspan><tspan dy="-3"></tspan> ∈ {0, 1}</text>
 <line x1="200" y1="80" x2="218" y2="80" style="stroke:var(--x-set-in32);stroke-width:2.2;opacity:1"/>
 <circle cx="218" cy="80" r="3.6" style="fill:var(--mute);"/>
 <line x1="200" y1="80" x2="218.4" y2="93.9" style="stroke:var(--x-set-in32);stroke-width:2.2;opacity:0.8"/>
@@ -108,7 +108,7 @@
 <circle cx="247.8" cy="57.4" r="3.6" style="fill:var(--mute);"/>
 <circle cx="200" cy="80" r="5.2" style="fill:var(--fg);"/>
 <text x="200" y="18" class="xch-label" text-anchor="middle" style="fill:var(--x-set-in32)">entropic / SNEkhorn</text>
-<text x="200" y="152" class="xch-end" text-anchor="middle" style="font-style:italic">K<tspan dy="3" style="font-size:.72em">ij</tspan><tspan dy="-3"></tspan> = e<tspan dy="-5" style="font-size:.72em">−d²/ε</tspan><tspan dy="5"></tspan>, ε by perplexity</text>
+<text x="200" y="150" class="xch-end" text-anchor="middle" style="font-style:italic">K<tspan dy="3" style="font-size:.72em">ij</tspan><tspan dy="-3"></tspan> = e<tspan dy="-5" style="font-size:.72em">−d²/ε</tspan><tspan dy="5"></tspan></text>
 <line x1="334" y1="80" x2="352" y2="80" style="stroke:var(--accent);stroke-width:2.2;opacity:0.5"/>
 <circle cx="352" cy="80" r="3.6" style="fill:var(--mute);"/>
 <line x1="334" y1="80" x2="352.4" y2="93.9" style="stroke:var(--accent);stroke-width:2.2;opacity:0.5"/>
@@ -143,12 +143,12 @@
 <circle cx="381.8" cy="57.4" r="3.6" style="fill:var(--mute);"/>
 <circle cx="334" cy="80" r="5.2" style="fill:var(--fg);"/>
 <text x="334" y="18" class="xch-label" text-anchor="middle" style="fill:var(--accent)">vMF, 1 − arccos/π</text>
-<text x="334" y="152" class="xch-end" text-anchor="middle" style="font-style:italic">K<tspan dy="3" style="font-size:.72em">ij</tspan><tspan dy="-3"></tspan> = e<tspan dy="-5" style="font-size:.72em">κ cos</tspan><tspan dy="5"></tspan>, every pair</text>
-<text x="66" y="166" class="xch-end" text-anchor="middle">10, 15 (default), 30</text>
-<text x="200" y="166" class="xch-end" text-anchor="middle">perplexity 15, 50, 150</text>
-<text x="334" y="166" class="xch-end" text-anchor="middle">κ = 5, 20; or 1 + cos</text>
-<line x1="8" y1="180" x2="392" y2="180" style="stroke:var(--line);stroke-width:1"/>
-<text x="200" y="220" text-anchor="middle" style="font:italic 14px var(--serif);fill:var(--fg)">overlap(A, 15-NN) = tr(P<tspan dy="3" style="font-size:.72em">A</tspan><tspan dy="-3"></tspan> P<tspan dy="3" style="font-size:.72em">15-NN</tspan><tspan dy="-3"></tspan>) / 16</text>
+<text x="334" y="150" class="xch-end" text-anchor="middle" style="font-style:italic">K<tspan dy="3" style="font-size:.72em">ij</tspan><tspan dy="-3"></tspan> = e<tspan dy="-5" style="font-size:.72em">κ cos</tspan><tspan dy="5"></tspan>, every pair</text>
+<text x="66" y="169" class="xch-end" text-anchor="middle">10, 15 (default), 30</text>
+<text x="200" y="169" class="xch-end" text-anchor="middle">ε: perplexity 15, 50, 150</text>
+<text x="334" y="169" class="xch-end" text-anchor="middle">κ = 5, 20; or 1 + cos</text>
+<line x1="8" y1="184" x2="392" y2="184" style="stroke:var(--line);stroke-width:1"/>
+<text x="200" y="214" text-anchor="middle" style="font:italic 14px var(--serif);fill:var(--fg)">overlap(A, 15-NN) = tr(P<tspan dy="3" style="font-size:.72em">A</tspan><tspan dy="-3"></tspan> P<tspan dy="3" style="font-size:.72em">15-NN</tspan><tspan dy="-3"></tspan>) / 16</text>
 </svg>
 <p class="r10-note">same eigen-solve and coupling after this step; then compare the first 16 modes</p>
 <!-- /gen:s-aff -->
@@ -160,11 +160,11 @@
 <!-- /gen:same-key -->
 <!-- gen:same-map -->
 <svg viewBox="0 0 400 282" role="img" aria-label="Dot plot, one row per affinity, eleven rows, on fresh images with two ResNet-20 seeds. Column 1: subspace overlap of the map&#x27;s 16 modes with the default 15-NN map. The top seven rows (10-, 15-, 30-NN, entropic, three SNEkhorn) all sit at about 0.8 or above; the four smooth kernels (vMF, 1 - arccos/pi, 1 + cos) sit far lower. Column 2: overlap of each layer&#x27;s modes with that layer&#x27;s principal components; the smooth kernels other than vMF kappa 20 sit further right. Column 3, 15-NN recall: share of each image&#x27;s 15 nearest activation neighbours that stay among its 15 nearest in the map; the top seven keep more than the smooth kernels; a dashed line marks PCA&#x27;s own 16 components." style="width:100%;max-width:600px;height:auto;display:block;font-family:var(--sans)">
-<text x="140" y="11" class="xch-label" text-anchor="start">Overlap with</text>
-<text x="140" y="24" class="xch-label" text-anchor="start">15-NN map</text>
+<text x="140" y="11" class="xch-label" text-anchor="start">Overlap</text>
+<text x="140" y="24" class="xch-label" text-anchor="start">with 15-NN</text>
 <text x="140" y="39" class="xch-end" text-anchor="start">1 = same</text>
-<text x="226.7" y="11" class="xch-label" text-anchor="start">Overlap with</text>
-<text x="226.7" y="24" class="xch-label" text-anchor="start">per-layer PCA</text>
+<text x="226.7" y="11" class="xch-label" text-anchor="start">Overlap</text>
+<text x="226.7" y="24" class="xch-label" text-anchor="start">with PCA</text>
 <text x="226.7" y="39" class="xch-end" text-anchor="start">1 = PCA’s</text>
 <text x="313.3" y="11" class="xch-label" text-anchor="start">15-NN recall</text>
 <text x="313.3" y="26" class="xch-end" text-anchor="start">share kept</text>
@@ -190,48 +190,48 @@
 <line x1="379.5" y1="42" x2="379.5" y2="250" class="xch-grid" style="stroke:var(--mute);stroke-width:1.3;stroke-dasharray:4 3"/>
 <text x="379.5" y="275" class="xch-end" text-anchor="end">PCA</text>
 <text x="132" y="58.5" class="xch-end" text-anchor="end" style="fill:var(--fg);font-weight:600">15-NN (default)</text>
-<g><circle cx="210.7" cy="54.5" r="7.0" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="210.7" cy="54.5" r="4.0" style="fill:var(--fg)"><title>Overlap with 15-NN map: 1.000</title></circle></g>
-<g><circle cx="261.5" cy="54.5" r="7.0" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="261.5" cy="54.5" r="4.0" style="fill:var(--fg)"><title>Overlap with per-layer PCA: 0.493</title></circle></g>
+<g><circle cx="210.7" cy="54.5" r="7.0" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="210.7" cy="54.5" r="4.0" style="fill:var(--fg)"><title>Overlap with 15-NN: 1.000</title></circle></g>
+<g><circle cx="261.5" cy="54.5" r="7.0" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="261.5" cy="54.5" r="4.0" style="fill:var(--fg)"><title>Overlap with PCA: 0.493</title></circle></g>
 <g><circle cx="357.9" cy="54.5" r="7.0" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="357.9" cy="54.5" r="4.0" style="fill:var(--fg)"><title>15-NN recall: 0.253</title></circle></g>
 <text x="132" y="75.5" class="xch-end" text-anchor="end" style="fill:var(--fg);font-weight:450">30-NN</text>
-<circle cx="208.7" cy="71.5" r="4.0" style="fill:var(--fg)"><title>Overlap with 15-NN map: 0.972</title></circle>
-<circle cx="264.7" cy="71.5" r="4.0" style="fill:var(--fg)"><title>Overlap with per-layer PCA: 0.538</title></circle>
+<circle cx="208.7" cy="71.5" r="4.0" style="fill:var(--fg)"><title>Overlap with 15-NN: 0.972</title></circle>
+<circle cx="264.7" cy="71.5" r="4.0" style="fill:var(--fg)"><title>Overlap with PCA: 0.538</title></circle>
 <circle cx="354.9" cy="71.5" r="4.0" style="fill:var(--fg)"><title>15-NN recall: 0.235</title></circle>
 <text x="132" y="92.5" class="xch-end" text-anchor="end" style="fill:var(--fg);font-weight:450">10-NN</text>
-<circle cx="207.3" cy="88.5" r="4.0" style="fill:var(--fg)"><title>Overlap with 15-NN map: 0.953</title></circle>
-<circle cx="259" cy="88.5" r="4.0" style="fill:var(--fg)"><title>Overlap with per-layer PCA: 0.457</title></circle>
+<circle cx="207.3" cy="88.5" r="4.0" style="fill:var(--fg)"><title>Overlap with 15-NN: 0.953</title></circle>
+<circle cx="259" cy="88.5" r="4.0" style="fill:var(--fg)"><title>Overlap with PCA: 0.457</title></circle>
 <circle cx="359.7" cy="88.5" r="4.0" style="fill:var(--fg)"><title>15-NN recall: 0.263</title></circle>
 <text x="132" y="109.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-in32);font-weight:450">entropic, perp. 100</text>
-<circle cx="203.1" cy="105.5" r="4.0" style="fill:var(--x-set-in32)"><title>Overlap with 15-NN map: 0.894</title></circle>
-<circle cx="265.4" cy="105.5" r="4.0" style="fill:var(--x-set-in32)"><title>Overlap with per-layer PCA: 0.549</title></circle>
+<circle cx="203.1" cy="105.5" r="4.0" style="fill:var(--x-set-in32)"><title>Overlap with 15-NN: 0.894</title></circle>
+<circle cx="265.4" cy="105.5" r="4.0" style="fill:var(--x-set-in32)"><title>Overlap with PCA: 0.549</title></circle>
 <circle cx="353.4" cy="105.5" r="4.0" style="fill:var(--x-set-in32)"><title>15-NN recall: 0.227</title></circle>
 <text x="132" y="126.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-in32);font-weight:450">SNEkhorn, perp. 150</text>
-<circle cx="199.4" cy="122.5" r="4.0" style="fill:var(--x-set-in32)"><title>Overlap with 15-NN map: 0.840</title></circle>
-<circle cx="265.8" cy="122.5" r="4.0" style="fill:var(--x-set-in32)"><title>Overlap with per-layer PCA: 0.554</title></circle>
+<circle cx="199.4" cy="122.5" r="4.0" style="fill:var(--x-set-in32)"><title>Overlap with 15-NN: 0.840</title></circle>
+<circle cx="265.8" cy="122.5" r="4.0" style="fill:var(--x-set-in32)"><title>Overlap with PCA: 0.554</title></circle>
 <circle cx="349.1" cy="122.5" r="4.0" style="fill:var(--x-set-in32)"><title>15-NN recall: 0.202</title></circle>
 <text x="132" y="143.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-in32);font-weight:450">SNEkhorn, perp. 50</text>
-<circle cx="198.2" cy="139.5" r="4.0" style="fill:var(--x-set-in32)"><title>Overlap with 15-NN map: 0.824</title></circle>
-<circle cx="262.3" cy="139.5" r="4.0" style="fill:var(--x-set-in32)"><title>Overlap with per-layer PCA: 0.504</title></circle>
+<circle cx="198.2" cy="139.5" r="4.0" style="fill:var(--x-set-in32)"><title>Overlap with 15-NN: 0.824</title></circle>
+<circle cx="262.3" cy="139.5" r="4.0" style="fill:var(--x-set-in32)"><title>Overlap with PCA: 0.504</title></circle>
 <circle cx="349.7" cy="139.5" r="4.0" style="fill:var(--x-set-in32)"><title>15-NN recall: 0.206</title></circle>
 <text x="132" y="160.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-in32);font-weight:450">SNEkhorn, perp. 15</text>
-<circle cx="196.4" cy="156.5" r="4.0" style="fill:var(--x-set-in32)"><title>Overlap with 15-NN map: 0.798</title></circle>
-<circle cx="259.1" cy="156.5" r="4.0" style="fill:var(--x-set-in32)"><title>Overlap with per-layer PCA: 0.459</title></circle>
+<circle cx="196.4" cy="156.5" r="4.0" style="fill:var(--x-set-in32)"><title>Overlap with 15-NN: 0.798</title></circle>
+<circle cx="259.1" cy="156.5" r="4.0" style="fill:var(--x-set-in32)"><title>Overlap with PCA: 0.459</title></circle>
 <circle cx="351.1" cy="156.5" r="4.0" style="fill:var(--x-set-in32)"><title>15-NN recall: 0.214</title></circle>
 <text x="132" y="194.5" class="xch-end" text-anchor="end" style="fill:var(--accent);font-weight:450">vMF, κ = 5</text>
-<circle cx="180" cy="190.5" r="4.0" style="fill:var(--accent)"><title>Overlap with 15-NN map: 0.566</title></circle>
-<circle cx="278.5" cy="190.5" r="4.0" style="fill:var(--accent)"><title>Overlap with per-layer PCA: 0.733</title></circle>
+<circle cx="180" cy="190.5" r="4.0" style="fill:var(--accent)"><title>Overlap with 15-NN: 0.566</title></circle>
+<circle cx="278.5" cy="190.5" r="4.0" style="fill:var(--accent)"><title>Overlap with PCA: 0.733</title></circle>
 <circle cx="338.8" cy="190.5" r="4.0" style="fill:var(--accent)"><title>15-NN recall: 0.144</title></circle>
 <text x="132" y="211.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-c100);font-weight:450">1 − arccos/π</text>
-<circle cx="170.2" cy="207.5" r="4.0" style="fill:var(--x-set-c100)"><title>Overlap with 15-NN map: 0.427</title></circle>
-<circle cx="295.4" cy="207.5" r="4.0" style="fill:var(--x-set-c100)"><title>Overlap with per-layer PCA: 0.972</title></circle>
+<circle cx="170.2" cy="207.5" r="4.0" style="fill:var(--x-set-c100)"><title>Overlap with 15-NN: 0.427</title></circle>
+<circle cx="295.4" cy="207.5" r="4.0" style="fill:var(--x-set-c100)"><title>Overlap with PCA: 0.972</title></circle>
 <circle cx="343.4" cy="207.5" r="4.0" style="fill:var(--x-set-c100)"><title>15-NN recall: 0.170</title></circle>
 <text x="132" y="228.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-c100);font-weight:450">1 + cos</text>
-<circle cx="170.1" cy="224.5" r="4.0" style="fill:var(--x-set-c100)"><title>Overlap with 15-NN map: 0.425</title></circle>
-<circle cx="295.6" cy="224.5" r="4.0" style="fill:var(--x-set-c100)"><title>Overlap with per-layer PCA: 0.976</title></circle>
+<circle cx="170.1" cy="224.5" r="4.0" style="fill:var(--x-set-c100)"><title>Overlap with 15-NN: 0.425</title></circle>
+<circle cx="295.6" cy="224.5" r="4.0" style="fill:var(--x-set-c100)"><title>Overlap with PCA: 0.976</title></circle>
 <circle cx="344" cy="224.5" r="4.0" style="fill:var(--x-set-c100)"><title>15-NN recall: 0.174</title></circle>
 <text x="132" y="245.5" class="xch-end" text-anchor="end" style="fill:var(--accent);font-weight:450">vMF, κ = 20</text>
-<circle cx="156.2" cy="241.5" r="4.0" style="fill:var(--accent)"><title>Overlap with 15-NN map: 0.230</title></circle>
-<circle cx="250.6" cy="241.5" r="4.0" style="fill:var(--accent)"><title>Overlap with per-layer PCA: 0.339</title></circle>
+<circle cx="156.2" cy="241.5" r="4.0" style="fill:var(--accent)"><title>Overlap with 15-NN: 0.230</title></circle>
+<circle cx="250.6" cy="241.5" r="4.0" style="fill:var(--accent)"><title>Overlap with PCA: 0.339</title></circle>
 <circle cx="336.2" cy="241.5" r="4.0" style="fill:var(--accent)"><title>15-NN recall: 0.130</title></circle>
 <line x1="4" y1="173.5" x2="396" y2="173.5" class="xch-grid" style="stroke:var(--mute);stroke-width:1;stroke-dasharray:2 3"/>
 </svg>
@@ -312,17 +312,17 @@
         <div class="x-figtitle">What came back <span class="x-figsub">· four reproducibility measures, 1 = perfect; calib. = rescaled above the within-class null (<a href="#experiments/r10-controls">§5</a>)</span></div>
 <!-- gen:scores -->
 <svg viewBox="0 0 400 282" role="img" aria-label="Dot plot with the same eleven rows. Columns: split-half reproducibility of the map, seed agreement after one rotation (calibrated), cluster agreement between halves and between seeds (adjusted Rand index above within-class shuffles, rescaled). vMF kappa 5, 1 - arccos/pi and 1 + cos lead on split-half; seed agreement is high for every row; cluster agreement between seeds scatters, and the three SNEkhorn rows differ from one another by as much as the families do." style="width:100%;max-width:600px;height:auto;display:block;font-family:var(--sans)">
-<text x="140" y="11" class="xch-label" text-anchor="start">Map,</text>
+<text x="140" y="11" class="xch-label" text-anchor="start">Map</text>
 <text x="140" y="24" class="xch-label" text-anchor="start">split-half</text>
 <text x="140" y="39" class="xch-end" text-anchor="start">overlap</text>
-<text x="205" y="11" class="xch-label" text-anchor="start">Map,</text>
-<text x="205" y="24" class="xch-label" text-anchor="start">two seeds</text>
+<text x="205" y="11" class="xch-label" text-anchor="start">Map</text>
+<text x="205" y="24" class="xch-label" text-anchor="start">2 seeds</text>
 <text x="205" y="39" class="xch-end" text-anchor="start">cos, calib.</text>
-<text x="270" y="11" class="xch-label" text-anchor="start">Clusters,</text>
+<text x="270" y="11" class="xch-label" text-anchor="start">Clusters</text>
 <text x="270" y="24" class="xch-label" text-anchor="start">split-half</text>
 <text x="270" y="39" class="xch-end" text-anchor="start">ARI, calib.</text>
-<text x="335" y="11" class="xch-label" text-anchor="start">Clusters,</text>
-<text x="335" y="24" class="xch-label" text-anchor="start">two seeds</text>
+<text x="335" y="11" class="xch-label" text-anchor="start">Clusters</text>
+<text x="335" y="24" class="xch-label" text-anchor="start">2 seeds</text>
 <text x="335" y="39" class="xch-end" text-anchor="start">ARI, calib.</text>
 <rect x="0" y="46" width="400" height="17" style="fill:var(--fg);opacity:.06"/>
 <line x1="140" y1="42" x2="140" y2="250" class="xch-grid"/>
@@ -350,60 +350,60 @@
 <line x1="384" y1="42" x2="384" y2="250" class="xch-grid"/>
 <text x="384" y="262" class="xch-tick" text-anchor="middle">1</text>
 <text x="132" y="58.5" class="xch-end" text-anchor="end" style="fill:var(--fg);font-weight:600">15-NN (default)</text>
-<g><circle cx="155.8" cy="54.5" r="7.0" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="155.8" cy="54.5" r="4.0" style="fill:var(--fg)"><title>Map, split-half: 0.729</title></circle></g>
-<g><circle cx="241.4" cy="54.5" r="7.0" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="241.4" cy="54.5" r="4.0" style="fill:var(--fg)"><title>Map, two seeds: 0.949</title></circle></g>
-<g><circle cx="286.6" cy="54.5" r="7.0" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="286.6" cy="54.5" r="4.0" style="fill:var(--fg)"><title>Clusters, split-half: 0.339</title></circle></g>
-<g><circle cx="355.2" cy="54.5" r="7.0" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="355.2" cy="54.5" r="4.0" style="fill:var(--fg)"><title>Clusters, two seeds: 0.412</title></circle></g>
+<g><circle cx="155.8" cy="54.5" r="7.0" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="155.8" cy="54.5" r="4.0" style="fill:var(--fg)"><title>Map split-half: 0.729</title></circle></g>
+<g><circle cx="241.4" cy="54.5" r="7.0" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="241.4" cy="54.5" r="4.0" style="fill:var(--fg)"><title>Map 2 seeds: 0.949</title></circle></g>
+<g><circle cx="286.6" cy="54.5" r="7.0" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="286.6" cy="54.5" r="4.0" style="fill:var(--fg)"><title>Clusters split-half: 0.339</title></circle></g>
+<g><circle cx="355.2" cy="54.5" r="7.0" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="355.2" cy="54.5" r="4.0" style="fill:var(--fg)"><title>Clusters 2 seeds: 0.412</title></circle></g>
 <text x="132" y="75.5" class="xch-end" text-anchor="end" style="fill:var(--fg);font-weight:450">30-NN</text>
-<circle cx="164.7" cy="71.5" r="4.0" style="fill:var(--fg)"><title>Map, split-half: 0.801</title></circle>
-<circle cx="244.6" cy="71.5" r="4.0" style="fill:var(--fg)"><title>Map, two seeds: 0.961</title></circle>
-<circle cx="291.5" cy="71.5" r="4.0" style="fill:var(--fg)"><title>Clusters, split-half: 0.438</title></circle>
-<circle cx="357.9" cy="71.5" r="4.0" style="fill:var(--fg)"><title>Clusters, two seeds: 0.468</title></circle>
+<circle cx="164.7" cy="71.5" r="4.0" style="fill:var(--fg)"><title>Map split-half: 0.801</title></circle>
+<circle cx="244.6" cy="71.5" r="4.0" style="fill:var(--fg)"><title>Map 2 seeds: 0.961</title></circle>
+<circle cx="291.5" cy="71.5" r="4.0" style="fill:var(--fg)"><title>Clusters split-half: 0.438</title></circle>
+<circle cx="357.9" cy="71.5" r="4.0" style="fill:var(--fg)"><title>Clusters 2 seeds: 0.468</title></circle>
 <text x="132" y="92.5" class="xch-end" text-anchor="end" style="fill:var(--fg);font-weight:450">10-NN</text>
-<circle cx="149.9" cy="88.5" r="4.0" style="fill:var(--fg)"><title>Map, split-half: 0.681</title></circle>
-<circle cx="230.5" cy="88.5" r="4.0" style="fill:var(--fg)"><title>Map, two seeds: 0.904</title></circle>
-<circle cx="288.4" cy="88.5" r="4.0" style="fill:var(--fg)"><title>Clusters, split-half: 0.376</title></circle>
-<circle cx="353.4" cy="88.5" r="4.0" style="fill:var(--fg)"><title>Clusters, two seeds: 0.375</title></circle>
+<circle cx="149.9" cy="88.5" r="4.0" style="fill:var(--fg)"><title>Map split-half: 0.681</title></circle>
+<circle cx="230.5" cy="88.5" r="4.0" style="fill:var(--fg)"><title>Map 2 seeds: 0.904</title></circle>
+<circle cx="288.4" cy="88.5" r="4.0" style="fill:var(--fg)"><title>Clusters split-half: 0.376</title></circle>
+<circle cx="353.4" cy="88.5" r="4.0" style="fill:var(--fg)"><title>Clusters 2 seeds: 0.375</title></circle>
 <text x="132" y="109.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-in32);font-weight:450">entropic, perp. 100</text>
-<circle cx="160.9" cy="105.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map, split-half: 0.771</title></circle>
-<circle cx="244.9" cy="105.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map, two seeds: 0.963</title></circle>
-<circle cx="290.6" cy="105.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters, split-half: 0.420</title></circle>
-<circle cx="363.4" cy="105.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters, two seeds: 0.579</title></circle>
+<circle cx="160.9" cy="105.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map split-half: 0.771</title></circle>
+<circle cx="244.9" cy="105.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map 2 seeds: 0.963</title></circle>
+<circle cx="290.6" cy="105.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters split-half: 0.420</title></circle>
+<circle cx="363.4" cy="105.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters 2 seeds: 0.579</title></circle>
 <text x="132" y="126.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-in32);font-weight:450">SNEkhorn, perp. 150</text>
-<circle cx="171.9" cy="122.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map, split-half: 0.860</title></circle>
-<circle cx="237.6" cy="122.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map, two seeds: 0.933</title></circle>
-<circle cx="289.6" cy="122.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters, split-half: 0.400</title></circle>
-<circle cx="358.9" cy="122.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters, two seeds: 0.488</title></circle>
+<circle cx="171.9" cy="122.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map split-half: 0.860</title></circle>
+<circle cx="237.6" cy="122.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map 2 seeds: 0.933</title></circle>
+<circle cx="289.6" cy="122.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters split-half: 0.400</title></circle>
+<circle cx="358.9" cy="122.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters 2 seeds: 0.488</title></circle>
 <text x="132" y="143.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-in32);font-weight:450">SNEkhorn, perp. 50</text>
-<circle cx="160" cy="139.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map, split-half: 0.763</title></circle>
-<circle cx="237.8" cy="139.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map, two seeds: 0.934</title></circle>
-<circle cx="287" cy="139.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters, split-half: 0.348</title></circle>
-<circle cx="350.9" cy="139.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters, two seeds: 0.325</title></circle>
+<circle cx="160" cy="139.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map split-half: 0.763</title></circle>
+<circle cx="237.8" cy="139.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map 2 seeds: 0.934</title></circle>
+<circle cx="287" cy="139.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters split-half: 0.348</title></circle>
+<circle cx="350.9" cy="139.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters 2 seeds: 0.325</title></circle>
 <text x="132" y="160.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-in32);font-weight:450">SNEkhorn, perp. 15</text>
-<circle cx="146" cy="156.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map, split-half: 0.649</title></circle>
-<circle cx="230.5" cy="156.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map, two seeds: 0.904</title></circle>
-<circle cx="286.5" cy="156.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters, split-half: 0.338</title></circle>
-<circle cx="364.5" cy="156.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters, two seeds: 0.603</title></circle>
+<circle cx="146" cy="156.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map split-half: 0.649</title></circle>
+<circle cx="230.5" cy="156.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map 2 seeds: 0.904</title></circle>
+<circle cx="286.5" cy="156.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters split-half: 0.338</title></circle>
+<circle cx="364.5" cy="156.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters 2 seeds: 0.603</title></circle>
 <text x="132" y="194.5" class="xch-end" text-anchor="end" style="fill:var(--accent);font-weight:450">vMF, κ = 5</text>
-<circle cx="180.5" cy="190.5" r="4.0" style="fill:var(--accent)"><title>Map, split-half: 0.931</title></circle>
-<circle cx="244.1" cy="190.5" r="4.0" style="fill:var(--accent)"><title>Map, two seeds: 0.960</title></circle>
-<circle cx="305.5" cy="190.5" r="4.0" style="fill:var(--accent)"><title>Clusters, split-half: 0.725</title></circle>
-<circle cx="352.8" cy="190.5" r="4.0" style="fill:var(--accent)"><title>Clusters, two seeds: 0.363</title></circle>
+<circle cx="180.5" cy="190.5" r="4.0" style="fill:var(--accent)"><title>Map split-half: 0.931</title></circle>
+<circle cx="244.1" cy="190.5" r="4.0" style="fill:var(--accent)"><title>Map 2 seeds: 0.960</title></circle>
+<circle cx="305.5" cy="190.5" r="4.0" style="fill:var(--accent)"><title>Clusters split-half: 0.725</title></circle>
+<circle cx="352.8" cy="190.5" r="4.0" style="fill:var(--accent)"><title>Clusters 2 seeds: 0.363</title></circle>
 <text x="132" y="211.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-c100);font-weight:450">1 − arccos/π</text>
-<circle cx="182.9" cy="207.5" r="4.0" style="fill:var(--x-set-c100)"><title>Map, split-half: 0.950</title></circle>
-<circle cx="235.1" cy="207.5" r="4.0" style="fill:var(--x-set-c100)"><title>Map, two seeds: 0.923</title></circle>
-<circle cx="292.8" cy="207.5" r="4.0" style="fill:var(--x-set-c100)"><title>Clusters, split-half: 0.466</title></circle>
-<circle cx="347.8" cy="207.5" r="4.0" style="fill:var(--x-set-c100)"><title>Clusters, two seeds: 0.260</title></circle>
+<circle cx="182.9" cy="207.5" r="4.0" style="fill:var(--x-set-c100)"><title>Map split-half: 0.950</title></circle>
+<circle cx="235.1" cy="207.5" r="4.0" style="fill:var(--x-set-c100)"><title>Map 2 seeds: 0.923</title></circle>
+<circle cx="292.8" cy="207.5" r="4.0" style="fill:var(--x-set-c100)"><title>Clusters split-half: 0.466</title></circle>
+<circle cx="347.8" cy="207.5" r="4.0" style="fill:var(--x-set-c100)"><title>Clusters 2 seeds: 0.260</title></circle>
 <text x="132" y="228.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-c100);font-weight:450">1 + cos</text>
-<circle cx="183.1" cy="224.5" r="4.0" style="fill:var(--x-set-c100)"><title>Map, split-half: 0.951</title></circle>
-<circle cx="234.7" cy="224.5" r="4.0" style="fill:var(--x-set-c100)"><title>Map, two seeds: 0.921</title></circle>
-<circle cx="297.9" cy="224.5" r="4.0" style="fill:var(--x-set-c100)"><title>Clusters, split-half: 0.570</title></circle>
-<circle cx="352.2" cy="224.5" r="4.0" style="fill:var(--x-set-c100)"><title>Clusters, two seeds: 0.351</title></circle>
+<circle cx="183.1" cy="224.5" r="4.0" style="fill:var(--x-set-c100)"><title>Map split-half: 0.951</title></circle>
+<circle cx="234.7" cy="224.5" r="4.0" style="fill:var(--x-set-c100)"><title>Map 2 seeds: 0.921</title></circle>
+<circle cx="297.9" cy="224.5" r="4.0" style="fill:var(--x-set-c100)"><title>Clusters split-half: 0.570</title></circle>
+<circle cx="352.2" cy="224.5" r="4.0" style="fill:var(--x-set-c100)"><title>Clusters 2 seeds: 0.351</title></circle>
 <text x="132" y="245.5" class="xch-end" text-anchor="end" style="fill:var(--accent);font-weight:450">vMF, κ = 20</text>
-<circle cx="143.2" cy="241.5" r="4.0" style="fill:var(--accent)"><title>Map, split-half: 0.626</title></circle>
-<circle cx="242.2" cy="241.5" r="4.0" style="fill:var(--accent)"><title>Map, two seeds: 0.952</title></circle>
-<circle cx="282.1" cy="241.5" r="4.0" style="fill:var(--accent)"><title>Clusters, split-half: 0.246</title></circle>
-<circle cx="353" cy="241.5" r="4.0" style="fill:var(--accent)"><title>Clusters, two seeds: 0.368</title></circle>
+<circle cx="143.2" cy="241.5" r="4.0" style="fill:var(--accent)"><title>Map split-half: 0.626</title></circle>
+<circle cx="242.2" cy="241.5" r="4.0" style="fill:var(--accent)"><title>Map 2 seeds: 0.952</title></circle>
+<circle cx="282.1" cy="241.5" r="4.0" style="fill:var(--accent)"><title>Clusters split-half: 0.246</title></circle>
+<circle cx="353" cy="241.5" r="4.0" style="fill:var(--accent)"><title>Clusters 2 seeds: 0.368</title></circle>
 <line x1="4" y1="173.5" x2="396" y2="173.5" class="xch-grid" style="stroke:var(--mute);stroke-width:1;stroke-dasharray:2 3"/>
 </svg>
 <!-- /gen:scores -->
@@ -625,7 +625,7 @@
       <figure class="x-static r10-sch">
         <div class="x-figtitle">How it is measured</div>
 <!-- gen:s-coup -->
-<svg viewBox="0 0 400 186" role="img" aria-label="Schematic: two stacks of four layers with three images each. Left, small coupling t: thin edges between each image and itself in the next layer, layers nearly separate. Right, large t: thick edges, positions pulled together. Formula: supra-Laplacian equals block diagonal of the layer Laplacians plus t times the path Laplacian Kronecker identity. t swept from t* over 64 to 64 t*." style="width:100%;max-width:520px;height:auto;display:block;font-family:var(--sans)">
+<svg viewBox="0 0 400 192" role="img" aria-label="Schematic: two stacks of four layers with three images each. Left, small coupling t: thin edges between each image and itself in the next layer, layers nearly separate. Right, large t: thick edges, positions pulled together. Formula: supra-Laplacian equals block diagonal of the layer Laplacians plus t times the path Laplacian Kronecker identity. t swept from t* over 64 to 64 t*." style="width:100%;max-width:520px;height:auto;display:block;font-family:var(--sans)">
 <path d="M23,30 L41,18 V104 L23,116 Z" class="fr-sheet" style="fill:color-mix(in srgb, var(--fg) 7%, transparent);stroke:var(--mute);stroke-width:1.4"/>
 <path d="M71,30 L89,18 V104 L71,116 Z" class="fr-sheet" style="fill:color-mix(in srgb, var(--fg) 7%, transparent);stroke:var(--mute);stroke-width:1.4"/>
 <path d="M119,30 L137,18 V104 L119,116 Z" class="fr-sheet" style="fill:color-mix(in srgb, var(--fg) 7%, transparent);stroke:var(--mute);stroke-width:1.4"/>
@@ -877,8 +877,8 @@
 <text x="124" y="32" class="xch-end" text-anchor="middle" style="fill:var(--x-set-in32);font-weight:600">μ<tspan dy="3" style="font-size:.72em">C</tspan><tspan dy="-3"></tspan>: its cluster’s mean</text>
 <line x1="158" y1="74" x2="170" y2="89.2" style="stroke:var(--ink-2);stroke-width:1.6"/><path d="M173,93 L171.5,86.2 L166.7,89.9 Z" style="fill:var(--ink-2)"/>
 <path d="M171,98 h10 M176,93 v10" style="stroke:var(--ink-2);stroke-width:2.2"/>
-<text x="166" y="118" class="xch-end" text-anchor="end">μ<tspan dy="3" style="font-size:.72em">R</tspan><tspan dy="-3"></tspan>: random set, same size,</text>
-<text x="166" y="131" class="xch-end" text-anchor="end">same distance moved</text>
+<text x="166" y="116" class="xch-end" text-anchor="end">μ<tspan dy="3" style="font-size:.72em">R</tspan><tspan dy="-3"></tspan>: random set, same size,</text>
+<text x="166" y="132" class="xch-end" text-anchor="end">same distance moved</text>
 <text x="150" y="12" class="xch-label" text-anchor="middle">activations at layer ℓ</text>
 <line x1="212" y1="68" x2="229.1" y2="68" style="stroke:var(--ink-2);stroke-width:1.6"/><path d="M234,68 L227.7,65 L227.7,71 Z" style="fill:var(--ink-2)"/>
 <rect x="236" y="40" width="64" height="56" rx="8" style="fill:var(--surface);stroke:var(--line)"/>
@@ -901,52 +901,64 @@
       <figure class="x-static">
         <div class="x-figtitle">What came back <span class="x-figsub">· about 32 clusters, {{fact:x.round-2026-12-10.cg.rep.n}} replicates</span></div>
 <!-- gen:cg -->
-<svg viewBox="0 0 400 250" role="img" aria-label="Line chart, layer 1 to 10, two ResNet-20 seeds by two image splits, about 32 clusters: y, the natural log of the output KL divergence when each image&#x27;s activation is replaced by its cluster&#x27;s mean, over that when it is moved as far toward a random set of the same size; below zero the cluster mean changes the output less. All clusterings sit near or above zero at layers 1 to 3 and fall well below it from layer 5, with k-means on the outputs lowest. Grey band: range of the through-depth clusters over replicates." style="width:100%;max-width:600px;height:auto;display:block;font-family:var(--sans)">
-<text x="40" y="11" class="xch-label" text-anchor="start">y = ln(D<tspan dy="3" style="font-size:.72em">C</tspan><tspan dy="-3"></tspan> / D<tspan dy="3" style="font-size:.72em">R</tspan><tspan dy="-3"></tspan>) at each layer</text>
-<text x="40" y="25" class="xch-end" text-anchor="start">below 0: the cluster mean changes the output less</text>
-<rect x="119.3" y="34" width="130.7" height="180" style="fill:var(--x-set-in32);opacity:.08"/>
-<text x="123.3" y="42.8" class="xch-end" text-anchor="start" style="fill:var(--x-set-in32)">every activation clustering below 0,</text>
-<text x="123.3" y="54.8" class="xch-end" text-anchor="start" style="fill:var(--x-set-in32)">in all {{fact:x.round-2026-12-10.cg.rep.n}} replicates</text>
-<line x1="40" y1="174" x2="250" y2="174" class="xch-grid"/>
-<text x="35" y="178" class="xch-tick" text-anchor="end">−4</text>
-<line x1="40" y1="124" x2="250" y2="124" class="xch-grid"/>
-<text x="35" y="128" class="xch-tick" text-anchor="end">−2</text>
-<line x1="40" y1="74" x2="250" y2="74" class="xch-grid"/>
-<text x="35" y="78" class="xch-tick" text-anchor="end">0</text>
-<line x1="40" y1="74" x2="250" y2="74" class="xch-grid" style="stroke:var(--mute);stroke-width:1.4;stroke-dasharray:6 3"/>
-<text x="254" y="78" class="xch-end" text-anchor="start">random sets = 0</text>
-<text x="8" y="204" class="xch-end" text-anchor="start">smaller ↓</text>
-<path d="M62.7,69.8L85.3,73.7L108,75.7L130.7,85.4L153.3,135.5L176,148.3L198.7,146.7L221.3,170.2L244,196.8L244,194L221.3,156.6L198.7,137L176,128.5L153.3,103.9L130.7,80L108,72.1L85.3,67.5L62.7,60.4Z" style="fill:var(--fg);opacity:.12"/>
-<path d="M40,76.5L62.7,77.4L85.3,81.4L108,84.5L130.7,93.2L153.3,152.7L176,181.7L198.7,202.9L221.3,208.9L244,205.8" style="fill:none;stroke:var(--mute);stroke-width:1.4;stroke-dasharray:4 3"/>
-<path d="M62.7,66.5L85.3,72.9L108,76.3L130.7,82.1L153.3,125.2L176,145.5L198.7,163.9L221.3,193.9L244,198.3" style="fill:none;stroke:var(--x-set-svhn);stroke-width:1.6;stroke-dasharray:5 3"/>
-<path d="M40,51.5L62.7,69.7L85.3,75.3L108,78.1L130.7,84.6L153.3,116.8L176,137.5L198.7,151.7L221.3,181.6L244,193" style="fill:none;stroke:var(--x-set-anim);stroke-width:1.6"/>
-<path d="M40,42.9L62.7,65.7L85.3,70.8L108,75.1L130.7,85L153.3,122.4L176,139.9L198.7,155L221.3,184.8L244,202.6" style="fill:none;stroke:var(--x-set-c100);stroke-width:1.8"/>
-<path d="M62.7,65.3L85.3,70.5L108,74L130.7,82.5L153.3,118.1L176,136.3L198.7,142.3L221.3,163.6L244,195.2" style="fill:none;stroke:var(--fg);stroke-width:2.6"/>
-<g><circle cx="62.7" cy="65.3" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="62.7" cy="65.3" r="2.6" style="fill:var(--fg)"><title>through-depth, layer 2: 0.35</title></circle></g>
-<g><circle cx="85.3" cy="70.5" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="85.3" cy="70.5" r="2.6" style="fill:var(--fg)"><title>through-depth, layer 3: 0.14</title></circle></g>
-<g><circle cx="108" cy="74" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="108" cy="74" r="2.6" style="fill:var(--fg)"><title>through-depth, layer 4: 0.00</title></circle></g>
-<g><circle cx="130.7" cy="82.5" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="130.7" cy="82.5" r="2.6" style="fill:var(--fg)"><title>through-depth, layer 5: -0.34</title></circle></g>
-<g><circle cx="153.3" cy="118.1" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="153.3" cy="118.1" r="2.6" style="fill:var(--fg)"><title>through-depth, layer 6: -1.76</title></circle></g>
-<g><circle cx="176" cy="136.3" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="176" cy="136.3" r="2.6" style="fill:var(--fg)"><title>through-depth, layer 7: -2.49</title></circle></g>
-<g><circle cx="198.7" cy="142.3" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="198.7" cy="142.3" r="2.6" style="fill:var(--fg)"><title>through-depth, layer 8: -2.73</title></circle></g>
-<g><circle cx="221.3" cy="163.6" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="221.3" cy="163.6" r="2.6" style="fill:var(--fg)"><title>through-depth, layer 9: -3.58</title></circle></g>
-<g><circle cx="244" cy="195.2" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="244" cy="195.2" r="2.6" style="fill:var(--fg)"><title>through-depth, layer 10: -4.85</title></circle></g>
-<text x="254" y="181" class="xch-end" text-anchor="start" style="fill:var(--x-set-anim);font-weight:500">Michaud et al. (adapted)</text>
-<text x="254" y="192" class="xch-end" text-anchor="start" style="fill:var(--fg);font-weight:700">through-depth clusters</text>
-<text x="254" y="203" class="xch-end" text-anchor="start" style="fill:var(--x-set-svhn);font-weight:500">all layers, assigned at ℓ</text>
-<text x="254" y="214" class="xch-end" text-anchor="start" style="fill:var(--x-set-c100);font-weight:500">layer ℓ’s own clusters</text>
-<text x="254" y="225" class="xch-end" text-anchor="start" style="fill:var(--mute);font-weight:500">k-means on outputs</text>
-<text x="40" y="228" class="xch-tick" text-anchor="middle">1</text>
-<text x="62.7" y="228" class="xch-tick" text-anchor="middle">2</text>
-<text x="85.3" y="228" class="xch-tick" text-anchor="middle">3</text>
-<text x="108" y="228" class="xch-tick" text-anchor="middle">4</text>
-<text x="130.7" y="228" class="xch-tick" text-anchor="middle">5</text>
-<text x="153.3" y="228" class="xch-tick" text-anchor="middle">6</text>
-<text x="176" y="228" class="xch-tick" text-anchor="middle">7</text>
-<text x="198.7" y="228" class="xch-tick" text-anchor="middle">8</text>
-<text x="221.3" y="228" class="xch-tick" text-anchor="middle">9</text>
-<text x="244" y="228" class="xch-tick" text-anchor="middle">10</text>
-<text x="142" y="244" class="xch-axis" text-anchor="middle">layer ℓ (1 = stem, 10 = last block)</text>
+<svg viewBox="0 0 440 258" role="img" aria-label="Line chart, layer 1 to 10, two ResNet-20 seeds by two image splits, about 32 clusters: y, the natural log of the output KL divergence when each image&#x27;s activation is replaced by its cluster&#x27;s mean, over that when it is moved as far toward a random set of the same size; below zero the cluster mean changes the output less. All clusterings sit near or above zero at layers 1 to 3 and fall well below it from layer 5, with k-means on the outputs lowest. Grey band: range of the through-depth clusters over replicates." style="width:100%;max-width:600px;height:auto;display:block;font-family:var(--sans)">
+<text x="40" y="13" class="xch-label" text-anchor="start">y = ln(D<tspan dy="3" style="font-size:.72em">C</tspan><tspan dy="-3"></tspan> / D<tspan dy="3" style="font-size:.72em">R</tspan><tspan dy="-3"></tspan>) at each layer</text>
+<text x="40" y="31" class="xch-end" text-anchor="start">below 0: the cluster mean changes the output less</text>
+<rect x="107.7" y="52" width="112.3" height="170" style="fill:var(--x-set-in32);opacity:.08"/>
+<text x="111.7" y="65" class="xch-end" text-anchor="start" style="fill:var(--x-set-in32)">every activation</text>
+<text x="111.7" y="77" class="xch-end" text-anchor="start" style="fill:var(--x-set-in32)">clustering below 0,</text>
+<text x="111.7" y="89" class="xch-end" text-anchor="start" style="fill:var(--x-set-in32)">in all {{fact:x.round-2026-12-10.cg.rep.n}} replicates</text>
+<line x1="40" y1="187.1" x2="220" y2="187.1" class="xch-grid"/>
+<text x="35" y="191.1" class="xch-tick" text-anchor="end">−4</text>
+<line x1="40" y1="143.5" x2="220" y2="143.5" class="xch-grid"/>
+<text x="35" y="147.5" class="xch-tick" text-anchor="end">−2</text>
+<line x1="40" y1="99.9" x2="220" y2="99.9" class="xch-grid"/>
+<text x="35" y="103.9" class="xch-tick" text-anchor="end">0</text>
+<line x1="40" y1="99.9" x2="220" y2="99.9" class="xch-grid" style="stroke:var(--mute);stroke-width:1.4;stroke-dasharray:6 3"/>
+<text x="224" y="103.9" class="xch-end" text-anchor="start">random sets = 0</text>
+<text x="8" y="213.3" class="xch-end" text-anchor="start">smaller ↓</text>
+<path d="M59.3,96.3L78.7,99.7L98,101.4L117.3,109.9L136.7,153.6L156,164.7L175.3,163.3L194.7,183.8L214,207L214,204.6L194.7,172L175.3,154.9L156,147.5L136.7,126L117.3,105.2L98,98.3L78.7,94.3L59.3,88.1Z" style="fill:var(--fg);opacity:.12"/>
+<path d="M59.3,93.4L78.7,99L98,102L117.3,107L136.7,144.6L156,162.3L175.3,178.3L194.7,204.5L214,208.3" style="fill:none;stroke:var(--mute);stroke-width:1.1;opacity:.6;stroke-dasharray:5 3"/>
+<path d="M40,80.3L59.3,96.2L78.7,101.1L98,103.5L117.3,109.2L136.7,137.3L156,155.3L175.3,167.7L194.7,193.8L214,203.7" style="fill:none;stroke:var(--mute);stroke-width:1.1;opacity:.6"/>
+<path d="M59.3,92.4L78.7,96.9L98,99.9L117.3,107.4L136.7,138.4L156,154.3L175.3,159.5L194.7,178.1L214,205.6" style="fill:none;stroke:var(--fg);stroke-width:2.6"/>
+<g><circle cx="59.3" cy="92.4" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="59.3" cy="92.4" r="2.6" style="fill:var(--fg)"><title>through−depth, layer 2: 0.35</title></circle></g>
+<g><circle cx="78.7" cy="96.9" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="78.7" cy="96.9" r="2.6" style="fill:var(--fg)"><title>through−depth, layer 3: 0.14</title></circle></g>
+<g><circle cx="98" cy="99.9" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="98" cy="99.9" r="2.6" style="fill:var(--fg)"><title>through−depth, layer 4: 0.00</title></circle></g>
+<g><circle cx="117.3" cy="107.4" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="117.3" cy="107.4" r="2.6" style="fill:var(--fg)"><title>through−depth, layer 5: −0.34</title></circle></g>
+<g><circle cx="136.7" cy="138.4" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="136.7" cy="138.4" r="2.6" style="fill:var(--fg)"><title>through−depth, layer 6: −1.76</title></circle></g>
+<g><circle cx="156" cy="154.3" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="156" cy="154.3" r="2.6" style="fill:var(--fg)"><title>through−depth, layer 7: −2.49</title></circle></g>
+<g><circle cx="175.3" cy="159.5" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="175.3" cy="159.5" r="2.6" style="fill:var(--fg)"><title>through−depth, layer 8: −2.73</title></circle></g>
+<g><circle cx="194.7" cy="178.1" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="194.7" cy="178.1" r="2.6" style="fill:var(--fg)"><title>through−depth, layer 9: −3.58</title></circle></g>
+<g><circle cx="214" cy="205.6" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="214" cy="205.6" r="2.6" style="fill:var(--fg)"><title>through−depth, layer 10: −4.85</title></circle></g>
+<path d="M40,72.9L59.3,92.7L78.7,97.2L98,100.9L117.3,109.5L136.7,142.2L156,157.4L175.3,170.6L194.7,196.5L214,212" style="fill:none;stroke:var(--x-set-c100);stroke-width:1.8"/>
+<path d="M40,102.1L59.3,102.9L78.7,106.4L98,109.1L117.3,116.7L136.7,168.6L156,193.8L175.3,212.3L194.7,217.5L214,214.9" style="fill:none;stroke:var(--x-set-anim);stroke-width:1.6;stroke-dasharray:4 3"/>
+<text x="228" y="125.9" class="xch-end" text-anchor="start" style="font-weight:700">y at layer 9</text>
+<line x1="228" y1="139.9" x2="244" y2="139.9" class="" style="stroke:var(--fg);stroke-width:2.6"/>
+<text x="249" y="143.9" class="xch-end" text-anchor="start" style="fill:var(--fg);font-weight:700">{{fact:x.round-2026-12-10.cg.l9.td_pairs}}</text>
+<text x="289" y="143.9" class="xch-end" text-anchor="start" style="fill:var(--fg);font-weight:600">through-depth clusters</text>
+<line x1="228" y1="156.9" x2="244" y2="156.9" class="" style="stroke:var(--x-set-c100);stroke-width:1.8"/>
+<text x="249" y="160.9" class="xch-end" text-anchor="start" style="fill:var(--x-set-c100);font-weight:700">{{fact:x.round-2026-12-10.cg.l9.persite}}</text>
+<text x="289" y="160.9" class="xch-end" text-anchor="start" style="fill:var(--x-set-c100);font-weight:600">layer ℓ’s own clusters</text>
+<line x1="228" y1="173.9" x2="244" y2="173.9" class="" style="stroke:var(--x-set-anim);stroke-width:1.6;stroke-dasharray:4 3"/>
+<text x="249" y="177.9" class="xch-end" text-anchor="start" style="fill:var(--x-set-anim);font-weight:700">{{fact:x.round-2026-12-10.cg.l9.logit}}</text>
+<text x="289" y="177.9" class="xch-end" text-anchor="start" style="fill:var(--x-set-anim);font-weight:600">k-means on outputs</text>
+<line x1="228" y1="196.9" x2="244" y2="196.9" class="" style="stroke:var(--mute);stroke-width:1.2"/>
+<text x="249" y="200.9" class="xch-end" text-anchor="start" style="fill:var(--mute);font-weight:400">{{fact:x.round-2026-12-10.cg.l9.sc_act}}</text>
+<text x="289" y="200.9" class="xch-end" text-anchor="start" style="fill:var(--mute);font-weight:400">Michaud et al. (adapted)</text>
+<line x1="228" y1="213.9" x2="244" y2="213.9" class="" style="stroke:var(--mute);stroke-width:1.2;stroke-dasharray:5 3"/>
+<text x="249" y="217.9" class="xch-end" text-anchor="start" style="fill:var(--mute);font-weight:400">{{fact:x.round-2026-12-10.cg.l9.td_full_src}}</text>
+<text x="289" y="217.9" class="xch-end" text-anchor="start" style="fill:var(--mute);font-weight:400">all layers, at ℓ</text>
+<text x="40" y="236" class="xch-tick" text-anchor="middle">1</text>
+<text x="59.3" y="236" class="xch-tick" text-anchor="middle">2</text>
+<text x="78.7" y="236" class="xch-tick" text-anchor="middle">3</text>
+<text x="98" y="236" class="xch-tick" text-anchor="middle">4</text>
+<text x="117.3" y="236" class="xch-tick" text-anchor="middle">5</text>
+<text x="136.7" y="236" class="xch-tick" text-anchor="middle">6</text>
+<text x="156" y="236" class="xch-tick" text-anchor="middle">7</text>
+<text x="175.3" y="236" class="xch-tick" text-anchor="middle">8</text>
+<text x="194.7" y="236" class="xch-tick" text-anchor="middle">9</text>
+<text x="214" y="236" class="xch-tick" text-anchor="middle">10</text>
+<text x="127" y="252" class="xch-axis" text-anchor="middle">layer ℓ (1 = stem, 10 = last block)</text>
 </svg>
 <!-- /gen:cg -->
       </figure>
@@ -957,42 +969,48 @@
       <summary>The same y relative to the through-depth clusters</summary>
       <figure class="x-static">
 <!-- gen:cg-b -->
-<svg viewBox="0 0 400 186" role="img" aria-label="Line chart, layers 2 to 10: the same log KL ratio measured relative to the through-depth clusters instead of random sets; below zero is a smaller output change than through-depth. The means for the layer&#x27;s own clusters and for the all-layer clusters assigned at the layer are mostly slightly below zero, furthest at layer 9; the adapted Michaud clustering crosses zero." style="width:100%;max-width:600px;height:auto;display:block;font-family:var(--sans)">
-<g transform="translate(0,-244)">
-<text x="40" y="256" class="xch-label" text-anchor="start">Same y, relative to the through-depth clusters</text>
-<text x="40" y="270" class="xch-end" text-anchor="start">below 0: smaller output change than through-depth</text>
-<line x1="40" y1="372" x2="250" y2="372" class="xch-grid"/>
-<text x="35" y="376" class="xch-tick" text-anchor="end">−1</text>
-<line x1="40" y1="317" x2="250" y2="317" class="xch-grid"/>
-<text x="35" y="321" class="xch-tick" text-anchor="end">0</text>
-<line x1="40" y1="289.5" x2="250" y2="289.5" class="xch-grid"/>
-<text x="35" y="293.5" class="xch-tick" text-anchor="end">0.5</text>
-<line x1="62.7" y1="317" x2="250" y2="317" class="xch-grid" style="stroke:var(--fg);stroke-width:2.6"/>
-<g><circle cx="62.7" cy="317" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="62.7" cy="317" r="2.6" style="fill:var(--fg)"></circle></g>
-<g><circle cx="85.3" cy="317" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="85.3" cy="317" r="2.6" style="fill:var(--fg)"></circle></g>
-<g><circle cx="108" cy="317" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="108" cy="317" r="2.6" style="fill:var(--fg)"></circle></g>
-<g><circle cx="130.7" cy="317" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="130.7" cy="317" r="2.6" style="fill:var(--fg)"></circle></g>
-<g><circle cx="153.3" cy="317" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="153.3" cy="317" r="2.6" style="fill:var(--fg)"></circle></g>
-<g><circle cx="176" cy="317" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="176" cy="317" r="2.6" style="fill:var(--fg)"></circle></g>
-<g><circle cx="198.7" cy="317" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="198.7" cy="317" r="2.6" style="fill:var(--fg)"></circle></g>
-<g><circle cx="221.3" cy="317" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="221.3" cy="317" r="2.6" style="fill:var(--fg)"></circle></g>
-<g><circle cx="244" cy="317" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="244" cy="317" r="2.6" style="fill:var(--fg)"></circle></g>
-<path d="M62.7,319.5L85.3,322.2L108,322.2L130.7,316.1L153.3,332L176,336.1L198.7,362.5L221.3,382.5L244,319.6" style="fill:none;stroke:var(--x-set-svhn);stroke-width:1.6;stroke-dasharray:5 3"/>
-<path d="M62.7,326.7L85.3,327.6L108,326.1L130.7,321.5L153.3,313.9L176,319L198.7,336.9L221.3,355.8L244,314.3" style="fill:none;stroke:var(--x-set-anim);stroke-width:1.6"/>
-<path d="M62.7,317.9L85.3,317.6L108,319.4L130.7,322.3L153.3,326.3L176,324.8L198.7,344.8L221.3,362.8L244,331.6" style="fill:none;stroke:var(--x-set-c100);stroke-width:1.8"/>
-<text x="40" y="408" class="xch-tick" text-anchor="middle">1</text>
-<text x="62.7" y="408" class="xch-tick" text-anchor="middle">2</text>
-<text x="85.3" y="408" class="xch-tick" text-anchor="middle">3</text>
-<text x="108" y="408" class="xch-tick" text-anchor="middle">4</text>
-<text x="130.7" y="408" class="xch-tick" text-anchor="middle">5</text>
-<text x="153.3" y="408" class="xch-tick" text-anchor="middle">6</text>
-<text x="176" y="408" class="xch-tick" text-anchor="middle">7</text>
-<text x="198.7" y="408" class="xch-tick" text-anchor="middle">8</text>
-<text x="221.3" y="408" class="xch-tick" text-anchor="middle">9</text>
-<text x="244" y="408" class="xch-tick" text-anchor="middle">10</text>
-<text x="142" y="424" class="xch-axis" text-anchor="middle">layer (1 = stem, 10 = last block)</text>
-<text x="254" y="321" class="xch-end" text-anchor="start" style="fill:var(--fg);font-weight:700">through-depth</text>
-<text x="254" y="335" class="xch-end" text-anchor="start">= 0</text>
+<svg viewBox="0 0 440 186" role="img" aria-label="Line chart, layers 2 to 10: the same log KL ratio measured relative to the through-depth clusters instead of random sets; below zero is a smaller output change than through-depth. The means for the layer&#x27;s own clusters and for the all-layer clusters assigned at the layer are mostly slightly below zero, furthest at layer 9; the adapted Michaud clustering crosses zero." style="width:100%;max-width:600px;height:auto;display:block;font-family:var(--sans)">
+<g transform="translate(0,-252)">
+<text x="40" y="264" class="xch-label" text-anchor="start">Same y, relative to the through-depth clusters</text>
+<text x="40" y="278" class="xch-end" text-anchor="start">below 0: smaller output change than through-depth</text>
+<line x1="40" y1="380" x2="220" y2="380" class="xch-grid"/>
+<text x="35" y="384" class="xch-tick" text-anchor="end">−1</text>
+<line x1="40" y1="325" x2="220" y2="325" class="xch-grid"/>
+<text x="35" y="329" class="xch-tick" text-anchor="end">0</text>
+<line x1="40" y1="297.5" x2="220" y2="297.5" class="xch-grid"/>
+<text x="35" y="301.5" class="xch-tick" text-anchor="end">0.5</text>
+<line x1="59.3" y1="325" x2="220" y2="325" class="xch-grid" style="stroke:var(--fg);stroke-width:2.6"/>
+<g><circle cx="59.3" cy="325" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="59.3" cy="325" r="2.6" style="fill:var(--fg)"></circle></g>
+<g><circle cx="78.7" cy="325" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="78.7" cy="325" r="2.6" style="fill:var(--fg)"></circle></g>
+<g><circle cx="98" cy="325" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="98" cy="325" r="2.6" style="fill:var(--fg)"></circle></g>
+<g><circle cx="117.3" cy="325" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="117.3" cy="325" r="2.6" style="fill:var(--fg)"></circle></g>
+<g><circle cx="136.7" cy="325" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="136.7" cy="325" r="2.6" style="fill:var(--fg)"></circle></g>
+<g><circle cx="156" cy="325" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="156" cy="325" r="2.6" style="fill:var(--fg)"></circle></g>
+<g><circle cx="175.3" cy="325" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="175.3" cy="325" r="2.6" style="fill:var(--fg)"></circle></g>
+<g><circle cx="194.7" cy="325" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="194.7" cy="325" r="2.6" style="fill:var(--fg)"></circle></g>
+<g><circle cx="214" cy="325" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="214" cy="325" r="2.6" style="fill:var(--fg)"></circle></g>
+<path d="M59.3,327.5L78.7,330.2L98,330.2L117.3,324.1L136.7,340L156,344.1L175.3,370.5L194.7,390.5L214,327.6" style="fill:none;stroke:var(--x-set-svhn);stroke-width:1.6;stroke-dasharray:5 3"/>
+<path d="M59.3,334.7L78.7,335.6L98,334.1L117.3,329.5L136.7,321.9L156,327L175.3,344.9L194.7,363.8L214,322.3" style="fill:none;stroke:var(--x-set-in32);stroke-width:1.6"/>
+<path d="M59.3,325.9L78.7,325.6L98,327.4L117.3,330.3L136.7,334.3L156,332.8L175.3,352.8L194.7,370.8L214,339.6" style="fill:none;stroke:var(--x-set-c100);stroke-width:1.8"/>
+<text x="40" y="416" class="xch-tick" text-anchor="middle">1</text>
+<text x="59.3" y="416" class="xch-tick" text-anchor="middle">2</text>
+<text x="78.7" y="416" class="xch-tick" text-anchor="middle">3</text>
+<text x="98" y="416" class="xch-tick" text-anchor="middle">4</text>
+<text x="117.3" y="416" class="xch-tick" text-anchor="middle">5</text>
+<text x="136.7" y="416" class="xch-tick" text-anchor="middle">6</text>
+<text x="156" y="416" class="xch-tick" text-anchor="middle">7</text>
+<text x="175.3" y="416" class="xch-tick" text-anchor="middle">8</text>
+<text x="194.7" y="416" class="xch-tick" text-anchor="middle">9</text>
+<text x="214" y="416" class="xch-tick" text-anchor="middle">10</text>
+<text x="127" y="432" class="xch-axis" text-anchor="middle">layer (1 = stem, 10 = last block)</text>
+<text x="224" y="329" class="xch-end" text-anchor="start" style="fill:var(--fg);font-weight:700">through-depth</text>
+<text x="224" y="343" class="xch-end" text-anchor="start">= 0</text>
+<line x1="224" y1="361" x2="240" y2="361" class="" style="stroke:var(--x-set-svhn);stroke-width:1.6;stroke-dasharray:5 3"/>
+<text x="245" y="365" class="xch-end" text-anchor="start" style="fill:var(--x-set-svhn);font-weight:600">all layers, assigned at ℓ</text>
+<line x1="224" y1="377" x2="240" y2="377" class="" style="stroke:var(--x-set-in32);stroke-width:1.6"/>
+<text x="245" y="381" class="xch-end" text-anchor="start" style="fill:var(--x-set-in32);font-weight:600">Michaud et al. (adapted)</text>
+<line x1="224" y1="393" x2="240" y2="393" class="" style="stroke:var(--x-set-c100);stroke-width:1.8"/>
+<text x="245" y="397" class="xch-end" text-anchor="start" style="fill:var(--x-set-c100);font-weight:600">layer ℓ’s own clusters</text>
 </g>
 </svg>
 <!-- /gen:cg-b -->
@@ -1183,7 +1201,7 @@
       <figure class="x-static r10-sch">
         <div class="x-figtitle">How it is measured</div>
 <!-- gen:s-ladder -->
-<svg viewBox="0 0 400 200" role="img" aria-label="Schematic: alignment rungs from 0, none (subspace overlap), through one rotation Q (orthogonal Procrustes), plus a scale per layer, a rotation per layer, to a linear map per layer. Score: cosine between Phi_A and the fitted Phi_B on held-out images." style="width:100%;max-width:520px;height:auto;display:block;font-family:var(--sans)">
+<svg viewBox="0 0 400 211" role="img" aria-label="Schematic: alignment rungs from 0, none (subspace overlap), through one rotation Q (orthogonal Procrustes), plus a scale per layer, a rotation per layer, to a linear map per layer. Score: cosine between Phi_A and the fitted Phi_B on held-out images." style="width:100%;max-width:520px;height:auto;display:block;font-family:var(--sans)">
 <rect x="6" y="10" width="388" height="24" rx="5" style="fill:color-mix(in srgb, var(--x-set-in32) 10%, transparent);stroke:var(--line)"/>
 <text x="14" y="26" class="xch-label" text-anchor="start">0 · none</text>
 <text x="176" y="26" class="xch-end" text-anchor="start" style="font-style:italic;fill:var(--ink-2)">subspace overlap</text>
@@ -1200,8 +1218,8 @@
 <rect x="6" y="130" width="388" height="24" rx="5" style="fill:var(--surface);stroke:var(--line)"/>
 <text x="14" y="146" class="xch-label" text-anchor="start">4 · linear map per layer</text>
 <text x="176" y="146" class="xch-end" text-anchor="start" style="font-style:italic;fill:var(--ink-2)">Φ<tspan dy="3" style="font-size:.72em">B,ℓ</tspan><tspan dy="-3"></tspan> ≈ Φ<tspan dy="3" style="font-size:.72em">A,ℓ</tspan><tspan dy="-3"></tspan> M<tspan dy="3" style="font-size:.72em">ℓ</tspan><tspan dy="-3"></tspan></text>
-<text x="386" y="167" class="xch-end" text-anchor="end">each rung down fits more parameters</text>
-<text x="200" y="184" text-anchor="middle" style="font:italic 14px var(--serif);fill:var(--fg)">score = cos(Φ<tspan dy="3" style="font-size:.72em">A</tspan><tspan dy="-3"></tspan>, fitted Φ<tspan dy="3" style="font-size:.72em">B</tspan><tspan dy="-3"></tspan>)  on held-out images</text>
+<text x="386" y="170" class="xch-end" text-anchor="end">each rung down fits more parameters</text>
+<text x="200" y="195" text-anchor="middle" style="font:italic 14px var(--serif);fill:var(--fg)">score = cos(Φ<tspan dy="3" style="font-size:.72em">A</tspan><tspan dy="-3"></tspan>, fitted Φ<tspan dy="3" style="font-size:.72em">B</tspan><tspan dy="-3"></tspan>)  on held-out images</text>
 </svg>
 <p class="r10-note">rung 0 compares subspaces only; rungs 1–4 compare positions after the fit</p>
 <!-- /gen:s-ladder -->
@@ -1211,7 +1229,7 @@
 <!-- gen:ladder -->
 <svg viewBox="0 0 400 160" role="img" aria-label="Alignment ladder for the default map. Rows from one shared rotation (default) to a separate linear map per layer. Black dots: two ResNet-20 seeds, 0.956 rising to 0.964. Pink dots: ResNet-20 against VGG-16, 0.786 rising to 0.897." style="width:100%;max-width:600px;height:auto;display:block;font-family:var(--sans)">
 <text x="150" y="11" class="xch-label" text-anchor="start">cos(Φ<tspan dy="3" style="font-size:.72em">A</tspan><tspan dy="-3"></tspan>, fitted Φ<tspan dy="3" style="font-size:.72em">B</tspan><tspan dy="-3"></tspan>)</text>
-<text x="150" y="25" class="xch-end" text-anchor="start">held-out images</text>
+<text x="150" y="29" class="xch-end" text-anchor="start">held-out images</text>
 <line x1="150" y1="48" x2="150" y2="140" class="xch-grid"/>
 <text x="150" y="152" class="xch-tick" text-anchor="middle">0.7</text>
 <line x1="220" y1="48" x2="220" y2="140" class="xch-grid"/>
@@ -1348,7 +1366,7 @@
 <svg viewBox="0 0 400 129" role="img" aria-label="Two seeds of ResNet-20, default 15-NN map, compared after one rotation Q. Columns: cosine of positions and of displacements between consecutive layers. Rows: the map as built, the map rebuilt with layers in permuted order, and with each image coupled to a random image at the next layer. Grey band: 95% of scores under the within-class permutation null. As built, both scores are far outside the band; both controls fall to or below it." style="width:100%;max-width:600px;height:auto;display:block;font-family:var(--sans)">
 <text x="180" y="11" class="xch-label" text-anchor="start">Positions</text>
 <text x="180" y="24" class="xch-label" text-anchor="start">Φ<tspan dy="3" style="font-size:.72em">A</tspan><tspan dy="-3"></tspan> vs Φ<tspan dy="3" style="font-size:.72em">B</tspan><tspan dy="-3"></tspan> Q</text>
-<text x="180" y="39" class="xch-end" text-anchor="start">cosine</text>
+<text x="180" y="42" class="xch-end" text-anchor="start">cosine</text>
 <text x="290" y="11" class="xch-label" text-anchor="start">Displacements</text>
 <text x="290" y="24" class="xch-label" text-anchor="start">Φ(ℓ+1) − Φ(ℓ)</text>
 <text x="290" y="39" class="xch-end" text-anchor="start">cosine</text>

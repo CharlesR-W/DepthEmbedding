@@ -1031,6 +1031,12 @@
   "tier": "P",
   "source": "robustness.facts.json:k.pair.n ← group-26 in measurements.source_groups / network count"
  },
+ "k.nonmono": {
+  "value": 6,
+  "text": "6",
+  "tier": "P",
+  "source": "k.n − k.monotone (robustness k.pair.n − k.pair.monotone)"
+ },
  "lad.seed.rotation": {
   "value": 0.9559326778155764,
   "text": "0.956",
