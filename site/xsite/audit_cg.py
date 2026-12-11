@@ -16,6 +16,7 @@ from decimal import Decimal, ROUND_HALF_UP
 
 import numpy as np
 
+import audit_cg_carry
 from audit_story import agree_figure, rounded
 
 ENTRY = 'cg-patching'
@@ -38,7 +39,7 @@ ACT = ('td_pairs', 'td_traj', 'td_site', 'persite', 'avgwalk', 'sph', 'pca', 'sc
 ALONE = ('persite', 'sph', 'pca', 'sc_act')
 REF = ('td_full', 'logit', 'class')
 PERCENTS = frozenset(('kept.rand.lo', 'kept.rand.hi', 'kept.rand.early.lo', 'kept.rand.early.hi', 'kept.early.lo', 'kept.early.hi', 'kept.td.l9', 'kept.td.l10',
-                      'kept.full.l6', 'kept.src.l9', 'kept.own.l9'))
+                      'kept.full.l6', 'kept.src.l9', 'kept.own.l9')) | audit_cg_carry.PERCENTS
 GROUPED = frozenset(('img.fit', 'img.eval', 'img.eval_class', 'boot.n'))
 
 # Which line is which: the label each method must carry, in this order (main lines, then the "more" toggle).
@@ -384,3 +385,4 @@ def story(add, note, *, root):
     h2 = re.search(r'<h2>(.*?)</h2>', frag)[1]
     add('@card.title', True if card['title'] == h2 else f'{card["title"]!r} != {h2!r}', 'R', DOC, FRAG,
         literal=('card title is the heading', True))
+    audit_cg_carry.story(add, note, root=root)

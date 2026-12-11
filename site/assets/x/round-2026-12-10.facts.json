@@ -653,6 +653,204 @@
   "tier": "S",
   "source": "rob/audit_site.md, Adversarial examples row"
  },
+ "cg.carry.k10.a1.mean": {
+  "value": -0.26703312372167903,
+  "text": "−0.27",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.a1.mean ← cg/results/carry.json:by_k[10].rules.W[a1_traj].all.mean"
+ },
+ "cg.carry.k10.a1.worse": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.a1.worse ← cg/results/carry.json:by_k[10].rules.W[a1_traj].per_rep[*].all.{mean,worst} > b_b9; replicates worse on both"
+ },
+ "cg.carry.k10.a1.worst": {
+  "value": 1.8990739285945892,
+  "text": "1.90",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.a1.worst ← cg/results/carry.json:by_k[10].rules.W[a1_traj].all.worst"
+ },
+ "cg.carry.k10.a2.mean": {
+  "value": -0.10335497410900037,
+  "text": "−0.10",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.a2.mean ← cg/results/carry.json:by_k[10].rules.W[a2_pairs].all.mean"
+ },
+ "cg.carry.k10.a2.worse": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.a2.worse ← cg/results/carry.json:by_k[10].rules.W[a2_pairs].per_rep[*].all.{mean,worst} > b_b9; replicates worse on both"
+ },
+ "cg.carry.k10.a2.worst": {
+  "value": 1.20616315305233,
+  "text": "1.21",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.a2.worst ← cg/results/carry.json:by_k[10].rules.W[a2_pairs].all.worst"
+ },
+ "cg.carry.k10.l10.mean": {
+  "value": -0.9311868540114826,
+  "text": "−0.93",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.l10.mean ← cg/results/carry.json:by_k[10].rules.W[b_b9].all.mean"
+ },
+ "cg.carry.k10.l10.worst": {
+  "value": 0.0,
+  "text": "0.00",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.l10.worst ← cg/results/carry.json:by_k[10].rules.W[b_b9].all.worst"
+ },
+ "cg.carry.k10.l9.mean": {
+  "value": -0.1356236595246527,
+  "text": "−0.14",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.l9.mean ← cg/results/carry.json:by_k[10].rules.W[b_b8].all.mean"
+ },
+ "cg.carry.k10.l9.worst": {
+  "value": 2.8366987109184265,
+  "text": "2.84",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.l9.worst ← cg/results/carry.json:by_k[10].rules.W[b_b8].all.worst"
+ },
+ "cg.carry.k10.logit.mean": {
+  "value": -0.959669254720211,
+  "text": "−0.96",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.logit.mean ← cg/results/carry.json:by_k[10].rules.W[e_logit].all.mean"
+ },
+ "cg.carry.k10.logit.worst": {
+  "value": -0.04538506269454956,
+  "text": "−0.05",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.logit.worst ← cg/results/carry.json:by_k[10].rules.W[e_logit].all.worst"
+ },
+ "cg.carry.k10.pca.mean": {
+  "value": -0.23271948202616638,
+  "text": "−0.23",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.pca.mean ← cg/results/carry.json:by_k[10].rules.W[c_pca].all.mean"
+ },
+ "cg.carry.k10.pca.worst": {
+  "value": 2.118937909603119,
+  "text": "2.12",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.pca.worst ← cg/results/carry.json:by_k[10].rules.W[c_pca].all.worst"
+ },
+ "cg.carry.k10.walk.mean": {
+  "value": -0.35643823279274833,
+  "text": "−0.36",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.walk.mean ← cg/results/carry.json:by_k[10].rules.W[d_avgwalk].all.mean"
+ },
+ "cg.carry.k10.walk.worst": {
+  "value": 1.9691858887672424,
+  "text": "1.97",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.walk.worst ← cg/results/carry.json:by_k[10].rules.W[d_avgwalk].all.worst"
+ },
+ "cg.carry.k32.a1.mean": {
+  "value": -0.15529515925380918,
+  "text": "−0.16",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a1.mean ← cg/results/carry.json:by_k[32].rules.W[a1_traj].all.mean"
+ },
+ "cg.carry.k32.a1.worse": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a1.worse ← cg/results/carry.json:by_k[32].rules.W[a1_traj].per_rep[*].all.{mean,worst} > b_b9; replicates worse on both"
+ },
+ "cg.carry.k32.a1.worst": {
+  "value": 1.5000144243240356,
+  "text": "1.50",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a1.worst ← cg/results/carry.json:by_k[32].rules.W[a1_traj].all.worst"
+ },
+ "cg.carry.k32.a2.mean": {
+  "value": -0.29624016104369527,
+  "text": "−0.30",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a2.mean ← cg/results/carry.json:by_k[32].rules.W[a2_pairs].all.mean"
+ },
+ "cg.carry.k32.a2.worse": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a2.worse ← cg/results/carry.json:by_k[32].rules.W[a2_pairs].per_rep[*].all.{mean,worst} > b_b9; replicates worse on both"
+ },
+ "cg.carry.k32.a2.worst": {
+  "value": 0.14667488262057304,
+  "text": "0.15",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a2.worst ← cg/results/carry.json:by_k[32].rules.W[a2_pairs].all.worst"
+ },
+ "cg.carry.k32.l10.mean": {
+  "value": -0.8353422838780615,
+  "text": "−0.84",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.l10.mean ← cg/results/carry.json:by_k[32].rules.W[b_b9].all.mean"
+ },
+ "cg.carry.k32.l10.worst": {
+  "value": 0.0,
+  "text": "0.00",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.l10.worst ← cg/results/carry.json:by_k[32].rules.W[b_b9].all.worst"
+ },
+ "cg.carry.k32.l9.mean": {
+  "value": -0.4710529463158713,
+  "text": "−0.47",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.l9.mean ← cg/results/carry.json:by_k[32].rules.W[b_b8].all.mean"
+ },
+ "cg.carry.k32.l9.worst": {
+  "value": 2.096880853176117,
+  "text": "2.10",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.l9.worst ← cg/results/carry.json:by_k[32].rules.W[b_b8].all.worst"
+ },
+ "cg.carry.k32.logit.mean": {
+  "value": -0.8124574752421015,
+  "text": "−0.81",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.logit.mean ← cg/results/carry.json:by_k[32].rules.W[e_logit].all.mean"
+ },
+ "cg.carry.k32.logit.worst": {
+  "value": -0.11825696984305978,
+  "text": "−0.12",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.logit.worst ← cg/results/carry.json:by_k[32].rules.W[e_logit].all.worst"
+ },
+ "cg.carry.k32.pca.mean": {
+  "value": -0.3247664322455724,
+  "text": "−0.32",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.pca.mean ← cg/results/carry.json:by_k[32].rules.W[c_pca].all.mean"
+ },
+ "cg.carry.k32.pca.worst": {
+  "value": 1.34647735953331,
+  "text": "1.35",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.pca.worst ← cg/results/carry.json:by_k[32].rules.W[c_pca].all.worst"
+ },
+ "cg.carry.k32.walk.mean": {
+  "value": -0.3625194114736385,
+  "text": "−0.36",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.walk.mean ← cg/results/carry.json:by_k[32].rules.W[d_avgwalk].all.mean"
+ },
+ "cg.carry.k32.walk.worst": {
+  "value": 1.570526510477066,
+  "text": "1.57",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.walk.worst ← cg/results/carry.json:by_k[32].rules.W[d_avgwalk].all.worst"
+ },
+ "cg.carry.rep.n": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.rep.n ← cg/results/carry.json:replicates"
+ },
  "cg.disp.hi": {
   "value": 0.9855738580226898,
   "text": "0.99",

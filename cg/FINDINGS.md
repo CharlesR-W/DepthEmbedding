@@ -79,3 +79,36 @@ clusters' count (32–41).
    which direction hurts least at equal distance, not about centroids being near their members.
 
 Compute: main run about 2.0 GPU-hours, src pass about 1.5 (L4/A10G). About $3–4 in total.
+
+## One partition at every layer (carry experiment, 10 Dec; SPEC_carry.md, results/carry.json)
+
+Pre-registered verdict, rule W: **against** for a1, a1_nl, a2 and a2_nl, at k = 32 and k = 10, in 4/4 replicates.
+In every leave-one-out selection, the best single carried layer is layer 10's clustering (b9), and it beats every
+through-depth arm on both mean and worst-layer regret. Numbers below are regret against the layer's own clustering,
+k = 32, as mean / worst over layers 2–10:
+
+| arm | regret |
+|---|---|
+| layer 10 carried | −0.84 / 0.00 |
+| logit k-means | −0.81 / −0.12 |
+| a1 | −0.16 / +1.50 |
+| a2 pairs | −0.30 / +0.15 |
+| PCA | −0.33 / +1.35 |
+| avg walk | −0.36 / +1.57 |
+
+- A carried layer m never does worse than the own clustering at layers before m (36/36 cells below 0). It always
+  does worse at layers after m: carried one layer forward, the regret is about +0.5. "Later is better" is not
+  strict: layer 9's clusters beat layer 10's at layers 4–6.
+- Layer 10's row is the only carried row with no cell above 0. No through-depth arm beats layer 10 in any cell
+  except the averaged walk, marginally, at layers 4–6. Removing the logits does not hurt the pairs arm.
+- Note: analyze_carry's regret_vs_distance mixes forward and backward carries; the page uses forward-only.
+- Every arm's worst layer is 10.
+- Without the logits, the path arms do worse.
+- Labels voted from layers ≤ l agree with the whole-path labels for about half the images.
+- Control: the permuted copy of b5 reproduces b5 to within 1e-7.
+
+Reading: the patching measure rewards grouping by downstream fate, so the partition nearest the output is the best
+coarse-graining everywhere. A through-depth partition gains nothing over it. This bears out the premise for this
+measure.
+
+Cost: about 0.5 GPU-hour on L4, under $1.

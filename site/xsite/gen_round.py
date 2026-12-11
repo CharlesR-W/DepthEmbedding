@@ -165,9 +165,12 @@ def dotplot(rows, cols, label, *, row_label, colour, shipped=None, group_break=N
             b.append(text(x0, 13 + len(lines) * 13, H.escape(c["sub"]), "xch-end"))
     nr = len(rows) + (1 if group_break else 0)
     bottom = top + nr * rh
-    if shipped is not None:
-        k = rows.index(shipped)
-        y = top + k * rh + rh / 2
+    ship = set(shipped) if isinstance(shipped, tuple) else {shipped}
+    for k, r in enumerate(rows):
+        if r not in ship:
+            continue
+        kk = k + (1 if group_break and k >= group_break else 0)
+        y = top + kk * rh + rh / 2
         b.append(f'<rect x="0" y="{f1(y - rh / 2)}" width="{W}" height="{rh}" style="fill:var(--fg);opacity:.06"/>')
     for i, c in enumerate(cols):
         x0 = x0s[i]
@@ -190,13 +193,13 @@ def dotplot(rows, cols, label, *, row_label, colour, shipped=None, group_break=N
     for k, r in enumerate(rows):
         kk = k + (1 if group_break and k >= group_break else 0)
         y = top + kk * rh + rh / 2
-        b.append(f'<text x="{lw - 8}" y="{f1(y + 4)}" class="xch-end" text-anchor="end" style="fill:{colour(r)};font-weight:{600 if r == shipped else 450}">{row_label(r)}</text>')
+        b.append(f'<text x="{lw - 8}" y="{f1(y + 4)}" class="xch-end" text-anchor="end" style="fill:{colour(r)};font-weight:{600 if r in ship else 450}">{row_label(r)}</text>')
         for i, c in enumerate(cols):
             v = c["get"](r)
             if v is None:
                 continue
             x = x0s[i] + (v - c["lo"]) / (c["hi"] - c["lo"]) * cw
-            b.append(dot(x, y, colour(r), 4.0, ring=(r == shipped), title=f"{c['title'] if isinstance(c['title'], str) else ' '.join(c['title'])}: {c.get('fmt', lambda v: rnd(v, 3))(v)}"))
+            b.append(dot(x, y, colour(r), 4.0, ring=(r in ship), title=f"{c['title'] if isinstance(c['title'], str) else ' '.join(c['title'])}: {c.get('fmt', lambda v: rnd(v, 3))(v)}"))
     if group_break:
         y = top + group_break * rh + rh / 2
         b.append(line(4, y, W - 4, y, style="stroke:var(--mute);stroke-width:1;stroke-dasharray:2 3"))
@@ -699,6 +702,45 @@ def fig_cg():
              "clustering crosses zero.")
     return svg(W, bb + 36, label, 600, b)
 
+CARRY_ROWS = [  # (fact name in cg-patching.facts.json, row label, colour); through-depth rows are ringed
+    ("a2", "through-depth, pairs", "var(--fg)"),
+    ("a1", "through-depth, path", "var(--fg)"),
+    ("pca", "PCA of the path", "var(--x-set-svhn)"),
+    ("walk", "averaged walk", "var(--x-set-svhn)"),
+    ("l9", "layer 9, carried", "var(--x-set-c100)"),
+    ("l10", "layer 10, carried", "var(--x-set-c100)"),
+    ("logit", "output-score k-means", "var(--mute)"),
+]
+
+
+def fig_carry():
+    for k in ("32", "10"):
+        for n, _, _ in CARRY_ROWS:
+            for f in ("mean", "worst"):
+                cg_cp(f"cg.carry.k{k}.{n}.{f}", f"carry.k{k}.{n}.{f}")
+        for n in ("a1", "a2"):
+            cg_cp(f"cg.carry.k{k}.{n}.worse", f"carry.k{k}.{n}.worse")
+    cg_cp("cg.carry.rep.n", "carry.rep.n")
+    # the caption says both through-depth partitions are worse on both summaries in every replicate, at 32 and 10
+    assert all(OUT[f"cg.carry.k{k}.{n}.worse"]["value"] == OUT["cg.carry.rep.n"]["value"] for k in ("32", "10") for n in ("a1", "a2"))
+    v = lambda n, f: OUT[f"cg.carry.k32.{n}.{f}"]["value"]
+    lab = {n: l for n, l, _ in CARRY_ROWS}
+    col = {n: c for n, _, c in CARRY_ROWS}
+    cols = [
+        dict(title="Mean over layers", sub="regret, layers 2–10", lo=-1.0, hi=0.3, ticks=[-1, -.5, 0],
+             get=lambda n: v(n, "mean"), refs=[(0, "")], fmt=lambda x: rnd(x, 2)),
+        dict(title="Worst layer", sub="regret, max over layers", lo=-0.5, hi=2.5, ticks=[0, 1, 2],
+             get=lambda n: v(n, "worst"), refs=[(0, "layer’s own = 0")], fmt=lambda x: rnd(x, 2)),
+    ]
+    rows = [n for n, _, _ in CARRY_ROWS]
+    desc = "; ".join(f"{lab[n]} {rnd(v(n, 'mean'), 2)} and {rnd(v(n, 'worst'), 2)}" for n in rows)
+    label = ("Dot plot, one row per partition used unchanged at every layer from 2 to 10, target 32 clusters, mean of 4 "
+             "replicates. Regret is the log KL change against the layer's own clusters at equal distance; below 0 is gentler. "
+             f"Mean and worst-layer regret: {desc}.").replace("-", "−")
+    return dotplot(rows, cols, label, row_label=lambda n: H.escape(lab[n]), colour=lambda n: col[n],
+                   shipped=("a2", "a1"), group_break=4, lw=134)
+
+
 
 # ---------------------------------------------------------------- page assembly
 
@@ -716,6 +758,7 @@ def blocks():
         "audit": audit_grid(),
         "cm": cm_panel(),
         "cg": fig_cg(),
+        "carry": fig_carry(),
     }
 
 

@@ -30,7 +30,8 @@ image = (modal.Image.debian_slim(python_version='3.12')
          .add_local_file(str(HERE.parent / 'spacetime.py'), remote_path='/root/cc/spacetime.py'))
 for f in ('common.py', 'xlib.py', 'dm.py'):
     image = image.add_local_file(str(XP / f), remote_path=f'/root/cc/{f}')
-image = image.add_local_file(str(HERE / 'stage_cg.py'), remote_path='/root/cc/stage_cg.py')
+for f in ('stage_cg.py', 'stage_carry.py'):
+    image = image.add_local_file(str(HERE / f), remote_path=f'/root/cc/{f}')
 app = modal.App(APP)
 vol = modal.Volume.from_name('crw-depth-xp-results')
 src = modal.Volume.from_name('cm-cifar-coherent').read_only()
@@ -46,6 +47,15 @@ def unit(u: dict, cfg: dict):
     return out
 
 
+@app.function(image=image, gpu=['L4', 'A10G'], cpu=8, memory=49152, timeout=3 * 3600, volumes=VOLS, max_containers=8)
+def carry_unit(u: dict, cfg: dict):
+    import stage_carry
+    vol.reload()
+    out = stage_carry.run(u, cfg)
+    vol.commit()
+    return out
+
+
 @app.function(image=image, timeout=12 * 3600, volumes=VOLS)
 def coordinator(cfg: dict):
     seen, units = set(), []
@@ -53,7 +63,8 @@ def coordinator(cfg: dict):
         key = (u['net'], u['fit'], u['eval'])
         units.append(dict(u, save_acts=key not in seen)); seen.add(key)
     out = [repr(r) if isinstance(r, Exception) else r
-           for r in unit.starmap([(u, cfg) for u in units], return_exceptions=True)]
+           for r in (carry_unit if cfg.get('kind') == 'carry' else unit).starmap([(u, cfg) for u in units],
+                                                                              return_exceptions=True)]
     p = Path(R) / 'cg' / 'logs'; p.mkdir(parents=True, exist_ok=True)
     (p / f'run_{int(time.time())}.json').write_text(json.dumps(dict(cfg=cfg, out=out), default=str)); vol.commit()
     return out
