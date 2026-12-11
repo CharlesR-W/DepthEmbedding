@@ -316,7 +316,7 @@ def build_card(out):
     card = dict(title='Is the network’s computation monotonic?',
                 answer='ResNet-20 on CIFAR-10 never measurably moves away from its logits’ geometry; ResNet-50 on '
                        'ImageNet takes no resolved step away, but on the CIFAR images it takes three.',
-                numbers=[f'Largest step away, ResNet-20 · CIFAR-10: {token("b.cifar.maxstep")}',
+                numbers=[f'ResNet-20 · CIFAR-10: every step toward the logits (largest change {token("b.cifar.maxstep")})',
                          f'ResNet-50 · ImageNet: {token("b.inval.rises")} small steps away, none resolved',
                          f'ResNet-50 · CIFAR images: {token("b.c10up.resolved")} resolved steps away',
                          f'Two ends vs every layer (k = 10): {token("a.cifar.stem.ends")} / {token("a.inval.stem.ends")} / '
