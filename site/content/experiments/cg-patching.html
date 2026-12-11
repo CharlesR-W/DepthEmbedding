@@ -1,6 +1,6 @@
 <section class="experiment x-story" id="x-cg-patching">
   <h2>Does the network treat the images in a cluster alike?</h2>
-  <p class="x-answer"><strong>From layer 5 on, more alike than random sets with the through-depth clusters’ sizes, but no more than groupings made from that layer alone.</strong> We moved each image’s activation at one layer toward the average of its cluster, ran the rest of the network, and measured how much the output changed. From layer 5 on, with about {{fact:x.cg-patching.k.target}} clusters per layer, moving the same distance toward the average of a random set changed it more, for every grouping made from the activations, in all {{fact:x.cg-patching.rep.n}} replicates ({{fact:x.cg-patching.rep.seeds}} training seeds × {{fact:x.cg-patching.rep.splits}} image splits). Clusters traced through the earlier layers showed no consistent advantage over clusters of the layer alone. Clusters fitted on each image’s whole path through the network, but read off the current layer, did better at layers 7–9.</p>
+  <p class="x-answer"><strong>From layer 5 on, more alike than random sets with the through-depth clusters’ sizes, but no more than groupings made from that layer alone.</strong> We moved each image’s activation at one layer toward the average of its cluster, ran the rest of the network, and measured how much the output changed. From layer 5 on, with about {{fact:x.cg-patching.k.target}} clusters per layer, moving the same distance toward the average of a random set changed it more, for every grouping made from the activations, in all {{fact:x.cg-patching.rep.n}} replicates ({{fact:x.cg-patching.rep.seeds}} training seeds × {{fact:x.cg-patching.rep.splits}} image splits). Clusters traced through the earlier layers showed no consistent advantage over clusters of the layer alone. Clusters fitted on each image’s whole path through the network, but read off the current layer, did better at layers 7–9. Used unchanged at every layer, layer 10’s own clusters disturbed the output less, on average and at their worst layer, than either through-depth method, in all {{fact:x.cg-patching.rep.n}} replicates and at both target cluster counts ({{fact:x.cg-patching.carry.k.main}} and {{fact:x.cg-patching.carry.k.coarse}}).</p>
 
   <div class="x-slide">
     <h3>Move an image toward its cluster’s average, and measure how much the output changes</h3>
@@ -76,6 +76,409 @@
     <p>The all-layers clusters, assigned at ℓ, are fitted on each image’s whole path, output included, but a scored image is placed from its layer-ℓ activation alone. They are gentler than the through-depth clusters at layers 7, 8 and 9 ({{fact:x.cg-patching.src.l7}}, {{fact:x.cg-patching.src.l8}}, {{fact:x.cg-patching.src.l9}}; clear in all {{fact:x.cg-patching.src.below}} replicates) and, as a difference of means, than the layer’s own graph at layers 8–9 ({{fact:x.cg-patching.srcown.lo}} to {{fact:x.cg-patching.srcown.hi}}). At layer 9 they keep the top class for {{fact:x.cg-patching.kept.src.l9}} of images, against {{fact:x.cg-patching.kept.td.l9}} for through-depth and {{fact:x.cg-patching.kept.own.l9}} for the own graph. At layer 10 the advantage is gone ({{fact:x.cg-patching.src.l10}}). So, at those layers, clusters that know where images end up, yet can be read off the current layer, stand in for their members better than the through-depth clusters do. Their number of clusters is not forced to match, and is sometimes larger.<sup class="x-n"><a href="#experiments/n-cg-2">2</a></sup></p>
   </div>
 
+  <div class="x-slide" id="cg-carry">
+    <h3>One partition at every layer: layer 10’s clusters, carried back, beat both through-depth methods</h3>
+    <p>At both target cluster counts, layer 10’s clusters had lower mean and worst regret than either through-depth method, in all {{fact:x.cg-patching.carry.rep.n}} replicates. Here a partition is used at every layer from 2 to 10 and scored at each layer against that layer’s own clusters (the regret; below 0 is gentler on the output than the layer’s own). With a target of {{fact:x.cg-patching.carry.k.main}} clusters, layer 10’s clusters carried to every layer have a mean regret of {{fact:x.cg-patching.carry.k32.l10.mean}} and are nowhere worse than a layer’s own (worst {{fact:x.cg-patching.carry.k32.l10.worst}}, at layer 10 itself). Clusters of each image’s whole path average {{fact:x.cg-patching.carry.k32.a1.mean}}, with a worst of {{fact:x.cg-patching.carry.k32.a1.worst}} at layer 10. The whole-path clusters and the image–layer pairs are worse than layer 10’s carried clusters on both summaries in {{fact:x.cg-patching.carry.k32.a1.worse}} and {{fact:x.cg-patching.carry.k32.a2.worse}} of {{fact:x.cg-patching.carry.rep.n}} replicates respectively; so are both methods without the output scores, and the same holds with a target of {{fact:x.cg-patching.carry.k.coarse}}. This is the outcome we registered in advance as “against”.</p>
+    <figure class="x-static" id="cg-carry-map">
+      <div class="x-figtitle">Regret of one partition used at every layer <span class="x-figsub">natural log, against each layer’s own clusters; mean of {{fact:x.cg-patching.carry.rep.n}} replicates; target {{fact:x.cg-patching.carry.k.main}} clusters</span></div>
+      <!-- gen:carry-map -->
+<div class="x-tablewrap"><svg viewBox="0 0 445 405" style="width:100%;min-width:420px;font-family:var(--sans);max-width:578px;height:auto;display:block" role="img" aria-label="Heatmap of regret against each layer’s own clusters, a target of 32 clusters, mean of 4 replicates. Rows 1 to 10: one layer’s clusters used at every layer from 2 to 10. After averaging the replicates, each row is near 0 or blue at layers before its own and generally turns orange after it, darker the further; only the layer-10 row has no orange cell. Below, other groupings: the whole path, image–layer pairs, PCA path and averaged walk rows are below 0 at layers 2 to 8 and above 0 at layer 10; k-means on the output scores is below 0 everywhere.">
+<text x="230.5" y="11" class="xch-axis" text-anchor="middle">layer moved</text>
+<text x="114.5" y="27" class="xch-tick" text-anchor="middle">2</text>
+<text x="143.5" y="27" class="xch-tick" text-anchor="middle">3</text>
+<text x="172.5" y="27" class="xch-tick" text-anchor="middle">4</text>
+<text x="201.5" y="27" class="xch-tick" text-anchor="middle">5</text>
+<text x="230.5" y="27" class="xch-tick" text-anchor="middle">6</text>
+<text x="259.5" y="27" class="xch-tick" text-anchor="middle">7</text>
+<text x="288.5" y="27" class="xch-tick" text-anchor="middle">8</text>
+<text x="317.5" y="27" class="xch-tick" text-anchor="middle">9</text>
+<text x="346.5" y="27" class="xch-tick" text-anchor="middle">10</text>
+<text x="388" y="11" class="xch-axis" text-anchor="middle">over layers</text>
+<text x="388" y="27" class="xch-tick" text-anchor="middle">mean</text>
+<text x="426" y="27" class="xch-tick" text-anchor="middle">worst</text>
+<text x="0" y="44" class="xch-end" text-anchor="start" style="fill:var(--ink-2);font-weight:600">One layer’s clusters, carried to every layer</text>
+<text x="94" y="63.5" class="xch-end" text-anchor="end" style="fill:var(--fg)">layer 1</text>
+<rect x="100.5" y="50.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 1%, transparent)"/>
+<text x="114.5" y="63" class="xch-tick" text-anchor="middle" data-cell="b_stem|b1" style="fill:var(--fg);font-size:10.5px">0.0</text>
+<rect x="129.5" y="50.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 2%, transparent)"/>
+<text x="143.5" y="63" class="xch-tick" text-anchor="middle" data-cell="b_stem|b2" style="fill:var(--fg);font-size:10.5px">0.0</text>
+<rect x="158.5" y="50.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 9%, transparent)"/>
+<text x="172.5" y="63" class="xch-tick" text-anchor="middle" data-cell="b_stem|b3" style="fill:var(--fg);font-size:10.5px">0.1</text>
+<rect x="187.5" y="50.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 21%, transparent)"/>
+<text x="201.5" y="63" class="xch-tick" text-anchor="middle" data-cell="b_stem|b4" style="fill:var(--fg);font-size:10.5px">0.4</text>
+<rect x="216.5" y="50.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 56%, transparent)"/>
+<text x="230.5" y="63" class="xch-tick" text-anchor="middle" data-cell="b_stem|b5" style="fill:var(--fg);font-size:10.5px">1.5</text>
+<rect x="245.5" y="50.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="259.5" y="63" class="xch-tick" text-anchor="middle" data-cell="b_stem|b6" style="fill:var(--fg);font-size:10.5px">2.1</text>
+<rect x="274.5" y="50.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="288.5" y="63" class="xch-tick" text-anchor="middle" data-cell="b_stem|b7" style="fill:var(--fg);font-size:10.5px">2.9</text>
+<rect x="303.5" y="50.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="317.5" y="63" class="xch-tick" text-anchor="middle" data-cell="b_stem|b8" style="fill:var(--fg);font-size:10.5px">3.9</text>
+<rect x="332.5" y="50.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="346.5" y="63" class="xch-tick" text-anchor="middle" data-cell="b_stem|b9" style="fill:var(--fg);font-size:10.5px">5.2</text>
+<rect x="369.5" y="50.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 64%, transparent)"/>
+<text x="388" y="63" class="xch-tick" text-anchor="middle" data-cell="b_stem|mean" style="fill:var(--fg);font-size:10.5px;font-weight:600">1.79</text>
+<rect x="407.5" y="50.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="426" y="63" class="xch-tick" text-anchor="middle" data-cell="b_stem|worst" style="fill:var(--fg);font-size:10.5px;font-weight:600">5.25</text>
+<text x="94" y="82.5" class="xch-end" text-anchor="end" style="fill:var(--fg)">layer 2</text>
+<rect x="100.5" y="69.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 0%, transparent);stroke:var(--fg);stroke-width:1.4"/>
+<text x="114.5" y="82" class="xch-tick" text-anchor="middle" data-cell="b_b1|b1" style="fill:var(--fg);font-size:10.5px">0.0</text>
+<rect x="129.5" y="69.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 3%, transparent)"/>
+<text x="143.5" y="82" class="xch-tick" text-anchor="middle" data-cell="b_b1|b2" style="fill:var(--fg);font-size:10.5px">0.0</text>
+<rect x="158.5" y="69.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 9%, transparent)"/>
+<text x="172.5" y="82" class="xch-tick" text-anchor="middle" data-cell="b_b1|b3" style="fill:var(--fg);font-size:10.5px">0.1</text>
+<rect x="187.5" y="69.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 21%, transparent)"/>
+<text x="201.5" y="82" class="xch-tick" text-anchor="middle" data-cell="b_b1|b4" style="fill:var(--fg);font-size:10.5px">0.4</text>
+<rect x="216.5" y="69.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 56%, transparent)"/>
+<text x="230.5" y="82" class="xch-tick" text-anchor="middle" data-cell="b_b1|b5" style="fill:var(--fg);font-size:10.5px">1.5</text>
+<rect x="245.5" y="69.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="259.5" y="82" class="xch-tick" text-anchor="middle" data-cell="b_b1|b6" style="fill:var(--fg);font-size:10.5px">2.1</text>
+<rect x="274.5" y="69.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="288.5" y="82" class="xch-tick" text-anchor="middle" data-cell="b_b1|b7" style="fill:var(--fg);font-size:10.5px">2.9</text>
+<rect x="303.5" y="69.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="317.5" y="82" class="xch-tick" text-anchor="middle" data-cell="b_b1|b8" style="fill:var(--fg);font-size:10.5px">3.9</text>
+<rect x="332.5" y="69.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="346.5" y="82" class="xch-tick" text-anchor="middle" data-cell="b_b1|b9" style="fill:var(--fg);font-size:10.5px">5.2</text>
+<rect x="369.5" y="69.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 64%, transparent)"/>
+<text x="388" y="82" class="xch-tick" text-anchor="middle" data-cell="b_b1|mean" style="fill:var(--fg);font-size:10.5px;font-weight:600">1.78</text>
+<rect x="407.5" y="69.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="426" y="82" class="xch-tick" text-anchor="middle" data-cell="b_b1|worst" style="fill:var(--fg);font-size:10.5px;font-weight:600">5.23</text>
+<text x="94" y="101.5" class="xch-end" text-anchor="end" style="fill:var(--fg)">layer 3</text>
+<rect x="100.5" y="88.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 3%, transparent)"/>
+<text x="114.5" y="101" class="xch-tick" text-anchor="middle" data-cell="b_b2|b1" style="fill:var(--fg);font-size:10.5px">0.0</text>
+<rect x="129.5" y="88.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 0%, transparent);stroke:var(--fg);stroke-width:1.4"/>
+<text x="143.5" y="101" class="xch-tick" text-anchor="middle" data-cell="b_b2|b2" style="fill:var(--fg);font-size:10.5px">0.0</text>
+<rect x="158.5" y="88.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 6%, transparent)"/>
+<text x="172.5" y="101" class="xch-tick" text-anchor="middle" data-cell="b_b2|b3" style="fill:var(--fg);font-size:10.5px">0.1</text>
+<rect x="187.5" y="88.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 19%, transparent)"/>
+<text x="201.5" y="101" class="xch-tick" text-anchor="middle" data-cell="b_b2|b4" style="fill:var(--fg);font-size:10.5px">0.3</text>
+<rect x="216.5" y="88.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 49%, transparent)"/>
+<text x="230.5" y="101" class="xch-tick" text-anchor="middle" data-cell="b_b2|b5" style="fill:var(--fg);font-size:10.5px">1.3</text>
+<rect x="245.5" y="88.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 65%, transparent)"/>
+<text x="259.5" y="101" class="xch-tick" text-anchor="middle" data-cell="b_b2|b6" style="fill:var(--fg);font-size:10.5px">1.8</text>
+<rect x="274.5" y="88.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="288.5" y="101" class="xch-tick" text-anchor="middle" data-cell="b_b2|b7" style="fill:var(--fg);font-size:10.5px">2.7</text>
+<rect x="303.5" y="88.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="317.5" y="101" class="xch-tick" text-anchor="middle" data-cell="b_b2|b8" style="fill:var(--fg);font-size:10.5px">3.7</text>
+<rect x="332.5" y="88.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="346.5" y="101" class="xch-tick" text-anchor="middle" data-cell="b_b2|b9" style="fill:var(--fg);font-size:10.5px">5.1</text>
+<rect x="369.5" y="88.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 61%, transparent)"/>
+<text x="388" y="101" class="xch-tick" text-anchor="middle" data-cell="b_b2|mean" style="fill:var(--fg);font-size:10.5px;font-weight:600">1.66</text>
+<rect x="407.5" y="88.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="426" y="101" class="xch-tick" text-anchor="middle" data-cell="b_b2|worst" style="fill:var(--fg);font-size:10.5px;font-weight:600">5.15</text>
+<text x="94" y="120.5" class="xch-end" text-anchor="end" style="fill:var(--fg)">layer 4</text>
+<rect x="100.5" y="107.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 7%, transparent)"/>
+<text x="114.5" y="120" class="xch-tick" text-anchor="middle" data-cell="b_b3|b1" style="fill:var(--fg);font-size:10.5px">−0.1</text>
+<rect x="129.5" y="107.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 5%, transparent)"/>
+<text x="143.5" y="120" class="xch-tick" text-anchor="middle" data-cell="b_b3|b2" style="fill:var(--fg);font-size:10.5px">−0.1</text>
+<rect x="158.5" y="107.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 0%, transparent);stroke:var(--fg);stroke-width:1.4"/>
+<text x="172.5" y="120" class="xch-tick" text-anchor="middle" data-cell="b_b3|b3" style="fill:var(--fg);font-size:10.5px">0.0</text>
+<rect x="187.5" y="107.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 12%, transparent)"/>
+<text x="201.5" y="120" class="xch-tick" text-anchor="middle" data-cell="b_b3|b4" style="fill:var(--fg);font-size:10.5px">0.2</text>
+<rect x="216.5" y="107.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 33%, transparent)"/>
+<text x="230.5" y="120" class="xch-tick" text-anchor="middle" data-cell="b_b3|b5" style="fill:var(--fg);font-size:10.5px">0.7</text>
+<rect x="245.5" y="107.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 47%, transparent)"/>
+<text x="259.5" y="120" class="xch-tick" text-anchor="middle" data-cell="b_b3|b6" style="fill:var(--fg);font-size:10.5px">1.2</text>
+<rect x="274.5" y="107.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="288.5" y="120" class="xch-tick" text-anchor="middle" data-cell="b_b3|b7" style="fill:var(--fg);font-size:10.5px">2.1</text>
+<rect x="303.5" y="107.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="317.5" y="120" class="xch-tick" text-anchor="middle" data-cell="b_b3|b8" style="fill:var(--fg);font-size:10.5px">3.2</text>
+<rect x="332.5" y="107.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="346.5" y="120" class="xch-tick" text-anchor="middle" data-cell="b_b3|b9" style="fill:var(--fg);font-size:10.5px">4.8</text>
+<rect x="369.5" y="107.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 52%, transparent)"/>
+<text x="388" y="120" class="xch-tick" text-anchor="middle" data-cell="b_b3|mean" style="fill:var(--fg);font-size:10.5px;font-weight:600">1.34</text>
+<rect x="407.5" y="107.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="426" y="120" class="xch-tick" text-anchor="middle" data-cell="b_b3|worst" style="fill:var(--fg);font-size:10.5px;font-weight:600">4.77</text>
+<text x="94" y="139.5" class="xch-end" text-anchor="end" style="fill:var(--fg)">layer 5</text>
+<rect x="100.5" y="126.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 12%, transparent)"/>
+<text x="114.5" y="139" class="xch-tick" text-anchor="middle" data-cell="b_b4|b1" style="fill:var(--fg);font-size:10.5px">−0.2</text>
+<rect x="129.5" y="126.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 11%, transparent)"/>
+<text x="143.5" y="139" class="xch-tick" text-anchor="middle" data-cell="b_b4|b2" style="fill:var(--fg);font-size:10.5px">−0.2</text>
+<rect x="158.5" y="126.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 12%, transparent)"/>
+<text x="172.5" y="139" class="xch-tick" text-anchor="middle" data-cell="b_b4|b3" style="fill:var(--fg);font-size:10.5px">−0.2</text>
+<rect x="187.5" y="126.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 0%, transparent);stroke:var(--fg);stroke-width:1.4"/>
+<text x="201.5" y="139" class="xch-tick" text-anchor="middle" data-cell="b_b4|b4" style="fill:var(--fg);font-size:10.5px">0.0</text>
+<rect x="216.5" y="126.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 14%, transparent)"/>
+<text x="230.5" y="139" class="xch-tick" text-anchor="middle" data-cell="b_b4|b5" style="fill:var(--fg);font-size:10.5px">0.2</text>
+<rect x="245.5" y="126.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 29%, transparent)"/>
+<text x="259.5" y="139" class="xch-tick" text-anchor="middle" data-cell="b_b4|b6" style="fill:var(--fg);font-size:10.5px">0.6</text>
+<rect x="274.5" y="126.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 58%, transparent)"/>
+<text x="288.5" y="139" class="xch-tick" text-anchor="middle" data-cell="b_b4|b7" style="fill:var(--fg);font-size:10.5px">1.6</text>
+<rect x="303.5" y="126.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="317.5" y="139" class="xch-tick" text-anchor="middle" data-cell="b_b4|b8" style="fill:var(--fg);font-size:10.5px">2.5</text>
+<rect x="332.5" y="126.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="346.5" y="139" class="xch-tick" text-anchor="middle" data-cell="b_b4|b9" style="fill:var(--fg);font-size:10.5px">4.3</text>
+<rect x="369.5" y="126.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 41%, transparent)"/>
+<text x="388" y="139" class="xch-tick" text-anchor="middle" data-cell="b_b4|mean" style="fill:var(--fg);font-size:10.5px;font-weight:600">0.97</text>
+<rect x="407.5" y="126.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="426" y="139" class="xch-tick" text-anchor="middle" data-cell="b_b4|worst" style="fill:var(--fg);font-size:10.5px;font-weight:600">4.30</text>
+<text x="94" y="158.5" class="xch-end" text-anchor="end" style="fill:var(--fg)">layer 6</text>
+<rect x="100.5" y="145.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 14%, transparent)"/>
+<text x="114.5" y="158" class="xch-tick" text-anchor="middle" data-cell="b_b5|b1" style="fill:var(--fg);font-size:10.5px">−0.2</text>
+<rect x="129.5" y="145.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 13%, transparent)"/>
+<text x="143.5" y="158" class="xch-tick" text-anchor="middle" data-cell="b_b5|b2" style="fill:var(--fg);font-size:10.5px">−0.2</text>
+<rect x="158.5" y="145.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 15%, transparent)"/>
+<text x="172.5" y="158" class="xch-tick" text-anchor="middle" data-cell="b_b5|b3" style="fill:var(--fg);font-size:10.5px">−0.3</text>
+<rect x="187.5" y="145.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 7%, transparent)"/>
+<text x="201.5" y="158" class="xch-tick" text-anchor="middle" data-cell="b_b5|b4" style="fill:var(--fg);font-size:10.5px">−0.1</text>
+<rect x="216.5" y="145.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 0%, transparent);stroke:var(--fg);stroke-width:1.4"/>
+<text x="230.5" y="158" class="xch-tick" text-anchor="middle" data-cell="b_b5|b5" style="fill:var(--fg);font-size:10.5px">0.0</text>
+<rect x="245.5" y="145.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 17%, transparent)"/>
+<text x="259.5" y="158" class="xch-tick" text-anchor="middle" data-cell="b_b5|b6" style="fill:var(--fg);font-size:10.5px">0.3</text>
+<rect x="274.5" y="145.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 49%, transparent)"/>
+<text x="288.5" y="158" class="xch-tick" text-anchor="middle" data-cell="b_b5|b7" style="fill:var(--fg);font-size:10.5px">1.2</text>
+<rect x="303.5" y="145.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="317.5" y="158" class="xch-tick" text-anchor="middle" data-cell="b_b5|b8" style="fill:var(--fg);font-size:10.5px">2.3</text>
+<rect x="332.5" y="145.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="346.5" y="158" class="xch-tick" text-anchor="middle" data-cell="b_b5|b9" style="fill:var(--fg);font-size:10.5px">4.1</text>
+<rect x="369.5" y="145.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 35%, transparent)"/>
+<text x="388" y="158" class="xch-tick" text-anchor="middle" data-cell="b_b5|mean" style="fill:var(--fg);font-size:10.5px;font-weight:600">0.80</text>
+<rect x="407.5" y="145.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="426" y="158" class="xch-tick" text-anchor="middle" data-cell="b_b5|worst" style="fill:var(--fg);font-size:10.5px;font-weight:600">4.14</text>
+<text x="94" y="177.5" class="xch-end" text-anchor="end" style="fill:var(--fg)">layer 7</text>
+<rect x="100.5" y="164.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 16%, transparent)"/>
+<text x="114.5" y="177" class="xch-tick" text-anchor="middle" data-cell="b_b6|b1" style="fill:var(--fg);font-size:10.5px">−0.3</text>
+<rect x="129.5" y="164.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 15%, transparent)"/>
+<text x="143.5" y="177" class="xch-tick" text-anchor="middle" data-cell="b_b6|b2" style="fill:var(--fg);font-size:10.5px">−0.3</text>
+<rect x="158.5" y="164.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 19%, transparent)"/>
+<text x="172.5" y="177" class="xch-tick" text-anchor="middle" data-cell="b_b6|b3" style="fill:var(--fg);font-size:10.5px">−0.4</text>
+<rect x="187.5" y="164.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 14%, transparent)"/>
+<text x="201.5" y="177" class="xch-tick" text-anchor="middle" data-cell="b_b6|b4" style="fill:var(--fg);font-size:10.5px">−0.2</text>
+<rect x="216.5" y="164.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 20%, transparent)"/>
+<text x="230.5" y="177" class="xch-tick" text-anchor="middle" data-cell="b_b6|b5" style="fill:var(--fg);font-size:10.5px">−0.4</text>
+<rect x="245.5" y="164.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 0%, transparent);stroke:var(--fg);stroke-width:1.4"/>
+<text x="259.5" y="177" class="xch-tick" text-anchor="middle" data-cell="b_b6|b6" style="fill:var(--fg);font-size:10.5px">0.0</text>
+<rect x="274.5" y="164.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 40%, transparent)"/>
+<text x="288.5" y="177" class="xch-tick" text-anchor="middle" data-cell="b_b6|b7" style="fill:var(--fg);font-size:10.5px">0.9</text>
+<rect x="303.5" y="164.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 69%, transparent)"/>
+<text x="317.5" y="177" class="xch-tick" text-anchor="middle" data-cell="b_b6|b8" style="fill:var(--fg);font-size:10.5px">2.0</text>
+<rect x="332.5" y="164.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="346.5" y="177" class="xch-tick" text-anchor="middle" data-cell="b_b6|b9" style="fill:var(--fg);font-size:10.5px">3.8</text>
+<rect x="369.5" y="164.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 28%, transparent)"/>
+<text x="388" y="177" class="xch-tick" text-anchor="middle" data-cell="b_b6|mean" style="fill:var(--fg);font-size:10.5px;font-weight:600">0.58</text>
+<rect x="407.5" y="164.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="426" y="177" class="xch-tick" text-anchor="middle" data-cell="b_b6|worst" style="fill:var(--fg);font-size:10.5px;font-weight:600">3.85</text>
+<text x="94" y="196.5" class="xch-end" text-anchor="end" style="fill:var(--fg)">layer 8</text>
+<rect x="100.5" y="183.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 22%, transparent)"/>
+<text x="114.5" y="196" class="xch-tick" text-anchor="middle" data-cell="b_b7|b1" style="fill:var(--fg);font-size:10.5px">−0.4</text>
+<rect x="129.5" y="183.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 21%, transparent)"/>
+<text x="143.5" y="196" class="xch-tick" text-anchor="middle" data-cell="b_b7|b2" style="fill:var(--fg);font-size:10.5px">−0.4</text>
+<rect x="158.5" y="183.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 28%, transparent)"/>
+<text x="172.5" y="196" class="xch-tick" text-anchor="middle" data-cell="b_b7|b3" style="fill:var(--fg);font-size:10.5px">−0.6</text>
+<rect x="187.5" y="183.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 27%, transparent)"/>
+<text x="201.5" y="196" class="xch-tick" text-anchor="middle" data-cell="b_b7|b4" style="fill:var(--fg);font-size:10.5px">−0.6</text>
+<rect x="216.5" y="183.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 48%, transparent)"/>
+<text x="230.5" y="196" class="xch-tick" text-anchor="middle" data-cell="b_b7|b5" style="fill:var(--fg);font-size:10.5px">−1.2</text>
+<rect x="245.5" y="183.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 40%, transparent)"/>
+<text x="259.5" y="196" class="xch-tick" text-anchor="middle" data-cell="b_b7|b6" style="fill:var(--fg);font-size:10.5px">−0.9</text>
+<rect x="274.5" y="183.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 0%, transparent);stroke:var(--fg);stroke-width:1.4"/>
+<text x="288.5" y="196" class="xch-tick" text-anchor="middle" data-cell="b_b7|b7" style="fill:var(--fg);font-size:10.5px">0.0</text>
+<rect x="303.5" y="183.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 38%, transparent)"/>
+<text x="317.5" y="196" class="xch-tick" text-anchor="middle" data-cell="b_b7|b8" style="fill:var(--fg);font-size:10.5px">0.9</text>
+<rect x="332.5" y="183.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="346.5" y="196" class="xch-tick" text-anchor="middle" data-cell="b_b7|b9" style="fill:var(--fg);font-size:10.5px">2.9</text>
+<rect x="369.5" y="183.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 4%, transparent)"/>
+<text x="388" y="196" class="xch-tick" text-anchor="middle" data-cell="b_b7|mean" style="fill:var(--fg);font-size:10.5px;font-weight:600">−0.04</text>
+<rect x="407.5" y="183.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="426" y="196" class="xch-tick" text-anchor="middle" data-cell="b_b7|worst" style="fill:var(--fg);font-size:10.5px;font-weight:600">2.92</text>
+<text x="94" y="215.5" class="xch-end" text-anchor="end" style="fill:var(--fg)">layer 9</text>
+<rect x="100.5" y="202.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 24%, transparent)"/>
+<text x="114.5" y="215" class="xch-tick" text-anchor="middle" data-cell="b_b8|b1" style="fill:var(--fg);font-size:10.5px">−0.5</text>
+<rect x="129.5" y="202.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 24%, transparent)"/>
+<text x="143.5" y="215" class="xch-tick" text-anchor="middle" data-cell="b_b8|b2" style="fill:var(--fg);font-size:10.5px">−0.5</text>
+<rect x="158.5" y="202.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 31%, transparent)"/>
+<text x="172.5" y="215" class="xch-tick" text-anchor="middle" data-cell="b_b8|b3" style="fill:var(--fg);font-size:10.5px">−0.7</text>
+<rect x="187.5" y="202.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 32%, transparent)"/>
+<text x="201.5" y="215" class="xch-tick" text-anchor="middle" data-cell="b_b8|b4" style="fill:var(--fg);font-size:10.5px">−0.7</text>
+<rect x="216.5" y="202.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 61%, transparent)"/>
+<text x="230.5" y="215" class="xch-tick" text-anchor="middle" data-cell="b_b8|b5" style="fill:var(--fg);font-size:10.5px">−1.7</text>
+<rect x="245.5" y="202.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 59%, transparent)"/>
+<text x="259.5" y="215" class="xch-tick" text-anchor="middle" data-cell="b_b8|b6" style="fill:var(--fg);font-size:10.5px">−1.6</text>
+<rect x="274.5" y="202.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 34%, transparent)"/>
+<text x="288.5" y="215" class="xch-tick" text-anchor="middle" data-cell="b_b8|b7" style="fill:var(--fg);font-size:10.5px">−0.8</text>
+<rect x="303.5" y="202.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 0%, transparent);stroke:var(--fg);stroke-width:1.4"/>
+<text x="317.5" y="215" class="xch-tick" text-anchor="middle" data-cell="b_b8|b8" style="fill:var(--fg);font-size:10.5px">0.0</text>
+<rect x="332.5" y="202.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="346.5" y="215" class="xch-tick" text-anchor="middle" data-cell="b_b8|b9" style="fill:var(--fg);font-size:10.5px">2.1</text>
+<rect x="369.5" y="202.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 24%, transparent)"/>
+<text x="388" y="215" class="xch-tick" text-anchor="middle" data-cell="b_b8|mean" style="fill:var(--fg);font-size:10.5px;font-weight:600">−0.47</text>
+<rect x="407.5" y="202.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent)"/>
+<text x="426" y="215" class="xch-tick" text-anchor="middle" data-cell="b_b8|worst" style="fill:var(--fg);font-size:10.5px;font-weight:600">2.10</text>
+<text x="94" y="234.5" class="xch-end" text-anchor="end" style="fill:var(--fg);font-weight:600">layer 10</text>
+<rect x="100.5" y="221.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 24%, transparent)"/>
+<text x="114.5" y="234" class="xch-tick" text-anchor="middle" data-cell="b_b9|b1" style="fill:var(--fg);font-size:10.5px">−0.5</text>
+<rect x="129.5" y="221.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 22%, transparent)"/>
+<text x="143.5" y="234" class="xch-tick" text-anchor="middle" data-cell="b_b9|b2" style="fill:var(--fg);font-size:10.5px">−0.4</text>
+<rect x="158.5" y="221.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 21%, transparent)"/>
+<text x="172.5" y="234" class="xch-tick" text-anchor="middle" data-cell="b_b9|b3" style="fill:var(--fg);font-size:10.5px">−0.4</text>
+<rect x="187.5" y="221.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 22%, transparent)"/>
+<text x="201.5" y="234" class="xch-tick" text-anchor="middle" data-cell="b_b9|b4" style="fill:var(--fg);font-size:10.5px">−0.4</text>
+<rect x="216.5" y="221.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 50%, transparent)"/>
+<text x="230.5" y="234" class="xch-tick" text-anchor="middle" data-cell="b_b9|b5" style="fill:var(--fg);font-size:10.5px">−1.3</text>
+<rect x="245.5" y="221.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 60%, transparent)"/>
+<text x="259.5" y="234" class="xch-tick" text-anchor="middle" data-cell="b_b9|b6" style="fill:var(--fg);font-size:10.5px">−1.6</text>
+<rect x="274.5" y="221.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 64%, transparent)"/>
+<text x="288.5" y="234" class="xch-tick" text-anchor="middle" data-cell="b_b9|b7" style="fill:var(--fg);font-size:10.5px">−1.8</text>
+<rect x="303.5" y="221.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 44%, transparent)"/>
+<text x="317.5" y="234" class="xch-tick" text-anchor="middle" data-cell="b_b9|b8" style="fill:var(--fg);font-size:10.5px">−1.1</text>
+<rect x="332.5" y="221.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 0%, transparent);stroke:var(--fg);stroke-width:1.4"/>
+<text x="346.5" y="234" class="xch-tick" text-anchor="middle" data-cell="b_b9|b9" style="fill:var(--fg);font-size:10.5px">0.0</text>
+<rect x="369.5" y="221.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 36%, transparent)"/>
+<text x="388" y="234" class="xch-tick" text-anchor="middle" data-cell="b_b9|mean" style="fill:var(--fg);font-size:10.5px;font-weight:600">−0.84</text>
+<rect x="407.5" y="221.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 0%, transparent)"/>
+<text x="426" y="234" class="xch-tick" text-anchor="middle" data-cell="b_b9|worst" style="fill:var(--fg);font-size:10.5px;font-weight:600">0.00</text>
+<text x="0" y="258" class="xch-end" text-anchor="start" style="fill:var(--ink-2);font-weight:600">Other groupings</text>
+<text x="94" y="277.5" class="xch-end" text-anchor="end" style="fill:var(--fg)">whole path</text>
+<rect x="100.5" y="264.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 14%, transparent)"/>
+<text x="114.5" y="277" class="xch-tick" text-anchor="middle" data-cell="a1_traj|b1" style="fill:var(--fg);font-size:10.5px">−0.2</text>
+<rect x="129.5" y="264.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 14%, transparent)"/>
+<text x="143.5" y="277" class="xch-tick" text-anchor="middle" data-cell="a1_traj|b2" style="fill:var(--fg);font-size:10.5px">−0.2</text>
+<rect x="158.5" y="264.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 14%, transparent)"/>
+<text x="172.5" y="277" class="xch-tick" text-anchor="middle" data-cell="a1_traj|b3" style="fill:var(--fg);font-size:10.5px">−0.2</text>
+<rect x="187.5" y="264.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 13%, transparent)"/>
+<text x="201.5" y="277" class="xch-tick" text-anchor="middle" data-cell="a1_traj|b4" style="fill:var(--fg);font-size:10.5px">−0.2</text>
+<rect x="216.5" y="264.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 32%, transparent)"/>
+<text x="230.5" y="277" class="xch-tick" text-anchor="middle" data-cell="a1_traj|b5" style="fill:var(--fg);font-size:10.5px">−0.7</text>
+<rect x="245.5" y="264.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 38%, transparent)"/>
+<text x="259.5" y="277" class="xch-tick" text-anchor="middle" data-cell="a1_traj|b6" style="fill:var(--fg);font-size:10.5px">−0.9</text>
+<rect x="274.5" y="264.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 29%, transparent)"/>
+<text x="288.5" y="277" class="xch-tick" text-anchor="middle" data-cell="a1_traj|b7" style="fill:var(--fg);font-size:10.5px">−0.6</text>
+<rect x="303.5" y="264.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 13%, transparent)"/>
+<text x="317.5" y="277" class="xch-tick" text-anchor="middle" data-cell="a1_traj|b8" style="fill:var(--fg);font-size:10.5px">0.2</text>
+<rect x="332.5" y="264.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 56%, transparent)"/>
+<text x="346.5" y="277" class="xch-tick" text-anchor="middle" data-cell="a1_traj|b9" style="fill:var(--fg);font-size:10.5px">1.5</text>
+<rect x="369.5" y="264.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 10%, transparent)"/>
+<text x="388" y="277" class="xch-tick" text-anchor="middle" data-cell="a1_traj|mean" style="fill:var(--fg);font-size:10.5px;font-weight:600">−0.16</text>
+<rect x="407.5" y="264.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 56%, transparent)"/>
+<text x="426" y="277" class="xch-tick" text-anchor="middle" data-cell="a1_traj|worst" style="fill:var(--fg);font-size:10.5px;font-weight:600">1.50</text>
+<text x="94" y="296.5" class="xch-end" text-anchor="end" style="fill:var(--fg)">image–layer pairs</text>
+<rect x="100.5" y="283.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 3%, transparent)"/>
+<text x="114.5" y="296" class="xch-tick" text-anchor="middle" data-cell="a2_pairs|b1" style="fill:var(--fg);font-size:10.5px">0.0</text>
+<rect x="129.5" y="283.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 6%, transparent)"/>
+<text x="143.5" y="296" class="xch-tick" text-anchor="middle" data-cell="a2_pairs|b2" style="fill:var(--fg);font-size:10.5px">−0.1</text>
+<rect x="158.5" y="283.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 11%, transparent)"/>
+<text x="172.5" y="296" class="xch-tick" text-anchor="middle" data-cell="a2_pairs|b3" style="fill:var(--fg);font-size:10.5px">−0.2</text>
+<rect x="187.5" y="283.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 6%, transparent)"/>
+<text x="201.5" y="296" class="xch-tick" text-anchor="middle" data-cell="a2_pairs|b4" style="fill:var(--fg);font-size:10.5px">−0.1</text>
+<rect x="216.5" y="283.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 20%, transparent)"/>
+<text x="230.5" y="296" class="xch-tick" text-anchor="middle" data-cell="a2_pairs|b5" style="fill:var(--fg);font-size:10.5px">−0.4</text>
+<rect x="245.5" y="283.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 37%, transparent)"/>
+<text x="259.5" y="296" class="xch-tick" text-anchor="middle" data-cell="a2_pairs|b6" style="fill:var(--fg);font-size:10.5px">−0.9</text>
+<rect x="274.5" y="283.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 35%, transparent)"/>
+<text x="288.5" y="296" class="xch-tick" text-anchor="middle" data-cell="a2_pairs|b7" style="fill:var(--fg);font-size:10.5px">−0.8</text>
+<rect x="303.5" y="283.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 22%, transparent)"/>
+<text x="317.5" y="296" class="xch-tick" text-anchor="middle" data-cell="a2_pairs|b8" style="fill:var(--fg);font-size:10.5px">−0.4</text>
+<rect x="332.5" y="283.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 10%, transparent)"/>
+<text x="346.5" y="296" class="xch-tick" text-anchor="middle" data-cell="a2_pairs|b9" style="fill:var(--fg);font-size:10.5px">0.1</text>
+<rect x="369.5" y="283.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 17%, transparent)"/>
+<text x="388" y="296" class="xch-tick" text-anchor="middle" data-cell="a2_pairs|mean" style="fill:var(--fg);font-size:10.5px;font-weight:600">−0.30</text>
+<rect x="407.5" y="283.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 10%, transparent)"/>
+<text x="426" y="296" class="xch-tick" text-anchor="middle" data-cell="a2_pairs|worst" style="fill:var(--fg);font-size:10.5px;font-weight:600">0.15</text>
+<text x="94" y="315.5" class="xch-end" text-anchor="end" style="fill:var(--fg)">PCA path</text>
+<rect x="100.5" y="302.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 16%, transparent)"/>
+<text x="114.5" y="315" class="xch-tick" text-anchor="middle" data-cell="c_pca|b1" style="fill:var(--fg);font-size:10.5px">−0.3</text>
+<rect x="129.5" y="302.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 16%, transparent)"/>
+<text x="143.5" y="315" class="xch-tick" text-anchor="middle" data-cell="c_pca|b2" style="fill:var(--fg);font-size:10.5px">−0.3</text>
+<rect x="158.5" y="302.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 17%, transparent)"/>
+<text x="172.5" y="315" class="xch-tick" text-anchor="middle" data-cell="c_pca|b3" style="fill:var(--fg);font-size:10.5px">−0.3</text>
+<rect x="187.5" y="302.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 16%, transparent)"/>
+<text x="201.5" y="315" class="xch-tick" text-anchor="middle" data-cell="c_pca|b4" style="fill:var(--fg);font-size:10.5px">−0.3</text>
+<rect x="216.5" y="302.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 44%, transparent)"/>
+<text x="230.5" y="315" class="xch-tick" text-anchor="middle" data-cell="c_pca|b5" style="fill:var(--fg);font-size:10.5px">−1.1</text>
+<rect x="245.5" y="302.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 45%, transparent)"/>
+<text x="259.5" y="315" class="xch-tick" text-anchor="middle" data-cell="c_pca|b6" style="fill:var(--fg);font-size:10.5px">−1.1</text>
+<rect x="274.5" y="302.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 37%, transparent)"/>
+<text x="288.5" y="315" class="xch-tick" text-anchor="middle" data-cell="c_pca|b7" style="fill:var(--fg);font-size:10.5px">−0.9</text>
+<rect x="303.5" y="302.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 7%, transparent)"/>
+<text x="317.5" y="315" class="xch-tick" text-anchor="middle" data-cell="c_pca|b8" style="fill:var(--fg);font-size:10.5px">−0.1</text>
+<rect x="332.5" y="302.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 52%, transparent)"/>
+<text x="346.5" y="315" class="xch-tick" text-anchor="middle" data-cell="c_pca|b9" style="fill:var(--fg);font-size:10.5px">1.3</text>
+<rect x="369.5" y="302.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 18%, transparent)"/>
+<text x="388" y="315" class="xch-tick" text-anchor="middle" data-cell="c_pca|mean" style="fill:var(--fg);font-size:10.5px;font-weight:600">−0.32</text>
+<rect x="407.5" y="302.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 52%, transparent)"/>
+<text x="426" y="315" class="xch-tick" text-anchor="middle" data-cell="c_pca|worst" style="fill:var(--fg);font-size:10.5px;font-weight:600">1.35</text>
+<text x="94" y="334.5" class="xch-end" text-anchor="end" style="fill:var(--fg)">averaged walk</text>
+<rect x="100.5" y="321.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 20%, transparent)"/>
+<text x="114.5" y="334" class="xch-tick" text-anchor="middle" data-cell="d_avgwalk|b1" style="fill:var(--fg);font-size:10.5px">−0.4</text>
+<rect x="129.5" y="321.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 19%, transparent)"/>
+<text x="143.5" y="334" class="xch-tick" text-anchor="middle" data-cell="d_avgwalk|b2" style="fill:var(--fg);font-size:10.5px">−0.4</text>
+<rect x="158.5" y="321.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 23%, transparent)"/>
+<text x="172.5" y="334" class="xch-tick" text-anchor="middle" data-cell="d_avgwalk|b3" style="fill:var(--fg);font-size:10.5px">−0.4</text>
+<rect x="187.5" y="321.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 23%, transparent)"/>
+<text x="201.5" y="334" class="xch-tick" text-anchor="middle" data-cell="d_avgwalk|b4" style="fill:var(--fg);font-size:10.5px">−0.4</text>
+<rect x="216.5" y="321.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 50%, transparent)"/>
+<text x="230.5" y="334" class="xch-tick" text-anchor="middle" data-cell="d_avgwalk|b5" style="fill:var(--fg);font-size:10.5px">−1.3</text>
+<rect x="245.5" y="321.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 48%, transparent)"/>
+<text x="259.5" y="334" class="xch-tick" text-anchor="middle" data-cell="d_avgwalk|b6" style="fill:var(--fg);font-size:10.5px">−1.2</text>
+<rect x="274.5" y="321.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 33%, transparent)"/>
+<text x="288.5" y="334" class="xch-tick" text-anchor="middle" data-cell="d_avgwalk|b7" style="fill:var(--fg);font-size:10.5px">−0.7</text>
+<rect x="303.5" y="321.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 1%, transparent)"/>
+<text x="317.5" y="334" class="xch-tick" text-anchor="middle" data-cell="d_avgwalk|b8" style="fill:var(--fg);font-size:10.5px">0.0</text>
+<rect x="332.5" y="321.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 58%, transparent)"/>
+<text x="346.5" y="334" class="xch-tick" text-anchor="middle" data-cell="d_avgwalk|b9" style="fill:var(--fg);font-size:10.5px">1.6</text>
+<rect x="369.5" y="321.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 19%, transparent)"/>
+<text x="388" y="334" class="xch-tick" text-anchor="middle" data-cell="d_avgwalk|mean" style="fill:var(--fg);font-size:10.5px;font-weight:600">−0.36</text>
+<rect x="407.5" y="321.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 58%, transparent)"/>
+<text x="426" y="334" class="xch-tick" text-anchor="middle" data-cell="d_avgwalk|worst" style="fill:var(--fg);font-size:10.5px;font-weight:600">1.57</text>
+<text x="94" y="353.5" class="xch-end" text-anchor="end" style="fill:var(--fg)">output k-means</text>
+<rect x="100.5" y="340.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 24%, transparent)"/>
+<text x="114.5" y="353" class="xch-tick" text-anchor="middle" data-cell="e_logit|b1" style="fill:var(--fg);font-size:10.5px">−0.5</text>
+<rect x="129.5" y="340.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 22%, transparent)"/>
+<text x="143.5" y="353" class="xch-tick" text-anchor="middle" data-cell="e_logit|b2" style="fill:var(--fg);font-size:10.5px">−0.4</text>
+<rect x="158.5" y="340.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 20%, transparent)"/>
+<text x="172.5" y="353" class="xch-tick" text-anchor="middle" data-cell="e_logit|b3" style="fill:var(--fg);font-size:10.5px">−0.4</text>
+<rect x="187.5" y="340.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 20%, transparent)"/>
+<text x="201.5" y="353" class="xch-tick" text-anchor="middle" data-cell="e_logit|b4" style="fill:var(--fg);font-size:10.5px">−0.4</text>
+<rect x="216.5" y="340.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 48%, transparent)"/>
+<text x="230.5" y="353" class="xch-tick" text-anchor="middle" data-cell="e_logit|b5" style="fill:var(--fg);font-size:10.5px">−1.2</text>
+<rect x="245.5" y="340.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 59%, transparent)"/>
+<text x="259.5" y="353" class="xch-tick" text-anchor="middle" data-cell="e_logit|b6" style="fill:var(--fg);font-size:10.5px">−1.6</text>
+<rect x="274.5" y="340.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 65%, transparent)"/>
+<text x="288.5" y="353" class="xch-tick" text-anchor="middle" data-cell="e_logit|b7" style="fill:var(--fg);font-size:10.5px">−1.8</text>
+<rect x="303.5" y="340.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 40%, transparent)"/>
+<text x="317.5" y="353" class="xch-tick" text-anchor="middle" data-cell="e_logit|b8" style="fill:var(--fg);font-size:10.5px">−0.9</text>
+<rect x="332.5" y="340.5" width="28" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 8%, transparent)"/>
+<text x="346.5" y="353" class="xch-tick" text-anchor="middle" data-cell="e_logit|b9" style="fill:var(--fg);font-size:10.5px">−0.1</text>
+<rect x="369.5" y="340.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 36%, transparent)"/>
+<text x="388" y="353" class="xch-tick" text-anchor="middle" data-cell="e_logit|mean" style="fill:var(--fg);font-size:10.5px;font-weight:600">−0.81</text>
+<rect x="407.5" y="340.5" width="37" height="18" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 8%, transparent)"/>
+<text x="426" y="353" class="xch-tick" text-anchor="middle" data-cell="e_logit|worst" style="fill:var(--fg);font-size:10.5px;font-weight:600">−0.12</text>
+<text x="94" y="382" class="xch-end" text-anchor="end">regret</text>
+<rect x="100" y="371" width="33" height="14" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 70%, transparent);stroke:var(--line);stroke-width:.6"/>
+<text x="116.5" y="398" class="xch-tick" text-anchor="middle">≤ −2</text>
+<rect x="134" y="371" width="33" height="14" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-c100) 42%, transparent);stroke:var(--line);stroke-width:.6"/>
+<text x="150.5" y="398" class="xch-tick" text-anchor="middle">−1</text>
+<rect x="168" y="371" width="33" height="14" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 0%, transparent);stroke:var(--line);stroke-width:.6"/>
+<text x="184.5" y="398" class="xch-tick" text-anchor="middle">0</text>
+<rect x="202" y="371" width="33" height="14" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 42%, transparent);stroke:var(--line);stroke-width:.6"/>
+<text x="218.5" y="398" class="xch-tick" text-anchor="middle">1</text>
+<rect x="236" y="371" width="33" height="14" rx="1.5" style="fill:color-mix(in srgb, var(--x-set-svhn) 70%, transparent);stroke:var(--line);stroke-width:.6"/>
+<text x="252.5" y="398" class="xch-tick" text-anchor="middle">≥ 2</text>
+<text x="278" y="382" class="xch-end" text-anchor="start">← better · worse →</text>
+</svg></div>
+<!-- /gen:carry-map -->
+      <figcaption>Each cell: a grouping (row) used to move images at one layer (column), scored against that layer’s own clusters at equal distance moved. Each row’s distances are matched to the layer’s own clusters separately, so rows are compared through their regret. Blue is gentler on the output than the layer’s own clusters, orange harsher. Outlined cells are a layer’s own clusters, 0 by construction. Top: layer <i>m</i>’s own clusters; each held-out image is assigned once, from its layer-<i>m</i> activation, and kept in that cluster at every layer. Bottom, other groupings. Three fixed partitions of each image’s whole path through the network, output scores included: whole path, PCA path and averaged walk; each image is assigned once, from its whole path. The image–layer pairs, a family with its own set of clusters at each layer: each image is assigned separately at each layer, from its joint coordinate there and the clusters kept there. And a reference, k-means on the output scores alone. The last two columns: within each replicate, the mean and the maximum over layers 2–10, averaged over the replicates.</figcaption>
+    </figure>
+    <p>After averaging the {{fact:x.cg-patching.carry.rep.n}} replicates, a layer’s clusters used at earlier layers are gentler than each earlier layer’s own clusters ({{fact:x.cg-patching.carry.k32.before.neg}} of {{fact:x.cg-patching.carry.k32.before.n}} cells below 0). Used at later layers, their regret generally increases with distance: one layer on, it averages {{fact:x.cg-patching.carry.k32.after.d1}}; layer 1’s clusters used at layer 10 reach {{fact:x.cg-patching.carry.k32.after.d9}}. Among the carried layers only layer 10’s row has no cell above 0, and it has the lowest mean and the lowest worst of the carried rows in {{fact:x.cg-patching.carry.k32.best.l10}} of {{fact:x.cg-patching.carry.rep.n}} replicates. Layer 10 is every grouping’s worst layer, in every replicate ({{fact:x.cg-patching.carry.k32.worst10}} of {{fact:x.cg-patching.carry.k32.worst.n}}). None of the four through-depth variants (whole path and image–layer pairs, each with and without the output scores) has a lower replicate-mean regret than layer 10’s carried clusters at any tested layer ({{fact:x.cg-patching.carry.k32.td.below}} of {{fact:x.cg-patching.carry.k32.td.cells}} comparisons). The averaged walk, which has no coupling between layers, is slightly lower at layers 4–6. K-means on the output scores trades the two summaries against layer 10’s clusters: a slightly higher mean ({{fact:x.cg-patching.carry.k32.logit.mean}} against {{fact:x.cg-patching.carry.k32.l10.mean}}) and a lower worst ({{fact:x.cg-patching.carry.k32.logit.worst}} against {{fact:x.cg-patching.carry.k32.l10.worst}}).</p>
+    <p>At a target of {{fact:x.cg-patching.carry.k.main}}, the image–layer pairs were the only through-depth method whose worst regret stayed below the bar we set in advance for “reasonable at every layer” ({{fact:x.cg-patching.carry.bar}}), both with and without the output scores ({{fact:x.cg-patching.carry.k32.a2.worst}} and {{fact:x.cg-patching.carry.k32.a2nl.worst}}). At a target of {{fact:x.cg-patching.carry.k.coarse}} neither method met it; there the whole path has the better mean ({{fact:x.cg-patching.carry.k10.a1.mean}} against {{fact:x.cg-patching.carry.k10.a2.mean}}) and the pairs the better worst ({{fact:x.cg-patching.carry.k10.a2.worst}} against {{fact:x.cg-patching.carry.k10.a1.worst}}). The pairs are a family of partitions rather than one: each layer keeps its own subset of the clusters, from {{fact:x.cg-patching.carry.a2.k.lo}} to {{fact:x.cg-patching.carry.a2.k.hi}} per layer at the target of {{fact:x.cg-patching.carry.k.main}}, and {{fact:x.cg-patching.carry.a2.k.l10.lo}}–{{fact:x.cg-patching.carry.a2.k.l10.hi}} at layer 10.</p>
+    <figure class="x-static">
+    <!-- gen:carry-table -->
+<div class="x-tablewrap"><table class="x-mini" style="font-size:12.5px;white-space:nowrap"><thead><tr><th></th><th colspan="3" style="text-align:center;border-bottom:1px solid var(--line)">32 clusters</th><th colspan="3" style="text-align:center;border-bottom:1px solid var(--line)">10 clusters</th><th colspan="2" style="text-align:center;border-bottom:1px solid var(--line)">worse than layer 10 on both</th></tr><tr><th>partition</th><th>mean</th><th>worst</th><th>layers 5–10</th><th>mean</th><th>worst</th><th>layers 5–10</th><th>32</th><th>10</th></tr></thead><tbody><tr><th style="color:var(--fg);font-weight:700">layer 10’s clusters, carried</th><td>{{fact:x.cg-patching.carry.k32.l10.mean}}</td><td>{{fact:x.cg-patching.carry.k32.l10.worst}}</td><td>{{fact:x.cg-patching.carry.k32.l10.late}}</td><td>{{fact:x.cg-patching.carry.k10.l10.mean}}</td><td>{{fact:x.cg-patching.carry.k10.l10.worst}}</td><td>{{fact:x.cg-patching.carry.k10.l10.late}}</td><td>–</td><td>–</td></tr><tr><th style="color:var(--fg)">layer 9’s clusters, carried</th><td>{{fact:x.cg-patching.carry.k32.l9.mean}}</td><td>{{fact:x.cg-patching.carry.k32.l9.worst}}</td><td>{{fact:x.cg-patching.carry.k32.l9.late}}</td><td>{{fact:x.cg-patching.carry.k10.l9.mean}}</td><td>{{fact:x.cg-patching.carry.k10.l9.worst}}</td><td>{{fact:x.cg-patching.carry.k10.l9.late}}</td><td>{{fact:x.cg-patching.carry.k32.l9.worse}} of {{fact:x.cg-patching.carry.rep.n}}</td><td>{{fact:x.cg-patching.carry.k10.l9.worse}} of {{fact:x.cg-patching.carry.rep.n}}</td></tr><tr><th style="color:var(--fg)">through-depth, whole path</th><td>{{fact:x.cg-patching.carry.k32.a1.mean}}</td><td>{{fact:x.cg-patching.carry.k32.a1.worst}}</td><td>{{fact:x.cg-patching.carry.k32.a1.late}}</td><td>{{fact:x.cg-patching.carry.k10.a1.mean}}</td><td>{{fact:x.cg-patching.carry.k10.a1.worst}}</td><td>{{fact:x.cg-patching.carry.k10.a1.late}}</td><td>{{fact:x.cg-patching.carry.k32.a1.worse}} of {{fact:x.cg-patching.carry.rep.n}}</td><td>{{fact:x.cg-patching.carry.k10.a1.worse}} of {{fact:x.cg-patching.carry.rep.n}}</td></tr><tr><th style="color:var(--fg)">through-depth, (image, layer) pairs</th><td>{{fact:x.cg-patching.carry.k32.a2.mean}}</td><td>{{fact:x.cg-patching.carry.k32.a2.worst}}</td><td>{{fact:x.cg-patching.carry.k32.a2.late}}</td><td>{{fact:x.cg-patching.carry.k10.a2.mean}}</td><td>{{fact:x.cg-patching.carry.k10.a2.worst}}</td><td>{{fact:x.cg-patching.carry.k10.a2.late}}</td><td>{{fact:x.cg-patching.carry.k32.a2.worse}} of {{fact:x.cg-patching.carry.rep.n}}</td><td>{{fact:x.cg-patching.carry.k10.a2.worse}} of {{fact:x.cg-patching.carry.rep.n}}</td></tr><tr><th style="color:var(--fg)">k-means on the path’s principal components</th><td>{{fact:x.cg-patching.carry.k32.pca.mean}}</td><td>{{fact:x.cg-patching.carry.k32.pca.worst}}</td><td>{{fact:x.cg-patching.carry.k32.pca.late}}</td><td>{{fact:x.cg-patching.carry.k10.pca.mean}}</td><td>{{fact:x.cg-patching.carry.k10.pca.worst}}</td><td>{{fact:x.cg-patching.carry.k10.pca.late}}</td><td>{{fact:x.cg-patching.carry.k32.pca.worse}} of {{fact:x.cg-patching.carry.rep.n}}</td><td>{{fact:x.cg-patching.carry.k10.pca.worse}} of {{fact:x.cg-patching.carry.rep.n}}</td></tr><tr><th style="color:var(--fg)">k-means on the averaged walk</th><td>{{fact:x.cg-patching.carry.k32.walk.mean}}</td><td>{{fact:x.cg-patching.carry.k32.walk.worst}}</td><td>{{fact:x.cg-patching.carry.k32.walk.late}}</td><td>{{fact:x.cg-patching.carry.k10.walk.mean}}</td><td>{{fact:x.cg-patching.carry.k10.walk.worst}}</td><td>{{fact:x.cg-patching.carry.k10.walk.late}}</td><td>{{fact:x.cg-patching.carry.k32.walk.worse}} of {{fact:x.cg-patching.carry.rep.n}}</td><td>{{fact:x.cg-patching.carry.k10.walk.worse}} of {{fact:x.cg-patching.carry.rep.n}}</td></tr><tr><th style="color:var(--fg)">k-means on the output scores</th><td>{{fact:x.cg-patching.carry.k32.logit.mean}}</td><td>{{fact:x.cg-patching.carry.k32.logit.worst}}</td><td>{{fact:x.cg-patching.carry.k32.logit.late}}</td><td>{{fact:x.cg-patching.carry.k10.logit.mean}}</td><td>{{fact:x.cg-patching.carry.k10.logit.worst}}</td><td>{{fact:x.cg-patching.carry.k10.logit.late}}</td><td>{{fact:x.cg-patching.carry.k32.logit.worse}} of {{fact:x.cg-patching.carry.rep.n}}</td><td>{{fact:x.cg-patching.carry.k10.logit.worse}} of {{fact:x.cg-patching.carry.rep.n}}</td></tr><tr><th style="color:var(--fg)">class labels</th><td>–</td><td>–</td><td>–</td><td>{{fact:x.cg-patching.carry.k10.class.mean}}</td><td>{{fact:x.cg-patching.carry.k10.class.worst}}</td><td>{{fact:x.cg-patching.carry.k10.class.late}}</td><td>–</td><td>{{fact:x.cg-patching.carry.k10.class.worse}} of {{fact:x.cg-patching.carry.rep.n}}</td></tr></tbody></table></div>
+<!-- /gen:carry-table -->
+      <figcaption>Within each replicate we computed the mean and maximum regret over layers 2–10 and the mean over layers 5–10; the table reports the average over the replicates of each. Cluster counts are targets. Last columns: replicates in which the partition is worse than layer 10’s carried clusters on both the mean and the worst.</figcaption>
+    </figure>
+    <aside class="x-interp" aria-label="Interpretation"><b>Our reading</b> The measure scores how much the output moves, so it rewards grouping images by what the network will output for them. Layer 10 is the final residual block, and its clusters are close to that grouping; carried back, they stay gentle at every earlier layer. We suspect a whole-path partition does worse because it also follows the geometry of the earlier layers, which the output does not reward. This experiment did not vary which layers a partition uses, so that is a hypothesis. What we observed: at layer 10 the whole-path partition is harsher than layer 10’s own clusters (regret {{fact:x.cg-patching.carry.k32.a1.worst}}), and removing the output scores raised its mean and worst regret at both cluster counts.</aside>
+    <details class="x-check">
+      <summary>Without the output scores, at a target of {{fact:x.cg-patching.carry.k.coarse}}, and read off the layers so far</summary>
+      <p>Each whole-path partition was also made without the output scores (layers 1–10 plus global average pooling, logits omitted). Mean and worst regret, averaged over replicates as above:</p>
+      <!-- gen:carry-nl -->
+<div class="x-tablewrap"><table class="x-mini" style="font-size:12.5px;white-space:nowrap"><thead><tr><th></th><th colspan="2" style="text-align:center;border-bottom:1px solid var(--line)">32 clusters</th><th colspan="2" style="text-align:center;border-bottom:1px solid var(--line)">10 clusters</th></tr><tr><th>partition</th><th>mean</th><th>worst</th><th>mean</th><th>worst</th></tr></thead><tbody><tr><th style="color:var(--fg)">through-depth, whole path, without output</th><td>{{fact:x.cg-patching.carry.k32.a1nl.mean}}</td><td>{{fact:x.cg-patching.carry.k32.a1nl.worst}}</td><td>{{fact:x.cg-patching.carry.k10.a1nl.mean}}</td><td>{{fact:x.cg-patching.carry.k10.a1nl.worst}}</td></tr><tr><th style="color:var(--fg)">through-depth, (image, layer) pairs, without output</th><td>{{fact:x.cg-patching.carry.k32.a2nl.mean}}</td><td>{{fact:x.cg-patching.carry.k32.a2nl.worst}}</td><td>{{fact:x.cg-patching.carry.k10.a2nl.mean}}</td><td>{{fact:x.cg-patching.carry.k10.a2nl.worst}}</td></tr><tr><th style="color:var(--fg)">k-means on the path’s principal components, without output</th><td>{{fact:x.cg-patching.carry.k32.pcanl.mean}}</td><td>{{fact:x.cg-patching.carry.k32.pcanl.worst}}</td><td>{{fact:x.cg-patching.carry.k10.pcanl.mean}}</td><td>{{fact:x.cg-patching.carry.k10.pcanl.worst}}</td></tr><tr><th style="color:var(--fg)">k-means on the averaged walk, without output</th><td>{{fact:x.cg-patching.carry.k32.walknl.mean}}</td><td>{{fact:x.cg-patching.carry.k32.walknl.worst}}</td><td>{{fact:x.cg-patching.carry.k10.walknl.mean}}</td><td>{{fact:x.cg-patching.carry.k10.walknl.worst}}</td></tr><tr><th style="color:var(--fg)">through-depth, whole path</th><td>{{fact:x.cg-patching.carry.k32.a1.mean}}</td><td>{{fact:x.cg-patching.carry.k32.a1.worst}}</td><td>{{fact:x.cg-patching.carry.k10.a1.mean}}</td><td>{{fact:x.cg-patching.carry.k10.a1.worst}}</td></tr><tr><th style="color:var(--fg)">through-depth, (image, layer) pairs</th><td>{{fact:x.cg-patching.carry.k32.a2.mean}}</td><td>{{fact:x.cg-patching.carry.k32.a2.worst}}</td><td>{{fact:x.cg-patching.carry.k10.a2.mean}}</td><td>{{fact:x.cg-patching.carry.k10.a2.worst}}</td></tr><tr><th style="color:var(--fg)">k-means on the path’s principal components</th><td>{{fact:x.cg-patching.carry.k32.pca.mean}}</td><td>{{fact:x.cg-patching.carry.k32.pca.worst}}</td><td>{{fact:x.cg-patching.carry.k10.pca.mean}}</td><td>{{fact:x.cg-patching.carry.k10.pca.worst}}</td></tr><tr><th style="color:var(--fg)">k-means on the averaged walk</th><td>{{fact:x.cg-patching.carry.k32.walk.mean}}</td><td>{{fact:x.cg-patching.carry.k32.walk.worst}}</td><td>{{fact:x.cg-patching.carry.k10.walk.mean}}</td><td>{{fact:x.cg-patching.carry.k10.walk.worst}}</td></tr></tbody></table></div>
+<!-- /gen:carry-nl -->
+      <p>Without the output scores the whole-path, PCA-path and averaged-walk partitions are worse at both cluster counts; the pairs are about the same at a target of {{fact:x.cg-patching.carry.k.main}} and better at {{fact:x.cg-patching.carry.k.coarse}}. The summary table above gives the results at a target of {{fact:x.cg-patching.carry.k.coarse}}, including the class labels.</p>
+      <p>Above, each held-out image is assigned by the rule natural to its grouping (rule W), using all the information the grouping was built from. A second rule (P) assigns it at layer ℓ using only layers 1…ℓ: a plurality vote among its {{fact:x.cg-patching.k.vote}} nearest fitted images. With a target of {{fact:x.cg-patching.carry.k.main}}, average agreement with W, across partitions, ranged from {{fact:x.cg-patching.carry.agree.lo}} to {{fact:x.cg-patching.carry.agree.hi}}; even for layer 1’s partition it was {{fact:x.cg-patching.carry.agree.stem}} (whole path: {{fact:x.cg-patching.carry.agree.a1}}). The same vote using layer ℓ alone (rule S) agreed {{fact:x.cg-patching.carry.agree_s.lo}}–{{fact:x.cg-patching.carry.agree_s.hi}}. Agreement depends on the fitted partition as well as the rule. We used W for the pre-registered verdict.</p>
+    </details>
+  </div>
+
   <div class="x-slide">
     <h3>What this does not show</h3>
     <ul class="x-limits">
@@ -110,8 +513,9 @@
     <p><b>Score at equal distance.</b> For each scored image, each grouping’s $\ln \max(\mathrm{KL}, \epsilon)$, with $\epsilon$ = {{fact:x.cg-patching.kl.floor}} applied before the log, is interpolated linearly in distance between its four $\alpha$ points; the two curves are compared at {{fact:x.cg-patching.grid.n}} evenly spaced distances spanning the overlap of their ranges, and the score is the mean difference (images without overlap are dropped). A replicate’s value is the mean over scored images, with a {{fact:x.cg-patching.boot.n}}-draw bootstrap 95% interval; the charts show the mean, lowest and highest of the {{fact:x.cg-patching.rep.n}} replicate values.</p>
     <p><b>Groupings</b> (internal names). Through-depth: <code>td_pairs</code> (whole paths: <code>td_traj</code>; through-depth coordinates at ℓ: <code>td_site</code>); the layer’s own graph: <code>persite</code>; average graph of layers ℓ−2…ℓ: <code>avgwalk</code>; spherical k-means: <code>sph</code>; k-means on principal components: <code>pca</code>; Michaud et al.: <code>sc_act</code>, <code>sc_grad</code>; balls, one per scored image, sized by its through-depth cluster: <code>ball</code>, <code>pixball</code>; all layers incl. output: <code>td_full</code>, assigned at ℓ: <code>td_full_src</code>; k-means on the output scores: <code>logit</code>; class labels: <code>class</code>; random sets: <code>rand</code>, the through-depth clusters with their labels shuffled, so the sizes match those clusters, not each grouping’s (at layer 1, the layer’s own clusters’).</p>
     <p><b>Commutation defect.</b> For a set $S$ at layer $\ell$ and the output $m$: $\delta = \lVert F_{\ell\to m}(\bar x_S) - \overline{F_{\ell\to m}(x)}_S\rVert / D_m$. A least-squares fit $\ln\delta = a\ln r + b\ln|S| + o_{\text{grouping}}$, with $r$ the set’s RMS radius over $D_\ell$; reported is $\exp(o_{\text{grouping}} - o_{\text{random}})$, the geometric mean over replicates. At layer 10 the rest of the network is affine, so the defect is not used there.</p>
+    <p><b>One partition at every layer.</b> Each held-out image is assigned by rule W, using what its grouping was built from. A fixed partition assigns it once and keeps that cluster at every layer $\ell$ = 2…10: layer $m$’s clusters by nearest centroid in layer $m$’s coordinates only; the whole path, PCA path and averaged walk by nearest centroid in the whole-path coordinates; k-means on the output scores from the output scores alone; class labels from the true label. The image–layer pairs assign it separately at each $\ell$, by nearest centroid of its joint coordinate at $\ell$ among the clusters kept there; for them, {{fact:x.cg-patching.carry.k.main}} and {{fact:x.cg-patching.carry.k.coarse}} are targets (the total number of clusters is set so that the median number kept per layer is at least the target). At each $\ell$ the move toward its cluster’s average is scored directly against the same move with layer $\ell$’s own clusters, at {{fact:x.cg-patching.grid.n}} shared distances, as above: regret$(X, \ell)$ is the mean over held-out images of the mean difference in $\ln \max(\mathrm{KL}, \epsilon)$, so it is 0 for layer $\ell$’s own clusters. Within each replicate, mean = mean over $\ell$, worst = maximum over $\ell$; the page shows the average of the {{fact:x.cg-patching.rep.n}} replicate values. “Reasonable at every layer” was set in advance as worst ≤ {{fact:x.cg-patching.carry.bar}}. Rule P instead assigns each held-out image at $\ell$ by a plurality vote of its {{fact:x.cg-patching.k.vote}} nearest fitted images, by mean cosine similarity over layers 1…$\ell$; rule S uses layer $\ell$ alone. Internal names: layer $m$’s clusters carried, <code>b_stem</code> (layer 1), <code>b_b1</code>…<code>b_b9</code> (layers 2–10), k-means on that layer’s own neighbour-graph coordinates; whole path, <code>a1_traj</code>, k-means on the joint through-depth coordinates of all layers and the output scores; image–layer pairs, <code>a2_pairs</code>, one k-means on (image, layer) pairs over the same chain, read at each layer; PCA path, <code>c_pca</code>; averaged walk, <code>d_avgwalk</code>; output k-means, <code>e_logit</code>; class labels, <code>e_class</code>; the suffix <code>_nl</code> marks the chain without the output scores (layers 1–10 and global average pooling); <code>ctl_perm</code>, layer 6’s clusters with their ids permuted, a control that must equal layer 6’s row (it does).</p>
     <p><b>Rounding.</b> Numbers are rounded once from the exact values, halves away from zero.</p>
   </details>
 
-  <p class="x-links"><a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/cg/FINDINGS.md">Findings</a> · <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/cg/SPEC.md">Specification</a> · Code: <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/cg/stage_cg.py">stage_cg.py</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/cg/analyze_cg.py">analyze_cg.py</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/site/xsite/gen_cg.py">gen_cg.py</a> · <a href="assets/x/cg-patching.json">Page data</a></p>
+  <p class="x-links"><a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/cg/FINDINGS.md">Findings</a> · <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/cg/SPEC.md">Specification</a> · <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/cg/SPEC_carry.md">Specification, one partition at every layer</a> · Code: <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/cg/stage_cg.py">stage_cg.py</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/cg/analyze_cg.py">analyze_cg.py</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/site/xsite/gen_cg.py">gen_cg.py</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/cg/stage_carry.py">stage_carry.py</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/cg/analyze_carry.py">analyze_carry.py</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/site/xsite/gen_cg_carry.py">gen_cg_carry.py</a> · <a href="assets/x/cg-patching.json">Page data</a></p>
 </section>

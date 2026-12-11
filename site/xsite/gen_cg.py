@@ -12,11 +12,13 @@ import math
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
+import gen_cg_carry
 from opdata import require
 from xlib import Out
 
 ID = 'cg-patching'
 ROOT = Path(__file__).resolve().parents[2]
+FRAG = f'site/content/experiments/{ID}.html'
 POOLED = 'cg/results/pooled.json'
 # Pin the input; update the hash deliberately when cg/analyze_cg.py is rerun.
 POOLED_SHA256 = 'c254545ab9487ce3a040a19cdebd1a90428c69c0e2db8b1d268faddd3677ffe7'
@@ -303,7 +305,9 @@ def main():
     # headroom above 100%: most lines end near the top, and their labels need room to spread
     out.chart('kept', kept)
     facts(out, doc)
+    carry = gen_cg_carry.facts(out, ROOT, fmt)
     out.chart('card', build_card(out))
+    gen_cg_carry.write_fragment(ROOT, FRAG, carry, ID, fmt)
     out.write()
     for key, f in out.facts.items():
         print(f'{key}: {f["text"]}')

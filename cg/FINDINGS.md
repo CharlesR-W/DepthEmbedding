@@ -96,7 +96,12 @@ k = 32, as mean / worst over layers 2–10:
 | PCA | −0.33 / +1.35 |
 | avg walk | −0.36 / +1.57 |
 
-- A carried layer helps at every earlier layer and hurts at every later one. Regret grows with |m−l|, from 0.07 to 5.2.
+- A carried layer m never does worse than the own clustering at layers before m (36/36 cells below 0). It always
+  does worse at layers after m: carried one layer forward, the regret is about +0.5. "Later is better" is not
+  strict: layer 9's clusters beat layer 10's at layers 4–6.
+- Layer 10's row is the only carried row with no cell above 0. No through-depth arm beats layer 10 in any cell
+  except the averaged walk, marginally, at layers 4–6. Removing the logits does not hurt the pairs arm.
+- Note: analyze_carry's regret_vs_distance mixes forward and backward carries; the page uses forward-only.
 - Every arm's worst layer is 10.
 - Without the logits, the path arms do worse.
 - Labels voted from layers ≤ l agree with the whole-path labels for about half the images.

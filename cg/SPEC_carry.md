@@ -94,7 +94,7 @@ Figure: the heatmap of score(m → l) for b, with the rows of a1, a2, c, d and t
 
 ## Pre-registered outcome against the through-depth map
 
-Under the prefix rule P (the fair one; W shows how much comes from looking ahead), with "at least as good" meaning
+[Superseded: the revised section above makes W primary.] Under the prefix rule P (originally the main rule; W shows how much comes from looking ahead), with "at least as good" meaning
 no worse on the replicate-mean summary:
 - **Against:** some single b_m is at least as good as a1 on both the mean and the worst regret.
 - **Against:** c or d is at least as good as a1 on both.
