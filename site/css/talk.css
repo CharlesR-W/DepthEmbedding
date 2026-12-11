@@ -505,5 +505,7 @@ body.t-present .talk .tslide { padding-bottom: 96px; }
 .talk .t-epi .t-epi-by::before { content: "\2014\00a0"; }
 .talk #t-final > .t-epi { text-align: center; margin-top: clamp(30px, 3vw, 58px); }
 /* title slide: the epigraph sits apart, bottom right under the logo, not in the text column */
-.talk .t-title > .t-logo { grid-row: 1 / span 5; }
-.talk .t-title > .t-epi { grid-column: 1 / -1; grid-row: 6; justify-self: end; text-align: right; margin-top: clamp(40px, 5vw, 96px); }
+.talk .t-title > .t-logo { grid-row: 1 / span 6; }
+.talk .t-title .t-credits.t-video { margin-top: clamp(12px, 1.2vw, 22px); font-size: clamp(15px, 1.3vw, 19px); }
+.talk .t-title .t-video a { color: var(--accent); }
+.talk .t-title > .t-epi { grid-column: 1 / -1; grid-row: 7; justify-self: end; text-align: right; margin-top: clamp(40px, 5vw, 96px); }
