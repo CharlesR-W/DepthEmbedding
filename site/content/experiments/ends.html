@@ -1,0 +1,111 @@
+<section class="experiment x-story" id="x-ends">
+  <h2>Does the map need the layers in between?</h2>
+  <p class="x-answer"><strong>For which images sit together, yes; for the class picture at the logits, hardly.</strong> Built from the stem and the logits alone, the map keeps on average {{fact:x.ends.main.ends.stem}} of an image’s {{fact:x.ends.nbrs.k}} nearest neighbours at the stem and {{fact:x.ends.main.ends.logits}} at the logits, yet at the logits {{fact:x.ends.purity.ends.logits}} of neighbours still share the image’s class (full map: {{fact:x.ends.purity.full.logits}}). Measured on {{fact:x.ends.nets.n}} CIFAR-10 ResNets and {{fact:x.ends.probe.n}} test images.</p>
+
+  <div class="x-slide">
+    <h3>Keep only the stem and the logits, and tie them to each other directly</h3>
+    <figure class="x-static">
+      <div class="xe-setup">
+        <div class="x-net-cap">ResNet-20: the stem, nine residual blocks (arcs: skip connections), pooled features and the logits</div>
+        <div class="xe-srow"><b>Full map<small>the reference</small></b>
+          <div class="x-net xe-net" style="--n:14" role="img" aria-label="Full map: every layer of ResNet-20 is used, each tied to the next"><i class="on" style="grid-column:1 / span 2">stem</i><i class="on res">1</i><i class="on res">2</i><i class="on res">3</i><i class="on res">4</i><i class="on res">5</i><i class="on res">6</i><i class="on res">7</i><i class="on res">8</i><i class="on res">9</i><i class="on">pool</i><i class="on" style="grid-column:13 / span 2">logits</i><div class="x-net-brace" style="grid-column:1 / 15"><span>each layer tied to the next</span></div></div>
+        </div>
+        <div class="xe-srow"><b>Ends only<small>the experiment</small></b>
+          <div class="x-net xe-net" style="--n:14" role="img" aria-label="Ends only: just the stem and the logits are used, tied directly to each other"><i class="on" style="grid-column:1 / span 2">stem</i><i class="res xe-gone">1</i><i class="res xe-gone">2</i><i class="res xe-gone">3</i><i class="res xe-gone">4</i><i class="res xe-gone">5</i><i class="res xe-gone">6</i><i class="res xe-gone">7</i><i class="res xe-gone">8</i><i class="res xe-gone">9</i><i class="xe-gone">pool</i><i class="on" style="grid-column:13 / span 2">logits</i><div class="x-net-brace xe-tie" style="grid-column:1 / 15"><span>stem tied directly to logits</span></div></div>
+        </div>
+        <div class="xe-srow"><b>Each end alone<small>a baseline</small></b>
+          <div class="x-net xe-net" style="--n:14" role="img" aria-label="Each end alone: the stem and the logits are mapped separately, not tied"><i class="on" style="grid-column:1 / span 2">stem</i><i class="res xe-gone">1</i><i class="res xe-gone">2</i><i class="res xe-gone">3</i><i class="res xe-gone">4</i><i class="res xe-gone">5</i><i class="res xe-gone">6</i><i class="res xe-gone">7</i><i class="res xe-gone">8</i><i class="res xe-gone">9</i><i class="xe-gone">pool</i><i class="on" style="grid-column:13 / span 2">logits</i><div class="xe-apart" style="grid-column:1 / 15">two separate maps</div></div>
+        </div>
+      </div>
+      <figcaption>Faded boxes are layers whose neighbour graphs are left out. ResNet-32 and ResNet-56 are the same with more residual blocks.</figcaption>
+    </figure>
+    <p>The full map ties each image to itself from one layer to the next.<sup class="x-n"><a href="#experiments/ends-n1">1</a></sup> Here we drop every layer between the stem and the logits and tie those two directly,<sup class="x-n"><a href="#experiments/ends-n2">2</a></sup> then ask how many of each image’s {{fact:x.ends.nbrs.k}} nearest neighbours on the full map are still its nearest.</p>
+  </div>
+
+  <div class="x-slide">
+    <h3>Follow one image: which of its full-map neighbours does each map keep?</h3>
+    <figure class="x-ends x-wide" data-ends="assets/x/ends.json#maps" data-start="ends" data-how="Hover or tap a dot to choose another image." data-chosen="Chosen image: a [class] (its true class)" data-cv-alt="[site]: the {{fact:x.ends.probe.n}} images as dots coloured by class; the chosen image is ringed">
+      <figcaption>ResNet-20, seed 0. Each dot is a test image, coloured by its class. Each map is turned to line up with the full map and drawn along the full map’s two strongest directions, so dots shift only a little between choices.<sup class="x-n"><a href="#experiments/ends-n3">3</a></sup> The larger dots are the chosen image’s {{fact:x.ends.nbrs.k}} nearest neighbours on the full map: solid ring if the chosen map keeps it among the nearest, dashed if not. Under each map, the full-map neighbours as thumbnails, greyed if the chosen map drops them. The badge is that map’s share over all images. The starting frog is a typical case.</figcaption>
+    </figure>
+    <p>For this network, the ends-only map keeps {{fact:x.ends.ex.ends.stem}} of neighbours at the stem and {{fact:x.ends.ex.ends.logits}} at the logits; mapping each end alone keeps {{fact:x.ends.ex.own.stem}} and {{fact:x.ends.ex.own.logits}}. The class picture at the logits holds: in all three maps of this network about {{fact:x.ends.ex.purity.full.logits}} of logits neighbours share the image’s class.</p>
+    <p>At the stem, part of what the inner layers add is class. On the full map {{fact:x.ends.purity.full.stem}} of stem neighbours share the image’s class, against {{fact:x.ends.purity.ends.stem}} on the ends-only map (means over all {{fact:x.ends.nets.n}} networks): through the chain, the deeper layers pull the stem’s neighbourhoods slightly toward class. That is a small part of the change, though: on both maps most stem neighbours are of another class, so most of what changes is not about class.</p>
+  </div>
+
+  <div class="x-slide">
+    <h3>What is lost is the inner layers’ graphs, not the chain’s length</h3>
+    <figure class="x-ends x-wide" data-ends="assets/x/ends.json#strip" data-table-label="Neighbours shared with the full map, per network and per way of building the map">
+      <div class="x-figtitle">Neighbours shared with the full map <span class="x-figsub">each dot one network; the bar is the mean</span></div>
+      <figcaption>The second row keeps the full map’s length and tie strength but replaces each inner layer’s graph with a copy of the stem’s (first half) or the logits’ (second half). Bars are means over the {{fact:x.ends.nets.n}} networks, except in the last row, which is for scale only: the full map of a network trained from another seed, one pair per architecture, so three dots.<sup class="x-n"><a href="#experiments/ends-n4">4</a></sup></figcaption>
+    </figure>
+    <p>Replacing the inner graphs costs as much as removing them: {{fact:x.ends.main.interior.stem}} and {{fact:x.ends.main.interior.logits}} against {{fact:x.ends.main.ends.stem}} and {{fact:x.ends.main.ends.logits}}. Deeper networks lose more at the logits: {{fact:x.ends.ends.logits.r20}} for ResNet-20, {{fact:x.ends.ends.logits.r32}} for ResNet-32, {{fact:x.ends.ends.logits.r56}} for ResNet-56, each the mean of two seeds. At the stem, another seed’s full map agrees more ({{fact:x.ends.main.seed.stem}}) than the network’s own map without its inner layers; at the logits, far less ({{fact:x.ends.main.seed.logits}}).</p>
+  </div>
+
+  <div class="x-slide">
+    <h3>Keeping more layers brings the neighbours back gradually</h3>
+    <figure class="x-chart xe-lines" data-chart="assets/x/ends.json#kept">
+      <div class="x-figtitle">Neighbours shared with the full map, by how many layers are kept <span class="x-figsub">mean of {{fact:x.ends.nets.n}} networks</span></div>
+      <p class="x-chart-lead">Each point is a map built from that many layers, evenly spaced, always including the stem and the logits.</p>
+      <figcaption>The full map itself would sit at 100%. The layer counts are drawn evenly spaced, not to scale. ResNet-20 has only {{fact:x.ends.sites.r20}} layers in its chain, ResNet-56 {{fact:x.ends.sites.r56}}, so six layers is half of one and a fifth of the other.<sup class="x-n"><a href="#experiments/ends-n5">5</a></sup></figcaption>
+    </figure>
+    <p>For every network, agreement at both ends was higher at each larger number of layers tried. With six layers kept, the map keeps on average {{fact:x.ends.kept.6.stem}} of neighbours at the stem and {{fact:x.ends.kept.6.logits}} at the logits: still well short of the full map, so the layers left out keep mattering.</p>
+  </div>
+
+  <div class="x-slide">
+    <h3>What this does not show</h3>
+    <ul class="x-limits">
+      <li><strong>Different is not worse.</strong> Agreement is measured against the full map, not against the network. A map without the inner layers describes something else; it is not thereby less faithful to the two ends.</li>
+      <li><strong>Only small CIFAR-10 ResNets.</strong> Agreement at the logits falls with depth across the three sizes tried, so larger networks may depend more on their inner layers.</li>
+      <li><strong>The tie strength is a choice.</strong> With the strength each tie has in the full map, the two-layer map loses the stem almost entirely (below).</li>
+    </ul>
+  </div>
+
+  <details class="x-check">
+    <summary>Why each end alone does worse: partly the pairing, partly that each end uses fewer directions</summary>
+    <p>Tied together, the {{fact:x.ends.modes.k}} map directions are shared by two layers, and each layer ends up using about four of them: four directions hold {{fact:x.ends.sv.share4.min}}–{{fact:x.ends.sv.share4.max}} of each end’s coordinates.<sup class="x-n"><a href="#experiments/ends-n6">6</a></sup> Mapping each end alone with only four directions keeps {{fact:x.ends.own4.stem}} at the stem and {{fact:x.ends.own4.logits}} at the logits. Tying the stem to the logits with the images shuffled at one end, so that the tie pairs the wrong images, keeps {{fact:x.ends.broken.stem}} and {{fact:x.ends.broken.logits}}. Pairing each image with itself adds {{fact:x.ends.pairing.gain.stem}} and {{fact:x.ends.pairing.gain.logits}} percentage points on top. So of the gap between the ends-only map and each end alone ({{fact:x.ends.own.gain.stem}} and {{fact:x.ends.own.gain.logits}} points), the pairing and the fewer directions contribute about equally at the stem; at the logits, the fewer directions account for most of it.</p>
+  </details>
+
+  <details class="x-check">
+    <summary>The tie strength: the two-layer balance rule is near the best, the full map’s strength is not</summary>
+    <figure class="x-chart xe-lines" data-chart="assets/x/ends.json#sweep">
+      <div class="x-figtitle">Ends-only map, by tie strength <span class="x-figsub">mean of {{fact:x.ends.nets.n}} networks</span></div>
+      <figcaption>Solid lines: neighbours shared with the full map. Dashed: neighbours of the same class at the stem, for comparison with the full map’s {{fact:x.ends.purity.full.stem}}.</figcaption>
+    </figure>
+    <p>The full map’s tie strength is {{fact:x.ends.tfull.ratio.min}}–{{fact:x.ends.tfull.ratio.max}} times the two-layer value, far beyond the chart’s right edge. Used on the single tie, it leaves {{fact:x.ends.tfull.stem}} at the stem and {{fact:x.ends.tfull.logits}} at the logits: the stem map takes on the logits’ class grouping, with {{fact:x.ends.tfull.purity.stem}} of its neighbours sharing the image’s class against {{fact:x.ends.purity.full.stem}} on the full map. Choosing the strength so that the cheapest pattern varying only with depth costs what it does on the full map gives {{fact:x.ends.gap.stem}} and {{fact:x.ends.gap.logits}}. The best of the five strengths at each end reaches {{fact:x.ends.sweepmax.stem}} and {{fact:x.ends.sweepmax.logits}}, picked on the same images, against {{fact:x.ends.ends1.stem}} and {{fact:x.ends.ends1.logits}} at the balance value.<sup class="x-n"><a href="#experiments/ends-n2">2</a></sup></p>
+  </details>
+
+  <details class="x-check">
+    <summary>Pixels as the first layer: the same pattern, and pixels alone map their own neighbours best</summary>
+    <figure class="x-ends" data-ends="assets/x/ends.json#pixstrip" data-table-label="Neighbours shared with the full map with pixels prepended, per network">
+      <div class="x-figtitle">With the pixels in place of the stem <span class="x-figsub">each dot one network; the bar is the mean</span></div>
+      <figcaption>The reference here is the full map with the pixels added in front of the stem.</figcaption>
+    </figure>
+    <p>Tied directly to the logits, the pixels keep {{fact:x.ends.pix.ends.pixels}} of their neighbours, a little less than the pixels mapped alone ({{fact:x.ends.pix.own.pixels}}). The logits keep {{fact:x.ends.pix.ends.logits}}, close to the {{fact:x.ends.main.ends.logits}} they keep when tied to the stem.</p>
+  </details>
+
+  <details class="x-check">
+    <summary>Controls: the full map is reproduced, chance is near zero, and the result holds at other numbers of directions</summary>
+    <p>Rebuilt from scratch, every full map shares nearly all its neighbours with the viewer’s saved maps (the lowest share was {{fact:x.ends.repro.min}} before the viewer rounds them to 8 bits; after rounding, {{fact:x.ends.viewer8.stem.min}}–{{fact:x.ends.viewer8.stem.max}} at the stem and {{fact:x.ends.viewer8.logits.min}}–{{fact:x.ends.viewer8.logits.max}} at the logits). Two unrelated maps would share {{fact:x.ends.chance}}; shuffling the images’ names measures {{fact:x.ends.chance.measured}}. Using 3 map directions instead of {{fact:x.ends.modes.k}}, the ends-only map keeps {{fact:x.ends.k3.ends.stem}} and {{fact:x.ends.k3.ends.logits}}; using 16, {{fact:x.ends.k16.ends.stem}} and {{fact:x.ends.k16.ends.logits}}.</p>
+  </details>
+
+  <details class="x-notes-wrap">
+    <summary>Notes</summary>
+    <ol class="x-notes">
+      <li id="ends-n1"><b>The map.</b> At each layer, each image is linked to its {{fact:x.ends.nbrs.k}} nearest images by cosine similarity, and the links are balanced so every image has equal weight. The layers’ graphs are joined into one supra-Laplacian, each image tied to its own copy at the next layer with strength $t$; the map is its {{fact:x.ends.modes.k}} slowest modes. We take this construction from Froyland and co-authors’ inflated dynamic Laplacian, used to follow coherent sets through time, and the same block structure is the supra-Laplacian of multiplex networks (Gómez et al. 2013). The primer explains it.</li>
+      <li id="ends-n2"><b>Tie strength.</b> Each chain gets its own $t^*$ from the viewer’s balance rule: the strength at which the cheapest pattern across images costs as much as the cheapest pattern that varies only with depth, $1/t^* = \lambda_{\max}\bigl(H^{-1/2}(\tau I - T)H^{-1/2}\bigr)$ with $\tau = 4\sin^2(\pi/2L)$. With two layers this is much weaker than per tie on the full chain. The variant that matches the full map’s cheapest depth-only pattern sets $t = t_{\text{full}}\,\tau_1(L)/2$, where $t_{\text{full}}$ is the full chain’s $t^*$ and $\tau_1(L)$ the first path-Laplacian eigenvalue for its $L$ layers. The sweep multiplies $t^*$ by 1/16, 1/4, 1, 4 and 16; its best value at each end is chosen on the same images it is scored on, so it is an optimistic envelope.</li>
+      <li id="ends-n3"><b>The 2-D picture.</b> Each map’s {{fact:x.ends.modes.k}} coordinates are scaled to unit size and rotated to best match the full map (one rotation for both layers of the ends-only map, one per layer for each end alone), then projected on the full map’s two strongest directions at that layer. Two directions are a view, not the measurement: on their own they keep only {{fact:x.ends.ex.pca.stem}} (stem) and {{fact:x.ends.ex.pca.logits}} (logits) of the full map’s {{fact:x.ends.modes.k}}-direction neighbours, so a ringed dot can sit far from the chosen one. Neighbours are always counted in {{fact:x.ends.modes.k}} directions.</li>
+      <li id="ends-n4"><b>Another seed.</b> For each architecture, the seed-0 full map is compared with the seed-1 full map at the same layer, giving three dots. It shows how far apart two networks trained the same way are; it is not a threshold. The networks: ResNet-20, -32 and -56 trained on CIFAR-10, two seeds each, with {{fact:x.ends.sites.r20}}, {{fact:x.ends.sites.r32}} and {{fact:x.ends.sites.r56}} layers in their chains (stem, residual blocks, pooled features, logits).</li>
+      <li id="ends-n5"><b>Which layers are kept.</b> Layers are picked evenly along each network’s chain, always including both ends, and the kept layers are tied to each other in order with their own $t^*$. Thin lines (“Show each network”) are the {{fact:x.ends.nets.n}} networks: with six layers kept they range over {{fact:x.ends.kept.6.stem.min}}–{{fact:x.ends.kept.6.stem.max}} at the stem and {{fact:x.ends.kept.6.logits.min}}–{{fact:x.ends.kept.6.logits.max}} at the logits.</li>
+      <li id="ends-n6"><b>Four directions per end.</b> After scaling each end’s {{fact:x.ends.probe.n}} × {{fact:x.ends.modes.k}} block of the two-layer map to unit size, its four largest singular values hold {{fact:x.ends.sv.share4.min}}–{{fact:x.ends.sv.share4.max}} of the squared size across networks. So comparing the ends-only map with each end’s own {{fact:x.ends.modes.k}}-direction map gives the ends-only map fewer effective directions, and comparing with the own map at four directions is the fairer baseline. Over all directions, the ends-only map exceeds each end alone by {{fact:x.ends.own.gain.stem}} and {{fact:x.ends.own.gain.logits}} points.</li>
+    </ol>
+  </details>
+
+  <details class="x-defs">
+    <summary>Exact definitions</summary>
+    <p><b>Neighbours shared.</b> For map A and the full map F at one layer, each with {{fact:x.ends.modes.k}} coordinates per image: for each of the {{fact:x.ends.probe.n}} images, the share of its {{fact:x.ends.nbrs.k}} nearest images in A (Euclidean, itself excluded) that are also among its {{fact:x.ends.nbrs.k}} nearest in F, averaged over images, then over networks. Chance is $15/1999$.</p>
+    <p><b>Same-class neighbours.</b> The same, but the share of an image’s {{fact:x.ends.nbrs.k}} nearest that have its true class. Labels are used only here, never to build a map.</p>
+    <p><b>Shuffled pairing.</b> The logits graph’s rows and columns are permuted together before tying, and the permutation is undone before scoring; five permutations per network, averaged.</p>
+    <p>Numbers are rounded once from exact values, with halves rounded away from zero.</p>
+  </details>
+
+  <p class="x-links"><a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/ends/FINDINGS.md">Findings</a> · <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/ends/SPEC.md">Specification</a> · Code: <a href="https://github.com/CharlesR-W/DepthEmbedding/tree/experiments-site/ends">ends/</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/site/xsite/gen_ends.py">gen_ends.py</a> · <a href="assets/x/ends.json">Page data</a></p>
+</section>

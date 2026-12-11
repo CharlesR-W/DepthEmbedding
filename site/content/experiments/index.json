@@ -9,5 +9,6 @@
   {"id":"inv-back", "group":"inverting", "pending":true, "story":true, "title":"Can the map be run backwards?"},
   {"id":"sets-depth", "group":"probing", "pending":true, "story":true, "title":"Which groups of images stay together through the layers?"},
   {"id":"sets-training", "group":"probing", "pending":true, "story":true, "title":"Do the groups of images change when training changes?"},
-  {"id":"cg-patching", "group":"probing", "pending":true, "story":true, "title":"Does the network treat the images in a cluster alike?"}
+  {"id":"cg-patching", "group":"probing", "pending":true, "story":true, "title":"Does the network treat the images in a cluster alike?"},
+  {"id":"ends", "group":"engineering", "pending":true, "story":true, "title":"Does the map need the layers in between?"}
 ]
