@@ -21,7 +21,8 @@ def parts(phi2, a, cls):
     """phi2 (n, m): orthonormal modes times sigma. Retained chi2 of partition a under P = sum sigma_i v_i v_i^T, and chi2 MI with cls."""
     blocks = np.unique(a)
     ret = sum((phi2[a == b].sum(0) ** 2).sum() / (a == b).sum() for b in blocks)
-    tab = np.stack([np.bincount(cls[a == b], minlength=10) for b in blocks]) / len(a)
+    classes, compact = np.unique(cls, return_inverse=True)
+    tab = np.stack([np.bincount(compact[a == b], minlength=len(classes)) for b in blocks]) / len(a)
     mi = (tab ** 2 / np.outer(tab.sum(1), tab.sum(0))).sum() - 1
     return float(ret), float(mi), len(blocks)
 

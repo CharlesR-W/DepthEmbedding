@@ -37,23 +37,30 @@ def coordinates(src, fi=0):
     """phi (nl*n, m) exactly as sets_chi2.supra builds it; also the slice-major layout (row = l * n + i)."""
     z = np.load(ROOT / 'data/sets' / src)
     g = z[f'vecs_{fi}'].astype(np.float64); vals = z[f'vals_{fi}'].astype(np.float64)
-    nl, n, m = g.shape
     t = float(z['tstar'] * z['factors'][fi])
+    phi, sig2 = weighted_coordinates(g, vals, t)
+    nl, n, _ = g.shape
+    return phi, sig2, nl, n, t, float(z['tstar'])
+
+
+def weighted_coordinates(g, vals, t):
+    """Talk coordinates including the slice-constant modes below the spatial cutoff."""
+    nl, n, m = g.shape
     mu = 4 * np.sin(np.pi * np.arange(1, nl) / (2 * nl)) ** 2 * t
     tv = np.stack([np.repeat(np.cos(np.pi * j * (np.arange(nl) + .5) / nl) * np.sqrt(2 / (nl * n)), n) for j in range(1, nl)], 1)
     keep = mu <= vals[-1]
     v = np.concatenate([g.reshape(nl * n, m), tv[:, keep]], 1); lam = np.concatenate([vals, mu[keep]])
     o = np.argsort(lam); v, lam = v[:, o], lam[o]
-    return v * np.exp(-S_HEAT * lam), np.exp(-2 * S_HEAT * lam), nl, n, t, float(z['tstar'])
+    return v * np.exp(-S_HEAT * lam), np.exp(-2 * S_HEAT * lam)
 
 
-def run_kmeans(phi, cls, ks):
-    """Replay of sets_chi2.supra's loop (rng stream and selection rule); returns {k: (labels, retained)} for k in KS_WANT."""
+def run_kmeans(phi, cls, ks, wanted=KS_WANT):
+    """Replay of sets_chi2.supra's loop (rng stream and selection rule)."""
     rng = np.random.default_rng(0)
     out = {}
     for k in ks:
         seeds = [int(rng.integers(1 << 30)) for _ in range(6)]
-        if k in KS_WANT:
+        if k in wanted:
             best = None
             for sd in seeds:
                 _, l_ = kmeans2(phi, k, minit='++', seed=sd)
@@ -70,13 +77,13 @@ def centre(sets_):
     return [(np.array(st['mass_by_slice']) * np.arange(len(st['mass_by_slice']))).sum() / max(sum(st['mass_by_slice']), 1e-9) for st in sets_]
 
 
-def build(phi, lab_pairs, nl, n, k, lab, slices, extra, chi_row):
+def build(phi, lab_pairs, nl, n, k, lab, slices, extra, chi_row, classes=CLASSES):
     """lab_pairs (nl*n,) block per (slice, image). Returns doc, weights uint8 (k, nl, n) with blocks ordered by centre of mass."""
     a = lab_pairs.reshape(nl, n)
     s = np.stack([(a == j).astype(float) for j in range(k)])                                   # (k, nl, n)
-    first = A.summarise(s, lab, slices, CLASSES, np.zeros(k), with_top=False)
+    first = A.summarise(s, lab, slices, classes, np.zeros(k), with_top=False)
     order = np.argsort(centre(first)); s = s[order]
-    sets = A.summarise(s, lab, slices, CLASSES, np.zeros(k), with_top=False)
+    sets = A.summarise(s, lab, slices, classes, np.zeros(k), with_top=False)
     phi3 = phi.reshape(nl, n, -1)
     for j, st in enumerate(sets):
         members = s[j] > 0.5
@@ -91,7 +98,7 @@ def build(phi, lab_pairs, nl, n, k, lab, slices, extra, chi_row):
             st['top'].append(dict(slice=int(l), images=[int(i) for i in near], weights=[1.0] * len(near)))
         st['match'] = {}
     sizes = sorted((st['n_pairs'] for st in sets), reverse=True)
-    doc = dict(n=n, slices=[str(x) for x in slices], classes=CLASSES, K=k, partition='kmeans', threshold=A.THRESH,
+    doc = dict(n=n, slices=[str(x) for x in slices], classes=classes, K=k, partition='kmeans', threshold=A.THRESH,
                kept_rule='all blocks kept (k-means blocks are hard: each (image, slice) pair is in exactly one block)',
                **extra, sets=sets,
                k_means=dict(what='k-means (scipy kmeans2, minit ++, best of 6 starts by retained chi2) on the singular-value-weighted spectral coordinates of the supra walk exp(-L), '

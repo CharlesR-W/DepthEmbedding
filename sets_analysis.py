@@ -9,9 +9,6 @@ the supra-Laplacian (arXiv:2409.11984).
 from __future__ import annotations
 
 import numpy as np
-import torch
-
-from seba import seba, seba_reconstruct
 
 THRESH = 0.5
 
@@ -26,6 +23,9 @@ def stored_modes(path, fi=3, scale=0):
 
 def seba_sets(g, k, const=True):
     """g (L, N, >=k) orthonormal eigenvectors -> weights (k, L, N) in SEBA's reliability order, reliability (k,)."""
+    import torch
+    from seba import seba, seba_reconstruct
+
     nl, n, _ = g.shape
     if const:
         v = np.concatenate([np.full((nl * n, 1), (nl * n) ** -.5), g[:, :, :k - 1].reshape(nl * n, k - 1)], 1)
