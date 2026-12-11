@@ -15,18 +15,14 @@ from xlib import ROOT, SITE, Out
 
 ID = 'mono'
 DATA = Path('data/mono')
-INDEX_PIN = '540ad5358373253a1aee50884db6cd527e4266c1bfcf88b16e912541534ac1af'
+INDEX_PIN = 'd7580f434066eba2f258b86836cac8c43fb313990909481c13cb300e3841a8d5'
 CASES = ('cifar', 'inval', 'c10up')
 TITLE = {'cifar': 'ResNet-20 on CIFAR-10', 'inval': 'ResNet-50 on ImageNet', 'c10up': 'ResNet-50 on the CIFAR images'}
 SHORT = {'cifar': 'ResNet-20 · CIFAR-10', 'inval': 'ResNet-50 · ImageNet', 'c10up': 'ResNet-50 · CIFAR images'}
 KS = (5, 10, 20, 40)
 KREF = '10'                                   # the shared k for the cross-case charts
-FULL_CHAINS = ('full', 'full+pix', 'full/labels', 'full+pix/labels')   # chain-<i> files, in this order
-# The explorer's "clusters from" rows (the owner's four comparisons plus the whole paths and the classes).
-ROWS = ('full', 'full+pix', 'stem-logits', 'pix-logits', 'stem-labels', 'pix-labels', 'classes')
 SPRITE_TALK = Path('site/assets/talk/sets/sprite.png')     # the Talk tab's CIFAR sprite, byte-identical to data/mono/cifar
 OUT_DIR = SITE / 'assets/x/mono'
-TYPICAL = 8
 ROBUST = ('cifar-seed1', 'cifar-500', 'inval-500', 'c10up-500')
 
 
@@ -36,9 +32,8 @@ def check_inputs():
     require(got == INDEX_PIN, f'{idx_path}: sha256 {got} does not match the pinned input')
     idx = json.loads(idx_path.read_text())
     for case in CASES:
-        names = ['summary.json', 'partitions.json', 'arrays.npz', 'sprite.png', 'sprite.json'] + \
-                [f'chain-{i}-coords.bin.gz' for i in range(4)] + \
-                [f'chain-{i}-k{k}-weights.bin.gz' for i in range(4) for k in KS]
+        names = ['summary.json', 'partitions.json', 'arrays.npz', 'sprite.png', 'sprite.json',
+                 'regroup.json', 'cka.npz', 'coupling.json', 'coupling.npz', 'ends_frames.npz']
         for name in names:
             want = idx['sha256'].get(f'{case}/{name}')
             require(want is not None, f'{case}/{name}: not listed in index.json')
@@ -105,7 +100,7 @@ def depth_payload(out, S):
         rises = [i for i, x in enumerate(nr['all_steps']) if x > 0]
         resolved = [i for i in rises if nr['all_step_bootstrap_95'][i][0] > 0]
         others = {tg: [r(x) for x in p['targets'][tg]['distance']] for tg in ('stem', 'pixels')}
-        cases.append(dict(id=case, title=TITLE[case], sites=[site_name(x) for x in sites],
+        cases.append(dict(id=case, title=TITLE[case], sites=[site_name(x) for x in sites], lowest=sites.index(LOWEST[case]),
                           distance=[r(x) for x in t['distance']], steps=steps, ci=ci, rises=rises, resolved=resolved,
                           others=others, pixel_step=r(t['with_pixels_rise']['all_steps'][0], 5)))
         # facts
@@ -214,17 +209,134 @@ def labels_facts(out, S):
         add(out, f'cls.{case}.n', cls, f'{DATA}/{case}/summary.json', 0)
 
 
+def add_pct(out, key, value, source, digits=0, *, tier='S'):
+    out.fact(key, float(value), tier=tier, source=source)
+    out.facts[key]['text'] = fmt(value, digits, pct=True)
+
+
+# ---------------------------------------------------------------- what the two ends predict (regroup.json)
+LOWEST = {'cifar': 'b8', 'inval': 'b13', 'c10up': 'b13'}
+
+
+def regroup_payload(out):
+    cases, side = [], []
+    for case in CASES:
+        src = f'{DATA}/{case}/regroup.json'
+        g = json.loads((ROOT / src).read_text())
+        sites = [row['site'] for row in g['rows']]
+        require(sites == g['sites'] and sites[0] == 'pixels' and sites[1] == 'stem' and sites[-1] == 'logits', f'{case}: regroup sites')
+        low = g['lowest']['site']
+        require(low == LOWEST[case], f'{case}: lowest R² expected at {LOWEST[case]}, found {low}')
+        either = [r(row['either_side']) if 'either_side' in row else None for row in g['rows']]
+        side += [row['either_side'] for row in g['rows'] if 'either_side' in row]
+        cases.append(dict(id=case, title=TITLE[case], sites=[site_name(x) for x in sites], ends=[r(row['ends']) for row in g['rows']],
+                          either=either, blend=r(g['blend_lowest']), lowest=sites.index(low)))
+        add(out, f'g.{case}.low', g['lowest']['ends'], src, 2)
+        add(out, f'g.{case}.blend', g['blend_lowest'], src, 2)
+        inner = [row for row in g['rows'] if row['site'] not in ('pixels', 'stem', 'logits')]
+        extra = {row['site']: row['ends_pixels_labels'] - row['ends'] for row in inner}
+        if case == 'c10up':
+            add(out, 'g.c10up.extra.b4', extra.pop('b4'), src, 2, sign=True)
+        add(out, f'g.{case}.extra', max(extra.values()), src, 2, sign=True)
+    add(out, 'g.side.lo', min(side), 'data/mono/*/regroup.json', 2)
+    add(out, 'g.side.hi', max(side), 'data/mono/*/regroup.json', 2)
+    add(out, 'g.pairs', g['pairs'], f'{DATA}/c10up/regroup.json', 0)
+    return dict(cases=cases)
+
+
+# ---------------------------------------------------------------- layer x layer squares (cka.npz)
+MEASURES = (('cka', 'linear CKA'), ('rsa', 'rank correlation of pair distances'),
+            ('nn_overlap', 'shared nearest neighbours'), ('spectral_rsa', 'rank correlation inside the joint map'))
+
+
+def squares_payload(out, S):
+    cases = []
+    for case in CASES:
+        path = f'{DATA}/{case}/cka.npz'
+        z = np.load(ROOT / path)
+        sites = [str(x) for x in z['sites']]
+        g = S[case]['geometry_comparison']
+        require(sites == g['sites'] and sites[0] == 'pixels' and sites[-1] == 'labels' and sites[-2] == 'logits', f'{case}: square sites')
+        mats = {}
+        for m, _ in MEASURES:
+            a = z[m]
+            require(a.shape == (len(sites),) * 2 and np.allclose(a, a.T) and np.allclose(np.diag(a), 1), f'{case} {m}: square')
+            mats[m] = [[r(x, 3) for x in row] for row in a]
+        cases.append(dict(id=case, title=TITLE[case], sites=[site_name(x) for x in sites], m=mats))
+        src = f'{DATA}/{case}/summary.json'
+        ms = g['measures']
+        add(out, f'sq.{case}.rho', g['matrix_spearman'][ms.index('cka')][ms.index('rsa')], src, 3)
+        add(out, f'sq.{case}.rho.deb', g['matrix_spearman'][ms.index('cka')][ms.index('cka_debiased')], src, 3)
+        steps = g['progress']['cka']['native_rise']['all_steps']
+        add(out, f'sq.{case}.rises', sum(1 for x in steps if x > 0), src, 0)
+        if case == 'inval':
+            i = int(np.argmax(steps))
+            require(sites[i + 1:i + 3] == ['b12', 'b13'], 'ImageNet largest CKA rise expected at b12 -> b13')
+            add(out, 'sq.inval.big', steps[i], src, 3, sign=True)
+    return dict(measures=[dict(id=m, name=n) for m, n in MEASURES], cases=cases)
+
+
+# ---------------------------------------------------------------- trajectory in the joint map by coupling (coupling.json)
+RATIO_NAMES = ('1/100', '1/30', '1/10', '1/3', '1', '3', '10', '30', '100')
+
+
+def spectral_payload(out):
+    cases = []
+    for case in CASES:
+        src = f'{DATA}/{case}/coupling.json'
+        c = json.loads((ROOT / src).read_text())
+        sites = c['sites']
+        require(sites[0] == 'stem' and sites[-1] == 'logits', f'{case}: coupling sites')
+        require(np.allclose(c['ratios'], [0.01, 1 / 30, 0.1, 1 / 3, 1, 3, 10, 30, 100]), f'{case}: coupling ratios')
+        rows = []
+        for row in c['rows']:
+            rises = [sites.index(e['edge'][0]) for e in row['resolved_rises']]
+            rows.append(dict(curve=[r(x) for x in row['relative_to_stem']], ci=[[r(a), r(b)] for a, b in row['curve_bootstrap_95']],
+                             steps=[r(x) for x in row['signed_steps']], rises=rises,
+                             eff=r(row['effective_sites_25_50_75'][1], 2), away=r(row['any_away'])))
+        raw = c['raw']['rsa']
+        require(abs(raw[0] - 1) < 1e-12 and abs(raw[-1]) < 1e-12, f'{case}: raw curve normalised to stem 1, logits 0')
+        cases.append(dict(id=case, title=TITLE[case], sites=[site_name(x) for x in sites], rows=rows, raw=[r(x) for x in raw]))
+        bal, L = c['rows'][4], len(sites)
+        require(bal['ratio'] == 1.0, f'{case}: balance row')
+        add(out, f'sp.{case}.eff', c['rows'][0]['effective_sites_25_50_75'][1], src, 1)
+        add(out, f'sp.{case}.sites', L, src, 0)
+        add_pct(out, f'sp.{case}.away', bal['any_away'], src)
+        if case != 'c10up':
+            add(out, f'sp.{case}.tenth.rises', len(c['rows'][2]['resolved_rises']), src, 0)
+        if case == 'cifar':
+            i = sites.index('b8')
+            require(sites[i + 1] == 'b9', 'cifar b8 -> b9')
+            add(out, 'sp.cifar.drop.bal', -bal['signed_steps'][i], src, 3)
+            add(out, 'sp.cifar.drop.third', -c['rows'][3]['signed_steps'][i], src, 3)
+            add(out, 'sp.cifar.drop.raw', raw[i] - raw[i + 1], src, 3)
+        if case == 'c10up':
+            a, b = sites.index('b5'), sites.index('b13')
+            add(out, 'sp.c10up.stall.bal', bal['relative_to_stem'][a] - bal['relative_to_stem'][b], src, 3)
+            add(out, 'sp.c10up.stall.tenth', c['rows'][2]['relative_to_stem'][a] - c['rows'][2]['relative_to_stem'][b], src, 3)
+            add(out, 'sp.c10up.stall.raw', raw[a] - raw[b], src, 3)
+            back = [e['edge'] for e in c['rows'][2]['resolved_rises']]
+            require(['b5', 'b6'] in back and ['b8', 'b9'] in back, 'c10up: b5->b6 and b8->b9 resolve at 1/10')
+            add(out, 'sp.c10up.tenth.rises', len(back), src, 0)
+    return dict(ratios=list(RATIO_NAMES), balance=4, cases=cases)
+
+
 # ---------------------------------------------------------------- explorer assets (one JSON per case + gz arrays)
-def talk_labels(case, chain_i, k, L, n):
-    raw = gzip.open(ROOT / DATA / case / f'chain-{chain_i}-k{k}-weights.bin.gz').read()
-    w = np.frombuffer(raw, np.uint8).reshape(k, L, n)
-    require(set(np.unique(w)) <= {0, 255} and (w.max(0) == 255).all(), f'{case} chain-{chain_i} k{k}: weights not hard')
-    lab = w.argmax(0)                                   # [L, n]
-    # order the clusters by their mean depth, as the talk does (earliest first)
-    centre = np.array([np.mean(np.nonzero(lab == j)[0]) if (lab == j).any() else 1e9 for j in range(k)])
-    rank = np.empty(k, int)
-    rank[np.argsort(centre, kind='stable')] = np.arange(k)
-    return rank[lab].astype(np.uint8)
+# Each two-ends map is shown beside the every-layer map whose first and last sites are its two ends.
+ENDS = (('stem-logits', 'full'), ('pix-logits', 'full+pix'), ('stem-labels', 'full/labels'), ('pix-labels', 'full+pix/labels'))
+COUPLINGS = (0, 2, 3, 4, 6)                    # rows of coupling.json/npz shown: 1/100, 1/10, 1/3, 1 (balance), 10
+DISPLAY_CLIP = 4.0                             # display convention: frame x sqrt(L n), first two modes, clipped at +-4
+
+
+def procrustes(a, b):
+    """Orthogonal Q minimising ||a Q - b|| (rows are points)."""
+    u, _, vt = np.linalg.svd(a.T @ b)
+    return u @ vt
+
+
+def to_u8(xy):
+    v = np.clip(xy / DISPLAY_CLIP, -1, 1)
+    return np.rint((v + 1) * 127.5).astype(np.uint8)
 
 
 def write_gz(path, array):
@@ -240,45 +352,56 @@ def explorer_case(case, S, P, Z):
     classes = [short_class(c) for c in P['classes']]
     truth = np.asarray(P['labels'], np.uint8)
     require(truth.shape == (n,) and (truth == Z['true_labels']).all(), f'{case}: true labels disagree')
-    chains = {}
-    for i, name in enumerate(FULL_CHAINS):
-        sites = S['chains'][name]['sites']
-        L = len(sites)
-        src = ROOT / DATA / case / f'chain-{i}-coords.bin.gz'
-        coords = np.frombuffer(gzip.open(src).read(), np.uint8)
-        require(coords.size == L * n * 3, f'{case} chain-{i}: coords shape')
-        dst = OUT_DIR / case / f'coords-{i}.bin.gz'
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        dst.write_bytes(src.read_bytes())
-        talk = {}
-        for k in KS:
-            lab = talk_labels(case, i, k, L, n)
-            write_gz(OUT_DIR / case / f'talk-{i}-k{k}.bin.gz', lab)
-            talk[str(k)] = f'assets/x/mono/{case}/talk-{i}-k{k}.bin.gz'
-        chains[name] = dict(sites=[site_name(x) for x in sites], L=L,
-                            coords=f'assets/x/mono/{case}/coords-{i}.bin.gz', talk=talk)
-    parts = {}
+    E = np.load(ROOT / DATA / case / 'ends_frames.npz')
+    require((E['probe_ids'] == Z['probe_ids']).all(), f'{case}: probe ids differ')
+    CP = np.load(ROOT / DATA / case / 'coupling.npz')
+    CJ = json.loads((ROOT / DATA / case / 'coupling.json').read_text())
+    rel = lambda name: f'assets/x/mono/{case}/{name}.bin.gz'
+    pairs = {}
+    for name, ref in ENDS:
+        F = Z[f'frames/{ref}'].astype(np.float64)
+        L = F.shape[0]
+        sites = S['chains'][ref]['sites']
+        ends_sites = [str(x) for x in E[f'sites/{name}']]
+        require(len(sites) == L and ends_sites == [sites[0], sites[-1]], f'{case} {name}: ends are not the first and last sites of {ref}')
+        Fs = F * np.sqrt(L * n)
+        left = {}
+        if ref == 'full':
+            require(CJ['sites'] == sites, f'{case}: coupling sweep sites differ from the full chain')
+            for j, row in enumerate(COUPLINGS):
+                require(abs(CJ['rows'][row]['ratio'] - (0.01, 1 / 30, 0.1, 1 / 3, 1, 3, 10, 30, 100)[row]) < 1e-9, f'{case}: coupling row {row}')
+                G = CP[f'frames/{row}'].astype(np.float64) * np.sqrt(L * n)
+                Q = procrustes(G.reshape(-1, 32), Fs.reshape(-1, 32))     # onto the balance frames, every site
+                write_gz(OUT_DIR / case / f'left-{j}.bin.gz', to_u8((G.reshape(-1, 32) @ Q)[:, :2]))
+                left[str(j)] = rel(f'left-{j}')
+        else:
+            stem = {'full+pix': 'pix', 'full/labels': 'lab', 'full+pix/labels': 'pixlab'}[ref]
+            write_gz(OUT_DIR / case / f'left-{stem}.bin.gz', to_u8(Fs.reshape(-1, 32)[:, :2]))
+            left[str(COUPLINGS.index(4))] = rel(f'left-{stem}')
+        A = E[f'frames/{name}'].astype(np.float64) * np.sqrt(2 * n)
+        B = Fs[[0, -1]]
+        Q = procrustes(A.reshape(-1, 32), B.reshape(-1, 32))
+        R = (A.reshape(-1, 32) @ Q)[:, :2].reshape(2, n, 2)
+        write_gz(OUT_DIR / case / f'right-{name}.bin.gz', to_u8(R.reshape(-1, 2)))
+        fit = [[r(np.corrcoef(R[e, :, d], B[e, :, d])[0, 1], 2) for d in (0, 1)] for e in (0, 1)]
+        pairs[name] = dict(ref=ref, sites=[site_name(x) for x in sites], L=L, left=left, right=rel(f'right-{name}'), fit=fit)
+    groups = {}
     for k in KS:
         ks = str(k)
         comp = S['partitions']['32'][ks]['comparisons']
-        atc = S['partitions']['32'][ks]['against_true_classes']
         row = {}
-        for name in ROWS:
+        for name, ref in ENDS:
             if name not in P['by_k'][ks]:
                 continue
-            ref = P['by_k'][ks][name]['reference']
+            m_ref = P['by_k'][ks][ref]['matched_to'][ref]
             m = P['by_k'][ks][name]['matched_to'][ref]
+            require(P['by_k'][ks][name]['reference'] == ref, f'{case} {name} k{ks}: reference')
             lab = np.asarray(m['labels'], np.uint8)
             require((lab == Z[f'matched/{ks}/{name}/against/{ref}']).all(), f'{case} {name} k{ks}: matched labels')
-            cmp = comp[name][ref] if name != ref else None
-            typ = m.get('typical_images')
-            row[name] = dict(ref=ref, labels=b64(lab),
-                             ari=r(cmp['ari']) if cmp else 1.0,
-                             restart=restart(cmp['restart_candidate']) if cmp else restart(comp['stem-logits' if ref == 'full' else 'pix-logits'][ref]['restart_reference']) if ref in ('full', 'full+pix') else None,
-                             classes=r(atc[name]['ari']), matched=r(m['matched_share']),
-                             typical={c: v[:TYPICAL] for c, v in typ.items()} if typ else None,
-                             counts=m['class_counts'])
-        parts[ks] = row
+            c = comp[name][ref]
+            row[name] = dict(ends=b64(lab), every=b64(np.asarray(m_ref['labels'], np.uint8)), ari=r(c['ari']),
+                             restart=restart(c['restart_reference']))
+        groups[ks] = row
     if case == 'inval':
         im = Image.open(ROOT / DATA / case / 'sprite.png').convert('RGB')
         im.save(OUT_DIR / case / 'sprite.webp', 'WEBP', quality=82, method=6)
@@ -288,12 +411,9 @@ def explorer_case(case, S, P, Z):
     sj = json.loads((ROOT / DATA / case / 'sprite.json').read_text())
     require(sj['n'] == n and (np.asarray(sj['labels']) == truth).all(), f'{case}: sprite order differs from the probe order')
     doc = dict(case=case, title=TITLE[case], n=n, classes=classes, truth=b64(truth), default_k=S['k_default'],
-               sprite=dict(url=sprite, tile=sj['tile'], cols=sj['cols'], rows=sj['rows']),
-               chains=chains, parts=parts)
+               sprite=dict(url=sprite, tile=sj['tile'], cols=sj['cols'], rows=sj['rows']), pairs=pairs, groups=groups)
     (OUT_DIR / f'{case}.json').write_text(json.dumps(doc, separators=(',', ':')))
-    return dict(id=case, title=TITLE[case], file=f'assets/x/mono/{case}.json', classes=len(classes), default_k=S['k_default'],
-                ks=[k for k in KS], examples=[int(x) for x in np.flatnonzero(np.r_[True, truth[1:] != truth[:-1]])[:6]],
-                sprite=doc['sprite'])
+    return dict(id=case, title=TITLE[case], file=f'assets/x/mono/{case}.json', default_k=S['k_default'])
 
 
 def robust_facts(out):
@@ -314,13 +434,14 @@ def build_card(out):
         require(k in out.facts, f'card references unknown fact {k}')
         return '{{fact:x.' + ID + '.' + k + '}}'
     card = dict(title='Is the network’s computation monotonic?',
-                answer='ResNet-20 on CIFAR-10 never measurably moves away from its logits’ geometry; ResNet-50 on '
-                       'ImageNet takes no resolved step away, but on the CIFAR images it takes three.',
-                numbers=[f'ResNet-20 · CIFAR-10: every step toward the logits (largest change {token("b.cifar.maxstep")})',
-                         f'ResNet-50 · ImageNet: {token("b.inval.rises")} small steps away, none resolved',
-                         f'ResNet-50 · CIFAR images: {token("b.c10up.resolved")} resolved steps away',
-                         f'Two ends vs every layer (k = 10): {token("a.cifar.stem.ends")} / {token("a.inval.stem.ends")} / '
-                         f'{token("a.c10up.stem.ends")}'])
+                answer='Not as a blend of the two ends: late in each network the stem and the logits together '
+                       'predict only about a quarter of how a layer orders its image pairs. But layers seldom move '
+                       'back away from the logits.',
+                numbers=[f'Stem and logits predict, at the lowest layer (R²): {token("g.cifar.low")} / '
+                         f'{token("g.inval.low")} / {token("g.c10up.low")}',
+                         f'A blend of the two ends would score at least {token("g.inval.blend")}',
+                         f'ResNet-20 · CIFAR-10: every step toward the logits (largest change {token("b.cifar.maxstep")})',
+                         f'ResNet-50 · CIFAR images: {token("b.c10up.resolved")} resolved steps away'])
     thumb = SITE / f'assets/fig/x_{ID}_thumb.webp'
     if thumb.is_file():
         card['thumb'] = thumb.relative_to(SITE).as_posix()
@@ -336,11 +457,15 @@ def main():
         P = json.loads((ROOT / DATA / case / 'partitions.json').read_text())
         Z = np.load(ROOT / DATA / case / 'arrays.npz')
         explorer.append(explorer_case(case, S[case], P, Z))
+    out.chart('regroup', regroup_payload(out))
     out.chart('depth', depth_payload(out, S))
+    out.chart('squares', squares_payload(out, S))
+    out.chart('spectral', spectral_payload(out))
     out.chart('ends', ends_payload(out, S))
     out.chart('planted', planted_payload(out, S))
     out.chart('layers', dict(cases=layers_payload(S)))
-    out.chart('explore', dict(cases=explorer, rows=list(ROWS)))
+    out.chart('explore', dict(cases=explorer, ends=[e for e, _ in ENDS], ks=list(KS),
+                              couplings=[RATIO_NAMES[i] for i in COUPLINGS], balance=COUPLINGS.index(4)))
     labels_facts(out, S)
     robust_facts(out)
     add(out, 'n', S['cifar']['n'], f'{DATA}/cifar/summary.json', 0)

@@ -914,3 +914,35 @@ figure.x-mono { background: var(--surface); border: 1px solid var(--line); borde
 
 .xo-scroll { overflow-x: auto; }
 @media (max-width: 760px) { .xo-scroll > svg.xo-wide { min-width: 700px; } }
+/* mono: regrouping, squares, coupling, side-by-side explorer */
+.xo-blend { stroke: var(--xo-crop); stroke-width: 1.6; stroke-dasharray: 6 4; }
+.xo-side { stroke: var(--mute); stroke-width: 1.4; }
+.xo-side-dot { fill: var(--mute); }
+.xo-mark { stroke: var(--xo-hot); stroke-width: 1; stroke-dasharray: 2 3; opacity: .8; }
+.xo-tick-hot { fill: var(--xo-hot); font-weight: 600; }
+.xo-k-blend { border-top: 2px dashed var(--xo-crop) !important; }
+.xo-k-side { border-top: 2px solid var(--mute) !important; }
+.xo-k-raw { border-top: 2px dashed var(--mute) !important; }
+.xo-raw { stroke: var(--mute); stroke-width: 1.4; stroke-dasharray: 4 3; }
+.xo-ciband { fill: color-mix(in srgb, var(--fg) 14%, transparent); stroke: none; }
+.xo-cell { fill: var(--accent); stroke: none; }
+.xo-row-out { fill: none; stroke: var(--fg); stroke-width: 1.4; }
+.xo-cell-hot { fill: none; stroke: var(--fg); stroke-width: 2; pointer-events: none; }
+.xo-sq-t { font-size: 9px; }
+.xo-k-ramp { width: 44px !important; height: 10px !important; border-radius: 2px !important; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 4%, transparent), var(--accent)); }
+.xo-k-out { width: 18px !important; height: 8px !important; border-radius: 0 !important; border: 1.4px solid var(--fg); }
+.xo-pair { margin-top: 6px; }
+.xo-pane { min-width: 0; }
+.xo-pane-h { font: 12.5px/1.35 var(--sans); color: var(--fg); min-height: 2.7em; }
+.xo-pnet { max-width: none; margin: 14px 0 2px; }
+.xo-pnet > i { height: 24px; font-size: 9.5px; }
+.xo-pnet > i.res::before { top: -9px; height: 8px; }
+.x-net > i.xo-netnow { outline: 2px solid var(--xo-hot); outline-offset: 1px; }
+.xo-now { font: 12px/1.35 var(--sans); color: var(--ink-2); min-height: 2.7em; margin: 2px 0 4px; }
+.xo-cplbox .xo-ctl { margin: 4px 0 0; }
+.xo-cplnote { margin: 4px 0 0; font: 12px/1.35 var(--sans); color: var(--mute); }
+.xo-ctl[hidden] { display: none; }
+/* the two explorer panes share row heights, so their maps start at the same height */
+.xo-pair { row-gap: 0; }
+.xo-pair > .xo-pane { display: grid; grid-row: span 5; grid-template-rows: subgrid; align-content: start; }
+@media (max-width: 760px) { .xo-pair > .xo-pane + .xo-pane .xo-pane-h { padding-top: 16px; } }

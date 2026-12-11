@@ -297,6 +297,28 @@ The code and findings use the native-chain maximum unless specified otherwise.
   for wide layers. Overlap averages the fixed graph's query-image scores under those same draws. The spectral
   intervals condition on the fitted joint embedding and resample images within it.
 
+## Two-site chain frames
+
+The detail units' `arrays.npz` contains four full chains, but not the two-site chains used in the endpoint
+comparisons. `data/mono/<case>/ends_frames.npz` stores those four additional fits (`stem-logits`, `pix-logits`,
+`stem-labels`, `pix-labels`): `frames/<chain>` is float32 `(2, 2000, 32)` in site, image, mode order;
+`eigenvalues/<chain>` is float64 `(32,)`; and `sites/<chain>` is the ordered pair of site names. `probe_ids`
+matches the corresponding `arrays.npz`.
+
+Replay the three cases with the same sites, units, and coupling recorded in each `summary.json`. The worker also
+replays `full` for CIFAR as a coordinate-convention check.
+
+```bash
+RUN=mono-ends-frames-YYYYMMDD
+DEPS="--with modal --with numpy --with scipy --with scikit-learn --with pillow"
+uv run $DEPS modal deploy -m mono.ends_frames_modal
+CALL=$(uv run $DEPS python -m mono.ends_frames_modal launch "$RUN")
+uv run $DEPS python -m mono.ends_frames_modal status "$CALL" --wait 1200
+for case in cifar inval c10up; do
+  uv run $DEPS modal volume get crw-depth-xp-results "/analysis/mono-ends-frames/$RUN/$case/ends_frames.npz" "data/mono/$case/"
+done
+```
+
 To rerun the comparison, use the packaged Mono results as input. The command stages only the relevant slices
 and sends one CPU worker per unit. The main cases use the shipped frames. The sensitivity units rebuild just
 `full+pix` and check the coupling, cutoff, and eigenvalues against their summaries.

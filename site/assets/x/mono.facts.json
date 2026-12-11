@@ -1,4 +1,82 @@
 {
+  "g.cifar.low": {
+    "value": 0.24410446236609817,
+    "text": "0.24",
+    "tier": "S",
+    "source": "data/mono/cifar/regroup.json"
+  },
+  "g.cifar.blend": {
+    "value": 0.9701803535235277,
+    "text": "0.97",
+    "tier": "S",
+    "source": "data/mono/cifar/regroup.json"
+  },
+  "g.cifar.extra": {
+    "value": 0.016566909784419992,
+    "text": "+0.02",
+    "tier": "S",
+    "source": "data/mono/cifar/regroup.json"
+  },
+  "g.inval.low": {
+    "value": 0.2487111515019903,
+    "text": "0.25",
+    "tier": "S",
+    "source": "data/mono/inval/regroup.json"
+  },
+  "g.inval.blend": {
+    "value": 0.9441921613889573,
+    "text": "0.94",
+    "tier": "S",
+    "source": "data/mono/inval/regroup.json"
+  },
+  "g.inval.extra": {
+    "value": 0.01789407108875085,
+    "text": "+0.02",
+    "tier": "S",
+    "source": "data/mono/inval/regroup.json"
+  },
+  "g.c10up.low": {
+    "value": 0.2419531972348492,
+    "text": "0.24",
+    "tier": "S",
+    "source": "data/mono/c10up/regroup.json"
+  },
+  "g.c10up.blend": {
+    "value": 0.9761104029819434,
+    "text": "0.98",
+    "tier": "S",
+    "source": "data/mono/c10up/regroup.json"
+  },
+  "g.c10up.extra.b4": {
+    "value": 0.17448628375511954,
+    "text": "+0.17",
+    "tier": "S",
+    "source": "data/mono/c10up/regroup.json"
+  },
+  "g.c10up.extra": {
+    "value": 0.015145862395724796,
+    "text": "+0.02",
+    "tier": "S",
+    "source": "data/mono/c10up/regroup.json"
+  },
+  "g.side.lo": {
+    "value": 0.7381574923493146,
+    "text": "0.74",
+    "tier": "S",
+    "source": "data/mono/*/regroup.json"
+  },
+  "g.side.hi": {
+    "value": 0.9956807538477326,
+    "text": "1.00",
+    "tier": "S",
+    "source": "data/mono/*/regroup.json"
+  },
+  "g.pairs": {
+    "value": 65536.0,
+    "text": "65,536",
+    "tier": "S",
+    "source": "data/mono/c10up/regroup.json"
+  },
   "b.cifar.rises": {
     "value": 0.0,
     "text": "0",
@@ -268,6 +346,174 @@
     "text": "+0.09",
     "tier": "S",
     "source": "data/mono/cifar/summary.json"
+  },
+  "sq.cifar.rho": {
+    "value": 0.9930562191431757,
+    "text": "0.993",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "sq.cifar.rho.deb": {
+    "value": 0.996862557732123,
+    "text": "0.997",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "sq.cifar.rises": {
+    "value": 0.0,
+    "text": "0",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "sq.inval.rho": {
+    "value": 0.9746129649846287,
+    "text": "0.975",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "sq.inval.rho.deb": {
+    "value": 0.9846449384987673,
+    "text": "0.985",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "sq.inval.rises": {
+    "value": 4.0,
+    "text": "4",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "sq.inval.big": {
+    "value": 0.022688435461253542,
+    "text": "+0.023",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "sq.c10up.rho": {
+    "value": 0.9889430599333319,
+    "text": "0.989",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "sq.c10up.rho.deb": {
+    "value": 0.9933759430890885,
+    "text": "0.993",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "sq.c10up.rises": {
+    "value": 6.0,
+    "text": "6",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "sp.cifar.eff": {
+    "value": 6.509685601007909,
+    "text": "6.5",
+    "tier": "S",
+    "source": "data/mono/cifar/coupling.json"
+  },
+  "sp.cifar.sites": {
+    "value": 12.0,
+    "text": "12",
+    "tier": "S",
+    "source": "data/mono/cifar/coupling.json"
+  },
+  "sp.cifar.away": {
+    "value": 0.058,
+    "text": "6%",
+    "tier": "S",
+    "source": "data/mono/cifar/coupling.json"
+  },
+  "sp.cifar.tenth.rises": {
+    "value": 3.0,
+    "text": "3",
+    "tier": "S",
+    "source": "data/mono/cifar/coupling.json"
+  },
+  "sp.cifar.drop.bal": {
+    "value": 0.14128913880215452,
+    "text": "0.141",
+    "tier": "S",
+    "source": "data/mono/cifar/coupling.json"
+  },
+  "sp.cifar.drop.third": {
+    "value": 0.2072130478259867,
+    "text": "0.207",
+    "tier": "S",
+    "source": "data/mono/cifar/coupling.json"
+  },
+  "sp.cifar.drop.raw": {
+    "value": 0.5364629626294559,
+    "text": "0.536",
+    "tier": "S",
+    "source": "data/mono/cifar/coupling.json"
+  },
+  "sp.inval.eff": {
+    "value": 12.372866363412392,
+    "text": "12.4",
+    "tier": "S",
+    "source": "data/mono/inval/coupling.json"
+  },
+  "sp.inval.sites": {
+    "value": 19.0,
+    "text": "19",
+    "tier": "S",
+    "source": "data/mono/inval/coupling.json"
+  },
+  "sp.inval.away": {
+    "value": 0.2495,
+    "text": "25%",
+    "tier": "S",
+    "source": "data/mono/inval/coupling.json"
+  },
+  "sp.inval.tenth.rises": {
+    "value": 2.0,
+    "text": "2",
+    "tier": "S",
+    "source": "data/mono/inval/coupling.json"
+  },
+  "sp.c10up.eff": {
+    "value": 11.313046372791653,
+    "text": "11.3",
+    "tier": "S",
+    "source": "data/mono/c10up/coupling.json"
+  },
+  "sp.c10up.sites": {
+    "value": 19.0,
+    "text": "19",
+    "tier": "S",
+    "source": "data/mono/c10up/coupling.json"
+  },
+  "sp.c10up.away": {
+    "value": 0.074,
+    "text": "7%",
+    "tier": "S",
+    "source": "data/mono/c10up/coupling.json"
+  },
+  "sp.c10up.stall.bal": {
+    "value": 0.5158227771003445,
+    "text": "0.516",
+    "tier": "S",
+    "source": "data/mono/c10up/coupling.json"
+  },
+  "sp.c10up.stall.tenth": {
+    "value": 0.08352963897489618,
+    "text": "0.084",
+    "tier": "S",
+    "source": "data/mono/c10up/coupling.json"
+  },
+  "sp.c10up.stall.raw": {
+    "value": 0.09204090363129358,
+    "text": "0.092",
+    "tier": "S",
+    "source": "data/mono/c10up/coupling.json"
+  },
+  "sp.c10up.tenth.rises": {
+    "value": 5.0,
+    "text": "5",
+    "tier": "S",
+    "source": "data/mono/c10up/coupling.json"
   },
   "a.cifar.stem.ends": {
     "value": 0.6854341779900498,
