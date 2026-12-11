@@ -722,6 +722,8 @@ tr.xi-acc { --dot: var(--accent); } tr.xi-fg { --dot: var(--fg); } tr.xi-mute { 
 .xp ol.r10-dec li { margin: 0 0 .85em; padding-left: 4px; }
 .xp ol.r10-dec li::marker { font-weight: 700; color: var(--accent); }
 .xp ol.r10-dec i { font-style: normal; font-weight: 600; color: var(--fg); }
+.xp ol.r10-dec li.r10-done { color: var(--mute); }
+.xp ol.r10-dec li.r10-done::marker { color: var(--mute); }
 .xp details.r10-cost { display: inline; }
 .xp details.r10-cost summary { display: inline; cursor: pointer; color: var(--mute); font-size: 13px; }
 @media (max-width: 640px) { .xp .r10-cm { grid-template-columns: 1fr; } .xp table.r10-grid tbody th { min-width: 0; } }
