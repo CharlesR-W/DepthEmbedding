@@ -1,4 +1,5 @@
 [
+  {"id":"round-2026-12-10", "group":"probing", "story":true, "title":"What held up in the 10 December robustness round?"},
   {"id":"robustness", "group":"probing", "story":true, "title":"How much does the map depend on its settings?"},
   {"id":"x1-data", "group":"probing", "pending":true, "story":true, "title":"Does the training data change the map?"},
   {"id":"ae-objective", "group":"probing", "pending":true, "story":true, "title":"Does a network trained to redraw images map them like a classifier?"},

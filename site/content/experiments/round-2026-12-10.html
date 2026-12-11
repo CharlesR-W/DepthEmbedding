@@ -1,0 +1,491 @@
+<section class="experiment x-story" id="x-round-2026-12-10">
+  <h2>What held up in the 10 December robustness round?</h2>
+  <p class="r10-scope">Two ResNet-20 seeds on CIFAR-10, unless a figure says otherwise. Full details on <a href="#experiments/x-robustness">How much does the map depend on its settings?</a></p>
+
+  <ol class="r10-learned" aria-label="What we learned">
+    <li><a href="#experiments/r10-same">kNN, entropic and SNEkhorn weightings give <b>the same map</b> ({{fact:x.round-2026-12-10.same.min}}–{{fact:x.round-2026-12-10.same.max}} overlap); smooth kernels give a different one.</a></li>
+    <li><a href="#experiments/r10-scores">No weighting wins every score.</a></li>
+    <li><a href="#experiments/r10-controls">Two seeds agree far above every shuffle: moves between layers {{fact:x.round-2026-12-10.ctl.default.rotation_displacement}}, 95% of within-class shuffles below {{fact:x.round-2026-12-10.ctl.within.move}}.</a></li>
+    <li><a href="#experiments/r10-coupling">The shipped tie between layers sits on the plateau of seed agreement.</a></li>
+    <li><a href="#experiments/r10-audit">Headlines survive a change of eigenvector basis; several per-mode readouts do not.</a></li>
+  </ol>
+
+  <aside class="x-interp" aria-label="Interpretation">
+    <b>Our reading</b>
+    <ul>
+      <li>No weighting dominates.</li>
+      <li>e<sup>5 cos</sup> leads on the original score mostly by moving toward per-layer PCA.</li>
+      <li>Cluster agreement across seeds is too noisy to rank weightings: SNEkhorn alone gives {{fact:x.round-2026-12-10.aff.sea15.seed_ari_calibrated}}, {{fact:x.round-2026-12-10.aff.sea50.seed_ari_calibrated}}, {{fact:x.round-2026-12-10.aff.sea150.seed_ari_calibrated}} at perplexity 15, 50, 150.</li>
+      <li>Claim for the post: kNN, entropic and SNEkhorn weightings give the same map.</li>
+    </ul>
+  </aside>
+
+  <div class="x-slide" id="r10-same">
+    <h3>Which weightings give the same map?</h3>
+<!-- gen:same-key -->
+<div class="x-key"><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--fg)"></i>nearest-neighbour graphs</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--x-set-in32)"></i>entropic (P = perplexity)</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent)"></i>exponential cosine kernels</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--x-set-c100)"></i>angular and linear</span><span><i style="display:inline-block;width:14px;height:14px;border-radius:50%;border:1.6px solid var(--fg);box-sizing:border-box"></i>shipped setting</span></div>
+<!-- /gen:same-key -->
+    <figure class="x-static">
+      <div class="x-figtitle">Eleven ways to weight each image’s neighbours <span class="x-figsub">· fresh images, 16 modes</span></div>
+<!-- gen:same-map -->
+<svg viewBox="0 0 400 282" role="img" aria-label="Dot plot, one row per weighting of the neighbour graph, eleven rows, on fresh images with two ResNet-20 seeds. Column 1: overlap of the map&#x27;s 16 modes with the shipped kNN 15 map. The top seven rows (kNN 10, 15, 30, entropic, three SNEkhorn) all sit near 1; the four smooth kernels sit far lower. Column 2: overlap of each layer&#x27;s modes with that layer&#x27;s principal components; the smooth kernels other than e^(20 cos) sit further right. Column 3: share of each image&#x27;s 15 nearest activation neighbours that stay among its 15 nearest in the map; the top seven keep more than the smooth kernels; a dashed line marks PCA&#x27;s own 16 components." style="width:100%;max-width:600px;height:auto;display:block;font-family:var(--sans)">
+<text x="104" y="11" class="xch-label" text-anchor="start">Same map</text>
+<text x="104" y="24" class="xch-label" text-anchor="start">as shipped?</text>
+<text x="104" y="39" class="xch-end" text-anchor="start">overlap</text>
+<text x="202.7" y="11" class="xch-label" text-anchor="start">Same modes</text>
+<text x="202.7" y="24" class="xch-label" text-anchor="start">as PCA?</text>
+<text x="202.7" y="39" class="xch-end" text-anchor="start">overlap</text>
+<text x="301.3" y="11" class="xch-label" text-anchor="start">Neighbours</text>
+<text x="301.3" y="24" class="xch-label" text-anchor="start">kept</text>
+<text x="301.3" y="39" class="xch-end" text-anchor="start">share of 15</text>
+<rect x="0" y="46" width="400" height="17" style="fill:var(--fg);opacity:.06"/>
+<line x1="104" y1="42" x2="104" y2="250" class="xch-grid"/>
+<text x="104" y="262" class="xch-tick" text-anchor="middle">0</text>
+<line x1="145.3" y1="42" x2="145.3" y2="250" class="xch-grid"/>
+<text x="145.3" y="262" class="xch-tick" text-anchor="middle">0.5</text>
+<line x1="186.7" y1="42" x2="186.7" y2="250" class="xch-grid"/>
+<text x="189.7" y="262" class="xch-tick" text-anchor="end">1</text>
+<line x1="202.7" y1="42" x2="202.7" y2="250" class="xch-grid"/>
+<text x="199.7" y="262" class="xch-tick" text-anchor="start">0</text>
+<line x1="244" y1="42" x2="244" y2="250" class="xch-grid"/>
+<text x="244" y="262" class="xch-tick" text-anchor="middle">0.5</text>
+<line x1="285.3" y1="42" x2="285.3" y2="250" class="xch-grid"/>
+<text x="288.3" y="262" class="xch-tick" text-anchor="end">1</text>
+<line x1="301.3" y1="42" x2="301.3" y2="250" class="xch-grid"/>
+<text x="298.3" y="262" class="xch-tick" text-anchor="start">0</text>
+<line x1="342.7" y1="42" x2="342.7" y2="250" class="xch-grid"/>
+<text x="342.7" y="262" class="xch-tick" text-anchor="middle">0.2</text>
+<line x1="384" y1="42" x2="384" y2="250" class="xch-grid"/>
+<text x="384" y="262" class="xch-tick" text-anchor="middle">0.4</text>
+<line x1="378.7" y1="42" x2="378.7" y2="250" class="xch-grid" style="stroke:var(--mute);stroke-width:1.3;stroke-dasharray:4 3"/>
+<text x="378.7" y="275" class="xch-end" text-anchor="end">PCA itself</text>
+<text x="96" y="58.5" class="xch-end" text-anchor="end" style="fill:var(--fg);font-weight:600">kNN 15 (shipped)</text>
+<g><circle cx="186.7" cy="54.5" r="7.0" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="186.7" cy="54.5" r="4.0" style="fill:var(--fg)"><title>Same map as shipped?: 1.000</title></circle></g>
+<g><circle cx="243.5" cy="54.5" r="7.0" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="243.5" cy="54.5" r="4.0" style="fill:var(--fg)"><title>Same modes as PCA?: 0.493</title></circle></g>
+<g><circle cx="353.5" cy="54.5" r="7.0" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="353.5" cy="54.5" r="4.0" style="fill:var(--fg)"><title>Neighbours kept: 0.253</title></circle></g>
+<text x="96" y="75.5" class="xch-end" text-anchor="end" style="fill:var(--fg);font-weight:450">kNN 30</text>
+<circle cx="184.4" cy="71.5" r="4.0" style="fill:var(--fg)"><title>Same map as shipped?: 0.972</title></circle>
+<circle cx="247.2" cy="71.5" r="4.0" style="fill:var(--fg)"><title>Same modes as PCA?: 0.538</title></circle>
+<circle cx="350" cy="71.5" r="4.0" style="fill:var(--fg)"><title>Neighbours kept: 0.235</title></circle>
+<text x="96" y="92.5" class="xch-end" text-anchor="end" style="fill:var(--fg);font-weight:450">kNN 10</text>
+<circle cx="182.8" cy="88.5" r="4.0" style="fill:var(--fg)"><title>Same map as shipped?: 0.953</title></circle>
+<circle cx="240.5" cy="88.5" r="4.0" style="fill:var(--fg)"><title>Same modes as PCA?: 0.457</title></circle>
+<circle cx="355.6" cy="88.5" r="4.0" style="fill:var(--fg)"><title>Neighbours kept: 0.263</title></circle>
+<text x="96" y="109.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-in32);font-weight:450">entropic, P 100</text>
+<circle cx="177.9" cy="105.5" r="4.0" style="fill:var(--x-set-in32)"><title>Same map as shipped?: 0.894</title></circle>
+<circle cx="248" cy="105.5" r="4.0" style="fill:var(--x-set-in32)"><title>Same modes as PCA?: 0.549</title></circle>
+<circle cx="348.2" cy="105.5" r="4.0" style="fill:var(--x-set-in32)"><title>Neighbours kept: 0.227</title></circle>
+<text x="96" y="126.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-in32);font-weight:450">SNEkhorn, P 150</text>
+<circle cx="173.5" cy="122.5" r="4.0" style="fill:var(--x-set-in32)"><title>Same map as shipped?: 0.840</title></circle>
+<circle cx="248.5" cy="122.5" r="4.0" style="fill:var(--x-set-in32)"><title>Same modes as PCA?: 0.554</title></circle>
+<circle cx="343.2" cy="122.5" r="4.0" style="fill:var(--x-set-in32)"><title>Neighbours kept: 0.202</title></circle>
+<text x="96" y="143.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-in32);font-weight:450">SNEkhorn, P 50</text>
+<circle cx="172.1" cy="139.5" r="4.0" style="fill:var(--x-set-in32)"><title>Same map as shipped?: 0.824</title></circle>
+<circle cx="244.3" cy="139.5" r="4.0" style="fill:var(--x-set-in32)"><title>Same modes as PCA?: 0.504</title></circle>
+<circle cx="343.9" cy="139.5" r="4.0" style="fill:var(--x-set-in32)"><title>Neighbours kept: 0.206</title></circle>
+<text x="96" y="160.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-in32);font-weight:450">SNEkhorn, P 15</text>
+<circle cx="170" cy="156.5" r="4.0" style="fill:var(--x-set-in32)"><title>Same map as shipped?: 0.798</title></circle>
+<circle cx="240.6" cy="156.5" r="4.0" style="fill:var(--x-set-in32)"><title>Same modes as PCA?: 0.459</title></circle>
+<circle cx="345.5" cy="156.5" r="4.0" style="fill:var(--x-set-in32)"><title>Neighbours kept: 0.214</title></circle>
+<text x="96" y="194.5" class="xch-end" text-anchor="end" style="fill:var(--accent);font-weight:450">e<tspan dy="-5" style="font-size:9px">5 cos</tspan><tspan dy="5"></tspan></text>
+<circle cx="150.7" cy="190.5" r="4.0" style="fill:var(--accent)"><title>Same map as shipped?: 0.566</title></circle>
+<circle cx="263.3" cy="190.5" r="4.0" style="fill:var(--accent)"><title>Same modes as PCA?: 0.733</title></circle>
+<circle cx="331.2" cy="190.5" r="4.0" style="fill:var(--accent)"><title>Neighbours kept: 0.144</title></circle>
+<text x="96" y="211.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-c100);font-weight:450">angular</text>
+<circle cx="139.3" cy="207.5" r="4.0" style="fill:var(--x-set-c100)"><title>Same map as shipped?: 0.427</title></circle>
+<circle cx="283" cy="207.5" r="4.0" style="fill:var(--x-set-c100)"><title>Same modes as PCA?: 0.972</title></circle>
+<circle cx="336.5" cy="207.5" r="4.0" style="fill:var(--x-set-c100)"><title>Neighbours kept: 0.170</title></circle>
+<text x="96" y="228.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-c100);font-weight:450">1 + cos, balanced</text>
+<circle cx="139.2" cy="224.5" r="4.0" style="fill:var(--x-set-c100)"><title>Same map as shipped?: 0.425</title></circle>
+<circle cx="283.3" cy="224.5" r="4.0" style="fill:var(--x-set-c100)"><title>Same modes as PCA?: 0.976</title></circle>
+<circle cx="337.2" cy="224.5" r="4.0" style="fill:var(--x-set-c100)"><title>Neighbours kept: 0.174</title></circle>
+<text x="96" y="245.5" class="xch-end" text-anchor="end" style="fill:var(--accent);font-weight:450">e<tspan dy="-5" style="font-size:9px">20 cos</tspan><tspan dy="5"></tspan></text>
+<circle cx="123" cy="241.5" r="4.0" style="fill:var(--accent)"><title>Same map as shipped?: 0.230</title></circle>
+<circle cx="230.7" cy="241.5" r="4.0" style="fill:var(--accent)"><title>Same modes as PCA?: 0.339</title></circle>
+<circle cx="328.1" cy="241.5" r="4.0" style="fill:var(--accent)"><title>Neighbours kept: 0.130</title></circle>
+<line x1="4" y1="173.5" x2="396" y2="173.5" class="xch-grid" style="stroke:var(--mute);stroke-width:1;stroke-dasharray:2 3"/>
+</svg>
+<!-- /gen:same-map -->
+    </figure>
+    <p class="r10-cap">Above the dotted line: one map. Below: smooth kernels, a different map that keeps fewer neighbours; three of the four sit near PCA. PCA itself keeps {{fact:x.round-2026-12-10.aff.pca.recall15}}, more than any walk.</p>
+  </div>
+
+  <div class="x-slide" id="r10-scores">
+    <h3>Does any weighting win on reproducibility?</h3>
+    <figure class="x-static">
+      <div class="x-figtitle">Same rows, four reproducibility scores <span class="x-figsub">· 1 = perfect</span></div>
+<!-- gen:scores -->
+<svg viewBox="0 0 400 282" role="img" aria-label="Dot plot with the same eleven rows. Columns: split-half reproducibility of the map, seed agreement after one rotation (calibrated), cluster agreement between halves and between seeds (adjusted Rand index above within-class shuffles, rescaled). e^(5 cos), angular and the linear walk lead on halves; seed agreement is high for every row; cluster agreement between seeds scatters, and the three SNEkhorn rows differ from one another by as much as the families do." style="width:100%;max-width:600px;height:auto;display:block;font-family:var(--sans)">
+<text x="104" y="11" class="xch-label" text-anchor="start">Map:</text>
+<text x="104" y="24" class="xch-label" text-anchor="start">halves</text>
+<text x="104" y="39" class="xch-end" text-anchor="start">overlap</text>
+<text x="178" y="11" class="xch-label" text-anchor="start">Map:</text>
+<text x="178" y="24" class="xch-label" text-anchor="start">two seeds</text>
+<text x="178" y="39" class="xch-end" text-anchor="start">calibrated</text>
+<text x="252" y="11" class="xch-label" text-anchor="start">Clusters:</text>
+<text x="252" y="24" class="xch-label" text-anchor="start">halves</text>
+<text x="252" y="39" class="xch-end" text-anchor="start">ARI, cal.</text>
+<text x="326" y="11" class="xch-label" text-anchor="start">Clusters:</text>
+<text x="326" y="24" class="xch-label" text-anchor="start">two seeds</text>
+<text x="326" y="39" class="xch-end" text-anchor="start">ARI, cal.</text>
+<rect x="0" y="46" width="400" height="17" style="fill:var(--fg);opacity:.06"/>
+<line x1="104" y1="42" x2="104" y2="250" class="xch-grid"/>
+<text x="104" y="262" class="xch-tick" text-anchor="middle">0.6</text>
+<line x1="133" y1="42" x2="133" y2="250" class="xch-grid"/>
+<text x="133" y="262" class="xch-tick" text-anchor="middle">0.8</text>
+<line x1="162" y1="42" x2="162" y2="250" class="xch-grid"/>
+<text x="165" y="262" class="xch-tick" text-anchor="end">1</text>
+<line x1="144.1" y1="42" x2="144.1" y2="250" class="xch-grid" style="stroke:var(--mute);stroke-width:1.3;stroke-dasharray:4 3"/>
+<text x="144.1" y="275" class="xch-end" text-anchor="middle">PCA</text>
+<line x1="178" y1="42" x2="178" y2="250" class="xch-grid"/>
+<text x="175" y="262" class="xch-tick" text-anchor="start">0.8</text>
+<line x1="207" y1="42" x2="207" y2="250" class="xch-grid"/>
+<text x="207" y="262" class="xch-tick" text-anchor="middle">0.9</text>
+<line x1="236" y1="42" x2="236" y2="250" class="xch-grid"/>
+<text x="239" y="262" class="xch-tick" text-anchor="end">1</text>
+<line x1="252" y1="42" x2="252" y2="250" class="xch-grid"/>
+<text x="249" y="262" class="xch-tick" text-anchor="start">0</text>
+<line x1="281" y1="42" x2="281" y2="250" class="xch-grid"/>
+<text x="281" y="262" class="xch-tick" text-anchor="middle">0.5</text>
+<line x1="310" y1="42" x2="310" y2="250" class="xch-grid"/>
+<text x="313" y="262" class="xch-tick" text-anchor="end">1</text>
+<line x1="326" y1="42" x2="326" y2="250" class="xch-grid"/>
+<text x="323" y="262" class="xch-tick" text-anchor="start">0</text>
+<line x1="355" y1="42" x2="355" y2="250" class="xch-grid"/>
+<text x="355" y="262" class="xch-tick" text-anchor="middle">0.5</text>
+<line x1="384" y1="42" x2="384" y2="250" class="xch-grid"/>
+<text x="384" y="262" class="xch-tick" text-anchor="middle">1</text>
+<text x="96" y="58.5" class="xch-end" text-anchor="end" style="fill:var(--fg);font-weight:600">kNN 15 (shipped)</text>
+<g><circle cx="122.7" cy="54.5" r="7.0" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="122.7" cy="54.5" r="4.0" style="fill:var(--fg)"><title>Map: halves: 0.729</title></circle></g>
+<g><circle cx="221.1" cy="54.5" r="7.0" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="221.1" cy="54.5" r="4.0" style="fill:var(--fg)"><title>Map: two seeds: 0.949</title></circle></g>
+<g><circle cx="271.7" cy="54.5" r="7.0" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="271.7" cy="54.5" r="4.0" style="fill:var(--fg)"><title>Clusters: halves: 0.339</title></circle></g>
+<g><circle cx="349.9" cy="54.5" r="7.0" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="349.9" cy="54.5" r="4.0" style="fill:var(--fg)"><title>Clusters: two seeds: 0.412</title></circle></g>
+<text x="96" y="75.5" class="xch-end" text-anchor="end" style="fill:var(--fg);font-weight:450">kNN 30</text>
+<circle cx="133.2" cy="71.5" r="4.0" style="fill:var(--fg)"><title>Map: halves: 0.801</title></circle>
+<circle cx="224.8" cy="71.5" r="4.0" style="fill:var(--fg)"><title>Map: two seeds: 0.961</title></circle>
+<circle cx="277.4" cy="71.5" r="4.0" style="fill:var(--fg)"><title>Clusters: halves: 0.438</title></circle>
+<circle cx="353.1" cy="71.5" r="4.0" style="fill:var(--fg)"><title>Clusters: two seeds: 0.468</title></circle>
+<text x="96" y="92.5" class="xch-end" text-anchor="end" style="fill:var(--fg);font-weight:450">kNN 10</text>
+<circle cx="115.7" cy="88.5" r="4.0" style="fill:var(--fg)"><title>Map: halves: 0.681</title></circle>
+<circle cx="208.2" cy="88.5" r="4.0" style="fill:var(--fg)"><title>Map: two seeds: 0.904</title></circle>
+<circle cx="273.8" cy="88.5" r="4.0" style="fill:var(--fg)"><title>Clusters: halves: 0.376</title></circle>
+<circle cx="347.8" cy="88.5" r="4.0" style="fill:var(--fg)"><title>Clusters: two seeds: 0.375</title></circle>
+<text x="96" y="109.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-in32);font-weight:450">entropic, P 100</text>
+<circle cx="128.7" cy="105.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map: halves: 0.771</title></circle>
+<circle cx="225.2" cy="105.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map: two seeds: 0.963</title></circle>
+<circle cx="276.4" cy="105.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters: halves: 0.420</title></circle>
+<circle cx="359.6" cy="105.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters: two seeds: 0.579</title></circle>
+<text x="96" y="126.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-in32);font-weight:450">SNEkhorn, P 150</text>
+<circle cx="141.7" cy="122.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map: halves: 0.860</title></circle>
+<circle cx="216.6" cy="122.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map: two seeds: 0.933</title></circle>
+<circle cx="275.2" cy="122.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters: halves: 0.400</title></circle>
+<circle cx="354.3" cy="122.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters: two seeds: 0.488</title></circle>
+<text x="96" y="143.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-in32);font-weight:450">SNEkhorn, P 50</text>
+<circle cx="127.6" cy="139.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map: halves: 0.763</title></circle>
+<circle cx="216.8" cy="139.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map: two seeds: 0.934</title></circle>
+<circle cx="272.2" cy="139.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters: halves: 0.348</title></circle>
+<circle cx="344.8" cy="139.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters: two seeds: 0.325</title></circle>
+<text x="96" y="160.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-in32);font-weight:450">SNEkhorn, P 15</text>
+<circle cx="111.1" cy="156.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map: halves: 0.649</title></circle>
+<circle cx="208.2" cy="156.5" r="4.0" style="fill:var(--x-set-in32)"><title>Map: two seeds: 0.904</title></circle>
+<circle cx="271.6" cy="156.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters: halves: 0.338</title></circle>
+<circle cx="360.9" cy="156.5" r="4.0" style="fill:var(--x-set-in32)"><title>Clusters: two seeds: 0.603</title></circle>
+<text x="96" y="194.5" class="xch-end" text-anchor="end" style="fill:var(--accent);font-weight:450">e<tspan dy="-5" style="font-size:9px">5 cos</tspan><tspan dy="5"></tspan></text>
+<circle cx="152" cy="190.5" r="4.0" style="fill:var(--accent)"><title>Map: halves: 0.931</title></circle>
+<circle cx="224.3" cy="190.5" r="4.0" style="fill:var(--accent)"><title>Map: two seeds: 0.960</title></circle>
+<circle cx="294" cy="190.5" r="4.0" style="fill:var(--accent)"><title>Clusters: halves: 0.725</title></circle>
+<circle cx="347" cy="190.5" r="4.0" style="fill:var(--accent)"><title>Clusters: two seeds: 0.363</title></circle>
+<text x="96" y="211.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-c100);font-weight:450">angular</text>
+<circle cx="154.7" cy="207.5" r="4.0" style="fill:var(--x-set-c100)"><title>Map: halves: 0.950</title></circle>
+<circle cx="213.6" cy="207.5" r="4.0" style="fill:var(--x-set-c100)"><title>Map: two seeds: 0.923</title></circle>
+<circle cx="279" cy="207.5" r="4.0" style="fill:var(--x-set-c100)"><title>Clusters: halves: 0.466</title></circle>
+<circle cx="341.1" cy="207.5" r="4.0" style="fill:var(--x-set-c100)"><title>Clusters: two seeds: 0.260</title></circle>
+<text x="96" y="228.5" class="xch-end" text-anchor="end" style="fill:var(--x-set-c100);font-weight:450">1 + cos, balanced</text>
+<circle cx="155" cy="224.5" r="4.0" style="fill:var(--x-set-c100)"><title>Map: halves: 0.951</title></circle>
+<circle cx="213.2" cy="224.5" r="4.0" style="fill:var(--x-set-c100)"><title>Map: two seeds: 0.921</title></circle>
+<circle cx="285.1" cy="224.5" r="4.0" style="fill:var(--x-set-c100)"><title>Clusters: halves: 0.570</title></circle>
+<circle cx="346.3" cy="224.5" r="4.0" style="fill:var(--x-set-c100)"><title>Clusters: two seeds: 0.351</title></circle>
+<text x="96" y="245.5" class="xch-end" text-anchor="end" style="fill:var(--accent);font-weight:450">e<tspan dy="-5" style="font-size:9px">20 cos</tspan><tspan dy="5"></tspan></text>
+<circle cx="107.7" cy="241.5" r="4.0" style="fill:var(--accent)"><title>Map: halves: 0.626</title></circle>
+<circle cx="222" cy="241.5" r="4.0" style="fill:var(--accent)"><title>Map: two seeds: 0.952</title></circle>
+<circle cx="266.3" cy="241.5" r="4.0" style="fill:var(--accent)"><title>Clusters: halves: 0.246</title></circle>
+<circle cx="347.3" cy="241.5" r="4.0" style="fill:var(--accent)"><title>Clusters: two seeds: 0.368</title></circle>
+<line x1="4" y1="173.5" x2="396" y2="173.5" class="xch-grid" style="stroke:var(--mute);stroke-width:1;stroke-dasharray:2 3"/>
+</svg>
+<!-- /gen:scores -->
+    </figure>
+    <p class="r10-cap">Seed agreement is at least {{fact:x.round-2026-12-10.seedcal.min}} in every row; the leaders on halves are the PCA-like kernels, and per-layer PCA itself scores {{fact:x.round-2026-12-10.aff.pca.split16}}.</p>
+  </div>
+
+  <div class="x-slide" id="r10-controls">
+    <h3>Do two seeds agree for a reason other than class?</h3>
+    <figure class="x-static">
+      <div class="x-figtitle">Shipped map, seed 1 vs seed 2 <span class="x-figsub">· grey: within-class shuffles, 95%</span></div>
+<!-- gen:controls -->
+<svg viewBox="0 0 400 129" role="img" aria-label="Two seeds of ResNet-20, shipped kNN 15 map. Rows: the map as built, the map rebuilt with layers in shuffled order, and with each image tied to a random image at the next layer. Grey band: 95% of scores after shuffling images within their class. As built, both scores are far outside the band; both controls fall to or below it." style="width:100%;max-width:600px;height:auto;display:block;font-family:var(--sans)">
+<text x="130" y="11" class="xch-label" text-anchor="start">Positions</text>
+<text x="130" y="24" class="xch-label" text-anchor="start">agree</text>
+<text x="130" y="39" class="xch-end" text-anchor="start">cosine</text>
+<text x="265" y="11" class="xch-label" text-anchor="start">Moves between</text>
+<text x="265" y="24" class="xch-label" text-anchor="start">layers agree</text>
+<text x="265" y="39" class="xch-end" text-anchor="start">cosine</text>
+<rect x="0" y="46" width="400" height="17" style="fill:var(--fg);opacity:.06"/>
+<rect x="130" y="42" width="55.9" height="55" style="fill:var(--mute);opacity:.16"/>
+<line x1="130" y1="42" x2="130" y2="97" class="xch-grid"/>
+<text x="130" y="109" class="xch-tick" text-anchor="middle">0</text>
+<line x1="189.5" y1="42" x2="189.5" y2="97" class="xch-grid"/>
+<text x="189.5" y="109" class="xch-tick" text-anchor="middle">0.5</text>
+<line x1="249" y1="42" x2="249" y2="97" class="xch-grid"/>
+<text x="252" y="109" class="xch-tick" text-anchor="end">1</text>
+<rect x="265" y="42" width="45.5" height="55" style="fill:var(--mute);opacity:.16"/>
+<line x1="265" y1="42" x2="265" y2="97" class="xch-grid"/>
+<text x="262" y="109" class="xch-tick" text-anchor="start">0</text>
+<line x1="324.5" y1="42" x2="324.5" y2="97" class="xch-grid"/>
+<text x="324.5" y="109" class="xch-tick" text-anchor="middle">0.5</text>
+<line x1="384" y1="42" x2="384" y2="97" class="xch-grid"/>
+<text x="384" y="109" class="xch-tick" text-anchor="middle">1</text>
+<text x="122" y="58.5" class="xch-end" text-anchor="end" style="fill:var(--fg);font-weight:600">as built</text>
+<g><circle cx="243.8" cy="54.5" r="7.0" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="243.8" cy="54.5" r="4.0" style="fill:var(--fg)"><title>Positions agree: 0.956</title></circle></g>
+<g><circle cx="369.7" cy="54.5" r="7.0" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="369.7" cy="54.5" r="4.0" style="fill:var(--fg)"><title>Moves between layers agree: 0.880</title></circle></g>
+<text x="122" y="75.5" class="xch-end" text-anchor="end" style="fill:var(--mute);font-weight:450">layer order shuffled</text>
+<circle cx="182.6" cy="71.5" r="4.0" style="fill:var(--mute)"><title>Positions agree: 0.442</title></circle>
+<circle cx="266.8" cy="71.5" r="4.0" style="fill:var(--mute)"><title>Moves between layers agree: 0.016</title></circle>
+<text x="122" y="92.5" class="xch-end" text-anchor="end" style="fill:var(--mute);font-weight:450">image links shuffled</text>
+<circle cx="141.3" cy="88.5" r="4.0" style="fill:var(--mute)"><title>Positions agree: 0.095</title></circle>
+<circle cx="267.4" cy="88.5" r="4.0" style="fill:var(--mute)"><title>Moves between layers agree: 0.020</title></circle>
+</svg>
+<!-- /gen:controls -->
+    </figure>
+    <p class="r10-cap">Scored on {{fact:x.round-2026-12-10.ctl.ntest}} held-out images, {{fact:x.round-2026-12-10.ctl.draws}} shuffles per band.</p>
+  </div>
+
+  <div class="x-slide" id="r10-ladder">
+    <h3>How much alignment do two networks need?</h3>
+    <figure class="x-static">
+<!-- gen:ladder -->
+<svg viewBox="0 0 400 160" role="img" aria-label="Alignment ladder for the shipped map. Rows from one shared rotation (shipped) to a separate linear map per layer. Black dots: two ResNet-20 seeds, 0.956 rising to 0.964. Pink dots: ResNet-20 against VGG-16, 0.786 rising to 0.897." style="width:100%;max-width:600px;height:auto;display:block;font-family:var(--sans)">
+<text x="150" y="11" class="xch-label" text-anchor="start">Positions agree</text>
+<text x="150" y="25" class="xch-end" text-anchor="start">cosine on held-out images</text>
+<line x1="150" y1="48" x2="150" y2="140" class="xch-grid"/>
+<text x="150" y="152" class="xch-tick" text-anchor="middle">0.7</text>
+<line x1="220" y1="48" x2="220" y2="140" class="xch-grid"/>
+<text x="220" y="152" class="xch-tick" text-anchor="middle">0.8</text>
+<line x1="290" y1="48" x2="290" y2="140" class="xch-grid"/>
+<text x="290" y="152" class="xch-tick" text-anchor="middle">0.9</text>
+<line x1="360" y1="48" x2="360" y2="140" class="xch-grid"/>
+<text x="360" y="152" class="xch-tick" text-anchor="middle">1</text>
+<rect x="0" y="52" width="400" height="22" style="fill:var(--fg);opacity:.06"/>
+<text x="142" y="67" class="xch-end" text-anchor="end" style="fill:var(--fg);font-weight:600">one rotation</text>
+<g><circle cx="329.2" cy="63" r="7.2" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="329.2" cy="63" r="4.2" style="fill:var(--fg)"></circle></g>
+<g><circle cx="209.9" cy="63" r="7.2" style="fill:none;stroke:var(--x-set-veh);stroke-width:1.6"/><circle cx="209.9" cy="63" r="4.2" style="fill:var(--x-set-veh)"></circle></g>
+<text x="142" y="89" class="xch-end" text-anchor="end" style="fill:var(--fg)">+ scale per layer</text>
+<circle cx="329.2" cy="85" r="4.2" style="fill:var(--fg)"></circle>
+<circle cx="214.3" cy="85" r="4.2" style="fill:var(--x-set-veh)"></circle>
+<text x="142" y="111" class="xch-end" text-anchor="end" style="fill:var(--fg)">rotation per layer</text>
+<circle cx="330.1" cy="107" r="4.2" style="fill:var(--fg)"></circle>
+<circle cx="242" cy="107" r="4.2" style="fill:var(--x-set-veh)"></circle>
+<text x="142" y="133" class="xch-end" text-anchor="end" style="fill:var(--fg)">linear map per layer</text>
+<circle cx="334.6" cy="129" r="4.2" style="fill:var(--fg)"></circle>
+<circle cx="288" cy="129" r="4.2" style="fill:var(--x-set-veh)"></circle>
+<text x="329.2" y="46" class="xch-end" text-anchor="middle" style="fill:var(--fg);font-weight:600">second seed</text>
+<text x="209.9" y="46" class="xch-end" text-anchor="middle" style="fill:var(--x-set-veh);font-weight:600">VGG-16</text>
+</svg>
+<!-- /gen:ladder -->
+    </figure>
+    <p class="r10-cap">One rotation already aligns two seeds; ResNet-20 and VGG-16 gain {{fact:x.round-2026-12-10.lad.vgg.rotation}} → {{fact:x.round-2026-12-10.lad.vgg.site_linear}} from a map per layer.</p>
+  </div>
+
+  <div class="x-slide" id="r10-coupling">
+    <h3>How strongly should layers be tied?</h3>
+    <figure class="x-static">
+<!-- gen:coupling -->
+<svg viewBox="0 0 400 208" role="img" aria-label="Line chart: mode overlap between the two ResNet-20 seeds against the strength of the tie from each image to itself at the next layer, from 1/64 to 64 times the shipped value. Overlap rises from 0.517 at 1/64 to 0.879 at the shipped value and 0.891 at 4 times, then falls to 0.719 at 64 times. Grey dots at right: no tie, 0.698, and walks averaged over layers, 0.700." style="width:100%;max-width:600px;height:auto;display:block;font-family:var(--sans)">
+<text x="40" y="12" class="xch-label" text-anchor="start">Mode overlap between two seeds</text>
+<line x1="40" y1="172" x2="392" y2="172" class="xch-grid"/>
+<line x1="40" y1="122" x2="392" y2="122" class="xch-grid"/>
+<text x="35" y="126" class="xch-tick" text-anchor="end">0.6</text>
+<line x1="40" y1="72" x2="392" y2="72" class="xch-grid"/>
+<text x="35" y="76" class="xch-tick" text-anchor="end">0.8</text>
+<line x1="40" y1="22" x2="392" y2="22" class="xch-grid"/>
+<text x="35" y="26" class="xch-tick" text-anchor="end">1</text>
+<text x="40" y="186" class="xch-tick" text-anchor="middle">1/64</text>
+<text x="80" y="186" class="xch-tick" text-anchor="middle">1/16</text>
+<text x="120" y="186" class="xch-tick" text-anchor="middle">1/4</text>
+<text x="160" y="186" class="xch-tick" text-anchor="middle" style="font-weight:600">1</text>
+<text x="200" y="186" class="xch-tick" text-anchor="middle">4</text>
+<text x="240" y="186" class="xch-tick" text-anchor="middle">16</text>
+<text x="280" y="186" class="xch-tick" text-anchor="middle">64</text>
+<text x="160" y="202" class="xch-axis" text-anchor="middle">tie between layers, × shipped (log scale)</text>
+<path d="M40,142.8L80,101.3L120,72.6L160,52.2L200,49.1L240,64.4L280,92.2" style="fill:none;stroke:var(--fg);stroke-width:2"/>
+<circle cx="40" cy="142.8" r="3.6" style="fill:var(--fg)"><title>tie × 0.015625: 0.517</title></circle>
+<circle cx="80" cy="101.3" r="3.6" style="fill:var(--fg)"><title>tie × 0.0625: 0.683</title></circle>
+<circle cx="120" cy="72.6" r="3.6" style="fill:var(--fg)"><title>tie × 0.25: 0.798</title></circle>
+<g><circle cx="160" cy="52.2" r="6.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="160" cy="52.2" r="3.6" style="fill:var(--fg)"><title>tie × 1: 0.879</title></circle></g>
+<circle cx="200" cy="49.1" r="3.6" style="fill:var(--fg)"><title>tie × 4: 0.891</title></circle>
+<circle cx="240" cy="64.4" r="3.6" style="fill:var(--fg)"><title>tie × 16: 0.831</title></circle>
+<circle cx="280" cy="92.2" r="3.6" style="fill:var(--fg)"><title>tie × 64: 0.719</title></circle>
+<line x1="302" y1="22" x2="302" y2="172" class="xch-grid" style="stroke:var(--line);stroke-width:1"/>
+<circle cx="322" cy="97.5" r="3.6" style="fill:var(--mute)"><title>no tie: 0.698</title></circle>
+<text x="322" y="88.5" class="xch-end" text-anchor="middle">no tie</text>
+<circle cx="372" cy="97.1" r="3.6" style="fill:var(--mute)"><title>averaged: 0.700</title></circle>
+<text x="372" y="88.1" class="xch-end" text-anchor="middle">averaged</text>
+<text x="347" y="186" class="xch-end" text-anchor="middle">layers fitted</text>
+<text x="347" y="199" class="xch-end" text-anchor="middle">separately</text>
+</svg>
+<!-- /gen:coupling -->
+    </figure>
+    <p class="r10-cap">Shipped (ringed) {{fact:x.round-2026-12-10.tie.t1.overlap}}; four times stronger {{fact:x.round-2026-12-10.tie.t4.overlap}}; untied {{fact:x.round-2026-12-10.tie.separate.overlap}}.</p>
+  </div>
+
+  <div class="x-slide" id="r10-k">
+    <h3>Does agreement fall steadily as more modes are compared?</h3>
+    <figure class="x-static">
+<!-- gen:k -->
+<svg viewBox="0 0 400 236" role="img" aria-label="Line chart: raw mode overlap between the reference ResNet-20 and each of seven other networks, against the number of modes compared, 4 to 256 on a log scale, with chance dashed. Only the second seed&#x27;s curve falls at every step; the other six rise somewhere along K. The trained networks stay well above chance at K = 256." style="width:100%;max-width:600px;height:auto;display:block;font-family:var(--sans)">
+<text x="40" y="12" class="xch-label" text-anchor="start">Mode overlap, reference ResNet-20 vs each network</text>
+<line x1="40" y1="200" x2="290" y2="200" class="xch-grid"/>
+<text x="35" y="204" class="xch-tick" text-anchor="end">0</text>
+<line x1="40" y1="111" x2="290" y2="111" class="xch-grid"/>
+<text x="35" y="115" class="xch-tick" text-anchor="end">0.5</text>
+<line x1="40" y1="22" x2="290" y2="22" class="xch-grid"/>
+<text x="35" y="26" class="xch-tick" text-anchor="end">1</text>
+<text x="40" y="214" class="xch-tick" text-anchor="middle">4</text>
+<text x="81.7" y="214" class="xch-tick" text-anchor="middle">8</text>
+<text x="123.3" y="214" class="xch-tick" text-anchor="middle" style="font-weight:600">16</text>
+<text x="165" y="214" class="xch-tick" text-anchor="middle">32</text>
+<text x="206.7" y="214" class="xch-tick" text-anchor="middle">64</text>
+<text x="248.3" y="214" class="xch-tick" text-anchor="middle">128</text>
+<text x="290" y="214" class="xch-tick" text-anchor="middle">256</text>
+<text x="165" y="230" class="xch-axis" text-anchor="middle">K, number of modes compared (log scale)</text>
+<path d="M40,30.2L81.7,37.5L123.3,43.3L165,56.6L206.7,68L248.3,78.3L290,80.8" style="fill:none;stroke:var(--fg);stroke-width:2.2;"/>
+<path d="M40,48.2L81.7,47.5L123.3,56.3L165,66.5L206.7,71.3L248.3,79.6L290,80.7" style="fill:none;stroke:var(--x-set-anim);stroke-width:1.4;"/>
+<path d="M40,90.4L81.7,79.9L123.3,98.2L165,112.7L206.7,120.5L248.3,123.4L290,118.5" style="fill:none;stroke:var(--x-set-veh);stroke-width:1.4;"/>
+<path d="M40,57.1L81.7,71L123.3,74.1L165,80.9L206.7,84.4L248.3,89L290,88.9" style="fill:none;stroke:var(--x-set-c100);stroke-width:1.4;"/>
+<path d="M40,140.3L81.7,148.4L123.3,143.4L165,145.6L206.7,147.3L248.3,146.9L290,140.3" style="fill:none;stroke:var(--x-set-svhn);stroke-width:1.4;"/>
+<path d="M40,156L81.7,160.5L123.3,161.1L165,161.8L206.7,163.7L248.3,162.3L290,154.2" style="fill:none;stroke:var(--mute);stroke-width:1.4;stroke-dasharray:3 2;"/>
+<path d="M40,171.3L81.7,173.3L123.3,171.9L165,171.8L206.7,171.6L248.3,169.2L290,160.9" style="fill:none;stroke:var(--mute);stroke-width:1.4;stroke-dasharray:3 2;"/>
+<path d="M40,199.6L81.7,199.3L123.3,198.6L165,197.2L206.7,194.3L248.3,188.6L290,177.2" style="fill:none;stroke:var(--mute);stroke-width:1.2;stroke-dasharray:6 3"/>
+<text x="42" y="194.6" class="xch-end" text-anchor="start">chance</text>
+<text x="296" y="84.7" class="xch-end" text-anchor="start" style="fill:var(--x-set-anim);font-weight:600">ResNet-56</text>
+<text x="296" y="96.7" class="xch-end" text-anchor="start" style="fill:var(--fg);font-weight:600">second seed</text>
+<text x="296" y="108.7" class="xch-end" text-anchor="start" style="fill:var(--x-set-c100);font-weight:600">CIFAR-100</text>
+<text x="296" y="122.5" class="xch-end" text-anchor="start" style="fill:var(--x-set-veh);font-weight:600">VGG-16</text>
+<text x="296" y="144.3" class="xch-end" text-anchor="start" style="fill:var(--x-set-svhn);font-weight:600">SVHN</text>
+<text x="296" y="158.2" class="xch-end" text-anchor="start" style="fill:var(--mute);font-weight:600">shuffled labels</text>
+<text x="296" y="170.2" class="xch-end" text-anchor="start" style="fill:var(--mute);font-weight:600">untrained</text>
+</svg>
+<!-- /gen:k -->
+    </figure>
+    <p class="r10-cap">Only {{fact:x.round-2026-12-10.k.monotone}} of {{fact:x.round-2026-12-10.k.n}} curves falls at every step.</p>
+  </div>
+
+  <div class="x-slide" id="r10-michaud">
+    <h3>Do the clusters match Michaud et al.’s?</h3>
+    <figure class="x-static">
+<!-- gen:michaud -->
+<svg viewBox="0 0 400 118" role="img" aria-label="Two rows. Shipped kNN 15: mean ARI 0.260 against Michaud et al.&#x27;s clusters, with within-class shuffles reaching 0.145. e^(5 cos): 0.318, with within-class shuffles reaching 0.242." style="width:100%;max-width:600px;height:auto;display:block;font-family:var(--sans)">
+<text x="130" y="11" class="xch-label" text-anchor="start">Agreement with Michaud et al.’s clusters</text>
+<text x="130" y="25" class="xch-end" text-anchor="start">ARI, mean over layers</text>
+<line x1="130" y1="30" x2="130" y2="86" class="xch-grid"/>
+<text x="130" y="98" class="xch-tick" text-anchor="middle">0</text>
+<line x1="178" y1="30" x2="178" y2="86" class="xch-grid"/>
+<text x="178" y="98" class="xch-tick" text-anchor="middle">0.1</text>
+<line x1="226" y1="30" x2="226" y2="86" class="xch-grid"/>
+<text x="226" y="98" class="xch-tick" text-anchor="middle">0.2</text>
+<line x1="274" y1="30" x2="274" y2="86" class="xch-grid"/>
+<text x="274" y="98" class="xch-tick" text-anchor="middle">0.3</text>
+<line x1="322" y1="30" x2="322" y2="86" class="xch-grid"/>
+<text x="322" y="98" class="xch-tick" text-anchor="middle">0.4</text>
+<line x1="370" y1="30" x2="370" y2="86" class="xch-grid"/>
+<text x="370" y="98" class="xch-tick" text-anchor="middle">0.5</text>
+<rect x="0" y="34" width="400" height="26" style="fill:var(--fg);opacity:.06"/>
+<rect x="130" y="40" width="69.6" height="14" style="fill:var(--mute);opacity:.2"/>
+<text x="122" y="51" class="xch-end" text-anchor="end" style="fill:var(--fg);font-weight:600">kNN 15 (shipped)</text>
+<g><circle cx="255" cy="47" r="7.2" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="255" cy="47" r="4.2" style="fill:var(--fg)"></circle></g>
+<rect x="130" y="66" width="116.2" height="14" style="fill:var(--mute);opacity:.2"/>
+<text x="122" y="77" class="xch-end" text-anchor="end" style="fill:var(--accent);font-weight:450">e<tspan dy="-5" style="font-size:9px">5 cos</tspan><tspan dy="5"></tspan></text>
+<circle cx="282.4" cy="73" r="4.2" style="fill:var(--accent)"></circle>
+<text x="132" y="112" class="xch-end" text-anchor="start">grey: 95% of within-class shuffles</text>
+</svg>
+<!-- /gen:michaud -->
+    </figure>
+    <p class="r10-cap">Reference: clusters from Michaud et al. (2023), on {{fact:x.round-2026-12-10.qdg.images}} images. Calibrated: kNN 15 {{fact:x.round-2026-12-10.qdg.knn15.cal}}, e<sup>5 cos</sup> {{fact:x.round-2026-12-10.qdg.vmf5.cal}}.</p>
+  </div>
+
+  <div class="x-slide" id="r10-sne">
+    <h3>Are the SNEkhorn fits real?</h3>
+    <figure class="x-static">
+<!-- gen:sne -->
+<svg viewBox="0 0 400 66" role="img" aria-label="Stacked bar over 432 SNEkhorn fits at three perplexities, every one passing the checks: 2 from TorchDR in float64, 397 from a direct dual solve, 33 from a direct solve started at the entropic solution." style="width:100%;max-width:600px;height:auto;display:block;font-family:var(--sans)">
+<text x="4" y="12" class="xch-label" text-anchor="start">Which solver produced each validated fit</text>
+<rect x="4" y="22" width="1.8" height="20" style="fill:var(--x-set-c100)"><title>TorchDR, float64: 2</title></rect>
+<rect x="5.8" y="22" width="360.2" height="20" style="fill:var(--x-set-in32)"><title>direct dual solve: 397</title></rect>
+<rect x="366.1" y="22" width="29.9" height="20" style="fill:var(--x-set-c100c)"><title>direct, entropic start: 33</title></rect>
+<text x="4" y="58" class="xch-end" text-anchor="start" style="fill:var(--x-set-c100);font-weight:600">TorchDR, float64: {{fact:x.round-2026-12-10.sne.torchdr64}}</text>
+<text x="185.9" y="58" class="xch-end" text-anchor="middle" style="fill:var(--x-set-in32);font-weight:600">direct dual solve: {{fact:x.round-2026-12-10.sne.dual64}}</text>
+<text x="396" y="58" class="xch-end" text-anchor="end" style="fill:var(--x-set-c100c);font-weight:600">direct, entropic start: {{fact:x.round-2026-12-10.sne.ea_dual64}}</text>
+</svg>
+<!-- /gen:sne -->
+    </figure>
+    <p class="r10-cap">{{fact:x.round-2026-12-10.sne.valid}} of {{fact:x.round-2026-12-10.sne.expected}} fits pass every check. The published solver alone was not enough: in a pilot TorchDR passed {{fact:x.round-2026-12-10.sne.pilot.torchdr64.passed}} of {{fact:x.round-2026-12-10.sne.pilot.torchdr64.tried}}, the authors’ code {{fact:x.round-2026-12-10.sne.pilot.authors64.passed}} of {{fact:x.round-2026-12-10.sne.pilot.authors64.tried}}, a direct dual solve {{fact:x.round-2026-12-10.sne.pilot.dual64.passed}} of {{fact:x.round-2026-12-10.sne.pilot.dual64.tried}}.</p>
+  </div>
+
+  <div class="x-slide" id="r10-audit">
+    <h3>Which results on this site depend on the chosen eigenvectors?</h3>
+    <p class="r10-cap">Test: rotate the basis of the kept modes, keep everything else; does the number change?</p>
+    <div class="x-tablewrap">
+<!-- gen:audit -->
+<table class="r10-grid"><thead><tr><th>headline</th><th>page</th><th>detail</th></tr></thead><tbody><tr><td class="r10-st" style="color:var(--x-set-in32)"><b aria-hidden="true">✓</b> survives</td><th scope="row"><a href="#experiments/x-x1-data">Training data · autoencoder · pretrained networks</a></th><td>Headline agreements survive. Only the drawn axes’ orientation is a convention.</td></tr><tr><td class="r10-st" style="color:var(--x-set-in32)"><b aria-hidden="true">✓</b> survives</td><th scope="row"><a href="#experiments/x-x3-adversarial">Adversarial examples</a></th><td>Headline survives. Single-coordinate diagnostics in its data do not: top-two-image share of coordinate 16 goes {{fact:x.round-2026-12-10.audit.x3.before}} → {{fact:x.round-2026-12-10.audit.x3.after}} under one rotation.</td></tr><tr><td class="r10-st" style="color:var(--x-set-in32)"><b aria-hidden="true">✓</b> survives</td><th scope="row"><a href="#experiments/x-x4-paths">Interpolated activations</a></th><td>Survives: all distances use every coordinate.</td></tr><tr><td class="r10-st" style="color:var(--x-set-c100c)"><b aria-hidden="true">~</b> partly</td><th scope="row"><a href="#experiments/x-inv-back">Can the map be run backwards?</a></th><td>Per-coordinate scores in the notes fail (one synthetic error scores {{fact:x.round-2026-12-10.audit.inv.a}} or {{fact:x.round-2026-12-10.audit.inv.b}} by axis choice); the patched output probability survives.</td></tr><tr><td class="r10-st" style="color:var(--x-set-c100c)"><b aria-hidden="true">~</b> partly</td><th scope="row"><a href="#experiments/x-inv-back">Inversion decoders</a></th><td>Neighbour averages, kernel ridge and the linear trend survive; the length predictor and the MLP have no guarantee.</td></tr><tr><td class="r10-st" style="color:var(--accent)"><b aria-hidden="true">✗</b> depends on basis</td><th scope="row"><a href="#experiments/x-sets-depth">Groups of images (both pages)</a></th><td>Cluster assignments from the sparse-basis method can change with the basis: {{fact:x.round-2026-12-10.audit.seba.changed}} of {{fact:x.round-2026-12-10.audit.seba.rows}} rows change in a toy (size on the real partitions not measured). k-means on the map’s coordinates does not.</td></tr><tr><td class="r10-st" style="color:var(--accent)"><b aria-hidden="true">✗</b> depends on basis</td><th scope="row"><a href="#method">Method page and shipped per-mode data</a></th><td>The “mode 1” depth profile and every per-mode readout depend on the chosen eigenvectors; aggregate depth shares survive.</td></tr><tr><td class="r10-st" style="color:var(--x-set-c100c)"><b aria-hidden="true">~</b> partly</td><th scope="row"><a href="#primer">Viewer and Primer</a></th><td>Aligned comparisons survive. With rotation off, or with the animation’s cubic interpolation, they do not.</td></tr><tr><td class="r10-st" style="color:var(--x-set-c100)"><b aria-hidden="true">≠</b> misnamed</td><th scope="row"><a href="#talk">Talk: “spectral projector distance”</a></th><td>Basis-free, but not a distance between projectors: {{fact:x.round-2026-12-10.audit.spd.gram}} where the true projector distance is {{fact:x.round-2026-12-10.audit.spd.proj}}.</td></tr></tbody></table>
+<!-- /gen:audit -->
+    </div>
+  </div>
+
+  <div class="x-slide" id="r10-cm">
+    <h3>What did the CoherentModes audit find?</h3>
+<!-- gen:cm -->
+<p class="r10-verdict">“The measurements are careful, the pages are unreadable, and most of the fix is rewriting.”</p><div class="r10-cm"><div><div class="x-figtitle">Five results worth building on</div><ol class="r10-res"><li>Four different 10-group summaries keep {{fact:x.round-2026-12-10.cm.r1.lo}}–{{fact:x.round-2026-12-10.cm.r1.hi}} of the information, bound {{fact:x.round-2026-12-10.cm.r1.bound}}</li><li>Different networks pass through layers in a shared order</li><li>On planted benchmarks: finds a weak repeated group; fails in three named cases</li><li>Late-layer groups follow class, repeat across seeds, settle early in training</li><li>Mode 1’s link to pixel statistics weakens with depth</li></ol></div><div><div class="x-figtitle">Proposed mainline</div><ol class="r10-pipe"><li><b>probe</b><span>2,000 test images</span></li><li><b>neighbours</b><span>union cosine 15-NN graph</span></li><li><b>walk</b><span>Sinkhorn-balanced, lazy</span></li><li><b>operator</b><span>one per question</span></li><li><b>modes</b><span>store 32, report 2–16</span></li><li><b>groups</b><span>k-means, every image assigned</span></li></ol></div></div>
+<!-- /gen:cm -->
+    <p class="r10-cap">The audit page is on the <code>audit-2026-12</code> branch of CoherentModes, not yet deployed. Its mainline text still says SLaTE chose e<sup>5 cos</sup> and that SNEkhorn failed numerically; both are superseded (<a href="#experiments/r10-sne">fits</a>, decision 20).</p>
+  </div>
+
+  <div class="x-slide" id="r10-other">
+    <h3>Also this round</h3>
+    <ul class="r10-also">
+      <li><b>Primer</b> rewritten along the talk’s argument — <a href="#primer">open the Primer</a>.</li>
+      <li class="r10-pending"><b>Centroid patching</b> (average then run, or run then average?) — <span>still running; results go here.</span></li>
+      <li><b>Proposals</b> for next experiments, draft page (local, not on the site): <code>proposals/proposals.html</code>
+        <span class="r10-chips"><span>average then run, or run then average</span><span>what makes a cluster a cluster</span><span>who moves a cluster</span><span>measures that see only the subspace</span><span>the alignment ladder</span><span>calibrated nulls</span><span>a network-free baseline</span><span>from a trajectory back to an image</span></span></li>
+    </ul>
+  </div>
+
+  <div class="x-slide" id="r10-decisions">
+    <h3>Decisions waiting on you</h3>
+    <p class="r10-cap">If you say nothing, the default happens.</p>
+    <ol class="r10-dec">
+      <li value="20"><b>Default weighting.</b> SNEkhorn has no edge in <a href="#experiments/r10-same">the comparison</a> and needs a custom solver (<a href="#experiments/r10-sne">fits</a>). <i>Default:</i> keep cosine kNN 15; report kNN 30, entropic P 100 and SNEkhorn P 50 as robustness arms. If you want SNEkhorn on principle: perplexity 50.</li>
+      <li value="13"><b>Cluster readout on the Method page and viewer</b>: sparse-basis sets depend on the basis, k-means does not (<a href="#experiments/r10-audit">audit</a>). <i>Default:</i> switch to k-means, keep the sparse-basis sets as an option.</li>
+      <li value="19"><b>“Spectral projector distance” in the talk</b> is not one (<a href="#experiments/r10-audit">audit</a>). <i>Default:</i> compute the true projector distance alongside and show both before choosing.</li>
+      <li value="8"><b>Known-answer test</b>: networks solving the same task by different mechanisms (clock vs pizza modular addition). <i>Default:</i> yes, next.</li>
+      <li value="17"><b>CoherentModes mainline</b> as proposed in <a href="#experiments/r10-cm">its audit</a>. <i>Default:</i> yes.</li>
+      <li value="16"><b>CoherentModes’ through-depth section</b> becomes a pointer to SLaTE. <i>Default:</i> yes.</li>
+      <li value="7"><b>Archiving in CoherentModes.</b> <i>Default:</i> nothing moves.</li>
+      <li value="14"><b>Uncommitted work on the VPS</b> (37 changed files plus untracked ones, including sources of live CoherentModes pages). <i>Default:</i> left untouched; the k-means switch there waits.</li>
+      <li value="18"><b>CoherentModes replication batch</b>, no pilot yet. <i>Default:</i> waits for you.
+        <details class="r10-cost"><summary>cost</summary>Roughly $10–25, unpiloted estimate.</details></li>
+    </ol>
+  </div>
+
+  <details class="x-defs">
+    <summary>What the measures mean</summary>
+    <ul>
+      <li><b>Overlap</b> of two maps: how much the 16 modes of one span the 16 modes of the other, averaged over layers; 0 is chance, 1 the same subspace.</li>
+      <li><b>Neighbours kept</b>: for each image, the share of its 15 nearest images in activation space that are also among its 15 nearest in the map; averaged over images and layers.</li>
+      <li><b>Calibrated</b>: rescaled so that shuffling images within their class gives 0 and perfect agreement gives 1.</li>
+      <li><b>ARI</b>: adjusted Rand index between two clusterings of the same images; 0 is chance.</li>
+      <li><b>Positions agree / moves agree</b>: cosine between the two seeds’ coordinates for each image, or between each image’s step from one layer to the next, after one fitted rotation.</li>
+      <li><b>Tie between layers</b>: weight on the edge from an image to itself at the next layer, relative to the shipped value.</li>
+    </ul>
+  </details>
+
+  <p class="x-links">Every number on this page: <a href="assets/x/round-2026-12-10.facts.json">facts</a>, generated by <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/site/xsite/gen_round.py">gen_round.py</a> from the <a href="#experiments/x-robustness">robustness entry</a>’s facts and <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/rob/audit_site.md">audit_site.md</a>.</p>
+</section>
