@@ -1,0 +1,410 @@
+{
+  "rep.n": {
+    "value": 4,
+    "text": "4",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[*][*][*].k_l; replicates per cell"
+  },
+  "rep.seeds": {
+    "value": 2,
+    "text": "2",
+    "tier": "P",
+    "source": "cg/results/pooled.json:info; networks (training seeds)"
+  },
+  "rep.splits": {
+    "value": 2,
+    "text": "2",
+    "tier": "P",
+    "source": "cg/results/pooled.json:info[*]; fit/score splits"
+  },
+  "img.fit": {
+    "value": 2000,
+    "text": "2,000",
+    "tier": "S",
+    "source": "cg/SPEC.md: fit set P (the published 2,000-image probe) and P2"
+  },
+  "img.eval": {
+    "value": 2000,
+    "text": "2,000",
+    "tier": "S",
+    "source": "cg/SPEC.md: scoring set H (2,000 other CIFAR-10 test images) and H2"
+  },
+  "img.eval_class": {
+    "value": 200,
+    "text": "200",
+    "tier": "S",
+    "source": "cg/SPEC.md: H has 200 images per class"
+  },
+  "k.vote": {
+    "value": 15,
+    "text": "15",
+    "tier": "S",
+    "source": "cg/stage_cg.py:VOTE_K"
+  },
+  "alphas": {
+    "value": "0.25, 0.5, 0.75 and 1",
+    "text": "0.25, 0.5, 0.75 and 1",
+    "tier": "S",
+    "source": "cg/stage_cg.py:ALPHAS"
+  },
+  "k.t8": {
+    "value": 8,
+    "text": "8",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[*][8]; target cluster count"
+  },
+  "k.t16": {
+    "value": 16,
+    "text": "16",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[*][16]; target cluster count"
+  },
+  "k.target": {
+    "value": 32,
+    "text": "32",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[*][32]; target cluster count"
+  },
+  "k.t64": {
+    "value": 64,
+    "text": "64",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[*][64]; target cluster count"
+  },
+  "k.t128": {
+    "value": 128,
+    "text": "128",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[*][128]; target cluster count"
+  },
+  "pca.k": {
+    "value": 32,
+    "text": "32",
+    "tier": "S",
+    "source": "cg/stage_cg.py docstring: pca = k-means on the first 32 principal components"
+  },
+  "sc.starts": {
+    "value": 30,
+    "text": "30",
+    "tier": "S",
+    "source": "cg/stage_cg.py: SpectralClustering(n_init=30)"
+  },
+  "grid.n": {
+    "value": 7,
+    "text": "7",
+    "tier": "S",
+    "source": "cg/analyze_cg.py:N_GRID"
+  },
+  "boot.n": {
+    "value": 1000,
+    "text": "1,000",
+    "tier": "S",
+    "source": "cg/analyze_cg.py:N_BOOT"
+  },
+  "kl.floor": {
+    "value": "10⁻⁹",
+    "text": "10⁻⁹",
+    "tier": "S",
+    "source": "cg/analyze_cg.py:FLOOR"
+  },
+  "k.lo": {
+    "value": 32,
+    "text": "32",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[*][32][rand].k_l; min over layers and replicates"
+  },
+  "k.hi": {
+    "value": 41,
+    "text": "41",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[*][32][rand].k_l; max over layers and replicates"
+  },
+  "stem.lo": {
+    "value": 0.9008034081728007,
+    "text": "0.90",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[stem][32][td_pairs|td_traj|td_site|persite|avgwalk|sph|pca|sc_act|ball].raw.vs_rand.mean; min (activation groupings at layer 1)"
+  },
+  "stem.hi": {
+    "value": 1.7244321912487512,
+    "text": "1.72",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[stem][32][td_pairs|td_traj|td_site|persite|avgwalk|sph|pca|sc_act|ball].raw.vs_rand.mean; max (activation groupings at layer 1)"
+  },
+  "early.lo": {
+    "value": -0.16355932248237973,
+    "text": "−0.16",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b1,b2,b3][32][td_pairs|td_traj|td_site|persite|avgwalk|sph|pca|sc_act|ball].raw.vs_rand.mean; min (activation groupings at layers 2-4)"
+  },
+  "early.hi": {
+    "value": 0.42287730093782694,
+    "text": "0.42",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b1,b2,b3][32][td_pairs|td_traj|td_site|persite|avgwalk|sph|pca|sc_act|ball].raw.vs_rand.mean; max (activation groupings at layers 2-4)"
+  },
+  "late.lo": {
+    "value": -4.430046083944921,
+    "text": "−4.4",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b5,b6,b7,b8][32][td_pairs|td_traj|td_site|persite|avgwalk|sph|pca|sc_act|ball].raw.vs_rand.mean; min (activation groupings at layers 6-9)"
+  },
+  "late.hi": {
+    "value": -1.2635440142718166,
+    "text": "−1.3",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b5,b6,b7,b8][32][td_pairs|td_traj|td_site|persite|avgwalk|sph|pca|sc_act|ball].raw.vs_rand.mean; max (activation groupings at layers 6-9)"
+  },
+  "l9.lo": {
+    "value": -4.430046083944921,
+    "text": "−4.4",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b8][32][td_pairs|td_traj|td_site|persite|avgwalk|sph|pca|sc_act|ball].raw.vs_rand.mean; min (activation groupings at layer 9)"
+  },
+  "l9.hi": {
+    "value": -2.4856124249147538,
+    "text": "−2.5",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b8][32][td_pairs|td_traj|td_site|persite|avgwalk|sph|pca|sc_act|ball].raw.vs_rand.mean; max (activation groupings at layer 9)"
+  },
+  "late.cells": {
+    "value": 54,
+    "text": "54",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b4..b9][32][activation groupings].raw.vs_rand; cells"
+  },
+  "late.all": {
+    "value": 54,
+    "text": "54",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b4..b9][32][activation groupings].raw.vs_rand.n_below == n; count"
+  },
+  "td.l9": {
+    "value": -3.5847506778895477,
+    "text": "−3.6",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b8][32][td_pairs].raw.vs_rand.mean"
+  },
+  "td.l9.times": {
+    "value": 36.04436994009642,
+    "text": "36",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b8][32][td_pairs].raw.vs_rand.mean; exp(-mean)"
+  },
+  "alone.lo": {
+    "value": -0.8332461187528445,
+    "text": "−0.8",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b1,b2,b3,b4,b5,b6,b7,b8,b9][32][persite|sph|pca|sc_act].raw.vs_ref.mean; min (layer-alone groupings vs through-depth)"
+  },
+  "alone.hi": {
+    "value": 0.3662467775664994,
+    "text": "0.4",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b1,b2,b3,b4,b5,b6,b7,b8,b9][32][persite|sph|pca|sc_act].raw.vs_ref.mean; max (layer-alone groupings vs through-depth)"
+  },
+  "own.lo": {
+    "value": -0.8332461187528445,
+    "text": "−0.83",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b4,b5,b6,b7,b8,b9][32][persite].raw.vs_ref.mean; min (own graph vs through-depth at layers 5-10)"
+  },
+  "own.hi": {
+    "value": -0.09700705868249765,
+    "text": "−0.10",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b4,b5,b6,b7,b8,b9][32][persite].raw.vs_ref.mean; max (own graph vs through-depth at layers 5-10)"
+  },
+  "ref.lo": {
+    "value": -2.3287027950526147,
+    "text": "−2.3",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b6,b7,b8][32][td_full|logit|class].raw.vs_ref.mean; min (output/label groupings vs through-depth at layers 7-9)"
+  },
+  "ref.hi": {
+    "value": -0.9509593961503583,
+    "text": "−1.0",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b6,b7,b8][32][td_full|logit|class].raw.vs_ref.mean; max (output/label groupings vs through-depth at layers 7-9)"
+  },
+  "src.l7": {
+    "value": -0.3464547774452515,
+    "text": "−0.35",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b6][32][td_full_src].raw.vs_ref.mean"
+  },
+  "src.l8": {
+    "value": -0.8269701510917228,
+    "text": "−0.83",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b7][32][td_full_src].raw.vs_ref.mean"
+  },
+  "src.l9": {
+    "value": -1.1902898835626818,
+    "text": "−1.19",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b8][32][td_full_src].raw.vs_ref.mean"
+  },
+  "src.l10": {
+    "value": -0.04729458205640557,
+    "text": "−0.05",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b9][32][td_full_src].raw.vs_ref.mean"
+  },
+  "src.below": {
+    "value": 4,
+    "text": "4",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b6,b7,b8][32][td_full_src].raw.vs_ref.n_below; min"
+  },
+  "srcown.lo": {
+    "value": -0.35704376480983735,
+    "text": "−0.4",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b7,b8][32][td_full_src - persite].raw.vs_ref.mean; min"
+  },
+  "srcown.hi": {
+    "value": -0.3214025827491278,
+    "text": "−0.3",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b7,b8][32][td_full_src - persite].raw.vs_ref.mean; max"
+  },
+  "kept.src.l9": {
+    "value": 0.760125,
+    "text": "76%",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b8][32][td_full_src].raw.kept_a1.mean"
+  },
+  "kept.own.l9": {
+    "value": 0.674,
+    "text": "67%",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b8][32][persite].raw.kept_a1.mean"
+  },
+  "late.other.lo": {
+    "value": -5.719246304242067,
+    "text": "−5.7",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b5..b8][32][activation groupings].resc.vs_rand.mean; min"
+  },
+  "late.other.hi": {
+    "value": -1.757680895249911,
+    "text": "−1.8",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b5..b8][32][activation groupings].resc.vs_rand.mean; max"
+  },
+  "pix.t128.lo": {
+    "value": -0.8754438278919043,
+    "text": "−0.9",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b3,b4,b5,b6,b7,b8,b9][128][pixball].raw.vs_rand.mean; min (pixel balls vs random at layers 4-10, k=128)"
+  },
+  "pix.t128.hi": {
+    "value": -0.14224736951713537,
+    "text": "−0.1",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b3,b4,b5,b6,b7,b8,b9][128][pixball].raw.vs_rand.mean; max (pixel balls vs random at layers 4-10, k=128)"
+  },
+  "kept.rand.lo": {
+    "value": 0.09537500000000002,
+    "text": "10%",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[stem,b1,b2,b3,b4,b5,b6,b7,b8,b9][32][rand].raw.kept_a1.mean; min (random sets, top-1 kept)"
+  },
+  "kept.rand.hi": {
+    "value": 0.107625,
+    "text": "11%",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[stem,b1,b2,b3,b4,b5,b6,b7,b8,b9][32][rand].raw.kept_a1.mean; max (random sets, top-1 kept)"
+  },
+  "kept.rand.early.lo": {
+    "value": 0.09587499999999999,
+    "text": "9.6%",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[stem,b1,b2,b3][32][rand].raw.kept_a1.mean; min (random sets, top-1 kept at layers 1-4)"
+  },
+  "kept.rand.early.hi": {
+    "value": 0.10275,
+    "text": "10.3%",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[stem,b1,b2,b3][32][rand].raw.kept_a1.mean; max (random sets, top-1 kept at layers 1-4)"
+  },
+  "kept.early.lo": {
+    "value": 0.085875,
+    "text": "8.6%",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[stem,b1,b2,b3][32][td_pairs|td_traj|td_site|persite|avgwalk|sph|pca|sc_act|ball].raw.kept_a1.mean; min (activation groupings, top-1 kept at layers 1-4)"
+  },
+  "kept.early.hi": {
+    "value": 0.1385,
+    "text": "13.9%",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[stem,b1,b2,b3][32][td_pairs|td_traj|td_site|persite|avgwalk|sph|pca|sc_act|ball].raw.kept_a1.mean; max (activation groupings, top-1 kept at layers 1-4)"
+  },
+  "kept.td.l9": {
+    "value": 0.605875,
+    "text": "61%",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b8][32][td_pairs].raw.kept_a1.mean"
+  },
+  "kept.td.l10": {
+    "value": 0.921875,
+    "text": "92%",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b9][32][td_pairs].raw.kept_a1.mean"
+  },
+  "kept.full.l6": {
+    "value": 0.43024999999999997,
+    "text": "43%",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b5][32][td_full].raw.kept_a1.mean"
+  },
+  "disp.lo": {
+    "value": 0.7316842526197433,
+    "text": "0.73",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[stem,b1,b2,b3,b4,b5,b6,b7,b8,b9][32][td_pairs|td_traj|td_site|td_full|td_full_src|persite|avgwalk|sph|pca|sc_act|sc_grad|ball|pixball|logit|class].raw.disp_a1.mean; min (median displacement at alpha=1 / D, all groupings)"
+  },
+  "disp.hi": {
+    "value": 0.9855738580226898,
+    "text": "0.99",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[stem,b1,b2,b3,b4,b5,b6,b7,b8,b9][32][td_pairs|td_traj|td_site|td_full|td_full_src|persite|avgwalk|sph|pca|sc_act|sc_grad|ball|pixball|logit|class].raw.disp_a1.mean; max (median displacement at alpha=1 / D, all groupings)"
+  },
+  "disp.rand.lo": {
+    "value": 0.9525629878044128,
+    "text": "0.95",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[stem,b1,b2,b3,b4,b5,b6,b7,b8,b9][32][rand].raw.disp_a1.mean; min (median displacement at alpha=1 / D, random sets)"
+  },
+  "disp.rand.hi": {
+    "value": 1.0048421323299408,
+    "text": "1.00",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[stem,b1,b2,b3,b4,b5,b6,b7,b8,b9][32][rand].raw.disp_a1.mean; max (median displacement at alpha=1 / D, random sets)"
+  },
+  "defect.l67.lo": {
+    "value": 0.6462540155208643,
+    "text": "0.65",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b5,b6][32][activation groupings].defect_logits_vs_rand.geomean (raw centroid); min (layers 6-7)"
+  },
+  "defect.l67.hi": {
+    "value": 0.8179325037353045,
+    "text": "0.82",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[b5,b6][32][activation groupings].defect_logits_vs_rand.geomean (raw centroid); max (layers 6-7)"
+  },
+  "defect.other.lo": {
+    "value": 0.9093120912009447,
+    "text": "0.91",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[stem,b1,b2,b3,b4,b7,b8][32][activation groupings].defect_logits_vs_rand.geomean (raw centroid); min (layers 1-5 and 8-9)"
+  },
+  "defect.other.hi": {
+    "value": 1.449114900192235,
+    "text": "1.45",
+    "tier": "P",
+    "source": "cg/results/pooled.json:pooled[stem,b1,b2,b3,b4,b7,b8][32][activation groupings].defect_logits_vs_rand.geomean (raw centroid); max (layers 1-5 and 8-9)"
+  }
+}

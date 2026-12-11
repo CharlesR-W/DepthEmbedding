@@ -1,0 +1,117 @@
+<section class="experiment x-story" id="x-cg-patching">
+  <h2>Does the network treat the images in a cluster alike?</h2>
+  <p class="x-answer"><strong>From layer 5 on, more alike than random sets with the through-depth clusters’ sizes, but no more than groupings made from that layer alone.</strong> We moved each image’s activation at one layer toward the average of its cluster, ran the rest of the network, and measured how much the output changed. From layer 5 on, with about {{fact:x.cg-patching.k.target}} clusters per layer, moving the same distance toward the average of a random set changed it more, for every grouping made from the activations, in all {{fact:x.cg-patching.rep.n}} replicates ({{fact:x.cg-patching.rep.seeds}} training seeds × {{fact:x.cg-patching.rep.splits}} image splits). Clusters traced through the earlier layers showed no consistent advantage over clusters of the layer alone. Clusters fitted on each image’s whole path through the network, but read off the current layer, did better at layers 7–9.</p>
+
+  <div class="x-slide">
+    <h3>Move an image toward its cluster’s average, and measure how much the output changes</h3>
+    <figure class="x-static">
+      <div class="x-wk">
+        <div class="x-wk-row">
+          <div class="x-net x-wk-net" style="--n:19" role="img" aria-label="ResNet-20 as a row of stages: the image, layers 1 to 10, pooled, scores and class probability. Here the activation is moved at layer 6, and every later stage runs on unchanged."><div class="x-net-cap">ResNet-20 on CIFAR-10: layer 1 is the stem, layers 2–10 are its nine residual blocks (arcs: skip connections)</div><i class="" style="grid-column:1 / span 2">image</i><i class="" style="grid-column:3 / span 1">1</i><i class="res" style="grid-column:4 / span 1">2</i><i class="res" style="grid-column:5 / span 1">3</i><i class="res" style="grid-column:6 / span 1">4</i><i class="res" style="grid-column:7 / span 1">5</i><i class="res start" style="grid-column:8 / span 1">6</i><i class="res on" style="grid-column:9 / span 1">7</i><i class="res on" style="grid-column:10 / span 1">8</i><i class="res on" style="grid-column:11 / span 1">9</i><i class="res on" style="grid-column:12 / span 1">10</i><i class="on" style="grid-column:13 / span 2">pooled</i><i class="on" style="grid-column:15 / span 2">scores</i><i class="on" style="grid-column:17 / span 3">class prob.</i><span class="x-wk-here" style="grid-column:1 / 9">moved here, e.g. layer 6 ↑</span><div class="x-net-brace" style="grid-column:9 / 20"><span>run on unchanged; compare the class probabilities</span></div></div>
+          <div class="x-wk-sketch">
+            <div class="x-figtitle">Two moves of the same length</div>
+            <svg viewBox="0 0 200 152" role="img" aria-label="Sketch, not data: an image is moved all the way to the average of its cluster; the same image is also moved the same distance toward the average of a random set whose members are spread everywhere.">
+              <defs>
+                <marker id="cg-arr-c" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L8,4L0,8z" style="fill:var(--x-set-c100)"/></marker>
+                <marker id="cg-arr-r" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L8,4L0,8z" style="fill:var(--mute)"/></marker>
+              </defs>
+              <text x="0" y="9" class="x-wk-tag">sketch, not data</text>
+              <g style="fill:var(--mute);opacity:.6"><circle cx="14" cy="104" r="2.6"/><circle cx="128" cy="22" r="2.6"/><circle cx="196" cy="24" r="2.6"/><circle cx="190" cy="84" r="2.6"/><circle cx="150" cy="110" r="2.6"/><circle cx="176" cy="130" r="2.6"/></g>
+              <path d="M138,75l8,8m0,-8l-8,8" style="stroke:var(--mute);stroke-width:1.6"/>
+              <g style="fill:var(--x-set-c100)"><circle cx="70" cy="92" r="3"/><circle cx="84" cy="86" r="3"/><circle cx="94" cy="100" r="3"/><circle cx="76" cy="110" r="3"/><circle cx="90" cy="114" r="3"/><circle cx="62" cy="104" r="3"/></g>
+              <path d="M76,97l8,8m0,-8l-8,8" style="stroke:var(--fg);stroke-width:1.6"/>
+              <circle cx="22" cy="72" r="4.4" style="fill:var(--x-set-c100);stroke:var(--fg);stroke-width:1.4"/>
+              <text x="22" y="61" class="xch-axis" text-anchor="middle">image</text>
+              <path d="M26.5,74.2L76,99" style="stroke:var(--x-set-c100);stroke-width:2.2;fill:none" marker-end="url(#cg-arr-c)"/>
+              <path d="M27,72.3L86.5,75.8" style="stroke:var(--mute);stroke-width:2.2;stroke-dasharray:4 3;fill:none" marker-end="url(#cg-arr-r)"/>
+              <path d="M92,76.1L136,78.7" style="stroke:var(--mute);stroke-width:1;stroke-dasharray:1 3;fill:none"/>
+              <text x="80" y="131" class="xch-end" text-anchor="middle" style="fill:var(--x-set-c100)">its cluster (× = average)</text>
+              <text x="198" y="149" class="xch-end" text-anchor="end">random set (× = average)</text>
+            </svg>
+            <p>blue: all the way to the cluster’s average; grey: the same distance toward a random set’s average</p>
+          </div>
+        </div>
+        <div class="x-wk-eq">score = ln(output change, toward the cluster) − ln(output change, toward a random set), at equal distance moved</div>
+      </div>
+      <figcaption>Clusters are found on {{fact:x.cg-patching.img.fit}} images and scored on {{fact:x.cg-patching.img.eval}} others. Each scored image is moved a fraction {{fact:x.cg-patching.alphas}} of the way to its cluster’s average; the output change is the KL divergence between its class probabilities before and after. Below 0, the cluster’s average disturbs the output less than a random set’s.<sup class="x-n"><a href="#experiments/n-cg-1">1</a></sup></figcaption>
+    </figure>
+    <p>If the network treats a cluster’s members alike, the cluster’s average is a stand-in for any of them, and swapping it in should change the output little. Random sets set the bar: the through-depth clusters with their labels shuffled, so they have those clusters’ sizes rather than each grouping’s. Comparing moves of the same length is what puts the groupings on an equal footing.</p>
+  </div>
+
+  <div class="x-slide">
+    <h3>From layer 5 on, every grouping made from the activations beats random sets; most sit close together</h3>
+    <figure class="x-chart" data-chart="assets/x/cg-patching.json#patch">
+      <div class="x-figtitle">Output change toward the cluster’s average, relative to a random set’s <span class="x-figsub">natural log; mean of {{fact:x.cg-patching.rep.n}} replicates; about {{fact:x.cg-patching.k.target}} clusters per layer</span></div>
+      <figcaption>Each line is one way of grouping the images, recomputed at each layer; each point is the score above, averaged over the scored images and then over the {{fact:x.cg-patching.rep.n}} replicates. −1 means the output changed e times (about 2.7 times) less than for a random set. Among the lines shown at first, dashed and dotted ones use the class labels or the network’s output, so they are references rather than competitors. Thin lines, if shown, are the lowest and highest replicate. Through-depth clusters start at layer 2: at layer 1 there is nothing earlier to trace.<sup class="x-n"><a href="#experiments/n-cg-2">2</a></sup></figcaption>
+    </figure>
+    <p>At layer 1 every activation grouping is worse than random ({{fact:x.cg-patching.stem.lo}} to {{fact:x.cg-patching.stem.hi}}), and at layers 2–4 they are near 0 ({{fact:x.cg-patching.early.lo}} to {{fact:x.cg-patching.early.hi}}). With about {{fact:x.cg-patching.k.target}} clusters, from layer 5 they all fall below 0, and {{fact:x.cg-patching.late.all}} of {{fact:x.cg-patching.late.cells}} grouping-and-layer pairs from 5 to 10 are below in every replicate. At layer 9 the through-depth clusters change the output about {{fact:x.cg-patching.td.l9.times}} times less than random sets. At layer 9 the groupings span {{fact:x.cg-patching.l9.lo}} to {{fact:x.cg-patching.l9.hi}}; from layer 6 on the weakest is whole paths concatenated across layers (under more groupings).<sup class="x-n"><a href="#experiments/n-cg-3">3</a></sup></p>
+    <details class="x-check">
+      <summary>The same with other numbers of clusters</summary>
+      <figure class="x-chart" data-chart="assets/x/cg-patching.json#patch_t8">
+        <div class="x-figtitle">About {{fact:x.cg-patching.k.t8}} clusters per layer</div>
+        <figcaption>Same axes and lines as the main chart. With this few clusters layer 5 is less clear: not every grouping is below 0 in every replicate.</figcaption>
+      </figure>
+      <figure class="x-chart" data-chart="assets/x/cg-patching.json#patch_t16">
+        <div class="x-figtitle">About {{fact:x.cg-patching.k.t16}} clusters per layer</div>
+        <figcaption>Same axes and lines as the main chart.</figcaption>
+      </figure>
+      <figure class="x-chart" data-chart="assets/x/cg-patching.json#patch_t64">
+        <div class="x-figtitle">About {{fact:x.cg-patching.k.t64}} clusters per layer</div>
+        <figcaption>Same axes and lines as the main chart.</figcaption>
+      </figure>
+      <figure class="x-chart" data-chart="assets/x/cg-patching.json#patch_t128">
+        <div class="x-figtitle">About {{fact:x.cg-patching.k.t128}} clusters per layer</div>
+        <figcaption>Same axes and lines as the main chart. With more clusters, some groupings already edge below 0 at layer 4. Pixel-space balls are much weaker than groupings made from the activations: above random sets at layers 1–3, below them at layers 4–10 ({{fact:x.cg-patching.pix.t128.lo}} to {{fact:x.cg-patching.pix.t128.hi}}).</figcaption>
+      </figure>
+    </details>
+  </div>
+
+  <div class="x-slide">
+    <h3>Tracing clusters back through earlier layers gives no consistent advantage; knowing where images end up does</h3>
+    <figure class="x-chart" data-chart="assets/x/cg-patching.json#vsref">
+      <div class="x-figtitle">Each grouping against the through-depth clusters <span class="x-figsub">natural log; mean of {{fact:x.cg-patching.rep.n}} replicates; about {{fact:x.cg-patching.k.target}} clusters</span></div>
+      <figcaption>The same score, with the through-depth clusters in place of the random sets: below 0, the grouping’s average disturbs the output less than the through-depth cluster’s. The readout says in how many of the {{fact:x.cg-patching.rep.n}} replicates the difference is clear (its 95% interval excludes 0). Lines start at layer 2, the first layer with through-depth clusters. The orange dashed line keeps the all-layers clusters but assigns each scored image from its activation at layer ℓ alone.<sup class="x-n"><a href="#experiments/n-cg-2">2</a></sup></figcaption>
+    </figure>
+    <p>Groupings made from the layer alone sit between {{fact:x.cg-patching.alone.lo}} and {{fact:x.cg-patching.alone.hi}}. The layer’s own neighbour graph, clustered without the earlier layers, is slightly gentler than the through-depth clusters at every layer from 5 to 10 ({{fact:x.cg-patching.own.lo}} to {{fact:x.cg-patching.own.hi}}). The all-layers clusters, k-means on the output scores and the class labels are far lower at layers 7–9 ({{fact:x.cg-patching.ref.lo}} to {{fact:x.cg-patching.ref.hi}}).</p>
+    <p>The all-layers clusters, assigned at ℓ, are fitted on each image’s whole path, output included, but a scored image is placed from its layer-ℓ activation alone. They are gentler than the through-depth clusters at layers 7, 8 and 9 ({{fact:x.cg-patching.src.l7}}, {{fact:x.cg-patching.src.l8}}, {{fact:x.cg-patching.src.l9}}; clear in all {{fact:x.cg-patching.src.below}} replicates) and, as a difference of means, than the layer’s own graph at layers 8–9 ({{fact:x.cg-patching.srcown.lo}} to {{fact:x.cg-patching.srcown.hi}}). At layer 9 they keep the top class for {{fact:x.cg-patching.kept.src.l9}} of images, against {{fact:x.cg-patching.kept.td.l9}} for through-depth and {{fact:x.cg-patching.kept.own.l9}} for the own graph. At layer 10 the advantage is gone ({{fact:x.cg-patching.src.l10}}). So, at those layers, clusters that know where images end up, yet can be read off the current layer, stand in for their members better than the through-depth clusters do. Their number of clusters is not forced to match, and is sometimes larger.<sup class="x-n"><a href="#experiments/n-cg-2">2</a></sup></p>
+  </div>
+
+  <div class="x-slide">
+    <h3>What this does not show</h3>
+    <ul class="x-limits">
+      <li><strong>That members are interchangeable.</strong> Moved all the way, many images change class: at layer 6 even the all-layers clusters keep the top class for only {{fact:x.cg-patching.kept.full.l6}} of images, and the through-depth clusters reach {{fact:x.cg-patching.kept.td.l9}} only at layer 9. Random sets keep at most {{fact:x.cg-patching.kept.rand.hi}}.<sup class="x-n"><a href="#experiments/n-cg-4">4</a></sup></li>
+      <li><strong>Small moves.</strong> A cluster’s average lies far from its members: the median move is {{fact:x.cg-patching.disp.lo}}–{{fact:x.cg-patching.disp.hi}} times the layer’s typical spread, about as far as toward a random set ({{fact:x.cg-patching.disp.rand.lo}}–{{fact:x.cg-patching.disp.rand.hi}}).</li>
+      <li><strong>Other networks.</strong> One ResNet-20 on CIFAR-10. Both seeds use the same images, so the {{fact:x.cg-patching.rep.n}} replicates are not independent samples.</li>
+    </ul>
+  </div>
+
+  <details class="x-check">
+    <summary>A check: how often the top class survives the move</summary>
+    <figure class="x-chart" data-chart="assets/x/cg-patching.json#kept">
+      <div class="x-figtitle">Images whose top class is unchanged after moving all the way <span class="x-figsub">mean of {{fact:x.cg-patching.rep.n}} replicates; about {{fact:x.cg-patching.k.target}} clusters</span></div>
+      <figcaption>Each point is the share of scored images whose most probable class is the same after the move as before. The grey solid line is random sets with the through-depth clusters’ sizes. Thin lines, if shown, are the lowest and highest replicate.</figcaption>
+    </figure>
+    <p>At layers 1–4 activation groupings keep {{fact:x.cg-patching.kept.early.lo}}–{{fact:x.cg-patching.kept.early.hi}}, about as many as random sets ({{fact:x.cg-patching.kept.rand.early.lo}}–{{fact:x.cg-patching.kept.rand.early.hi}}); the through-depth clusters keep {{fact:x.cg-patching.kept.td.l10}} at layer 10.</p>
+  </details>
+
+  <details class="x-notes-wrap">
+    <summary>Notes</summary>
+    <ol class="x-notes">
+      <li id="n-cg-1"><b>Images and replicates.</b> The published CIFAR-10 ResNet-20, two training seeds, in evaluation mode. Each replicate fits the clusters on one set of {{fact:x.cg-patching.img.fit}} test images and scores on a disjoint set of {{fact:x.cg-patching.img.eval}} ({{fact:x.cg-patching.img.eval_class}} per class); the two seeds share the same {{fact:x.cg-patching.rep.splits}} splits, giving {{fact:x.cg-patching.rep.n}} replicates. A scored image is assigned to a cluster from its own activations, by each grouping’s rule (for instance, a vote of its {{fact:x.cg-patching.k.vote}} nearest fitted images). The cluster average is the plain mean of the fitted members. Rescaling it to their median length tells the same story (layers 6–9 against random sets: {{fact:x.cg-patching.late.other.lo}} to {{fact:x.cg-patching.late.other.hi}}).</li>
+      <li id="n-cg-2"><b>The groupings.</b> Through-depth clusters are found jointly over layers 1 to ℓ, from the neighbour graphs of all those layers, and read off at layer ℓ. The layer’s own graph is a clustering of layer ℓ’s neighbour graph alone. Spherical k-means, k-means on the first {{fact:x.cg-patching.pca.k}} principal components, and nearest-neighbour balls use the current layer alone. Balls have no fixed number of clusters: each scored image gets its own neighbourhood, as large as its through-depth cluster. Spectral clustering is adapted from <a href="https://arxiv.org/abs/2303.13506">Michaud et al. (2023)</a>: one layer, centred activations, {{fact:x.cg-patching.sc.starts}} k-means starts (their activation recipe used uncentred activations concatenated across layers). The gradient variant uses each image’s true label and leaves out batch-normalisation parameters. The all-layers clusters use every layer and the output; in the plain version a scored image is assigned using its later layers and output too, in the “assigned at ℓ” version from layer ℓ only. Every grouping except the class labels, the balls and the all-layers clusters (whose number is not forced to match, and is sometimes larger) uses the same number of clusters as the through-depth clusters at that layer: {{fact:x.cg-patching.k.lo}}–{{fact:x.cg-patching.k.hi}} across layers and replicates in the main chart.</li>
+      <li id="n-cg-3"><b>The 95% intervals.</b> Each replicate’s interval is a bootstrap over the scored images, so it is conditional on that replicate’s fitted clusters and random sets; “below in every replicate” means all {{fact:x.cg-patching.rep.n}} intervals lie below 0.</li>
+      <li id="n-cg-4"><b>Does the average commute with the rest of the network?</b> A second measure runs a set’s average through the rest of the network and compares it with the average of the members’ outputs, at equal set spread and size. Relative to random sets, activation groupings at layers 6–7 give {{fact:x.cg-patching.defect.l67.lo}}–{{fact:x.cg-patching.defect.l67.hi}} times the random sets’ mismatch, and {{fact:x.cg-patching.defect.other.lo}}–{{fact:x.cg-patching.defect.other.hi}} at layers 1–5 and 8–9; no grouping stands out. This is secondary: it relies on a fitted correction for spread and size.</li>
+    </ol>
+  </details>
+
+  <details class="x-defs">
+    <summary>Exact definitions</summary>
+    <p><b>Move.</b> At layer $\ell$, an image’s activation $x$ becomes $x + \alpha\,(c - x)$ for $\alpha$ = {{fact:x.cg-patching.alphas}}, where $c$ is its set’s average (the fitted members’ plain mean). Later layers run unchanged. Output change: $\mathrm{KL}(p \,\Vert\, p')$ in nats between the class probabilities before and after; top class kept: $\arg\max p' = \arg\max p$ at $\alpha = 1$. Distance moved: $\alpha\lVert c - x\rVert / D_\ell$, where $D_\ell$ is the root-mean-square distance of the fitted activations from their mean.</p>
+    <p><b>Score at equal distance.</b> For each scored image, each grouping’s $\ln \max(\mathrm{KL}, \epsilon)$, with $\epsilon$ = {{fact:x.cg-patching.kl.floor}} applied before the log, is interpolated linearly in distance between its four $\alpha$ points; the two curves are compared at {{fact:x.cg-patching.grid.n}} evenly spaced distances spanning the overlap of their ranges, and the score is the mean difference (images without overlap are dropped). A replicate’s value is the mean over scored images, with a {{fact:x.cg-patching.boot.n}}-draw bootstrap 95% interval; the charts show the mean, lowest and highest of the {{fact:x.cg-patching.rep.n}} replicate values.</p>
+    <p><b>Groupings</b> (internal names). Through-depth: <code>td_pairs</code> (whole paths: <code>td_traj</code>; through-depth coordinates at ℓ: <code>td_site</code>); the layer’s own graph: <code>persite</code>; average graph of layers ℓ−2…ℓ: <code>avgwalk</code>; spherical k-means: <code>sph</code>; k-means on principal components: <code>pca</code>; Michaud et al.: <code>sc_act</code>, <code>sc_grad</code>; balls, one per scored image, sized by its through-depth cluster: <code>ball</code>, <code>pixball</code>; all layers incl. output: <code>td_full</code>, assigned at ℓ: <code>td_full_src</code>; k-means on the output scores: <code>logit</code>; class labels: <code>class</code>; random sets: <code>rand</code>, the through-depth clusters with their labels shuffled, so the sizes match those clusters, not each grouping’s (at layer 1, the layer’s own clusters’).</p>
+    <p><b>Commutation defect.</b> For a set $S$ at layer $\ell$ and the output $m$: $\delta = \lVert F_{\ell\to m}(\bar x_S) - \overline{F_{\ell\to m}(x)}_S\rVert / D_m$. A least-squares fit $\ln\delta = a\ln r + b\ln|S| + o_{\text{grouping}}$, with $r$ the set’s RMS radius over $D_\ell$; reported is $\exp(o_{\text{grouping}} - o_{\text{random}})$, the geometric mean over replicates. At layer 10 the rest of the network is affine, so the defect is not used there.</p>
+    <p><b>Rounding.</b> Numbers are rounded once from the exact values, halves away from zero.</p>
+  </details>
+
+  <p class="x-links"><a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/cg/FINDINGS.md">Findings</a> · <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/cg/SPEC.md">Specification</a> · Code: <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/cg/stage_cg.py">stage_cg.py</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/cg/analyze_cg.py">analyze_cg.py</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/site/xsite/gen_cg.py">gen_cg.py</a> · <a href="assets/x/cg-patching.json">Page data</a></p>
+</section>

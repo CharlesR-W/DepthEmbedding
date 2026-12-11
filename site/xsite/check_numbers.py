@@ -25,6 +25,7 @@ from scipy.spatial.distance import cdist
 from scipy.stats import spearmanr
 
 import audit_ae
+import audit_cg
 import audit_inv
 import audit_pre
 import audit_x4
@@ -41,14 +42,15 @@ XV = 'crw-depth-xp-results'
 PKG = 'data/sitex/ops'
 X3 = 'xp/out/x3'
 SITES = ('stem', *(f'b{i}' for i in range(1, 10)), 'pool', 'logits')
-ENTRIES = (audit_inv.ENTRY, 'x1-data', 'x3-adversarial', 'x4-paths', 'ae-objective', 'pre-pipelines')
+ENTRIES = (audit_inv.ENTRY, 'x1-data', 'x3-adversarial', 'x4-paths', 'ae-objective', 'pre-pipelines', audit_cg.ENTRY)
 TOKEN = re.compile(r'\{\{\s*fact:([^}]+?)\s*\}\}')
 STORY_CHECKS = {'ae-objective': audit_ae.story, 'pre-pipelines': audit_pre.story}
 STORY_FIGURES = {'ae-objective': ('maps', 'story_ref', 'story_width'),
                  'pre-pipelines': ('story_sets', 'maps', 'story_r50'),
                  'x4-paths': ('walk', 'peaks'),
-                 audit_inv.ENTRY: ('agree', 'explore')}
-STORY_CARD_NUMBERS = {'ae-objective': 4, 'pre-pipelines': 3, 'x4-paths': 3, audit_inv.ENTRY: 3}
+                 audit_inv.ENTRY: ('agree', 'explore'),
+                 audit_cg.ENTRY: ('patch', 'patch_t8', 'patch_t16', 'patch_t64', 'patch_t128', 'vsref', 'kept')}
+STORY_CARD_NUMBERS = {'ae-objective': 4, 'pre-pipelines': 3, 'x4-paths': 3, audit_inv.ENTRY: 3, audit_cg.ENTRY: 3}
 # Newly recomputed facts declare their precision at the calculation. These
 # historical rows are still produced by ae() and pre().
 STORY_LEGACY_PLACES = {
@@ -60,8 +62,8 @@ STORY_LEGACY_PLACES = {
                       'read.inval.deit.out': 0},
 }
 STORY_PERCENTS = frozenset(('acc.c10x_s0', 'acc.c10x_s1', 'read.inval.mae.b12',
-                             'read.inval.mae.out', 'read.inval.deit.out')) | audit_x4.PERCENTS
-STORY_GROUPED = frozenset(('probe.n', 'sample.half', 'inval.n', 'train.steps')) | audit_x4.GROUPED
+                             'read.inval.mae.out', 'read.inval.deit.out')) | audit_x4.PERCENTS | audit_cg.PERCENTS
+STORY_GROUPED = frozenset(('probe.n', 'sample.half', 'inval.n', 'train.steps')) | audit_x4.GROUPED | audit_cg.GROUPED
 UNSPECIFIED = object()
 
 
@@ -794,6 +796,10 @@ def x4(add, note):
     audit_x4.story(add, note, root=ROOT, staged=staged)
 
 
+def cg(add, note):
+    audit_cg.story(add, note, root=ROOT)
+
+
 def ae(add, note):
     """ae-objective: recompute neighbour overlap, both readouts and probe PSNR from the staged neighbour lists, probe
     images and reconstructions; transcription-check the training records (test PSNR, PCA, mean image)."""
@@ -1140,7 +1146,7 @@ def pre(add, note, *, story_keys=()):
             note(f'no independent check for {key}')
 
 
-CHECKS = (inv, x1, x3, x4, ae, pre)
+CHECKS = (inv, x1, x3, x4, ae, pre, cg)
 
 # Summary values are checked, but archived measurements cannot always be replayed.
 RAW_WAIVERS = {
@@ -1193,6 +1199,9 @@ def story_asset_problems(entry, doc, build):
     files = [(f'site/{rel}', rel)]
     if entry == audit_x4.ENTRY:
         files.append((f'site/{audit_x4.SPRITE}', audit_x4.SPRITE))
+        yield from built_asset_problems(files, output, build)
+        return
+    if entry == audit_cg.ENTRY:
         yield from built_asset_problems(files, output, build)
         return
     if entry == audit_inv.ENTRY:
@@ -1390,7 +1399,7 @@ def main(build=BUILD):
         run(check, **({'story_keys': checked} if check is pre else {}))
         if entry == audit_inv.ENTRY:
             run(audit_inv.markup, fragment=text(f'{FRAG}/{entry}.html'), root=ROOT)
-        if entry in (audit_x4.ENTRY, audit_inv.ENTRY):
+        if entry in (audit_x4.ENTRY, audit_inv.ENTRY, audit_cg.ENTRY):
             findings.extend((entry, f'unchecked {entry} catalogue fact {key}')
                             for key in sorted(facts.keys() - required - checked))
         scope = 'story fragment/card/lede' if entry in STORY_FIGURES else 'headline/lede'
