@@ -210,38 +210,25 @@ body[data-tab="primer"] .foot { max-width: 1100px; }
   .primer .p-rail { left: calc((100vw - 1100px) / 2 - 210px); width: 180px; }
   .primer .p-rail a span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
 }
-/* Where the browser supports scroll-driven animations, the rail marks the slide that crosses the middle of the
-   screen without any script: each slide names a view timeline, and its rail link is "on" while that timeline is in
-   the middle band. Elsewhere the rail is a plain list of links. */
-@supports (animation-timeline: view()) {
-  .primer { timeline-scope: --p-hero, --p-setup, --p-idea, --p-neighbours, --p-colourings, --p-per-layer, --p-paths, --p-compare, --p-gallery, --p-caveats, --p-viewer; }
-  .primer #p-hero { view-timeline-name: --p-hero; }
-  .primer #p-setup { view-timeline-name: --p-setup; }
-  .primer #p-idea { view-timeline-name: --p-idea; }
-  .primer #p-neighbours { view-timeline-name: --p-neighbours; }
-  .primer #p-colourings { view-timeline-name: --p-colourings; }
-  .primer #p-per-layer { view-timeline-name: --p-per-layer; }
-  .primer #p-paths { view-timeline-name: --p-paths; }
-  .primer #p-compare { view-timeline-name: --p-compare; }
-  .primer #p-gallery { view-timeline-name: --p-gallery; }
-  .primer #p-caveats { view-timeline-name: --p-caveats; }
-  .primer #p-viewer { view-timeline-name: --p-viewer; }
-  .primer .p-rail a, .primer .p-rail a::before { animation: p-rail-on linear none; animation-range: cover 50vh cover calc(100% - 50vh); }
-  .primer .p-rail a::before { animation-name: p-rail-dot; }
-  .primer .p-rail a[data-p="hero"], .primer .p-rail a[data-p="hero"]::before { animation-timeline: --p-hero; }
-  .primer .p-rail a[data-p="setup"], .primer .p-rail a[data-p="setup"]::before { animation-timeline: --p-setup; }
-  .primer .p-rail a[data-p="idea"], .primer .p-rail a[data-p="idea"]::before { animation-timeline: --p-idea; }
-  .primer .p-rail a[data-p="neighbours"], .primer .p-rail a[data-p="neighbours"]::before { animation-timeline: --p-neighbours; }
-  .primer .p-rail a[data-p="colourings"], .primer .p-rail a[data-p="colourings"]::before { animation-timeline: --p-colourings; }
-  .primer .p-rail a[data-p="per-layer"], .primer .p-rail a[data-p="per-layer"]::before { animation-timeline: --p-per-layer; }
-  .primer .p-rail a[data-p="paths"], .primer .p-rail a[data-p="paths"]::before { animation-timeline: --p-paths; }
-  .primer .p-rail a[data-p="compare"], .primer .p-rail a[data-p="compare"]::before { animation-timeline: --p-compare; }
-  .primer .p-rail a[data-p="gallery"], .primer .p-rail a[data-p="gallery"]::before { animation-timeline: --p-gallery; }
-  .primer .p-rail a[data-p="caveats"], .primer .p-rail a[data-p="caveats"]::before { animation-timeline: --p-caveats; }
-  .primer .p-rail a[data-p="viewer"], .primer .p-rail a[data-p="viewer"]::before { animation-timeline: --p-viewer; }
+/* The rail marks the slide nearest the middle of the screen: js/primer.js sets aria-current on its link. */
+
+/* ---------- the talk's figures, reused (each wrapped in .talk.p-tk so the talk's scoped CSS applies) ---------- */
+#primer-root .p-tk { margin-top: 26px; }
+#primer-root .p-tk > .tfig { margin: 0; }
+#primer-root .p-tk .tfig-body svg { max-height: none; }
+#primer-root .p-tk.p-orient { margin: 4px 0 14px; }
+#primer-root .p-tk.p-orient .t-orient.fr-strip { margin: 0; justify-content: flex-start; }
+#primer-root .p-note .p-tk { margin: 4px 0 14px; }
+.primer .p-figcap { margin-top: 12px; max-width: 74ch; color: var(--mute); font-size: 14px; line-height: 1.55; text-wrap: pretty; }
+.primer .p-figcap + .p-talk { margin-top: 18px; }
+#primer-root .p-note > summary::after { content: "In detail"; }
+
+/* ---------- an interpretation, boxed apart from the measurements ---------- */
+.primer .p-interp {
+  margin-top: 22px; max-width: 760px; padding: 14px 18px; border-left: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface)); border-radius: 0 var(--radius) var(--radius) 0;
 }
-@keyframes p-rail-on { from, to { color: var(--fg); } }
-@keyframes p-rail-dot { from, to { background: var(--accent); transform: scale(1.35); } }
+.primer .p-interp p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-2); max-width: none; }
 
 /* ---------- narrower screens ---------- */
 @media (max-width: 1000px) {
@@ -277,3 +264,38 @@ body[data-tab="primer"] .foot { max-width: 1100px; }
   .primer .p-eq.p-eq-energy .katex-display > .katex { font-size: .84em; }
   .primer .p-eq.p-eq-rough .katex-display > .katex { font-size: .8em; }
 }
+
+/* Talk figures reused here (round 9). The coarse-graining picture takes its X / Y colours from variables the talk sets on
+   its own slide, and the talk gives it a 560px column. */
+#primer-root #p-coarse { --cg-x: color-mix(in srgb, var(--c-set-6) 85%, var(--fg)); --cg-y: color-mix(in srgb, var(--c-set-2) 85%, var(--fg)); }
+#primer-root #p-coarse .katex [style*="144, 133, 233"] { color: var(--cg-x) !important; }
+#primer-root #p-coarse .katex [style*="25, 158, 112"] { color: var(--cg-y) !important; }
+#primer-root #p-coarse .katex [style*="245, 158, 91"] { color: var(--accent) !important; }
+#primer-root #p-coarse .p-tk { max-width: 560px; }
+#primer-root #p-coarse .tfig-body svg.cg-svg { width: 100%; max-height: 620px; display: block; }
+/* the hero's four-step overview: the talk sizes its preview panels from the viewport height; here, from the column */
+#primer-root .fr-four .fr-pgrid { --fr-gut: 170px; --fr-pan: 230px; }
+/* results charts: the talk draws a header strip (probe images, network glyphs) into the player; the primer's panels are
+   titled already, so it is hidden. The chart takes its x axis from the player's slider, so the slider starts clear of
+   the chart's 150px label gutter. */
+#primer-root .rs-player .rs-head { display: none; }
+#primer-root .rs-player .pf-bar { padding-left: 90px; }
+#primer-root .p-tk .rs-sel { top: 62px; }
+@media (max-width: 720px) {
+  /* the chart's 150px label gutter and its right-hand line labels both need room beside the slider's ticks */
+  #primer-root .rs-player .pf-bar { padding-left: 64px; padding-right: 92px; }
+  /* talk figures laid out in HTML do not reflow below about 720px: they scroll sideways instead */
+  #primer-root .p-tk { overflow-x: auto; }
+  #primer-root :is(#p-hero, #p-motivation) .p-tk > .tfig { min-width: 760px; }
+  #primer-root .p-eq { overflow-x: auto; overflow-y: hidden; }
+  #primer-root .p-tk.p-orient { overflow: visible; }
+  #primer-root .p-tk.p-orient .t-orient { zoom: .72; }
+}
+#primer-root .pfig[data-minimal] .pfig-body { min-height: 0; }
+#primer-root .fr-four .fr-preview { width: min(100%, 1000px); }
+/* cluster figures: the talk mirrors each figure's Play bar in its footer; here the bar sits under the figure */
+#primer-root .st-stage { margin-bottom: 58px; }
+#primer-root .st-stage > .st-rbar { top: 100% !important; left: 0 !important; width: min(100%, 420px) !important; margin-top: 12px; justify-content: flex-start; }
+#primer-root .st-stage > .st-rbar .st-where { white-space: nowrap; font-size: 15px; color: var(--ink-2); }
+/* Phone: keep the results-chart play button on the slider's line so the chart's x axis lines up with the ticks. */
+@media (max-width: 720px) { #primer-root .rs-player .pf-bar { flex-wrap: nowrap; } }

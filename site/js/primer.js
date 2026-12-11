@@ -673,4 +673,43 @@ export async function mount(root) {
   const all = () => { for (const f of figs.values()) if (f.ready) f.redraw(); };
   addEventListener("themechange", () => requestAnimationFrame(all));
   let rt = 0; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(all, 60); }).observe(root);
+  if (root.id === "primer-root") primerExtras(root);
+}
+
+// ------------------------------------------------------------------ the Primer tab only: the talk's figures, the
+// four-step strip on method slides, and the rail's current slide. (talk.js calls mount() on its own root too; none of
+// this runs there.) The talk modules are imported lazily and have no side effects on import.
+async function primerExtras(root) {
+  const rail = [...root.querySelectorAll(".p-rail a[href^='#primer/']")];
+  const targets = rail.map(a => root.querySelector("#" + a.getAttribute("href").slice(8))).filter(Boolean);
+  const mark = () => {
+    const mid = innerHeight / 2; let on = 0;
+    targets.forEach((t, i) => { if (t.getBoundingClientRect().top <= mid) on = i; });
+    rail.forEach((a, i) => i === on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+  };
+  let raf = 0; addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; mark(); }); }, { passive: true }); mark();
+
+  const figs = [...root.querySelectorAll("figure.tfig[data-tfig]")], steps = [...root.querySelectorAll("section.pslide[data-mstep]")];
+  if (!figs.length && !steps.length) return;
+  let mods;
+  try {
+    mods = await Promise.all(["./talk_fig_motiv.js", "./talk_v2_coarse.js", "./talk_v2_cells.js", "./talk_v2_ideas.js", "./talk_v2_frame.js",
+      "./talk_v2_steps.js", "./talk_fig_concept.js", "./talk_v2_cluster.js", "./talk_v2_results.js", "./talk_v2_sets.js"].map(u => import(u)));
+  } catch (e) { console.error("primer: talk figures:", e); return; }
+  const [motiv, coarse, cells, ideas, frame, stp, concept, cluster, results, sets] = mods;
+  const DRAW = { ...motiv.MOTIV, ...coarse.V2COARSE, ...cells.V2CELLS, ...ideas.V2IDEAS, ...frame.V2FRAME, ...stp.V2STEPS, ...concept.CONCEPT, ...cluster.V2CLUSTER, ...results.V2RESULTS, ...sets.V2SETS };
+  // the motivation figure was drawn for the talk: its column heading reads "This talk"
+  const retitle = body => body.querySelectorAll("text, div, span").forEach(n => { if (n.childElementCount === 0 && n.textContent.trim() === "This talk") n.textContent = "This page"; });
+  const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) {
+    io.unobserve(e.target); const body = e.target.querySelector(".tfig-body"), name = e.target.dataset.tfig;
+    try { const r = DRAW[name]?.(body, e.target); if (name === "motivation") Promise.resolve(r).then(() => retitle(body)); } catch (err) { console.error("primer: talk figure " + name + ":", err); }
+  } }, { rootMargin: "900px 0px" });
+  figs.forEach(f => io.observe(f));
+  steps.forEach(sl => {
+    try {
+      const strip = frame.orientStrip(sl.dataset.mstep); if (!strip) return;
+      strip.classList.add("t-orient"); const wrap = document.createElement("div"); wrap.className = "talk p-tk p-orient"; wrap.append(strip);
+      (sl.querySelector("h2") ?? sl.firstElementChild).after(wrap);
+    } catch (err) { console.error("primer: orientation strip:", err); }
+  });
 }
