@@ -61,18 +61,30 @@ function seg(options, current, onPick, label) {
 const wideWrap = svg => { const d = h("div", "xo-scroll"); d.append(svg); return d; };
 const ctlRow = (...items) => { const d = h("div", "xo-ctl"); items.forEach(([lab, el]) => { const w = h("label", "xo-ctl-item"); w.append(h("span", "xo-ctl-lab", lab), el); d.append(w); }); return d; };
 
+// x labels for a chart over layers: residual-block numbers on one row (odd blocks when there are many),
+// then "pixels, stem", "residual block →" and "logits" on a second row
+function xLabels(svg, sites, X, y, lowest = -1) {
+  const L = sites.length, every = L > 15 ? 2 : 1;
+  sites.forEach((n, i) => { if (!n.startsWith("resblock")) return; const b = +n.slice(9);
+    if ((b - 1) % every && i !== lowest) return;
+    svg.append(s("text", { x: X(i), y, class: "xo-tick" + (i === lowest ? " xo-tick-hot" : ""), "text-anchor": "middle" }, String(b))); });
+  svg.append(s("text", { x: X(0) - 4, y: y + 14, class: "xo-tick", "text-anchor": "start" }, sites[0] === "pixels" ? "pixels, stem" : sites[0]),
+    s("text", { x: (X(2) + X(L - 3)) / 2, y: y + 14, class: "xo-tick", "text-anchor": "middle" }, "residual block →"),
+    s("text", { x: X(L - 1) + 4, y: y + 14, class: "xo-tick", "text-anchor": "end" }, sites[L - 1]));
+}
+
 // ------------------------------------------------------------------------------------------------ depth (measure B)
 function depth(fig, spec) {
   const W = 300, PH = 150, SH = 132, GAP = 30, LM = 40, RM = 10, TOP = 44;
   const host = h("div", "xo-depth");
   const read = h("p", "xo-read"); read.textContent = "Hover a step to read it.";
   spec.cases.forEach(c => {
-    const L = c.sites.length, svg = s("svg", { viewBox: `0 0 ${W} ${TOP + PH + GAP + SH + 34}`, class: "xo-svg", role: "img",
+    const L = c.sites.length, svg = s("svg", { viewBox: `0 0 ${W} ${TOP + PH + GAP + SH + 48}`, class: "xo-svg", role: "img",
       "aria-label": `${c.title}: distance of each layer's geometry to the logits', and its change at each step` });
     const X = i => LM + (W - LM - RM) * i / (L - 1), Y = v => TOP + PH * (1 - v);
     svg.append(s("text", { x: LM, y: 16, class: "xo-ptitle" }, c.title));
     [0, 0.5, 1].forEach(v => svg.append(s("line", { x1: LM, x2: W - RM, y1: Y(v), y2: Y(v), class: "xo-grid" }), s("text", { x: LM - 6, y: Y(v) + 4, class: "xo-tick", "text-anchor": "end" }, String(v))));
-    svg.append(s("text", { x: 11, y: TOP + PH / 2, class: "xo-axl", transform: `rotate(-90 11 ${TOP + PH / 2})`, "text-anchor": "middle" }, "distance to logits"));
+    svg.append(s("text", { x: 11, y: TOP + PH / 2, class: "xo-axl", transform: `rotate(-90 11 ${TOP + PH / 2})`, "text-anchor": "middle" }, "RSA distance to logits"));
     // pixels → stem drawn dashed: the input is not a layer of the network
     svg.append(s("path", { d: `M${X(0)},${Y(c.distance[0])} L${X(1)},${Y(c.distance[1])}`, class: "xo-curve xo-dash" }));
     svg.append(s("path", { d: "M" + c.distance.slice(1).map((v, i) => `${X(i + 1)},${Y(v)}`).join(" L"), class: "xo-curve" }));
@@ -99,10 +111,8 @@ function depth(fig, spec) {
       hit.addEventListener("pointerleave", () => hot.setAttribute("d", ""));
       svg.append(hit);
     });
-    // x labels: first, a few blocks, last
-    const show = new Set([0, L - 1, Math.round((L - 1) / 2)]);
-    c.sites.forEach((n, i) => { if (show.has(i)) svg.append(s("text", { x: X(i), y: top2 + SH + 16, class: "xo-tick", "text-anchor": i === 0 ? "start" : i === L - 1 ? "end" : "middle" }, n)); });
-    const tag = c.resolved.length ? `${c.rises.length} steps away, ${c.resolved.length} resolved` : c.rises.length ? `${c.rises.length} small steps away, none resolved` : "no step away";
+    xLabels(svg, c.sites, X, top2 + SH + 15, c.lowest);
+    const tag = c.resolved.length ? `${c.rises.length} steps away, ${c.resolved.length} with 95% interval above 0` : c.rises.length ? `${c.rises.length} small steps away, none with interval above 0` : "no step away";
     svg.append(s("text", { x: LM, y: 31, class: "xo-ptag" + (c.resolved.length ? " xo-ptag-hot" : "") }, tag));
     host.append(svg);
   });
@@ -137,12 +147,12 @@ function ends(fig, spec) {
   const gSeg = seg([["stem", "stem + logits"], ["pix", "pixels + logits"]], st.g, v => { st.g = v; draw(); }, "which two ends");
   const host = h("div", "xo-ends"), read = h("p", "xo-read", "Hover a mark to read it.");
   put(fig, ctlRow(["two ends", gSeg.el], ["clusters k", kSeg.el]), host, read);
-  const ROWS = [["ends_full", "two ends  vs  every layer", "xo-m-main"],
-                ["crop_full", "every layer, read at its two ends  vs  every layer", "xo-m-crop"],
-                ["ends_crop", "two ends  vs  every layer, read at its two ends", "xo-m-re"]];
+  const ROWS = [["ends_full", "two-ends map  vs  whole-path map", "xo-m-main", "two ends vs whole path"],
+                ["crop_full", "whole-path map cut to its two end layers  vs  whole-path map", "xo-m-crop", "whole path cut to its ends vs whole path"],
+                ["ends_crop", "two-ends map  vs  whole-path map cut to its two end layers", "xo-m-re", "two ends vs whole path cut to its ends"]];
   function draw() {
     kSeg.set(st.k); gSeg.set(st.g); host.innerHTML = "";
-    const narrow = fig.clientWidth < 620, rows = spec.by_k[st.k].filter(r => r.group === st.g), W = narrow ? 400 : 900, LM = narrow ? 12 : 330, RM = narrow ? 34 : 30, RH = narrow ? 34 : 24, TO = narrow ? 14 : 0, BH = RH * 3 + 30 + TO;
+    const narrow = fig.clientWidth < 620, rows = spec.by_k[st.k].filter(r => r.group === st.g), W = narrow ? 400 : 900, LM = narrow ? 12 : 440, RM = narrow ? 34 : 30, RH = narrow ? 34 : 24, TO = narrow ? 14 : 0, BH = RH * 3 + 30 + TO;
     const H = 26 + rows.length * BH + 30, X = v => LM + (W - LM - RM) * Math.max(0, v);
     const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "xo-svg xo-wide", role: "img", "aria-label": "Adjusted Rand index between clusterings, per case" });
     [0, 0.25, 0.5, 0.75, 1].forEach(v => svg.append(s("line", { x1: X(v), x2: X(v), y1: 20, y2: H - 26, class: v ? "xo-grid" : "xo-zero" }), s("text", { x: X(v), y: H - 10, class: "xo-tick", "text-anchor": "middle" }, String(v))));
@@ -150,13 +160,13 @@ function ends(fig, spec) {
     rows.forEach((r, b) => {
       const y0 = 26 + b * BH;
       svg.append(s("text", { x: 4, y: y0 + 12, class: "xo-ptitle" }, CASE_SHORT[r.case]));
-      ROWS.forEach(([key, label, cls], j) => {
+      ROWS.forEach(([key, long, cls, short], j) => { const label = narrow ? short : long;
         const y = y0 + 30 + TO + j * RH, v = r[key];
         svg.append(narrow ? s("text", { x: LM, y: y - 9, class: "xo-rowl" + (j ? "" : " xo-rowl-main") }, label) : s("text", { x: LM - 12, y: y + 4, class: "xo-rowl" + (j ? "" : " xo-rowl-main"), "text-anchor": "end" }, label));
         svg.append(s("line", { x1: X(0), x2: X(v), y1: y, y2: y, class: "xo-stem" }));
         if (j === 0) {
           // restart agreement: each construction re-run with other seeds (mean; hover for the 90% range)
-          [["full", "every layer, run again"], ["ends", "two ends, run again"]].forEach(([q, word], u) => {
+          [["full", "whole-path map, k-means re-run"], ["ends", "two-ends map, k-means re-run"]].forEach(([q, word], u) => {
             const [m, a, z] = r.restart[q], x = X(m);
             svg.append(s("rect", { x: X(a), y: y - 9 - u * 0, width: Math.max(1, X(z) - X(a)), height: 3, class: "xo-rs-band", transform: `translate(0 ${u ? 15 : -3})` }));
             const t = s("line", { x1: x, x2: x, y1: y - 10, y2: y + 10, class: "xo-rs" + (u ? " xo-rs-b" : "") });
@@ -175,7 +185,7 @@ function ends(fig, spec) {
     });
     host.append(narrow ? svg : wideWrap(svg));
     const key = h("div", "xo-key");
-    key.innerHTML = '<span><i class="xo-k-rs"></i>every layer, run again (mean)</span><span><i class="xo-k-rs xo-k-rs-b"></i>two ends, run again (mean)</span><span><i class="xo-k-band"></i>90% of re-runs</span>';
+    key.innerHTML = '<span><i class="xo-k-rs"></i>ceiling: whole-path map vs itself, k-means re-run with other seeds (mean)</span><span><i class="xo-k-rs xo-k-rs-b"></i>two-ends map vs itself, k-means re-run (mean)</span><span><i class="xo-k-band"></i>90% of re-runs</span>';
     host.append(key);
   }
   draw();
@@ -224,11 +234,11 @@ function regroup(fig, spec) {
   const W = 300, PH = 170, LM = 40, RM = 10, TOP = 44;
   const host = h("div", "xo-depth"), read = h("p", "xo-read", "Hover a layer to read it.");
   spec.cases.forEach(c => {
-    const L = c.sites.length, svg = s("svg", { viewBox: `0 0 ${W} ${TOP + PH + 30}`, class: "xo-svg", role: "img",
+    const L = c.sites.length, svg = s("svg", { viewBox: `0 0 ${W} ${TOP + PH + 48}`, class: "xo-svg", role: "img",
       "aria-label": `${c.title}: R² of each layer's pair ranks fitted from the stem's and the logits'` });
     const X = i => LM + (W - LM - RM) * i / (L - 1), Y = v => TOP + PH * (1 - v);
     svg.append(s("text", { x: LM, y: 16, class: "xo-ptitle" }, c.title));
-    svg.append(s("text", { x: LM, y: 31, class: "xo-ptag xo-ptag-hot" }, `lowest: ${c.sites[c.lowest]}, R² ${f2(c.ends[c.lowest])}`));
+    svg.append(s("text", { x: LM, y: 31, class: "xo-ptag xo-ptag-hot" }, `lowest: ${c.sites[c.lowest].replace("resblock", "block")}, R² ${f2(c.ends[c.lowest])}`));
     [0, 0.25, 0.5, 0.75, 1].forEach(v => svg.append(s("line", { x1: LM, x2: W - RM, y1: Y(v), y2: Y(v), class: "xo-grid" }), s("text", { x: LM - 6, y: Y(v) + 4, class: "xo-tick", "text-anchor": "end" }, String(v))));
     svg.append(s("text", { x: 11, y: TOP + PH / 2, class: "xo-axl", transform: `rotate(-90 11 ${TOP + PH / 2})`, "text-anchor": "middle" }, "R² from the two ends"));
     // the blend reference: lowest R² over every mix of the two ends' distances
@@ -251,13 +261,11 @@ function regroup(fig, spec) {
       hit.addEventListener("pointerleave", () => cur.setAttribute("visibility", "hidden"));
       svg.append(hit);
     });
-    const show = new Set([0, 1, L - 1, c.lowest]);
-    [...show].sort((a, b) => a - b).forEach(i => svg.append(s("text", { x: X(i), y: TOP + PH + 16, class: "xo-tick" + (i === c.lowest ? " xo-tick-hot" : ""),
-      "text-anchor": i === 0 ? "start" : i === L - 1 ? "end" : i === 1 ? "start" : "middle", dy: i === 1 ? 11 : 0 }, i === c.lowest ? c.sites[i].replace("resblock", "block") : c.sites[i])));
+    xLabels(svg, c.sites, X, TOP + PH + 15, c.lowest);
     host.append(svg);
   });
   const key = h("div", "xo-key");
-  key.innerHTML = '<span><i class="xo-k-line"></i>this layer, fitted from the stem and the logits</span><span><i class="xo-k-line xo-k-blend"></i>a mix of the two ends (lowest over all mixes)</span><span><i class="xo-k-line xo-k-side"></i>this layer, fitted from the two layers beside it</span>';
+  key.innerHTML = '<span><i class="xo-k-line"></i>this layer, fitted from the stem and the logits</span><span><i class="xo-k-line xo-k-blend"></i>a weighted mix of the two ends’ distances (lowest over all weights)</span><span><i class="xo-k-line xo-k-side"></i>this layer, fitted from the two layers beside it</span>';
   put(fig, host, key, read);
 }
 
@@ -269,7 +277,7 @@ function squares(fig, spec) {
   const host = h("div", "xo-depth xo-sq"), read = h("p", "xo-read", "Hover a square to read it.");
   put(fig, ctlRow(["measure", mSeg.el]), host, read);
   function draw() {
-    mSeg.set(st.m); host.innerHTML = "";
+    mSeg.set(st.m); host.innerHTML = ""; read.textContent = "Hover a square to read it.";
     const name = spec.measures.find(m => m.id === st.m).name;
     spec.cases.forEach(c => {
       const n = c.sites.length, lab = n - 1, lg = n - 2, LM = 36, TOP = 26, GAP = 5, W = 300, cell = (W - LM - 4 - GAP) / n;
@@ -315,18 +323,18 @@ function spectral(fig, spec) {
   function draw() {
     rSeg.set(String(st.r)); host.innerHTML = ""; read.textContent = "Hover a step to read it.";
     warn.hidden = st.r > 2;
-    warn.textContent = st.r === 0 ? "At 1/100 of balance the layers are only weakly tied: each mode's weight differs a lot between layers, and which modes are kept changes which steps rise. Read single steps here with care."
-      : st.r === 1 ? "At 1/30 of balance the layers are weakly tied, and which modes are kept changes which steps rise. Read single steps with care."
-      : "At 1/10 of balance, steps away appear even in ResNet-20, which never steps away in the raw measure. Read the broad shape, not single steps.";
+    warn.textContent = st.r === 0 ? "At 1/100 of balance the layers are only weakly tied: each of the map's 32 coordinates sits mostly on a few layers, and which coordinates are kept changes which steps rise. Read single steps here with care."
+      : st.r === 1 ? "At 1/30 of balance the layers are weakly tied, and which coordinates are kept changes which steps rise. Read single steps with care."
+      : "At 1/10 of balance, steps away appear even in ResNet-20, which never steps away in RSA distance on the activations. Read the broad shape, not single steps.";
     spec.cases.forEach(c => {
       const row = c.rows[st.r], L = c.sites.length;
-      const svg = s("svg", { viewBox: `0 0 ${W} ${TOP + PH + 30}`, class: "xo-svg", role: "img", "aria-label": `${c.title}: distance to the logits inside the joint map at coupling ${spec.ratios[st.r]} × balance` });
+      const svg = s("svg", { viewBox: `0 0 ${W} ${TOP + PH + 44}`, class: "xo-svg", role: "img", "aria-label": `${c.title}: distance to the logits inside the joint map at coupling ${spec.ratios[st.r]} × balance` });
       const lo = -0.05, hi = 1.12, X = i => LM + (W - LM - RM) * i / (L - 1), Y = v => TOP + PH * (hi - v) / (hi - lo);
       svg.append(s("text", { x: LM, y: 16, class: "xo-ptitle" }, c.title));
-      const tag = row.rises.length ? `${row.rises.length} resolved step${row.rises.length > 1 ? "s" : ""} away` : "no resolved step away";
+      const tag = row.rises.length ? `${row.rises.length} step${row.rises.length > 1 ? "s" : ""} away, 95% interval above 0` : "no step away with interval above 0";
       svg.append(s("text", { x: LM, y: 31, class: "xo-ptag" + (row.rises.length ? " xo-ptag-hot" : "") }, tag));
       [0, 0.5, 1].forEach(v => svg.append(s("line", { x1: LM, x2: W - RM, y1: Y(v), y2: Y(v), class: "xo-grid" }), s("text", { x: LM - 6, y: Y(v) + 4, class: "xo-tick", "text-anchor": "end" }, String(v))));
-      svg.append(s("text", { x: 11, y: TOP + PH / 2, class: "xo-axl", transform: `rotate(-90 11 ${TOP + PH / 2})`, "text-anchor": "middle" }, "distance to logits (stem = 1)"));
+      svg.append(s("text", { x: 11, y: TOP + PH / 2, class: "xo-axl", transform: `rotate(-90 11 ${TOP + PH / 2})`, "text-anchor": "middle" }, "map distance to logits (stem = 1)"));
       const band = row.ci.map(([a], i) => `${X(i)},${Y(a)}`).concat(row.ci.map(([, b], i) => `${X(i)},${Y(b)}`).reverse());
       svg.append(s("path", { d: "M" + band.join(" L") + " Z", class: "xo-ciband" }));
       svg.append(s("path", { d: "M" + c.raw.map((v, i) => `${X(i)},${Y(v)}`).join(" L"), class: "xo-curve xo-raw" }));
@@ -338,18 +346,18 @@ function spectral(fig, spec) {
         const hit = s("rect", { x: X(i), y: TOP, width: X(1) - X(0), height: PH, class: "xo-hit" });
         const say = () => { hot.setAttribute("d", `M${X(i)},${Y(row.curve[i])} L${X(i + 1)},${Y(row.curve[i + 1])}`);
           read.innerHTML = ""; read.append(h("b", null, `${c.title}, ${c.sites[i]} → ${c.sites[i + 1]}, coupling ${spec.ratios[st.r]} × balance: `),
-            `joint map ${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(3)}${rise ? " (a step away, 95% interval above 0)" : ""}; raw pair distances ${(c.raw[i + 1] - c.raw[i]) > 0 ? "+" : "−"}${Math.abs(c.raw[i + 1] - c.raw[i]).toFixed(3)}.`); };
+            `joint map ${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(3)}${rise ? " (a step away, 95% interval above 0)" : ""}; RSA distance (rescaled) ${(c.raw[i + 1] - c.raw[i]) > 0 ? "+" : "−"}${Math.abs(c.raw[i + 1] - c.raw[i]).toFixed(3)}.`); };
         hit.addEventListener("pointerenter", say); hit.addEventListener("click", say);
         hit.addEventListener("pointerleave", () => hot.setAttribute("d", ""));
         svg.append(hit);
       });
-      [0, Math.round((L - 1) / 2), L - 1].forEach(i => svg.append(s("text", { x: X(i), y: TOP + PH + 16, class: "xo-tick", "text-anchor": i === 0 ? "start" : i === L - 1 ? "end" : "middle" }, c.sites[i])));
+      xLabels(svg, c.sites, X, TOP + PH + 15);
       host.append(svg);
     });
   }
   draw();
   const key = h("div", "xo-key");
-  key.innerHTML = '<span><i class="xo-k-line"></i>inside the joint map: RMS distance of each image from its own logits position, stem = 1</span><span><i class="xo-k-band"></i>95% interval</span><span><i class="xo-k-line xo-k-raw"></i>raw pair distances (the curve of the depth figure, rescaled so stem = 1, logits = 0)</span><span><i class="xo-k-f"></i>step away, interval above 0</span>';
+  key.innerHTML = '<span><i class="xo-k-line"></i>inside the joint map: RMS distance of each image from its own logits position, stem = 1</span><span><i class="xo-k-band"></i>95% interval</span><span><i class="xo-k-line xo-k-raw"></i>RSA distance to logits, without the map (the step chart’s curve, rescaled so stem = 1)</span><span><i class="xo-k-f"></i>step away, interval above 0</span>';
   put(fig, key);
 }
 
@@ -406,8 +414,8 @@ function explore(fig, spec) {
       p.net.innerHTML = ""; p.net.style.setProperty("--n", n);
       names.forEach((nm, i) => { const e = h("i", (lit(nm, i) ? "on" : "") + (nm.startsWith("resblock") ? " res" : ""), label(nm)); e.title = nm; p.net.append(e); });
     });
-    left.head.querySelector("b").textContent = `Every layer: ${names[0]} to ${names[n - 1]}, all ${n} sites in one map`;
-    right.head.querySelector("b").textContent = `Two ends only: ${names[0]} and ${names[n - 1]}, rotated onto the left map`;
+    left.head.querySelector("b").textContent = `Whole path: ${names[0]} to ${names[n - 1]}, all ${n} layers in one map`;
+    right.head.querySelector("b").textContent = `Two ends: ${names[0]} and ${names[n - 1]} only, rotated onto the left map`;
   }
   function labels() {
     const g = D.doc.groups[st.k]?.[st.ends];
@@ -416,12 +424,12 @@ function explore(fig, spec) {
   }
   function paint() {
     if (!D) return;
-    colSeg.set(st.colour); kSeg.set(st.k, k => !!D.doc.groups[k]?.[st.ends]); kItem.hidden = st.colour === "truth";
+    colSeg.set(st.colour); kSeg.set(st.k, k => !!D.doc.groups[k]?.[st.ends]); 
     D.lab = labels(); D.nlab = Math.max(...D.lab) + 1;
     const g = D.doc.groups[st.k]?.[st.ends], [fa, fb] = D.pr.fit, nm = D.pr.sites;
     readout.innerHTML = "";
-    const a = h("span", "xo-ro"); a.append(`Rotation fitted on the shared sites, against the left map at balance: the right map's two axes correlate with the left's at ${f2(fa[0])} and ${f2(fa[1])} (${nm[0]}), ${f2(fb[0])} and ${f2(fb[1])} (${nm[nm.length - 1]}).`); readout.append(a);
-    if (g) { const b = h("span", "xo-ro"); b.append(`k = ${st.k} groups from the two ends vs from every layer: ARI `, h("b", "xo-big", f2(g.ari)), ` (the every-layer map re-run with other seeds: ${f2(g.restart[0])}).`); readout.append(b); }
+    const a = h("span", "xo-ro"); a.append(`Rotation fitted on the two layers both maps share, against the left map at balance: the right map's two axes correlate with the left's at ${f2(fa[0])} and ${f2(fa[1])} (${nm[0]}), ${f2(fb[0])} and ${f2(fb[1])} (${nm[nm.length - 1]}).`); readout.append(a);
+    if (g) { const b = h("span", "xo-ro"); b.append(`k = ${st.k} groups, two-ends map vs whole-path map: ARI `, h("b", "xo-big", f2(g.ari)), ` (whole-path map against itself, k-means re-run with other seeds: ${f2(g.restart[0])}).`); readout.append(b); }
     note.hidden = !(st.cpl !== spec.balance && st.colour !== "truth");
     note.textContent = "Groups were fitted at balance coupling; at other couplings the colours stay the same, only the positions change.";
     draw();

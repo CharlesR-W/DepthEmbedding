@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ENTRY = 'mono'
 CASES = ('cifar', 'inval', 'c10up')
 KS = (5, 10, 20, 40)
-PERCENTS = frozenset(f'sp.{case}.away' for case in CASES)
+PERCENTS = frozenset([f'sp.{case}.away' for case in CASES] + [f'g.{case}.{k}' for case in CASES for k in ('nb', 'nb.side', 'nb.pix')])
 GROUPED = frozenset({'n', 'pairs', 'g.pairs'})
 END_REFERENCES = {
     'stem-logits': 'full',
@@ -28,9 +28,9 @@ EXPLORER_RATIOS = ('1/100', '1/10', '1/3', '1', '10')
 BALANCE = EXPLORER_RATIOS.index('1')
 SQUARE_MEASURES = {
     'cka': 'linear CKA',
-    'rsa': 'rank correlation of pair distances',
+    'rsa': 'RSA similarity (rank correlation of pair distances)',
     'nn_overlap': 'shared nearest neighbours',
-    'spectral_rsa': 'rank correlation inside the joint map',
+    'spectral_rsa': 'RSA similarity inside the joint map (at balance)',
 }
 
 
@@ -106,6 +106,17 @@ def regroup(case, z, sites, base, chart, put, fig, lit):
         [row['ends_pixels_labels'] for row in archive['rows']], path, 1e-9, archive_path)
     put(f'g.{case}.low', ends[lowest], path)
     put(f'g.{case}.blend', min(blends), path)
+    # Share of an image's 15 nearest neighbours that are in neither reference layer's 15 nearest
+    # (vectorised: compare every neighbour against every reference neighbour).
+    near = z['progress/neighbours']
+
+    def neither(i, *refs):
+        known = np.concatenate([near[j] for j in refs], axis=1)
+        return float(np.mean(~(near[i][:, :, None] == known[:, None, :]).any(axis=2)))
+
+    put(f'g.{case}.nb', neither(lowest, stem, logits), path)
+    put(f'g.{case}.nb.side', neither(lowest, lowest - 1, lowest + 1), path)
+    put(f'g.{case}.nb.pix', neither(pixels, stem, logits), path)
     extra_sites = list(inner)
     if case == 'c10up':
         b4 = sites.index('b4')

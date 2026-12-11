@@ -233,6 +233,10 @@ def regroup_payload(out):
                           either=either, blend=r(g['blend_lowest']), lowest=sites.index(low)))
         add(out, f'g.{case}.low', g['lowest']['ends'], src, 2)
         add(out, f'g.{case}.blend', g['blend_lowest'], src, 2)
+        rows = {row['site']: row for row in g['rows']}
+        add_pct(out, f'g.{case}.nb', rows[low]['neither_end_neighbours'], src)
+        add_pct(out, f'g.{case}.nb.side', rows[low]['neither_side_neighbours'], src)
+        add_pct(out, f'g.{case}.nb.pix', rows['pixels']['neither_end_neighbours'], src)
         inner = [row for row in g['rows'] if row['site'] not in ('pixels', 'stem', 'logits')]
         extra = {row['site']: row['ends_pixels_labels'] - row['ends'] for row in inner}
         if case == 'c10up':
@@ -245,8 +249,8 @@ def regroup_payload(out):
 
 
 # ---------------------------------------------------------------- layer x layer squares (cka.npz)
-MEASURES = (('cka', 'linear CKA'), ('rsa', 'rank correlation of pair distances'),
-            ('nn_overlap', 'shared nearest neighbours'), ('spectral_rsa', 'rank correlation inside the joint map'))
+MEASURES = (('cka', 'linear CKA'), ('rsa', 'RSA similarity (rank correlation of pair distances)'),
+            ('nn_overlap', 'shared nearest neighbours'), ('spectral_rsa', 'RSA similarity inside the joint map (at balance)'))
 
 
 def squares_payload(out, S):

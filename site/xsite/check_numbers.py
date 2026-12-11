@@ -53,7 +53,7 @@ STORY_FIGURES = {'ae-objective': ('maps', 'story_ref', 'story_width'),
                  audit_inv.ENTRY: ('agree', 'explore'),
                  audit_cg.ENTRY: ('patch', 'patch_t8', 'patch_t16', 'patch_t64', 'patch_t128', 'vsref', 'kept'),
                  audit_ends.ENTRY: ('maps', 'strip', 'kept', 'sweep', 'pixstrip'),
-                 audit_mono.ENTRY: ('regroup', 'depth', 'squares', 'spectral', 'explore', 'ends', 'reversal', 'layers', 'planted')}
+                 audit_mono.ENTRY: ('explore', 'ends', 'regroup', 'depth', 'squares', 'spectral', 'reversal', 'layers', 'planted')}
 STORY_CARD_NUMBERS = {'ae-objective': 4, 'pre-pipelines': 3, 'x4-paths': 3, audit_inv.ENTRY: 3, audit_cg.ENTRY: 3, audit_ends.ENTRY: 3, audit_mono.ENTRY: 4}
 # Newly recomputed facts declare their precision at the calculation. These
 # historical rows are still produced by ae() and pre().

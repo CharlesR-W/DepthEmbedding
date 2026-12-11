@@ -11,6 +11,24 @@
     "tier": "S",
     "source": "data/mono/cifar/regroup.json"
   },
+  "g.cifar.nb": {
+    "value": 0.8159333333333334,
+    "text": "82%",
+    "tier": "S",
+    "source": "data/mono/cifar/regroup.json"
+  },
+  "g.cifar.nb.side": {
+    "value": 0.23363333333333336,
+    "text": "23%",
+    "tier": "S",
+    "source": "data/mono/cifar/regroup.json"
+  },
+  "g.cifar.nb.pix": {
+    "value": 0.6878,
+    "text": "69%",
+    "tier": "S",
+    "source": "data/mono/cifar/regroup.json"
+  },
   "g.cifar.extra": {
     "value": 0.016566909784419992,
     "text": "+0.02",
@@ -29,6 +47,24 @@
     "tier": "S",
     "source": "data/mono/inval/regroup.json"
   },
+  "g.inval.nb": {
+    "value": 0.6903666666666668,
+    "text": "69%",
+    "tier": "S",
+    "source": "data/mono/inval/regroup.json"
+  },
+  "g.inval.nb.side": {
+    "value": 0.10663333333333333,
+    "text": "11%",
+    "tier": "S",
+    "source": "data/mono/inval/regroup.json"
+  },
+  "g.inval.nb.pix": {
+    "value": 0.7726666666666666,
+    "text": "77%",
+    "tier": "S",
+    "source": "data/mono/inval/regroup.json"
+  },
   "g.inval.extra": {
     "value": 0.01789407108875085,
     "text": "+0.02",
@@ -44,6 +80,24 @@
   "g.c10up.blend": {
     "value": 0.9761104029819434,
     "text": "0.98",
+    "tier": "S",
+    "source": "data/mono/c10up/regroup.json"
+  },
+  "g.c10up.nb": {
+    "value": 0.7591333333333333,
+    "text": "76%",
+    "tier": "S",
+    "source": "data/mono/c10up/regroup.json"
+  },
+  "g.c10up.nb.side": {
+    "value": 0.10433333333333333,
+    "text": "10%",
+    "tier": "S",
+    "source": "data/mono/c10up/regroup.json"
+  },
+  "g.c10up.nb.pix": {
+    "value": 0.46383333333333326,
+    "text": "46%",
     "tier": "S",
     "source": "data/mono/c10up/regroup.json"
   },

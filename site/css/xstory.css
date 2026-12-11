@@ -891,7 +891,8 @@ figure.x-mono { background: var(--surface); border: 1px solid var(--line); borde
 .xo-caveat { margin: 6px 0; padding: 7px 10px; border-left: 3px solid var(--x-set-c100c); background: color-mix(in srgb, var(--x-set-c100c) 9%, transparent); font: 12.5px/1.45 var(--sans); color: var(--ink-2); }
 .xo-caveat[hidden] { display: none; }
 .xo-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 20px; align-items: start; margin-top: 10px; }
-@media (max-width: 760px) { .xo-stage { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .xo-stage { gap: 10px 8px; } .xo-stage .xo-pane-h, .xo-stage .xo-now { font-size: 11px; } }
+@media (max-width: 340px) { .xo-stage { grid-template-columns: 1fr; } }
 .xo-stratum { stroke: var(--surface); stroke-width: .4; transition: opacity .12s; }
 .xo-stratum.xo-dim { opacity: .12; }
 .xo-cursor { stroke: var(--fg); stroke-width: 1.4; stroke-dasharray: 3 2; }
@@ -945,4 +946,18 @@ figure.x-mono { background: var(--surface); border: 1px solid var(--line); borde
 /* the two explorer panes share row heights, so their maps start at the same height */
 .xo-pair { row-gap: 0; }
 .xo-pair > .xo-pane { display: grid; grid-row: span 5; grid-template-rows: subgrid; align-content: start; }
-@media (max-width: 760px) { .xo-pair > .xo-pane + .xo-pane .xo-pane-h { padding-top: 16px; } }
+@media (max-width: 340px) { .xo-pair > .xo-pane + .xo-pane .xo-pane-h { padding-top: 16px; } }
+/* mono page: the question-and-answer opening and the measures table */
+.xo-qa { margin: 10px 0 18px; padding-left: 1.3em; max-width: 860px; }
+.xo-qa > li { margin: 0 0 9px; line-height: 1.5; }
+.xo-qa > li > b:first-child { display: block; font: 600 14px/1.4 var(--sans); color: var(--fg); }
+.xo-qa a.xo-go { white-space: nowrap; font: 12.5px var(--sans); }
+table.xo-measures { border-collapse: collapse; font: 13px/1.4 var(--sans); margin: 8px 0 6px; min-width: 640px; }
+table.xo-measures th, table.xo-measures td { padding: 5px 12px 5px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-2); }
+table.xo-measures thead th { color: var(--mute); font-weight: 600; }
+table.xo-measures tbody th { color: var(--fg); font-weight: 600; white-space: nowrap; }
+.xo-refs h4 { font: 600 14px/1.4 var(--sans); margin: 16px 0 4px; }
+.xo-refs ul { margin: 0 0 6px; padding-left: 1.2em; }
+.xo-refs li { margin: 0 0 6px; line-height: 1.45; }
+/* mono explorer: on phones the per-pane layer strip has no room for names; the pane head and the clock name the layers */
+@media (max-width: 760px) { .xo-pnet > i { font-size: 0; height: 12px; } .xo-pnet > i.res::before { top: -6px; height: 5px; } }
