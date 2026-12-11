@@ -1151,6 +1151,18 @@
   "tier": "P",
   "source": "min over the eleven arms of smooth.fresh.<arm>.seed_calibrated"
  },
+ "smooth.max": {
+  "value": 0.5655149421884038,
+  "text": "0.57",
+  "tier": "P",
+  "source": "min/max over vMF 5, vMF 20, angular, 1 + cos of smooth.fresh.<arm>.map_knn15"
+ },
+ "smooth.min": {
+  "value": 0.22972657129030866,
+  "text": "0.23",
+  "tier": "P",
+  "source": "min/max over vMF 5, vMF 20, angular, 1 + cos of smooth.fresh.<arm>.map_knn15"
+ },
  "sne.dual64": {
   "value": 397,
   "text": "397",
@@ -1204,6 +1216,18 @@
   "text": "6",
   "tier": "P",
   "source": "robustness.facts.json:sne.pilot.torchdr64.tried ← sne_validation.json / pilot_by_method.torchdr64.tried"
+ },
+ "sne.split.max": {
+  "value": 0.8601830555799203,
+  "text": "0.86",
+  "tier": "P",
+  "source": "min/max over SNEkhorn perplexity 15, 50, 150 of smooth.fresh.<arm>.split16"
+ },
+ "sne.split.min": {
+  "value": 0.6492122822824419,
+  "text": "0.65",
+  "tier": "P",
+  "source": "min/max over SNEkhorn perplexity 15, 50, 150 of smooth.fresh.<arm>.split16"
  },
  "sne.torchdr64": {
   "value": 2,

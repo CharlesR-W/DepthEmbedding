@@ -1,9 +1,9 @@
 {
  "card": {
-  "answer": "kNN, entropic and SNEkhorn weightings give the same map; smooth kernels give a different one. Seed agreement is far above every shuffle, and several shipped per-mode readouts depend on the chosen eigenvectors.",
+  "answer": "k-NN, entropic and SNEkhorn affinities give the same subspace; vMF and 1 − arccos/π kernels give a different one, and no affinity wins every measure. Two seeds agree far above the within-class null; per-mode readouts depend on the chosen eigenvectors.",
   "numbers": [
-   "{{fact:x.round-2026-12-10.same.min}}–{{fact:x.round-2026-12-10.same.max}} overlap of kNN, entropic and SNEkhorn maps with the shipped map",
-   "{{fact:x.round-2026-12-10.ctl.default.rotation_displacement}} seed agreement of moves between layers; within-class shuffles reach {{fact:x.round-2026-12-10.ctl.within.move}}",
+   "{{fact:x.round-2026-12-10.same.min}}–{{fact:x.round-2026-12-10.same.max}} subspace overlap of k-NN, entropic and SNEkhorn maps with the default 15-NN map",
+   "{{fact:x.round-2026-12-10.ctl.default.rotation_displacement}} cosine of two seeds’ displacements between layers; within-class null reaches {{fact:x.round-2026-12-10.ctl.within.move}}",
    "{{fact:x.round-2026-12-10.k.monotone}} of {{fact:x.round-2026-12-10.k.n}} network pairs: overlap monotone in K",
    "{{fact:x.round-2026-12-10.sne.valid}} of {{fact:x.round-2026-12-10.sne.expected}} SNEkhorn fits validated"
   ],

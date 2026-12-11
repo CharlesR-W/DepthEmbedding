@@ -27,6 +27,9 @@ import sys
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import round_schem as RS  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 ENTRY = "round-2026-12-10"
 TITLE = "What held up in the 10 December robustness round?"
@@ -95,6 +98,11 @@ def svg(w, h, label, maxw, body):
             + "\n".join(body) + "\n</svg>")
 
 
+def SB(s):
+    """SVG subscript."""
+    return f'<tspan dy="3" style="font-size:.72em">{s}</tspan><tspan dy="-3"></tspan>'
+
+
 def text(x, y, s, cls="xch-tick", anchor="start", style=""):
     st = f' style="{style}"' if style else ""
     return f'<text x="{f1(x)}" y="{f1(y)}" class="{cls}" text-anchor="{anchor}"{st}>{s}</text>'
@@ -120,16 +128,16 @@ def path(points, style):
 # ---------------------------------------------------------------- weightings
 
 ARMS = ["knn15", "knn30", "knn10", "ea100", "sea150", "sea50", "sea15", "vmf5", "angular", "linear", "vmf20"]
-LABEL = {"knn10": "kNN 10", "knn15": "kNN 15 (shipped)", "knn30": "kNN 30", "ea100": "entropic, P 100",
-         "sea15": "SNEkhorn, P 15", "sea50": "SNEkhorn, P 50", "sea150": "SNEkhorn, P 150",
-         "vmf5": "e^{5 cos}", "vmf20": "e^{20 cos}", "angular": "angular", "linear": "1 + cos, balanced"}
+LABEL = {"knn10": "10-NN", "knn15": "15-NN (default)", "knn30": "30-NN", "ea100": "entropic, perp. 100",
+         "sea15": "SNEkhorn, perp. 15", "sea50": "SNEkhorn, perp. 50", "sea150": "SNEkhorn, perp. 150",
+         "vmf5": "vMF, κ = 5", "vmf20": "vMF, κ = 20", "angular": "1 − arccos/π", "linear": "1 + cos"}
 # The robustness entry's family colours (rob/smooth_figures.py FAMILY), so the two pages read alike.
 FAMILY = {"knn10": "var(--fg)", "knn15": "var(--fg)", "knn30": "var(--fg)",
           "ea100": "var(--x-set-in32)", "sea15": "var(--x-set-in32)", "sea50": "var(--x-set-in32)",
           "sea150": "var(--x-set-in32)", "vmf5": "var(--accent)", "vmf20": "var(--accent)",
           "angular": "var(--x-set-c100)", "linear": "var(--x-set-c100)"}
-FAMILY_KEY = [("var(--fg)", "nearest-neighbour graphs"), ("var(--x-set-in32)", "entropic (P = perplexity)"),
-              ("var(--accent)", "exponential cosine kernels"), ("var(--x-set-c100)", "angular and linear")]
+FAMILY_KEY = [("var(--fg)", "k-NN graphs"), ("var(--x-set-in32)", "entropic and SNEkhorn"),
+              ("var(--accent)", "vMF, e^(κ cos)"), ("var(--x-set-c100)", "1 − arccos/π and 1 + cos")]
 SAME_MAP = ["knn15", "knn30", "knn10", "ea100", "sea150", "sea50", "sea15"]
 
 
@@ -144,7 +152,7 @@ def arm_label(a):
 def family_key_html():
     sw = "".join(f'<span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:{c}"></i>{H.escape(t)}</span>'
                  for c, t in FAMILY_KEY)
-    return f'<div class="x-key">{sw}<span><i style="display:inline-block;width:14px;height:14px;border-radius:50%;border:1.6px solid var(--fg);box-sizing:border-box"></i>shipped setting</span></div>'
+    return f'<div class="x-key">{sw}<span><i style="display:inline-block;width:14px;height:14px;border-radius:50%;border:1.6px solid var(--fg);box-sizing:border-box"></i>default (cosine 15-NN)</span></div>'
 
 
 def dotplot(rows, cols, label, *, row_label, colour, shipped=None, group_break=None, group_names=None, W=400, lw=104):
@@ -160,7 +168,7 @@ def dotplot(rows, cols, label, *, row_label, colour, shipped=None, group_break=N
         x0 = x0s[i]
         lines = c["title"] if isinstance(c["title"], list) else [c["title"]]
         for j, t in enumerate(lines):
-            b.append(text(x0, 11 + j * 13, H.escape(t), "xch-label"))
+            b.append(text(x0, 11 + j * 13, t if "<tspan" in t else H.escape(t), "xch-label"))
         if c.get("sub"):
             b.append(text(x0, 13 + len(lines) * 13, H.escape(c["sub"]), "xch-end"))
     nr = len(rows) + (1 if group_break else 0)
@@ -220,20 +228,28 @@ def fig_same_map():
     src = "min/max over kNN 10, kNN 30, entropic P 100, SNEkhorn P 15/50/150 of smooth.fresh.<arm>.map_knn15"
     derive("same.min", min(others), rnd(min(others), 2), src)
     derive("same.max", max(others), rnd(max(others), 2), src)
+    sm = [V(f"smooth.fresh.{a}.map_knn15") for a in ("vmf5", "vmf20", "angular", "linear")]
+    src = "min/max over vMF 5, vMF 20, angular, 1 + cos of smooth.fresh.<arm>.map_knn15"
+    derive("smooth.min", min(sm), rnd(min(sm), 2), src)
+    derive("smooth.max", max(sm), rnd(max(sm), 2), src)
+    sp = [V(f"smooth.fresh.{a}.split16") for a in ("sea15", "sea50", "sea150")]
+    src = "min/max over SNEkhorn perplexity 15, 50, 150 of smooth.fresh.<arm>.split16"
+    derive("sne.split.min", min(sp), rnd(min(sp), 2), src)
+    derive("sne.split.max", max(sp), rnd(max(sp), 2), src)
     g = lambda m: (lambda a: V(f"smooth.fresh.{a}.{m}"))
     cols = [
-        dict(title=["Same map", "as shipped?"], sub="overlap", lo=0, hi=1, ticks=[0, .5, 1], get=g("map_knn15")),
-        dict(title=["Same modes", "as PCA?"], sub="overlap", lo=0, hi=1, ticks=[0, .5, 1], get=g("pca_unit_independent")),
-        dict(title=["Neighbours", "kept"], sub="share of 15", lo=0, hi=.4, ticks=[0, .2, .4], get=g("recall15"),
-             refs=[(V("smooth.fresh.literal.pca_unit_recall15"), "PCA itself")], fmt=lambda v: rnd(v, 3)),
+        dict(title=["Overlap with", "15-NN map"], sub="1 = same", lo=0, hi=1, ticks=[0, .5, 1], get=g("map_knn15")),
+        dict(title=["Overlap with", "per-layer PCA"], sub="1 = PCA’s", lo=0, hi=1, ticks=[0, .5, 1], get=g("pca_unit_independent")),
+        dict(title=["15-NN recall"], sub="share kept", lo=0, hi=.4, ticks=[0, .2, .4], get=g("recall15"),
+             refs=[(V("smooth.fresh.literal.pca_unit_recall15"), "PCA")], fmt=lambda v: rnd(v, 3)),
     ]
-    label = ("Dot plot, one row per weighting of the neighbour graph, eleven rows, on fresh images with two ResNet-20 seeds. "
-             "Column 1: overlap of the map's 16 modes with the shipped kNN 15 map. The top seven rows (kNN 10, 15, 30, entropic, "
-             "three SNEkhorn) all sit near 1; the four smooth kernels sit far lower. Column 2: overlap of each "
-             "layer's modes with that layer's principal components; the smooth kernels other than e^(20 cos) sit further right. "
-             "Column 3: share of each image's 15 nearest activation neighbours that stay among its 15 nearest in the map; the top "
+    label = ("Dot plot, one row per affinity, eleven rows, on fresh images with two ResNet-20 seeds. "
+             "Column 1: subspace overlap of the map's 16 modes with the default 15-NN map. The top seven rows (10-, 15-, 30-NN, entropic, "
+             "three SNEkhorn) all sit near 1; the four smooth kernels (vMF, 1 - arccos/pi, 1 + cos) sit far lower. Column 2: overlap of each "
+             "layer's modes with that layer's principal components; the smooth kernels other than vMF kappa 20 sit further right. "
+             "Column 3, 15-NN recall: share of each image's 15 nearest activation neighbours that stay among its 15 nearest in the map; the top "
              "seven keep more than the smooth kernels; a dashed line marks PCA's own 16 components.")
-    return dotplot(ARMS, cols, label, row_label=arm_label, colour=lambda a: FAMILY[a], shipped="knn15", group_break=7)
+    return dotplot(ARMS, cols, label, row_label=arm_label, colour=lambda a: FAMILY[a], shipped="knn15", group_break=7, lw=140)
 
 
 def fig_scores():
@@ -241,25 +257,25 @@ def fig_scores():
     derive("seedcal.min", v, rnd(v, 2), "min over the eleven arms of smooth.fresh.<arm>.seed_calibrated")
     g = lambda m: (lambda a: V(f"smooth.fresh.{a}.{m}"))
     cols = [
-        dict(title=["Map:", "halves"], sub="overlap", lo=.6, hi=1, ticks=[.6, .8, 1], get=g("split16"),
+        dict(title=["Map,", "split-half"], sub="overlap", lo=.6, hi=1, ticks=[.6, .8, 1], get=g("split16"),
              refs=[(V("smooth.fresh.literal.pca_unit_split_overlap"), "PCA")]),
-        dict(title=["Map:", "two seeds"], sub="calibrated", lo=.8, hi=1, ticks=[.8, .9, 1], get=g("seed_calibrated")),
-        dict(title=["Clusters:", "halves"], sub="ARI, cal.", lo=0, hi=1, ticks=[0, .5, 1], get=g("split_ari_calibrated")),
-        dict(title=["Clusters:", "two seeds"], sub="ARI, cal.", lo=0, hi=1, ticks=[0, .5, 1], get=g("seed_ari_calibrated")),
+        dict(title=["Map,", "two seeds"], sub="cos, calib.", lo=.8, hi=1, ticks=[.8, 1], get=g("seed_calibrated")),
+        dict(title=["Clusters,", "split-half"], sub="ARI, calib.", lo=0, hi=1, ticks=[0, .5, 1], get=g("split_ari_calibrated")),
+        dict(title=["Clusters,", "two seeds"], sub="ARI, calib.", lo=0, hi=1, ticks=[0, .5, 1], get=g("seed_ari_calibrated")),
     ]
     label = ("Dot plot with the same eleven rows. Columns: split-half reproducibility of the map, seed agreement after one "
              "rotation (calibrated), cluster agreement between halves and between seeds (adjusted Rand index above within-class "
-             "shuffles, rescaled). e^(5 cos), angular and the linear walk lead on halves; seed agreement is high "
+             "shuffles, rescaled). vMF kappa 5, 1 - arccos/pi and 1 + cos lead on split-half; seed agreement is high "
              "for every row; cluster agreement between seeds scatters, and the three SNEkhorn rows differ from one another "
              "by as much as the families do.")
-    return dotplot(ARMS, cols, label, row_label=arm_label, colour=lambda a: FAMILY[a], shipped="knn15", group_break=7)
+    return dotplot(ARMS, cols, label, row_label=arm_label, colour=lambda a: FAMILY[a], shipped="knn15", group_break=7, lw=140)
 
 
 # ---------------------------------------------------------------- seeds vs controls, alignment ladder
 
 def fig_controls():
     rows = ["default", "sites", "links"]
-    names = {"default": "as built", "sites": "layer order shuffled", "links": "image links shuffled"}
+    names = {"default": "as built", "sites": "layer order permuted", "links": "coupling edges randomised"}
     for r in rows:
         for m in ("rotation_cosine", "rotation_displacement", "fractional_overlap"):
             cp(f"ctl.{r}.{m}", f"pair.knn15.{r}.{m}")
@@ -270,21 +286,22 @@ def fig_controls():
     cp("ctl.ntest", "pair.knn15.default.design.n_test")
     g = lambda m: (lambda r: V(f"pair.knn15.{r}.{m}"))
     cols = [
-        dict(title=["Positions", "agree"], sub="cosine", lo=0, hi=1, ticks=[0, .5, 1], get=g("rotation_cosine"),
+        dict(title=["Positions", f"Φ{SB('A')} vs Φ{SB('B')} Q"], sub="cosine", lo=0, hi=1, ticks=[0, .5, 1], get=g("rotation_cosine"),
              band=(0, V("pair.knn15.default.within_class.rotation_cosine.threshold95"), "")),
-        dict(title=["Moves between", "layers agree"], sub="cosine", lo=0, hi=1, ticks=[0, .5, 1], get=g("rotation_displacement"),
+        dict(title=["Displacements", "Φ(ℓ+1) − Φ(ℓ)"], sub="cosine", lo=0, hi=1, ticks=[0, .5, 1], get=g("rotation_displacement"),
              band=(0, V("pair.knn15.default.within_class.rotation_displacement.threshold95"), "")),
     ]
-    label = ("Two seeds of ResNet-20, shipped kNN 15 map. Rows: the map as built, the map rebuilt with layers in shuffled order, "
-             "and with each image tied to a random image at the next layer. Grey band: 95% of scores after shuffling images "
-             "within their class. As built, both scores are far outside the band; "
+    label = ("Two seeds of ResNet-20, default 15-NN map, compared after one rotation Q. Columns: cosine of positions and of "
+             "displacements between consecutive layers. Rows: the map as built, the map rebuilt with layers in permuted order, "
+             "and with each image coupled to a random image at the next layer. Grey band: 95% of scores under the "
+             "within-class permutation null. As built, both scores are far outside the band; "
              "both controls fall to or below it.")
     return dotplot(rows, cols, label, row_label=lambda r: H.escape(names[r]),
-                   colour=lambda r: "var(--fg)" if r == "default" else "var(--mute)", shipped="default", lw=130)
+                   colour=lambda r: "var(--fg)" if r == "default" else "var(--mute)", shipped="default", lw=180)
 
 
-LADDER = [("rotation", "one rotation"), ("scale", "+ scale per layer"), ("site_rotation", "rotation per layer"),
-          ("site_linear", "linear map per layer")]
+LADDER = [("rotation", "1 · one rotation Q"), ("scale", "2 · + scale per layer"), ("site_rotation", "3 · rotation per layer"),
+          ("site_linear", "4 · linear map per layer")]
 
 
 def fig_ladder():
@@ -298,7 +315,7 @@ def fig_ladder():
     cw = W - lw - 40
     rh = 22
     top = 52
-    b = [text(lw, 11, "Positions agree", "xch-label"), text(lw, 25, "cosine on held-out images", "xch-end")]
+    b = [text(lw, 11, f"cos(Φ{SB('A')}, fitted Φ{SB('B')})", "xch-label"), text(lw, 25, "held-out images", "xch-end")]
     X = lambda v: lw + (v - .7) / .3 * cw
     bottom = top + len(LADDER) * rh
     for t in (.7, .8, .9, 1):
@@ -315,7 +332,7 @@ def fig_ladder():
     for _, key, col, name in series:
         x = X(V(key.format(LADDER[0][0])))
         b.append(text(x, top - 6, H.escape(name), "xch-end", "end" if x > W - 60 else "middle", f"fill:{col};font-weight:600"))
-    label = ("Alignment ladder for the shipped map. Rows from one shared rotation (shipped) to a separate linear map per layer. "
+    label = ("Alignment ladder for the default map. Rows from one shared rotation (default) to a separate linear map per layer. "
              f"Black dots: two ResNet-20 seeds, {rnd(V('pair.knn15.default.rotation_cosine'), 3)} rising to "
              f"{rnd(V('pair.knn15.default.site_linear_cosine'), 3)}. Pink dots: ResNet-20 against VGG-16, "
              f"{rnd(V('fig.ladder.v16s0.rotation_cosine'), 3)} rising to {rnd(V('fig.ladder.v16s0.site_linear_cosine'), 3)}.")
@@ -338,31 +355,30 @@ def fig_coupling():
     top, bot = 22, 172
     X = lambda t: x0 + (math.log2(t) + 6) / 12 * (x1 - x0)
     Y = lambda v: bot - (v - .4) / .6 * (bot - top)
-    b = [text(x0, 12, "Mode overlap between two seeds", "xch-label")]
+    b = [text(x0, 12, "Subspace overlap, seed 1 vs seed 2", "xch-label")]
     for v in (.4, .6, .8, 1):
         b.append(line(x0, Y(v), W - 8, Y(v), "xch-grid"))
         if v > .4:
             b.append(text(x0 - 5, Y(v) + 4, f"{v:g}", anchor="end"))
     for _, t, s in TIES:
         b.append(text(X(t), bot + 14, s, anchor="middle", style="font-weight:600" if t == 1 else ""))
-    b.append(text((x0 + x1) / 2, bot + 30, "tie between layers, × shipped (log scale)", "xch-axis", "middle"))
+    b.append(text((x0 + x1) / 2, bot + 30, "coupling t / t* (log scale; t* = default)", "xch-axis", "middle"))
     pts = [(X(t), Y(V(f"coupling.seed.{k}.overlap"))) for k, t, _ in TIES]
     b.append(path(pts, "stroke:var(--fg);stroke-width:2"))
     for (k, t, _), (px, py) in zip(TIES, pts):
-        b.append(dot(px, py, "var(--fg)", 3.6, ring=(t == 1), title=f"tie × {t:g}: {RF[f'coupling.seed.{k}.overlap']['text']}"))
+        b.append(dot(px, py, "var(--fg)", 3.6, ring=(t == 1), title=f"t = {t:g} t*: {RF[f'coupling.seed.{k}.overlap']['text']}"))
     xs = x1 + 40
     b.append(line(x1 + 22, top, x1 + 22, bot, style="stroke:var(--line);stroke-width:1"))
-    for k, (key, name) in enumerate((("coupling.seed.tseparate.overlap", "no tie"), ("coupling.seed.taverage.overlap", "averaged"))):
+    for k, (key, name) in enumerate((("coupling.seed.tseparate.overlap", "t = 0"), ("coupling.seed.taverage.overlap", "averaged"))):
         x = x1 + 42 + 50 * k
         b.append(dot(x, Y(V(key)), "var(--mute)", 3.6, title=f"{name}: {RF[key]['text']}"))
         b.append(text(x, Y(V(key)) - 9, name, "xch-end", "middle"))
-    b.append(text(x1 + 67, bot + 14, "layers fitted", "xch-end", "middle"))
-    b.append(text(x1 + 67, bot + 27, "separately", "xch-end", "middle"))
+    b.append(text(x1 + 67, bot + 14, "end points", "xch-end", "middle"))
     o = lambda k: rnd(V(f"coupling.seed.{k}.overlap"), 3)
-    label = ("Line chart: mode overlap between the two ResNet-20 seeds against the strength of the tie from each image to "
-             f"itself at the next layer, from 1/64 to 64 times the shipped value. Overlap rises from {o('t0_015625')} at 1/64 to "
-             f"{o('t1')} at the shipped value and {o('t4')} at 4 times, then falls to {o('t64')} at 64 times. Grey dots at right: "
-             f"no tie, {o('tseparate')}, and walks averaged over layers, {o('taverage')}.")
+    label = ("Line chart: subspace overlap between the two ResNet-20 seeds against the coupling t between each image and "
+             f"itself at the next layer, from 1/64 to 64 times the default t*. Overlap rises from {o('t0_015625')} at 1/64 to "
+             f"{o('t1')} at the default and {o('t4')} at 4 times, then falls to {o('t64')} at 64 times. Grey dots at right: "
+             f"t = 0, {o('tseparate')}, and walks averaged over layers, {o('taverage')}.")
     return svg(W, bot + 36, label, 600, b)
 
 
@@ -383,7 +399,7 @@ def fig_k():
     top, bot = 22, 200
     X = lambda k: x0 + (math.log2(k) - 2) / 6 * (x1 - x0)
     Y = lambda v: bot - v * (bot - top)
-    b = [text(x0, 12, "Mode overlap, reference ResNet-20 vs each network", "xch-label")]
+    b = [text(x0, 12, "Subspace overlap, ResNet-20 vs each network", "xch-label")]
     for v in (0, .5, 1):
         b.append(line(x0, Y(v), x1, Y(v), "xch-grid"))
         b.append(text(x0 - 5, Y(v) + 4, f"{v:g}", anchor="end"))
@@ -405,7 +421,7 @@ def fig_k():
         ends[i][0] = max(ends[i][0], ends[i - 1][0] + 12)
     for y, n in ends:
         b.append(text(x1 + 6, y + 4, H.escape(NET_LABEL[n]), "xch-end", "start", f"fill:{NET_COLOUR[n]};font-weight:600"))
-    label = ("Line chart: raw mode overlap between the reference ResNet-20 and each of seven other networks, against the number of "
+    label = ("Line chart: subspace overlap between the reference ResNet-20 and each of seven other networks, against the number of "
              "modes compared, 4 to 256 on a log scale, with chance dashed. Only the second seed's curve falls at every step; the "
              "other six rise somewhere along K. The trained networks stay well above chance at K = 256.")
     return svg(W, bot + 36, label, 600, b)
@@ -439,10 +455,10 @@ def fig_michaud():
         b.append(f'<rect x="{f1(X(0))}" y="{f1(y - 7)}" width="{f1(X(thr) - X(0))}" height="14" style="fill:var(--mute);opacity:.2"/>')
         b.append(text(lw - 8, y + 4, arm_label(a), "xch-end", "end", f"fill:{FAMILY[a]};font-weight:{600 if a == 'knn15' else 450}"))
         b.append(dot(X(V(f"qdg.dev.{a}.default.c10_s0.mean_ari")), y, FAMILY[a], 4.2, ring=(a == "knn15")))
-    b.append(text(X(0) + 2, bottom + 26, "grey: 95% of within-class shuffles", "xch-end"))
+    b.append(text(X(0) + 2, bottom + 26, "grey: within-class null, 95%", "xch-end"))
     q = lambda a, k: rnd(V(f"qdg.dev.{a}.default.c10_s0.{k}" if k == "mean_ari" else f"fig.qdg.{a}.within_class.{k}"), 3)
-    label = (f"Two rows. Shipped kNN 15: mean ARI {q('knn15', 'mean_ari')} against Michaud et al.'s clusters, with "
-             f"within-class shuffles reaching {q('knn15', 'threshold95')}. e^(5 cos): {q('vmf5', 'mean_ari')}, with "
+    label = (f"Two rows. Default 15-NN: mean ARI {q('knn15', 'mean_ari')} against Michaud et al.'s clusters, with "
+             f"within-class shuffles reaching {q('knn15', 'threshold95')}. vMF kappa 5: {q('vmf5', 'mean_ari')}, with "
              f"within-class shuffles reaching {q('vmf5', 'threshold95')}.")
     return svg(W, bottom + 32, label, 600, b)
 
@@ -588,10 +604,10 @@ CG_FACTS = ROOT / "site/assets/x/cg-patching.facts.json"
 CG_SITES = ("stem", *(f"b{i}" for i in range(1, 10)))                       # layer 1 = stem, layer k + 1 = b_k
 CG_T = "32"
 CG_LINES = [  # (method, label, colour, dash, width)
-    ("logit", "output-score k-means", "var(--mute)", "4 3", 1.4),
+    ("logit", "k-means on outputs", "var(--mute)", "4 3", 1.4),
     ("td_full_src", "all layers, assigned at ℓ", "var(--x-set-svhn)", "5 3", 1.6),
     ("sc_act", "Michaud et al. (adapted)", "var(--x-set-anim)", None, 1.6),
-    ("persite", "layer ℓ’s own graph", "var(--x-set-c100)", None, 1.8),
+    ("persite", "layer ℓ’s own clusters", "var(--x-set-c100)", None, 1.8),
     ("td_pairs", "through-depth clusters", "var(--fg)", None, 2.6),
 ]
 
@@ -614,6 +630,13 @@ def cg_fact(new, P, site, m, key, digits, *, field="mean", pct=False):
     derive(new, v, t.replace("-", "−"), f"cg/results/pooled.json:pooled[{site}][{CG_T}][{m}].raw.{key}.{field}")
 
 
+LABEL_A = ("Line chart, layer 1 to 10, two ResNet-20 seeds by two image splits, about 32 clusters: y, the natural log of "
+           "the output KL divergence when each image's activation is replaced by its cluster's mean, over that when it is "
+           "moved as far toward a random set of the same size; below zero the cluster mean changes the output less. All "
+           "clusterings sit near or above zero at layers 1 to 3 and fall well below it from layer 5, with k-means on the "
+           "outputs lowest. Grey band: range of the through-depth clusters over replicates.")
+
+
 def fig_cg():
     raw = CG_POOLED.read_bytes()
     assert hashlib.sha256(raw).hexdigest() == CG_SHA, "cg/results/pooled.json changed; update CG_SHA deliberately"
@@ -633,17 +656,17 @@ def fig_cg():
     ta, ba = 34, 214
     lo, hi = -5.6, 1.6
     Y = lambda v: ta + (hi - v) / (hi - lo) * (ba - ta)
-    b.append(text(x0, 11, "A · Output change vs random sets of the same size", "xch-label"))
-    b.append(text(x0, 25, "log KL ratio at equal distance moved", "xch-end"))
+    b.append(text(x0, 11, f"y = ln(D{SB('C')} / D{SB('R')}) at each layer", "xch-label"))
+    b.append(text(x0, 25, "below 0: the cluster mean changes the output less", "xch-end"))
     b.append(f'<rect x="{f1(X(4.5))}" y="{ta}" width="{f1(X(10) + 6 - X(4.5))}" height="{f1(ba - ta)}" style="fill:var(--x-set-in32);opacity:.08"/>')
-    b.append(text(X(4.5) + 4, Y(1.25), "every activation grouping gentler,", "xch-end", style="fill:var(--x-set-in32)"))
+    b.append(text(X(4.5) + 4, Y(1.25), "every activation clustering below 0,", "xch-end", style="fill:var(--x-set-in32)"))
     b.append(text(X(4.5) + 4, Y(1.25) + 12, f"in all {tok('cg.rep.n')} replicates", "xch-end", style="fill:var(--x-set-in32)"))
     for v in (-4, -2, 0):
         b.append(line(x0, Y(v), x1 + 6, Y(v), "xch-grid"))
         b.append(text(x0 - 5, Y(v) + 4, f"{v:g}".replace("-", "−"), anchor="end"))
     b.append(line(x0, Y(0), x1 + 6, Y(0), style="stroke:var(--mute);stroke-width:1.4;stroke-dasharray:6 3"))
     b.append(text(x1 + 10, Y(0) + 4, "random sets = 0", "xch-end", "start"))
-    b.append(text(8, Y(-5.2), "gentler ↓", "xch-end", "start"))
+    b.append(text(8, Y(-5.2), "smaller ↓", "xch-end", "start"))
     # replicate band for through-depth
     td = [(l, cg_cell(P, s, "td_pairs", "vs_rand")) for l, s in enumerate(CG_SITES, 1)]
     td = [(l, r) for l, r in td if r]
@@ -668,12 +691,17 @@ def fig_cg():
         e[0] += shift
     for y, name, col, m in ends:
         b.append(text(x1 + 10, y + 4, H.escape(name), "xch-end", "start", f"fill:{col};font-weight:{700 if m == 'td_pairs' else 500}"))
+    for l in range(1, 11):
+        b.append(text(X(l), ba + 14, str(l), anchor="middle"))
+    b.append(text((x0 + x1) / 2, ba + 30, "layer ℓ (1 = stem, 10 = last block)", "xch-axis", "middle"))
+    A = svg(W, ba + 36, LABEL_A, 600, b)
+    b = []
     # panel B: against through-depth
     tb, bb = ba + 70, ba + 70 + 110
     lo2, hi2 = -1.4, 0.6
     Y2 = lambda v: tb + (hi2 - v) / (hi2 - lo2) * (bb - tb)
-    b.append(text(x0, ba + 42, "B · Same, but vs the through-depth clusters", "xch-label"))
-    b.append(text(x0, ba + 56, "below 0: gentler than through-depth", "xch-end"))
+    b.append(text(x0, ba + 42, "Same y, relative to the through-depth clusters", "xch-label"))
+    b.append(text(x0, ba + 56, "below 0: smaller output change than through-depth", "xch-end"))
     for v in (-1, 0, .5):
         b.append(line(x0, Y2(v), x1 + 6, Y2(v), "xch-grid"))
         b.append(text(x0 - 5, Y2(v) + 4, f"{v:g}".replace("-", "−"), anchor="end"))
@@ -693,23 +721,22 @@ def fig_cg():
     b.append(text((x0 + x1) / 2, bb + 30, "layer (1 = stem, 10 = last block)", "xch-axis", "middle"))
     b.append(text(x1 + 10, Y2(0) + 4, "through-depth", "xch-end", "start", "fill:var(--fg);font-weight:700"))
     b.append(text(x1 + 10, Y2(0) + 18, "= 0", "xch-end", "start"))
-    label = ("Two line charts sharing the layer axis, 1 to 10, two ResNet-20 seeds by two splits, about 32 clusters. "
-             "A: how much the output moves when each image's activation is replaced by its cluster's average, as a log KL "
-             "ratio against random sets of the same sizes at equal distance moved; below zero is gentler. All groupings sit "
-             "near or above zero at layers 1 to 3 and fall well below it from layer 5, with output-score k-means lowest. "
-             "B: the same measure relative to the through-depth clusters: the layer's own graph sits below zero from layer 5 "
-             "and the all-layer clusters assigned at the layer from layer 6, furthest at layer 9; the adapted Michaud "
-             "clustering crosses zero.")
-    return svg(W, bb + 36, label, 600, b)
+    label = ("Line chart, layers 2 to 10: the same log KL ratio measured relative to the through-depth clusters instead "
+             "of random sets; below zero is a smaller output change than through-depth. The layer's own clusters sit below "
+             "zero from layer 5 and the all-layer clusters assigned at the layer from layer 6, furthest at layer 9; the "
+             "adapted Michaud clustering crosses zero.")
+    off = ba + 30
+    B = svg(W, bb + 36 - off, label, 600, [f'<g transform="translate(0,{-off})">'] + b + ["</g>"])
+    return A, B
 
 CARRY_ROWS = [  # (fact name in cg-patching.facts.json, row label, colour); through-depth rows are ringed
-    ("a2", "through-depth, pairs", "var(--fg)"),
-    ("a1", "through-depth, path", "var(--fg)"),
+    ("a2", "through-depth (pairwise)", "var(--fg)"),
+    ("a1", "through-depth (path)", "var(--fg)"),
     ("pca", "PCA of the path", "var(--x-set-svhn)"),
     ("walk", "averaged walk", "var(--x-set-svhn)"),
     ("l9", "layer 9, carried", "var(--x-set-c100)"),
     ("l10", "layer 10, carried", "var(--x-set-c100)"),
-    ("logit", "output-score k-means", "var(--mute)"),
+    ("logit", "k-means on outputs", "var(--mute)"),
 ]
 
 
@@ -727,25 +754,59 @@ def fig_carry():
     lab = {n: l for n, l, _ in CARRY_ROWS}
     col = {n: c for n, _, c in CARRY_ROWS}
     cols = [
-        dict(title="Mean over layers", sub="regret, layers 2–10", lo=-1.0, hi=0.3, ticks=[-1, -.5, 0],
+        dict(title="Mean over layers", sub="z, layers 2–10", lo=-1.0, hi=0.3, ticks=[-1, -.5, 0],
              get=lambda n: v(n, "mean"), refs=[(0, "")], fmt=lambda x: rnd(x, 2)),
-        dict(title="Worst layer", sub="regret, max over layers", lo=-0.5, hi=2.5, ticks=[0, 1, 2],
+        dict(title="Worst layer", sub="z, max over layers", lo=-0.5, hi=2.5, ticks=[0, 1, 2],
              get=lambda n: v(n, "worst"), refs=[(0, "layer’s own = 0")], fmt=lambda x: rnd(x, 2)),
     ]
     rows = [n for n, _, _ in CARRY_ROWS]
     desc = "; ".join(f"{lab[n]} {rnd(v(n, 'mean'), 2)} and {rnd(v(n, 'worst'), 2)}" for n in rows)
     label = ("Dot plot, one row per partition used unchanged at every layer from 2 to 10, target 32 clusters, mean of 4 "
-             "replicates. Regret is the log KL change against the layer's own clusters at equal distance; below 0 is gentler. "
-             f"Mean and worst-layer regret: {desc}.").replace("-", "−")
+             "replicates. z is ln of the output KL divergence over that of the layer's own clusters at equal distance; below 0 "
+             f"the carried partition changes the output less. Mean and worst-layer z: {desc}.").replace("-", "−")
     return dotplot(rows, cols, label, row_label=lambda n: H.escape(lab[n]), colour=lambda n: col[n],
-                   shipped=("a2", "a1"), group_break=4, lw=134)
+                   shipped=("a2", "a1"), group_break=4, lw=172)
 
 
 
 # ---------------------------------------------------------------- page assembly
 
+def map_cards():
+    t = tok
+    return [
+        dict(step=0, status="none", q="Another probe set: ImageNet, upscaled", a="Not run this round"),
+        dict(step=1, status="held", href="#experiments/r10-same", q="k-NN with 10 or 30 neighbours; SNEkhorn",
+             a="Same subspace as 15-NN", n=f"overlap {t('same.min')}–{t('same.max')}"),
+        dict(step=1, status="mixed", href="#experiments/r10-same", q="vMF and 1 − arccos/π kernels",
+             a="A different subspace, nearer PCA", n=f"overlap {t('smooth.min')}–{t('smooth.max')}"),
+        dict(step=1, status="mixed", href="#experiments/r10-scores", q="SNEkhorn as the default?",
+             a="No affinity wins every measure",
+             n=f"split-half: SNEkhorn {t('sne.split.min')}–{t('sne.split.max')}, 15-NN {t('aff.knn15.split16')}"),
+        dict(step=2, status="mixed", href="#experiments/r10-basis", q="Measure eigenspaces, not eigenvectors",
+             a="Overlap is basis-free; some site readouts are not"),
+        dict(step=2, status="mixed", href="#experiments/r10-k", q="Much larger K; monotone in K?",
+             a="Monotone for one network pair only", n=f"{t('k.monotone')} of {t('k.n')} pairs"),
+        dict(step=3, status="held", href="#experiments/r10-coupling", q="Other coupling strengths t",
+             a="Default t* sits near the peak",
+             n=f"overlap {t('tie.t1.overlap')} at t*, {t('tie.separate.overlap')} at t = 0"),
+        dict(step=4, status="mixed", href="#experiments/r10-michaud", q="Michaud et al.’s spectral clustering",
+             a="Weak agreement, above the null", n=f"ARI {t('qdg.knn15.ari')}; null {t('qdg.knn15.thr')}"),
+        dict(step=4, status="held", href="#experiments/r10-cg", q="Replace a cluster’s points by its centroid",
+             a="Output changes less than for random sets, from layer 5", n=f"y = {t('cg.l9.td_pairs')} at layer 9"),
+        dict(step=4, status="mixed", href="#experiments/r10-carry", q="One partition at every layer?",
+             a="Layer 10’s clusters beat the through-depth ones",
+             n=f"mean z {t('cg.carry.k32.l10.mean')} vs {t('cg.carry.k32.a2.mean')}"),
+        dict(step=5, status="held", href="#experiments/r10-ladder", q="No Procrustes; minimal rescaling",
+             a="Overlap needs no alignment; one rotation is enough for seeds",
+             n=f"{t('ctl.default.fractional_overlap')} unaligned; {t('lad.seed.rotation')} after Q"),
+        dict(step=5, status="held", href="#experiments/r10-controls", q="Calibrated nulls (Gröger et al.)",
+             a="Seeds far above the within-class null",
+             n=f"{t('ctl.default.rotation_displacement')} vs null {t('ctl.within.move')}"),
+    ]
+
+
 def blocks():
-    return {
+    d = {
         "same-key": family_key_html(),
         "same-map": fig_same_map(),
         "scores": fig_scores(),
@@ -757,9 +818,25 @@ def blocks():
         "sne": fig_sne(),
         "audit": audit_grid(),
         "cm": cm_panel(),
-        "cg": fig_cg(),
+        "cg": (cg := fig_cg())[0],
+        "cg-b": cg[1],
         "carry": fig_carry(),
     }
+    d.update({
+        "map": RS.qmap(map_cards()),
+        "s-overlap": RS.sch_overlap(),
+        "s-basis": RS.sch_basis(),
+        "s-aff": RS.sch_affinity(),
+        "s-split": RS.sch_split(),
+        "s-k": RS.sch_k(),
+        "s-coup": RS.sch_coupling(),
+        "s-ari": RS.sch_ari(),
+        "s-cent": RS.sch_centroid(),
+        "s-carry": RS.sch_carry(),
+        "s-ladder": RS.sch_ladder(tok("ctl.default.fractional_overlap")),
+        "s-null": RS.sch_null(),
+    })
+    return d
 
 
 def fill(page: str, blocks: dict) -> str:
@@ -772,10 +849,11 @@ def fill(page: str, blocks: dict) -> str:
 
 def card():
     return {"card": {
-        "answer": "kNN, entropic and SNEkhorn weightings give the same map; smooth kernels give a different one. Seed agreement "
-                  "is far above every shuffle, and several shipped per-mode readouts depend on the chosen eigenvectors.",
-        "numbers": [f"{tok('same.min')}–{tok('same.max')} overlap of kNN, entropic and SNEkhorn maps with the shipped map",
-                    f"{tok('ctl.default.rotation_displacement')} seed agreement of moves between layers; within-class shuffles reach {tok('ctl.within.move')}",
+        "answer": "k-NN, entropic and SNEkhorn affinities give the same subspace; vMF and 1 − arccos/π kernels give a different "
+                  "one, and no affinity wins every measure. Two seeds agree far above the within-class null; per-mode "
+                  "readouts depend on the chosen eigenvectors.",
+        "numbers": [f"{tok('same.min')}–{tok('same.max')} subspace overlap of k-NN, entropic and SNEkhorn maps with the default 15-NN map",
+                    f"{tok('ctl.default.rotation_displacement')} cosine of two seeds’ displacements between layers; within-class null reaches {tok('ctl.within.move')}",
                     f"{tok('k.monotone')} of {tok('k.n')} network pairs: overlap monotone in K",
                     f"{tok('sne.valid')} of {tok('sne.expected')} SNEkhorn fits validated"],
         "thumb": f"assets/fig/x_{ENTRY}_thumb.webp",
