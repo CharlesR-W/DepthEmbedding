@@ -1,0 +1,1 @@
+[{"kind":"fit","net":"c10-s0","aff":"knn15","k":257,"name":"sparse-high"},{"kind":"fit","net":"c10-s1","aff":"knn15","k":42,"name":"sparse-low"},{"kind":"fit","net":"c10-s0","aff":"vmf5","k":42,"name":"dense-a"},{"kind":"fit","net":"c10-s1","aff":"angular","k":42,"name":"dense-b"}]

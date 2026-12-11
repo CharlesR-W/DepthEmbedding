@@ -1,0 +1,542 @@
+{
+ "fig.qdg.knn10.within_class.threshold95": {
+  "value": 0.168980927362218,
+  "text": "0.169",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn10.c10_s1.default'].qdg['c10-s0'].within_class.mean_ari.threshold95"
+ },
+ "fig.qdg.knn10.within_class.calibrated": {
+  "value": 0.15037246769212473,
+  "text": "0.150",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn10.c10_s1.default'].qdg['c10-s0'].within_class.mean_ari.calibrated"
+ },
+ "fig.qdg.knn10.free.threshold95": {
+  "value": 0.0012203812085799955,
+  "text": "0.001",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn10.c10_s1.default'].qdg['c10-s0'].free.mean_ari.threshold95"
+ },
+ "fig.qdg.knn10.free.calibrated": {
+  "value": 0.29308060486818277,
+  "text": "0.293",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn10.c10_s1.default'].qdg['c10-s0'].free.mean_ari.calibrated"
+ },
+ "fig.qdg.knn15.within_class.threshold95": {
+  "value": 0.14510313765998537,
+  "text": "0.145",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn15.c10_s1.default'].qdg['c10-s0'].within_class.mean_ari.threshold95"
+ },
+ "fig.qdg.knn15.within_class.calibrated": {
+  "value": 0.13484555433014453,
+  "text": "0.135",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn15.c10_s1.default'].qdg['c10-s0'].within_class.mean_ari.calibrated"
+ },
+ "fig.qdg.knn15.free.threshold95": {
+  "value": 0.0012593152857765738,
+  "text": "0.001",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn15.c10_s1.default'].qdg['c10-s0'].free.mean_ari.threshold95"
+ },
+ "fig.qdg.knn15.free.calibrated": {
+  "value": 0.2594495925092848,
+  "text": "0.259",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn15.c10_s1.default'].qdg['c10-s0'].free.mean_ari.calibrated"
+ },
+ "fig.qdg.knn30.within_class.threshold95": {
+  "value": 0.15352713310015312,
+  "text": "0.154",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn30.c10_s1.default'].qdg['c10-s0'].within_class.mean_ari.threshold95"
+ },
+ "fig.qdg.knn30.within_class.calibrated": {
+  "value": 0.13118644059813928,
+  "text": "0.131",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn30.c10_s1.default'].qdg['c10-s0'].within_class.mean_ari.calibrated"
+ },
+ "fig.qdg.knn30.free.threshold95": {
+  "value": 0.0012370796251903785,
+  "text": "0.001",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn30.c10_s1.default'].qdg['c10-s0'].free.mean_ari.threshold95"
+ },
+ "fig.qdg.knn30.free.calibrated": {
+  "value": 0.2636619868182863,
+  "text": "0.264",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn30.c10_s1.default'].qdg['c10-s0'].free.mean_ari.calibrated"
+ },
+ "fig.qdg.ea100.within_class.threshold95": {
+  "value": 0.1469047915338926,
+  "text": "0.147",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.ea100.c10_s1.default'].qdg['c10-s0'].within_class.mean_ari.threshold95"
+ },
+ "fig.qdg.ea100.within_class.calibrated": {
+  "value": 0.14011860827025113,
+  "text": "0.140",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.ea100.c10_s1.default'].qdg['c10-s0'].within_class.mean_ari.calibrated"
+ },
+ "fig.qdg.ea100.free.threshold95": {
+  "value": 0.0013398379165341279,
+  "text": "0.001",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.ea100.c10_s1.default'].qdg['c10-s0'].free.mean_ari.threshold95"
+ },
+ "fig.qdg.ea100.free.calibrated": {
+  "value": 0.2654551338030572,
+  "text": "0.265",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.ea100.c10_s1.default'].qdg['c10-s0'].free.mean_ari.calibrated"
+ },
+ "fig.qdg.vmf5.within_class.threshold95": {
+  "value": 0.2420605314075627,
+  "text": "0.242",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.vmf5.c10_s1.default'].qdg['c10-s0'].within_class.mean_ari.threshold95"
+ },
+ "fig.qdg.vmf5.within_class.calibrated": {
+  "value": 0.09966163115601791,
+  "text": "0.100",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.vmf5.c10_s1.default'].qdg['c10-s0'].within_class.mean_ari.calibrated"
+ },
+ "fig.qdg.vmf5.free.threshold95": {
+  "value": 0.0015876691650605044,
+  "text": "0.002",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.vmf5.c10_s1.default'].qdg['c10-s0'].free.mean_ari.threshold95"
+ },
+ "fig.qdg.vmf5.free.calibrated": {
+  "value": 0.31651286371401366,
+  "text": "0.317",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.vmf5.c10_s1.default'].qdg['c10-s0'].free.mean_ari.calibrated"
+ },
+ "fig.qdg.vmf20.within_class.threshold95": {
+  "value": 0.09790799348602215,
+  "text": "0.098",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.vmf20.c10_s1.default'].qdg['c10-s0'].within_class.mean_ari.threshold95"
+ },
+ "fig.qdg.vmf20.within_class.calibrated": {
+  "value": 0.056429538743909366,
+  "text": "0.056",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.vmf20.c10_s1.default'].qdg['c10-s0'].within_class.mean_ari.calibrated"
+ },
+ "fig.qdg.vmf20.free.threshold95": {
+  "value": 0.0007207846125311069,
+  "text": "0.001",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.vmf20.c10_s1.default'].qdg['c10-s0'].free.mean_ari.threshold95"
+ },
+ "fig.qdg.vmf20.free.calibrated": {
+  "value": 0.14819866402226742,
+  "text": "0.148",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.vmf20.c10_s1.default'].qdg['c10-s0'].free.mean_ari.calibrated"
+ },
+ "fig.qdg.angular.within_class.threshold95": {
+  "value": 0.23301504495744593,
+  "text": "0.233",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.angular.c10_s1.default'].qdg['c10-s0'].within_class.mean_ari.threshold95"
+ },
+ "fig.qdg.angular.within_class.calibrated": {
+  "value": 0.08962787720306029,
+  "text": "0.090",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.angular.c10_s1.default'].qdg['c10-s0'].within_class.mean_ari.calibrated"
+ },
+ "fig.qdg.angular.free.threshold95": {
+  "value": 0.0011323758691231128,
+  "text": "0.001",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.angular.c10_s1.default'].qdg['c10-s0'].free.mean_ari.threshold95"
+ },
+ "fig.qdg.angular.free.calibrated": {
+  "value": 0.3009667098951662,
+  "text": "0.301",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.angular.c10_s1.default'].qdg['c10-s0'].free.mean_ari.calibrated"
+ },
+ "fig.qdg.raw.mean_ari": {
+  "value": 0.15993528463790577,
+  "text": "0.160",
+  "tier": "P",
+  "source": "robustness.measurements.json / raw['c10-s1'].qdg.reference.mean_ari"
+ },
+ "fig.qdg.raw.images": {
+  "value": 200,
+  "text": "200",
+  "tier": "P",
+  "source": "robustness.measurements.json / raw['c10-s1'].n_score"
+ },
+ "fig.nets.paired": {
+  "value": 7,
+  "text": "7",
+  "tier": "P",
+  "source": "robustness.measurements.json / count of pairs['dev.knn15.<net>.default'] (c100_s0, c10_s1, init_s0, r56s0, rand_s0, svhn_s0, v16s0)"
+ },
+ "fig.ladder.v16s0.fractional_overlap": {
+  "value": 0.5737274063653587,
+  "text": "0.574",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn15.v16s0.default'].observed.fractional_overlap"
+ },
+ "fig.ladder.v16s0.dtw_overlap": {
+  "value": 0.5997228748638891,
+  "text": "0.600",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn15.v16s0.default'].observed.dtw_overlap"
+ },
+ "fig.ladder.v16s0.rotation_cosine": {
+  "value": 0.7855732293650062,
+  "text": "0.786",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn15.v16s0.default'].observed.rotation_cosine"
+ },
+ "fig.ladder.v16s0.rotation_displacement": {
+  "value": 0.5418978832151922,
+  "text": "0.542",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn15.v16s0.default'].observed.rotation_displacement"
+ },
+ "fig.ladder.v16s0.scale_cosine": {
+  "value": 0.791918924853348,
+  "text": "0.792",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn15.v16s0.default'].observed.scale_cosine"
+ },
+ "fig.ladder.v16s0.scale_displacement": {
+  "value": 0.5385169038030816,
+  "text": "0.539",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn15.v16s0.default'].observed.scale_displacement"
+ },
+ "fig.ladder.v16s0.site_rotation_cosine": {
+  "value": 0.8314410546416351,
+  "text": "0.831",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn15.v16s0.default'].observed.site_rotation_cosine"
+ },
+ "fig.ladder.v16s0.site_rotation_displacement": {
+  "value": 0.5767721445906564,
+  "text": "0.577",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn15.v16s0.default'].observed.site_rotation_displacement"
+ },
+ "fig.ladder.v16s0.site_linear_cosine": {
+  "value": 0.8971422710672932,
+  "text": "0.897",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn15.v16s0.default'].observed.site_linear_cosine"
+ },
+ "fig.ladder.v16s0.site_linear_displacement": {
+  "value": 0.6494222226922111,
+  "text": "0.649",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn15.v16s0.default'].observed.site_linear_displacement"
+ },
+ "fig.heat.knn10.cosine": {
+  "value": 0.9008154737289668,
+  "text": "0.901",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn10.c10_s1.default'].heat_null.times['1.0'].cosine"
+ },
+ "fig.heat.knn10.threshold95": {
+  "value": 0.2486847203051918,
+  "text": "0.249",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn10.c10_s1.default'].heat_null.times['1.0'].free.threshold95"
+ },
+ "fig.heat.knn10.null_mean": {
+  "value": 0.2422078397239418,
+  "text": "0.242",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn10.c10_s1.default'].heat_null.times['1.0'].free.null_mean"
+ },
+ "fig.heat.knn10.calibrated": {
+  "value": 0.8679854796626486,
+  "text": "0.868",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn10.c10_s1.default'].heat_null.times['1.0'].free.calibrated"
+ },
+ "fig.heat.knn15.cosine": {
+  "value": 0.9267874124069466,
+  "text": "0.927",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn15.c10_s1.default'].heat_null.times['1.0'].cosine"
+ },
+ "fig.heat.knn15.threshold95": {
+  "value": 0.4312916436552325,
+  "text": "0.431",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn15.c10_s1.default'].heat_null.times['1.0'].free.threshold95"
+ },
+ "fig.heat.knn15.null_mean": {
+  "value": 0.4252271498136109,
+  "text": "0.425",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn15.c10_s1.default'].heat_null.times['1.0'].free.null_mean"
+ },
+ "fig.heat.knn15.calibrated": {
+  "value": 0.8712651453486473,
+  "text": "0.871",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn15.c10_s1.default'].heat_null.times['1.0'].free.calibrated"
+ },
+ "fig.heat.knn30.cosine": {
+  "value": 0.9652722653220707,
+  "text": "0.965",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn30.c10_s1.default'].heat_null.times['1.0'].cosine"
+ },
+ "fig.heat.knn30.threshold95": {
+  "value": 0.7206023191910338,
+  "text": "0.721",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn30.c10_s1.default'].heat_null.times['1.0'].free.threshold95"
+ },
+ "fig.heat.knn30.null_mean": {
+  "value": 0.7182573376068918,
+  "text": "0.718",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn30.c10_s1.default'].heat_null.times['1.0'].free.null_mean"
+ },
+ "fig.heat.knn30.calibrated": {
+  "value": 0.8757050002083808,
+  "text": "0.876",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn30.c10_s1.default'].heat_null.times['1.0'].free.calibrated"
+ },
+ "fig.heat.ea100.cosine": {
+  "value": 0.9872239342082286,
+  "text": "0.987",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.ea100.c10_s1.default'].heat_null.times['1.0'].cosine"
+ },
+ "fig.heat.ea100.threshold95": {
+  "value": 0.8741813062156312,
+  "text": "0.874",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.ea100.c10_s1.default'].heat_null.times['1.0'].free.threshold95"
+ },
+ "fig.heat.ea100.null_mean": {
+  "value": 0.8729959443058286,
+  "text": "0.873",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.ea100.c10_s1.default'].heat_null.times['1.0'].free.null_mean"
+ },
+ "fig.heat.ea100.calibrated": {
+  "value": 0.8984565376774034,
+  "text": "0.898",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.ea100.c10_s1.default'].heat_null.times['1.0'].free.calibrated"
+ },
+ "fig.heat.vmf5.cosine": {
+  "value": 0.9998559630642526,
+  "text": "0.9999",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.vmf5.c10_s1.default'].heat_null.times['1.0'].cosine"
+ },
+ "fig.heat.vmf5.threshold95": {
+  "value": 0.9989938389462295,
+  "text": "0.9990",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.vmf5.c10_s1.default'].heat_null.times['1.0'].free.threshold95"
+ },
+ "fig.heat.vmf5.null_mean": {
+  "value": 0.9989841049430209,
+  "text": "0.9990",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.vmf5.c10_s1.default'].heat_null.times['1.0'].free.null_mean"
+ },
+ "fig.heat.vmf5.calibrated": {
+  "value": 0.856845049599547,
+  "text": "0.857",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.vmf5.c10_s1.default'].heat_null.times['1.0'].free.calibrated"
+ },
+ "fig.heat.vmf20.cosine": {
+  "value": 0.9915346240893774,
+  "text": "0.992",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.vmf20.c10_s1.default'].heat_null.times['1.0'].cosine"
+ },
+ "fig.heat.vmf20.threshold95": {
+  "value": 0.8392783583637755,
+  "text": "0.839",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.vmf20.c10_s1.default'].heat_null.times['1.0'].free.threshold95"
+ },
+ "fig.heat.vmf20.null_mean": {
+  "value": 0.837454809540123,
+  "text": "0.837",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.vmf20.c10_s1.default'].heat_null.times['1.0'].free.null_mean"
+ },
+ "fig.heat.vmf20.calibrated": {
+  "value": 0.9473289606524614,
+  "text": "0.947",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.vmf20.c10_s1.default'].heat_null.times['1.0'].free.calibrated"
+ },
+ "fig.heat.angular.cosine": {
+  "value": 0.9999995436707992,
+  "text": "0.9999995",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.angular.c10_s1.default'].heat_null.times['1.0'].cosine"
+ },
+ "fig.heat.angular.threshold95": {
+  "value": 0.9999969752757346,
+  "text": "0.9999970",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.angular.c10_s1.default'].heat_null.times['1.0'].free.threshold95"
+ },
+ "fig.heat.angular.null_mean": {
+  "value": 0.999996950815869,
+  "text": "0.9999970",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.angular.c10_s1.default'].heat_null.times['1.0'].free.null_mean"
+ },
+ "fig.heat.angular.calibrated": {
+  "value": 0.8491336198867583,
+  "text": "0.849",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.angular.c10_s1.default'].heat_null.times['1.0'].free.calibrated"
+ },
+ "fig.heat.sources": {
+  "value": 20,
+  "text": "20",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn15.c10_s1.default'].heat_null.source_images"
+ },
+ "fig.heat.heldout": {
+  "value": 1000,
+  "text": "1,000",
+  "tier": "P",
+  "source": "robustness.measurements.json / pairs['dev.knn15.c10_s1.default'].heat_null.heldout"
+ },
+ "fig.k.split.excess_nonincreasing": {
+  "value": 7,
+  "text": "7",
+  "tier": "P",
+  "source": "robustness.measurements.json / curves['dev.knn15.<net>.default.split'].by_k[K].excess over K in [4, 8, 16, 32, 64, 128, 256] / count never rising"
+ },
+ "fig.k.split.n": {
+  "value": 8,
+  "text": "8",
+  "tier": "P",
+  "source": "robustness.measurements.json / curves['dev.knn15.<net>.default.split'].by_k[K].excess over K in [4, 8, 16, 32, 64, 128, 256] / network count"
+ },
+ "fig.k.pair.excess_nonincreasing": {
+  "value": 3,
+  "text": "3",
+  "tier": "P",
+  "source": "robustness.measurements.json / curves['dev.knn15.<net>.default.pair'].by_k[K].excess over K in [4, 8, 16, 32, 64, 128, 256] / count never rising"
+ },
+ "fig.k.pair.n": {
+  "value": 7,
+  "text": "7",
+  "tier": "P",
+  "source": "robustness.measurements.json / curves['dev.knn15.<net>.default.pair'].by_k[K].excess over K in [4, 8, 16, 32, 64, 128, 256] / network count"
+ },
+ "fig.split.seed0.knn10": {
+  "value": 0.7095460692944314,
+  "text": "0.710",
+  "tier": "P",
+  "source": "robustness.measurements.json / selection.components.knn10.split_by_seed[0]"
+ },
+ "fig.split.seed1.knn10": {
+  "value": 0.7195244534321464,
+  "text": "0.720",
+  "tier": "P",
+  "source": "robustness.measurements.json / selection.components.knn10.split_by_seed[1]"
+ },
+ "fig.split.seed0.knn15": {
+  "value": 0.7791275450768937,
+  "text": "0.779",
+  "tier": "P",
+  "source": "robustness.measurements.json / selection.components.knn15.split_by_seed[0]"
+ },
+ "fig.split.seed1.knn15": {
+  "value": 0.777761337518689,
+  "text": "0.778",
+  "tier": "P",
+  "source": "robustness.measurements.json / selection.components.knn15.split_by_seed[1]"
+ },
+ "fig.split.seed0.knn30": {
+  "value": 0.8533669056870538,
+  "text": "0.853",
+  "tier": "P",
+  "source": "robustness.measurements.json / selection.components.knn30.split_by_seed[0]"
+ },
+ "fig.split.seed1.knn30": {
+  "value": 0.8505417046607443,
+  "text": "0.851",
+  "tier": "P",
+  "source": "robustness.measurements.json / selection.components.knn30.split_by_seed[1]"
+ },
+ "fig.split.seed0.ea100": {
+  "value": 0.7914611023139182,
+  "text": "0.791",
+  "tier": "P",
+  "source": "robustness.measurements.json / selection.components.ea100.split_by_seed[0]"
+ },
+ "fig.split.seed1.ea100": {
+  "value": 0.7927250090346109,
+  "text": "0.793",
+  "tier": "P",
+  "source": "robustness.measurements.json / selection.components.ea100.split_by_seed[1]"
+ },
+ "fig.split.seed0.vmf5": {
+  "value": 0.9602459600567288,
+  "text": "0.960",
+  "tier": "P",
+  "source": "robustness.measurements.json / selection.components.vmf5.split_by_seed[0]"
+ },
+ "fig.split.seed1.vmf5": {
+  "value": 0.9653051908141226,
+  "text": "0.965",
+  "tier": "P",
+  "source": "robustness.measurements.json / selection.components.vmf5.split_by_seed[1]"
+ },
+ "fig.split.seed0.vmf20": {
+  "value": 0.6562436585792282,
+  "text": "0.656",
+  "tier": "P",
+  "source": "robustness.measurements.json / selection.components.vmf20.split_by_seed[0]"
+ },
+ "fig.split.seed1.vmf20": {
+  "value": 0.6791436442048756,
+  "text": "0.679",
+  "tier": "P",
+  "source": "robustness.measurements.json / selection.components.vmf20.split_by_seed[1]"
+ },
+ "fig.split.seed0.angular": {
+  "value": 0.9675266431157379,
+  "text": "0.968",
+  "tier": "P",
+  "source": "robustness.measurements.json / selection.components.angular.split_by_seed[0]"
+ },
+ "fig.split.seed1.angular": {
+  "value": 0.8997748259633661,
+  "text": "0.900",
+  "tier": "P",
+  "source": "robustness.measurements.json / selection.components.angular.split_by_seed[1]"
+ },
+ "fig.split.same_rank": {
+  "value": 5,
+  "text": "5",
+  "tier": "P",
+  "source": "robustness.measurements.json / selection.components.<arm>.split_by_seed: arms with the same rank for both seeds"
+ }
+}

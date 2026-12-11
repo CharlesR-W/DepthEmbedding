@@ -1,0 +1,417 @@
+<section class="experiment x-story" id="x-robustness">
+  <h2>How much does the map depend on its settings?</h2>
+  <p class="x-answer"><strong>How each image’s neighbours are weighted changes whether the map reproduces on new data far more than it changes how alike two training seeds look.</strong> Of seven weightings, a broad cosine kernel (κ 5) did best on development images. On fresh images it then beat the shipped 15-nearest-neighbour graph on both scores, by much more on reproducibility ({{fact:x.robustness.affinity.fresh.knn15.split}} → {{fact:x.robustness.affinity.fresh.vmf5.split}}) than on seed similarity ({{fact:x.robustness.affinity.fresh.knn15.seed_calibrated}} → {{fact:x.robustness.affinity.fresh.vmf5.seed_calibrated}}). The maps on the rest of this site still use the 15-neighbour graph.</p>
+
+  <div class="x-slide">
+    <h3>Change only how neighbours are weighted at each layer, then score the map two ways</h3>
+    <figure class="x-static">
+      <div class="x-figtitle">Seven weightings of a pair of images <span class="x-figsub">· by their cosine similarity at one layer</span></div>
+<!-- gen:kernels -->
+<svg viewBox="0 0 440 214" role="img" aria-label="Sketch of the weight each rule gives a pair of images against their cosine similarity: the κ 5 kernel falls gently, κ 20 steeply, the angular kernel almost linearly, and kNN is a step whose position differs per image." class="" style="width:100%;max-width:520px;height:auto;display:block;font-family:var(--sans)">
+<text x="300" y="10" class="xch-end" text-anchor="end">sketch of the formulas, not data</text>
+<line x1="40" y1="168" x2="300" y2="168" class="xch-grid"/>
+<text x="34" y="172" class="xch-tick" text-anchor="end">0</text>
+<line x1="40" y1="95" x2="300" y2="95" class="xch-grid"/>
+<text x="34" y="99" class="xch-tick" text-anchor="end">0.5</text>
+<line x1="40" y1="22" x2="300" y2="22" class="xch-grid"/>
+<text x="34" y="26" class="xch-tick" text-anchor="end">1</text>
+<text x="40" y="183" class="xch-tick" text-anchor="middle">0</text>
+<text x="170" y="183" class="xch-tick" text-anchor="middle">0.5</text>
+<text x="300" y="183" class="xch-tick" text-anchor="middle">1</text>
+<text x="170" y="200" class="xch-axis" text-anchor="middle">cosine similarity of two images at one layer</text>
+<text x="10" y="14" class="xch-axis" text-anchor="start">weight</text>
+<path d="M40,167L42.6,167L45.2,166.9L47.8,166.9L50.4,166.8L53,166.7L55.6,166.7L58.2,166.6L60.8,166.5L63.4,166.5L66,166.4L68.6,166.3L71.2,166.2L73.8,166.1L76.4,166L79,165.9L81.6,165.8L84.2,165.7L86.8,165.6L89.4,165.5L92,165.3L94.6,165.2L97.2,165L99.8,164.9L102.4,164.7L105,164.6L107.6,164.4L110.2,164.2L112.8,164L115.4,163.8L118,163.6L120.6,163.4L123.2,163.1L125.8,162.9L128.4,162.6L131,162.3L133.6,162L136.2,161.7L138.8,161.4L141.4,161.1L144,160.7L146.6,160.4L149.2,160L151.8,159.6L154.4,159.1L157,158.7L159.6,158.2L162.2,157.7L164.8,157.2L167.4,156.6L170,156L172.6,155.4L175.2,154.8L177.8,154.1L180.4,153.4L183,152.6L185.6,151.8L188.2,151L190.8,150.1L193.4,149.2L196,148.2L198.6,147.2L201.2,146.2L203.8,145L206.4,143.9L209,142.6L211.6,141.3L214.2,140L216.8,138.5L219.4,137L222,135.4L224.6,133.8L227.2,132L229.8,130.2L232.4,128.2L235,126.2L237.6,124L240.2,121.8L242.8,119.4L245.4,116.9L248,114.3L250.6,111.5L253.2,108.6L255.8,105.6L258.4,102.4L261,99L263.6,95.5L266.2,91.8L268.8,87.9L271.4,83.8L274,79.4L276.6,74.9L279.2,70.1L281.8,65.1L284.4,59.8L287,54.3L289.6,48.5L292.2,42.3L294.8,35.9L297.4,29.1L300,22" class="xch-line" style="stroke:var(--accent);stroke-width:2.4;"/>
+<path d="M40,168L42.6,168L45.2,168L47.8,168L50.4,168L53,168L55.6,168L58.2,168L60.8,168L63.4,168L66,168L68.6,168L71.2,168L73.8,168L76.4,168L79,168L81.6,168L84.2,168L86.8,168L89.4,168L92,168L94.6,168L97.2,168L99.8,168L102.4,168L105,168L107.6,168L110.2,168L112.8,168L115.4,168L118,168L120.6,168L123.2,168L125.8,168L128.4,168L131,168L133.6,168L136.2,168L138.8,168L141.4,168L144,168L146.6,168L149.2,168L151.8,168L154.4,168L157,168L159.6,168L162.2,168L164.8,168L167.4,168L170,168L172.6,168L175.2,168L177.8,168L180.4,168L183,168L185.6,168L188.2,168L190.8,168L193.4,168L196,168L198.6,167.9L201.2,167.9L203.8,167.9L206.4,167.9L209,167.9L211.6,167.8L214.2,167.8L216.8,167.8L219.4,167.7L222,167.6L224.6,167.6L227.2,167.5L229.8,167.3L232.4,167.2L235,167L237.6,166.8L240.2,166.5L242.8,166.2L245.4,165.8L248,165.3L250.6,164.7L253.2,164L255.8,163.1L258.4,162L261,160.7L263.6,159.1L266.2,157.2L268.8,154.8L271.4,151.8L274,148.2L276.6,143.9L279.2,138.5L281.8,132L284.4,124L287,114.3L289.6,102.4L292.2,87.9L294.8,70.1L297.4,48.5L300,22" class="xch-line" style="stroke:var(--mute);stroke-width:1.6;"/>
+<path d="M40,95L42.6,94.5L45.2,94.1L47.8,93.6L50.4,93.1L53,92.7L55.6,92.2L58.2,91.7L60.8,91.3L63.4,90.8L66,90.3L68.6,89.9L71.2,89.4L73.8,88.9L76.4,88.5L79,88L81.6,87.5L84.2,87.1L86.8,86.6L89.4,86.1L92,85.6L94.6,85.2L97.2,84.7L99.8,84.2L102.4,83.7L105,83.3L107.6,82.8L110.2,82.3L112.8,81.8L115.4,81.3L118,80.8L120.6,80.4L123.2,79.9L125.8,79.4L128.4,78.9L131,78.4L133.6,77.9L136.2,77.4L138.8,76.9L141.4,76.4L144,75.9L146.6,75.4L149.2,74.9L151.8,74.3L154.4,73.8L157,73.3L159.6,72.8L162.2,72.3L164.8,71.7L167.4,71.2L170,70.7L172.6,70.1L175.2,69.6L177.8,69L180.4,68.5L183,67.9L185.6,67.4L188.2,66.8L190.8,66.2L193.4,65.7L196,65.1L198.6,64.5L201.2,63.9L203.8,63.3L206.4,62.7L209,62.1L211.6,61.5L214.2,60.9L216.8,60.2L219.4,59.6L222,59L224.6,58.3L227.2,57.6L229.8,57L232.4,56.3L235,55.6L237.6,54.9L240.2,54.2L242.8,53.4L245.4,52.7L248,51.9L250.6,51.1L253.2,50.3L255.8,49.5L258.4,48.7L261,47.8L263.6,46.9L266.2,46L268.8,45L271.4,44L274,43L276.6,41.9L279.2,40.7L281.8,39.5L284.4,38.2L287,36.8L289.6,35.2L292.2,33.4L294.8,31.3L297.4,28.6L300,22" class="xch-line" style="stroke:var(--mute);stroke-width:1.6;stroke-dasharray:5 3"/>
+<text x="306" y="26" class="xch-end" text-anchor="start">all three: 1 for</text>
+<text x="306" y="39" class="xch-end" text-anchor="start">an identical image</text>
+<text x="201.2" y="138.2" class="xch-label" text-anchor="end" style="fill:var(--accent)">cos kernel, κ 5</text>
+<text x="267.6" y="162.1" class="xch-label" text-anchor="start" style="fill:var(--mute)">κ 20</text>
+<text x="118" y="73.8" class="xch-label" text-anchor="middle" style="fill:var(--mute)">angular</text>
+<path d="M40,165.1L242.8,165.1L242.8,42.4L300,42.4" class="xch-line" style="stroke:var(--fg);stroke-width:1.6;stroke-dasharray:1.5 3"/>
+<text x="238.8" y="36.4" class="xch-label" text-anchor="end" style="fill:var(--fg)">kNN: in or out</text>
+<text x="306" y="106.7" class="xch-end" text-anchor="start">kNN: weight for an</text>
+<text x="306" y="119.7" class="xch-end" text-anchor="start">image’s 10, 15 or 30</text>
+<text x="306" y="132.7" class="xch-end" text-anchor="start">nearest; the cutoff</text>
+<text x="306" y="145.7" class="xch-end" text-anchor="start">differs per image</text>
+</svg>
+<!-- /gen:kernels -->
+      <figcaption>Three kNN graphs (10, 15 or 30 neighbours; 15 is the shipped setting), two dense kernels $e^{\kappa(\cos-1)}$ with κ 5 (broad) and κ 20 (concentrated), the angular kernel $1-\arccos(\cos)/\pi$ used by Michaud et al. for their clusters, and an entropic weighting whose width is set per image to an effective 100 neighbours (perplexity 100). Every weighting is balanced so each image carries the same total weight. Everything else, including the tie between layers and K = {{fact:x.robustness.pair.knn15.default.design.k}} modes, is as shipped.<sup class="x-n"><a href="#experiments/n-rb-1">1</a></sup></figcaption>
+    </figure>
+    <figure class="x-static">
+<!-- gen:scores -->
+<svg viewBox="0 0 420 154" role="img" aria-label="Schematic. Split-half: one network&#x27;s images are cut into two halves, a map is built from each, and the two maps&#x27; first K modes are compared on held-out images. Seed similarity: two networks trained from different seeds see the same images; their maps are aligned by one rotation and compared image by image." class="" style="width:100%;max-width:520px;height:auto;display:block;font-family:var(--sans)">
+<text x="4" y="12" class="xch-label" text-anchor="start">Split-half reproducibility: one network</text>
+<rect x="4" y="22" width="104" height="22" rx="4" style="fill:var(--surface);stroke:var(--mute);stroke-width:1"/><text x="56" y="37" class="xch-tick" text-anchor="middle" style="fill:var(--fg)">half A of images</text>
+<rect x="4" y="50" width="104" height="22" rx="4" style="fill:var(--surface);stroke:var(--mute);stroke-width:1"/><text x="56" y="65" class="xch-tick" text-anchor="middle" style="fill:var(--fg)">half B of images</text>
+<line x1="108" y1="33" x2="132" y2="33" class="" style="stroke:var(--mute);stroke-width:1"/><path d="M132,33l-5,-3v6z" style="fill:var(--mute)"/>
+<line x1="108" y1="61" x2="132" y2="61" class="" style="stroke:var(--mute);stroke-width:1"/><path d="M132,61l-5,-3v6z" style="fill:var(--mute)"/>
+<rect x="132" y="22" width="58" height="22" rx="4" style="fill:var(--surface);stroke:var(--mute);stroke-width:1"/><text x="161" y="37" class="xch-tick" text-anchor="middle" style="fill:var(--fg)">map A</text>
+<rect x="132" y="50" width="58" height="22" rx="4" style="fill:var(--surface);stroke:var(--mute);stroke-width:1"/><text x="161" y="65" class="xch-tick" text-anchor="middle" style="fill:var(--fg)">map B</text>
+<line x1="190" y1="33" x2="216" y2="44" class="" style="stroke:var(--mute);stroke-width:1"/><path d="M216,44l-5,-3v6z" style="fill:var(--mute)"/>
+<line x1="190" y1="61" x2="216" y2="50" class="" style="stroke:var(--mute);stroke-width:1"/><path d="M216,50l-5,-3v6z" style="fill:var(--mute)"/>
+<rect x="216" y="36" width="200" height="22" rx="4" style="fill:var(--surface);stroke:var(--fg);stroke-width:1.3"/><text x="316" y="51" class="xch-tick" text-anchor="middle" style="fill:var(--fg)">do their first K modes overlap?</text>
+<text x="216" y="72" class="xch-end" text-anchor="start">on held-out images neither half saw</text>
+<text x="4" y="92" class="xch-label" text-anchor="start">Seed similarity: two networks, the same images</text>
+<rect x="4" y="102" width="104" height="22" rx="4" style="fill:var(--surface);stroke:var(--mute);stroke-width:1"/><text x="56" y="117" class="xch-tick" text-anchor="middle" style="fill:var(--fg)">seed 1 network</text>
+<rect x="4" y="130" width="104" height="22" rx="4" style="fill:var(--surface);stroke:var(--mute);stroke-width:1"/><text x="56" y="145" class="xch-tick" text-anchor="middle" style="fill:var(--fg)">seed 2 network</text>
+<line x1="108" y1="113" x2="132" y2="113" class="" style="stroke:var(--mute);stroke-width:1"/><path d="M132,113l-5,-3v6z" style="fill:var(--mute)"/>
+<line x1="108" y1="141" x2="132" y2="141" class="" style="stroke:var(--mute);stroke-width:1"/><path d="M132,141l-5,-3v6z" style="fill:var(--mute)"/>
+<rect x="132" y="102" width="58" height="22" rx="4" style="fill:var(--surface);stroke:var(--mute);stroke-width:1"/><text x="161" y="117" class="xch-tick" text-anchor="middle" style="fill:var(--fg)">map 1</text>
+<rect x="132" y="130" width="58" height="22" rx="4" style="fill:var(--surface);stroke:var(--mute);stroke-width:1"/><text x="161" y="145" class="xch-tick" text-anchor="middle" style="fill:var(--fg)">map 2</text>
+<line x1="190" y1="113" x2="216" y2="124" class="" style="stroke:var(--mute);stroke-width:1"/><path d="M216,124l-5,-3v6z" style="fill:var(--mute)"/>
+<line x1="190" y1="141" x2="216" y2="130" class="" style="stroke:var(--mute);stroke-width:1"/><path d="M216,130l-5,-3v6z" style="fill:var(--mute)"/>
+<rect x="216" y="116" width="200" height="22" rx="4" style="fill:var(--surface);stroke:var(--fg);stroke-width:1.3"/><text x="316" y="131" class="xch-tick" text-anchor="middle" style="fill:var(--fg)">one rotation, then same positions?</text>
+</svg>
+<!-- /gen:scores -->
+      <figcaption>Split-half: two maps from disjoint halves of one network’s probe images, compared on {{fact:x.robustness.split.dev.knn15.evaluation_images}} images neither half used. Seed similarity: two ResNet-20s trained from different seeds; one rotation is fitted on {{fact:x.robustness.pair.knn15.default.design.n_train}} images and scored on {{fact:x.robustness.pair.knn15.default.design.n_test}} others, then rescaled so that scores at or below the image-shuffle threshold map to zero. The development score is the mean of the two.</figcaption>
+    </figure>
+  </div>
+
+  <div class="x-slide">
+    <h3>The weighting moves reproducibility a lot and seed similarity hardly at all</h3>
+    <figure class="x-static">
+<!-- gen:main -->
+<svg viewBox="0 0 400 418" role="img" aria-label="Dot chart, one row per neighbour weighting, sorted by development score. Top panel, split-half reproducibility as the raw overlap of 16 modes, whose chance level is small but above zero: the weightings spread widely, the κ 5 cosine kernel highest and the κ 20 kernel lowest. Bottom panel, similarity of two training seeds on the same scale: all seven sit close together near the top. Rings for the κ 5 kernel and the shipped 15-neighbour graph mark the fresh-image confirmation; κ 5 stays ahead in both panels." class="" style="width:100%;max-width:560px;height:auto;display:block;font-family:var(--sans)">
+<circle cx="122" cy="8" r="4.2" style="fill:var(--fg)"/>
+<text x="130" y="12" class="xch-end" text-anchor="start">development: chosen here</text>
+<circle cx="122" cy="23" r="5.4" style="fill:none;stroke:var(--fg);stroke-width:1.7"/>
+<text x="130" y="27" class="xch-end" text-anchor="start">fresh images, never used to choose</text>
+<text x="4" y="42" class="xch-label" text-anchor="start">Same network, two disjoint halves of the data</text>
+<text x="4" y="56" class="xch-end" text-anchor="start">raw overlap of 16 modes (chance {{fact:x.robustness.k.split.c10_s0.k16.chance}}, not 0)</text>
+<text x="356" y="56" class="xch-end" text-anchor="end">dev</text>
+<text x="396" y="56" class="xch-end" text-anchor="end">fresh</text>
+<line x1="118" y1="64" x2="118" y2="199" class="xch-grid"/>
+<line x1="168" y1="64" x2="168" y2="199" class="xch-grid"/>
+<line x1="218" y1="64" x2="218" y2="199" class="xch-grid"/>
+<line x1="268" y1="64" x2="268" y2="199" class="xch-grid"/>
+<line x1="318" y1="64" x2="318" y2="199" class="xch-grid"/>
+<text x="4" y="79.5" class="xch-tick" text-anchor="start" style="fill:var(--accent);font-weight:700;">cos kernel, κ 5</text>
+<text x="356" y="79.5" class="xch-tick xch-val" text-anchor="end" style="fill:var(--accent);font-weight:700">{{fact:x.robustness.affinity.dev.vmf5.split}}</text>
+<line x1="299.4" y1="75.5" x2="283.4" y2="75.5" class="" style="stroke:var(--accent);stroke-width:1.4"/>
+<circle cx="283.4" cy="75.5" r="5.4" style="fill:none;stroke:var(--accent);stroke-width:1.7"/>
+<text x="396" y="79.5" class="xch-tick xch-val" text-anchor="end" style="fill:var(--accent);font-weight:700">{{fact:x.robustness.affinity.fresh.vmf5.split}}</text>
+<circle cx="299.4" cy="75.5" r="4.2" class="xch-dot" style="fill:var(--accent)"/>
+<text x="4" y="98.5" class="xch-tick" text-anchor="start" style="fill:var(--mute);">angular kernel</text>
+<text x="356" y="98.5" class="xch-tick xch-val" text-anchor="end" style="fill:var(--mute);font-weight:400">{{fact:x.robustness.affinity.dev.angular.split}}</text>
+<circle cx="284.8" cy="94.5" r="4.2" class="xch-dot" style="fill:var(--mute)"/>
+<text x="4" y="117.5" class="xch-tick" text-anchor="start" style="fill:var(--mute);">kNN, 30</text>
+<text x="356" y="117.5" class="xch-tick xch-val" text-anchor="end" style="fill:var(--mute);font-weight:400">{{fact:x.robustness.affinity.dev.knn30.split}}</text>
+<circle cx="244" cy="113.5" r="4.2" class="xch-dot" style="fill:var(--mute)"/>
+<text x="4" y="136.5" class="xch-tick" text-anchor="start" style="fill:var(--mute);">entropic, P 100</text>
+<text x="356" y="136.5" class="xch-tick xch-val" text-anchor="end" style="fill:var(--mute);font-weight:400">{{fact:x.robustness.affinity.dev.ea100.split}}</text>
+<circle cx="214" cy="132.5" r="4.2" class="xch-dot" style="fill:var(--mute)"/>
+<text x="4" y="155.5" class="xch-tick" text-anchor="start" style="fill:var(--fg);font-weight:700;">kNN, 15 (shipped)</text>
+<text x="356" y="155.5" class="xch-tick xch-val" text-anchor="end" style="fill:var(--fg);font-weight:700">{{fact:x.robustness.affinity.dev.knn15.split}}</text>
+<line x1="207.2" y1="151.5" x2="182.5" y2="151.5" class="" style="stroke:var(--fg);stroke-width:1.4"/>
+<circle cx="182.5" cy="151.5" r="5.4" style="fill:none;stroke:var(--fg);stroke-width:1.7"/>
+<text x="396" y="155.5" class="xch-tick xch-val" text-anchor="end" style="fill:var(--fg);font-weight:700">{{fact:x.robustness.affinity.fresh.knn15.split}}</text>
+<circle cx="207.2" cy="151.5" r="4.2" class="xch-dot" style="fill:var(--fg)"/>
+<text x="4" y="174.5" class="xch-tick" text-anchor="start" style="fill:var(--mute);">kNN, 10</text>
+<text x="356" y="174.5" class="xch-tick xch-val" text-anchor="end" style="fill:var(--mute);font-weight:400">{{fact:x.robustness.affinity.dev.knn10.split}}</text>
+<circle cx="175.3" cy="170.5" r="4.2" class="xch-dot" style="fill:var(--mute)"/>
+<text x="4" y="193.5" class="xch-tick" text-anchor="start" style="fill:var(--mute);">cos kernel, κ 20</text>
+<text x="356" y="193.5" class="xch-tick xch-val" text-anchor="end" style="fill:var(--mute);font-weight:400">{{fact:x.robustness.affinity.dev.vmf20.split}}</text>
+<circle cx="151.8" cy="189.5" r="4.2" class="xch-dot" style="fill:var(--mute)"/>
+<text x="118" y="213" class="xch-tick" text-anchor="middle">0.6</text>
+<text x="168" y="213" class="xch-tick" text-anchor="middle">0.7</text>
+<text x="218" y="213" class="xch-tick" text-anchor="middle">0.8</text>
+<text x="268" y="213" class="xch-tick" text-anchor="middle">0.9</text>
+<text x="318" y="213" class="xch-tick" text-anchor="middle">1</text>
+<text x="4" y="237" class="xch-label" text-anchor="start">Two training seeds, after one rotation</text>
+<text x="4" y="251" class="xch-end" text-anchor="start">seed similarity, 0 = no better than shuffled images</text>
+<text x="356" y="251" class="xch-end" text-anchor="end">dev</text>
+<text x="396" y="251" class="xch-end" text-anchor="end">fresh</text>
+<line x1="118" y1="259" x2="118" y2="394" class="xch-grid"/>
+<line x1="168" y1="259" x2="168" y2="394" class="xch-grid"/>
+<line x1="218" y1="259" x2="218" y2="394" class="xch-grid"/>
+<line x1="268" y1="259" x2="268" y2="394" class="xch-grid"/>
+<line x1="318" y1="259" x2="318" y2="394" class="xch-grid"/>
+<text x="4" y="274.5" class="xch-tick" text-anchor="start" style="fill:var(--accent);font-weight:700;">cos kernel, κ 5</text>
+<text x="356" y="274.5" class="xch-tick xch-val" text-anchor="end" style="fill:var(--accent);font-weight:700">{{fact:x.robustness.affinity.dev.vmf5.seed_calibrated}}</text>
+<line x1="299.8" y1="270.5" x2="297.9" y2="270.5" class="" style="stroke:var(--accent);stroke-width:1.4"/>
+<circle cx="297.9" cy="270.5" r="5.4" style="fill:none;stroke:var(--accent);stroke-width:1.7"/>
+<text x="396" y="274.5" class="xch-tick xch-val" text-anchor="end" style="fill:var(--accent);font-weight:700">{{fact:x.robustness.affinity.fresh.vmf5.seed_calibrated}}</text>
+<circle cx="299.8" cy="270.5" r="4.2" class="xch-dot" style="fill:var(--accent)"/>
+<text x="4" y="293.5" class="xch-tick" text-anchor="start" style="fill:var(--mute);">angular kernel</text>
+<text x="356" y="293.5" class="xch-tick xch-val" text-anchor="end" style="fill:var(--mute);font-weight:400">{{fact:x.robustness.affinity.dev.angular.seed_calibrated}}</text>
+<circle cx="278.6" cy="289.5" r="4.2" class="xch-dot" style="fill:var(--mute)"/>
+<text x="4" y="312.5" class="xch-tick" text-anchor="start" style="fill:var(--mute);">kNN, 30</text>
+<text x="356" y="312.5" class="xch-tick xch-val" text-anchor="end" style="fill:var(--mute);font-weight:400">{{fact:x.robustness.affinity.dev.knn30.seed_calibrated}}</text>
+<circle cx="299.4" cy="308.5" r="4.2" class="xch-dot" style="fill:var(--mute)"/>
+<text x="4" y="331.5" class="xch-tick" text-anchor="start" style="fill:var(--mute);">entropic, P 100</text>
+<text x="356" y="331.5" class="xch-tick xch-val" text-anchor="end" style="fill:var(--mute);font-weight:400">{{fact:x.robustness.affinity.dev.ea100.seed_calibrated}}</text>
+<circle cx="298.7" cy="327.5" r="4.2" class="xch-dot" style="fill:var(--mute)"/>
+<text x="4" y="350.5" class="xch-tick" text-anchor="start" style="fill:var(--fg);font-weight:700;">kNN, 15 (shipped)</text>
+<text x="356" y="350.5" class="xch-tick xch-val" text-anchor="end" style="fill:var(--fg);font-weight:700">{{fact:x.robustness.affinity.dev.knn15.seed_calibrated}}</text>
+<line x1="295.7" y1="346.5" x2="292.4" y2="346.5" class="" style="stroke:var(--fg);stroke-width:1.4"/>
+<circle cx="292.4" cy="346.5" r="5.4" style="fill:none;stroke:var(--fg);stroke-width:1.7"/>
+<text x="396" y="350.5" class="xch-tick xch-val" text-anchor="end" style="fill:var(--fg);font-weight:700">{{fact:x.robustness.affinity.fresh.knn15.seed_calibrated}}</text>
+<circle cx="295.7" cy="346.5" r="4.2" class="xch-dot" style="fill:var(--fg)"/>
+<text x="4" y="369.5" class="xch-tick" text-anchor="start" style="fill:var(--mute);">kNN, 10</text>
+<text x="356" y="369.5" class="xch-tick xch-val" text-anchor="end" style="fill:var(--mute);font-weight:400">{{fact:x.robustness.affinity.dev.knn10.seed_calibrated}}</text>
+<circle cx="291.7" cy="365.5" r="4.2" class="xch-dot" style="fill:var(--mute)"/>
+<text x="4" y="388.5" class="xch-tick" text-anchor="start" style="fill:var(--mute);">cos kernel, κ 20</text>
+<text x="356" y="388.5" class="xch-tick xch-val" text-anchor="end" style="fill:var(--mute);font-weight:400">{{fact:x.robustness.affinity.dev.vmf20.seed_calibrated}}</text>
+<circle cx="297.2" cy="384.5" r="4.2" class="xch-dot" style="fill:var(--mute)"/>
+<text x="118" y="408" class="xch-tick" text-anchor="middle">0.6</text>
+<text x="168" y="408" class="xch-tick" text-anchor="middle">0.7</text>
+<text x="218" y="408" class="xch-tick" text-anchor="middle">0.8</text>
+<text x="268" y="408" class="xch-tick" text-anchor="middle">0.9</text>
+<text x="318" y="408" class="xch-tick" text-anchor="middle">1</text>
+</svg>
+<!-- /gen:main -->
+      <figcaption>One row per weighting, sorted by development score. Dots: the development images, on which the winner was chosen (split-half averaged over both seeds). Rings: fresh images sharing {{fact:x.robustness.fresh.overlap_ids}} images with development, measured only for the winner and the shipped graph after the choice was frozen. Split-half reproducibility is the raw overlap of the two halves’ first {{fact:x.robustness.pair.knn15.default.design.k}} modes; two random subspaces of that size would overlap by {{fact:x.robustness.k.split.c10_s0.k16.chance}} on these images, a chance level that depends on the number of modes (next figure). Three settings of a symmetric entropic weighting were dropped because their fits failed numerical checks.<sup class="x-n"><a href="#experiments/n-rb-2">2</a></sup></figcaption>
+    </figure>
+    <p>Split-half reproducibility runs from {{fact:x.robustness.affinity.dev.vmf20.split}} (κ 20) to {{fact:x.robustness.affinity.dev.vmf5.split}} (κ 5); seed similarity only from {{fact:x.robustness.affinity.dev.angular.seed_calibrated}} to {{fact:x.robustness.affinity.dev.vmf5.seed_calibrated}}. Broader weightings tend to reproduce better (kNN 10 → 15 → 30, κ 20 → κ 5), though the entropic weighting sits below kNN 30. The order is not fixed at the top: split by seed, κ 5 and the angular kernel swap first place ({{fact:x.robustness.fig.split.seed0.angular}} against {{fact:x.robustness.fig.split.seed0.vmf5}} on one seed, {{fact:x.robustness.fig.split.seed1.vmf5}} against {{fact:x.robustness.fig.split.seed1.angular}} on the other), while the other {{fact:x.robustness.fig.split.same_rank}} keep their places. On fresh images κ 5 kept its lead over the shipped graph, with differences Δ = κ 5 − kNN 15 of +{{fact:x.robustness.fresh.delta.split}} in reproducibility and +{{fact:x.robustness.fresh.delta.seed_calibrated}} in seed similarity.</p>
+  </div>
+
+  <div class="x-slide">
+    <h3>With the shipped graph, a subspace of {{fact:x.robustness.k.split.largest_reproduced.min}} to {{fact:x.robustness.k.split.largest_reproduced.max}} modes reproduces across halves of the data</h3>
+    <figure class="x-static">
+      <div class="x-figtitle">Overlap of the first K modes <span class="x-figsub">· shipped 15-neighbour graph</span></div>
+<!-- gen:kcurve -->
+<svg viewBox="0 0 400 320" role="img" aria-label="Four small line charts against K, the number of modes compared, from 4 to 256. Top row, raw overlap; bottom row, chance-adjusted overlap. Left column, two halves of the data for each network; right, the reference network against another network. Dashed line: chance. Raw split-half overlap falls with K and then rises toward chance at the highest K. Chance-adjusted split-half overlap falls with K for every trained network, crossing one half between 16 and 64 modes; the untrained network&#x27;s rises from 4 to 8 modes first. Between networks the curves are flatter and several rise briefly at small K." class="" style="width:100%;max-width:560px;height:auto;display:block;font-family:var(--sans)">
+<text x="44" y="14" class="xch-label" text-anchor="start">Two halves, same network</text>
+<text x="226" y="14" class="xch-label" text-anchor="start">Reference vs other network</text>
+<line x1="44" y1="152" x2="204" y2="152" class="xch-grid"/>
+<text x="39" y="156" class="xch-tick" text-anchor="end">0</text>
+<line x1="44" y1="93" x2="204" y2="93" class="xch-grid"/>
+<text x="39" y="97" class="xch-tick" text-anchor="end">0.5</text>
+<line x1="44" y1="34" x2="204" y2="34" class="xch-grid"/>
+<text x="39" y="38" class="xch-tick" text-anchor="end">1</text>
+<path d="M44,41.5L70.7,48.4L97.3,60.2L124,77L150.7,90L177.3,91.6L204,70.1" class="xch-line" style="stroke:var(--fg);stroke-width:1.1;opacity:.75;"/>
+<path d="M44,41.7L70.7,49.9L97.3,63.4L124,76.4L150.7,89.2L177.3,90.8L204,69.9" class="xch-line" style="stroke:var(--x-set-anim);stroke-width:1.1;opacity:.75;"/>
+<path d="M44,48.9L70.7,52.1L97.3,64.6L124,78.5L150.7,87.6L177.3,88.1L204,71.1" class="xch-line" style="stroke:var(--x-set-veh);stroke-width:1.1;opacity:.75;"/>
+<path d="M44,42.1L70.7,53.4L97.3,69.6L124,79.2L150.7,91.3L177.3,91.3L204,70.3" class="xch-line" style="stroke:var(--x-set-c100);stroke-width:1.1;opacity:.75;"/>
+<path d="M44,65.7L70.7,68.2L97.3,76.9L124,89.8L150.7,100.2L177.3,97.5L204,72.1" class="xch-line" style="stroke:var(--x-set-svhn);stroke-width:1.1;opacity:.75;"/>
+<path d="M44,50.7L70.7,66.2L97.3,72.8L124,86.3L150.7,96.7L177.3,95.4L204,71.4" class="xch-line" style="stroke:var(--mute);stroke-width:1.1;opacity:.75;stroke-dasharray:3 2;"/>
+<path d="M44,64.5L70.7,52.8L97.3,66.8L124,76.8L150.7,86L177.3,87.1L204,67.9" class="xch-line" style="stroke:var(--mute);stroke-width:1.1;opacity:.75;stroke-dasharray:3 2;"/>
+<path d="M44,43.1L70.7,48.8L97.3,60.1L124,77.7L150.7,90.7L177.3,91.8L204,70.3" class="xch-line" style="stroke:var(--fg);stroke-width:2.2"/>
+<circle cx="44" cy="43.1" r="2.6" style="fill:var(--fg)"/>
+<circle cx="70.7" cy="48.8" r="2.6" style="fill:var(--fg)"/>
+<circle cx="97.3" cy="60.1" r="2.6" style="fill:var(--fg)"/>
+<circle cx="124" cy="77.7" r="2.6" style="fill:var(--fg)"/>
+<circle cx="150.7" cy="90.7" r="2.6" style="fill:var(--fg)"/>
+<circle cx="177.3" cy="91.8" r="2.6" style="fill:var(--fg)"/>
+<circle cx="204" cy="70.3" r="2.6" style="fill:var(--fg)"/>
+<path d="M44,150.8L70.7,149.6L97.3,147.3L124,142.5L150.7,133.1L177.3,114.1L204,76.3" class="xch-line" style="stroke:var(--mute);stroke-width:1.4;stroke-dasharray:6 3"/>
+<line x1="226" y1="152" x2="386" y2="152" class="xch-grid"/>
+<line x1="226" y1="93" x2="386" y2="93" class="xch-grid"/>
+<line x1="226" y1="34" x2="386" y2="34" class="xch-grid"/>
+<path d="M226,51.4L252.7,50.9L279.3,56.7L306,63.5L332.7,66.7L359.3,72.2L386,72.9" class="xch-line" style="stroke:var(--x-set-anim);stroke-width:1.1;opacity:.75;"/>
+<path d="M226,79.3L252.7,72.4L279.3,84.5L306,94.1L332.7,99.3L359.3,101.2L386,97.9" class="xch-line" style="stroke:var(--x-set-veh);stroke-width:1.1;opacity:.75;"/>
+<path d="M226,57.3L252.7,66.5L279.3,68.5L306,73.1L332.7,75.4L359.3,78.4L386,78.4" class="xch-line" style="stroke:var(--x-set-c100);stroke-width:1.1;opacity:.75;"/>
+<path d="M226,112.4L252.7,117.8L279.3,114.5L306,115.9L332.7,117.1L359.3,116.8L386,112.5" class="xch-line" style="stroke:var(--x-set-svhn);stroke-width:1.1;opacity:.75;"/>
+<path d="M226,122.8L252.7,125.8L279.3,126.2L306,126.7L332.7,127.9L359.3,127L386,121.6" class="xch-line" style="stroke:var(--mute);stroke-width:1.1;opacity:.75;stroke-dasharray:3 2;"/>
+<path d="M226,132.9L252.7,134.3L279.3,133.4L306,133.3L332.7,133.2L359.3,131.6L386,126.1" class="xch-line" style="stroke:var(--mute);stroke-width:1.1;opacity:.75;stroke-dasharray:3 2;"/>
+<path d="M226,39.4L252.7,44.3L279.3,48.1L306,56.9L332.7,64.5L359.3,71.3L386,73" class="xch-line" style="stroke:var(--fg);stroke-width:2.2"/>
+<circle cx="226" cy="39.4" r="2.6" style="fill:var(--fg)"/>
+<circle cx="252.7" cy="44.3" r="2.6" style="fill:var(--fg)"/>
+<circle cx="279.3" cy="48.1" r="2.6" style="fill:var(--fg)"/>
+<circle cx="306" cy="56.9" r="2.6" style="fill:var(--fg)"/>
+<circle cx="332.7" cy="64.5" r="2.6" style="fill:var(--fg)"/>
+<circle cx="359.3" cy="71.3" r="2.6" style="fill:var(--fg)"/>
+<circle cx="386" cy="73" r="2.6" style="fill:var(--fg)"/>
+<path d="M226,151.8L252.7,151.5L279.3,151.1L306,150.1L332.7,148.2L359.3,144.4L386,136.9" class="xch-line" style="stroke:var(--mute);stroke-width:1.4;stroke-dasharray:6 3"/>
+<text x="44" y="31" class="xch-end" text-anchor="start">raw overlap</text>
+<line x1="44" y1="286" x2="204" y2="286" class="xch-grid"/>
+<text x="39" y="290" class="xch-tick" text-anchor="end">0</text>
+<line x1="44" y1="227" x2="204" y2="227" class="xch-grid"/>
+<text x="39" y="231" class="xch-tick" text-anchor="end">0.5</text>
+<line x1="44" y1="168" x2="204" y2="168" class="xch-grid"/>
+<text x="39" y="172" class="xch-tick" text-anchor="end">1</text>
+<line x1="44" y1="227" x2="204" y2="227" class="xch-rule"/>
+<path d="M44,175.5L70.7,182.7L97.3,195.3L124,214.8L150.7,234.7L177.3,252.8L204,268.8" class="xch-line" style="stroke:var(--fg);stroke-width:1.1;opacity:.75;"/>
+<path d="M44,175.8L70.7,184.2L97.3,198.6L124,214.1L150.7,233.8L177.3,251.6L204,268.1" class="xch-line" style="stroke:var(--x-set-anim);stroke-width:1.1;opacity:.75;"/>
+<path d="M44,183L70.7,186.5L97.3,199.9L124,216.3L150.7,231.5L177.3,245.7L204,260.4" class="xch-line" style="stroke:var(--x-set-veh);stroke-width:1.1;opacity:.75;"/>
+<path d="M44,176.2L70.7,187.8L97.3,205L124,217.1L150.7,236.2L177.3,252.4L204,269.3" class="xch-line" style="stroke:var(--x-set-c100);stroke-width:1.1;opacity:.75;"/>
+<path d="M44,200L70.7,202.9L97.3,212.7L124,228.6L150.7,246.8L177.3,261.5L204,274.4" class="xch-line" style="stroke:var(--x-set-svhn);stroke-width:1.1;opacity:.75;"/>
+<path d="M44,184.9L70.7,200.8L97.3,208.4L124,224.9L150.7,242.6L177.3,258.5L204,272.3" class="xch-line" style="stroke:var(--mute);stroke-width:1.1;opacity:.75;stroke-dasharray:3 2;"/>
+<path d="M44,198.8L70.7,187.2L97.3,202.2L124,214.5L150.7,229.9L177.3,246.1L204,262.6" class="xch-line" style="stroke:var(--mute);stroke-width:1.1;opacity:.75;stroke-dasharray:3 2;"/>
+<path d="M44,177.2L70.7,183.1L97.3,195.2L124,215.5L150.7,235.6L177.3,253.1L204,269.2" class="xch-line" style="stroke:var(--fg);stroke-width:2.2"/>
+<circle cx="44" cy="177.2" r="2.6" style="fill:var(--fg)"/>
+<circle cx="70.7" cy="183.1" r="2.6" style="fill:var(--fg)"/>
+<circle cx="97.3" cy="195.2" r="2.6" style="fill:var(--fg)"/>
+<circle cx="124" cy="215.5" r="2.6" style="fill:var(--fg)"/>
+<circle cx="150.7" cy="235.6" r="2.6" style="fill:var(--fg)"/>
+<circle cx="177.3" cy="253.1" r="2.6" style="fill:var(--fg)"/>
+<circle cx="204" cy="269.2" r="2.6" style="fill:var(--fg)"/>
+<text x="44" y="299" class="xch-tick" text-anchor="middle">4</text>
+<text x="70.7" y="299" class="xch-tick" text-anchor="middle">8</text>
+<text x="97.3" y="299" class="xch-tick" text-anchor="middle">16</text>
+<text x="124" y="299" class="xch-tick" text-anchor="middle">32</text>
+<text x="150.7" y="299" class="xch-tick" text-anchor="middle">64</text>
+<text x="177.3" y="299" class="xch-tick" text-anchor="middle">128</text>
+<text x="204" y="299" class="xch-tick" text-anchor="middle">256</text>
+<line x1="226" y1="286" x2="386" y2="286" class="xch-grid"/>
+<line x1="226" y1="227" x2="386" y2="227" class="xch-grid"/>
+<line x1="226" y1="168" x2="386" y2="168" class="xch-grid"/>
+<line x1="226" y1="227" x2="386" y2="227" class="xch-rule"/>
+<path d="M226,185.4L252.7,185L279.3,190.9L306,198L332.7,201.8L359.3,208.8L386,212.7" class="xch-line" style="stroke:var(--x-set-anim);stroke-width:1.1;opacity:.75;"/>
+<path d="M226,213.4L252.7,206.5L279.3,218.9L306,229.1L332.7,235.4L359.3,239.5L386,240.2" class="xch-line" style="stroke:var(--x-set-veh);stroke-width:1.1;opacity:.75;"/>
+<path d="M226,191.3L252.7,200.6L279.3,202.8L306,207.7L332.7,210.7L359.3,215.5L386,218.9" class="xch-line" style="stroke:var(--x-set-c100);stroke-width:1.1;opacity:.75;"/>
+<path d="M226,246.6L252.7,252.1L279.3,249.2L306,251.3L332.7,253.8L359.3,256.5L386,258" class="xch-line" style="stroke:var(--x-set-svhn);stroke-width:1.1;opacity:.75;"/>
+<path d="M226,257L252.7,260.2L279.3,261L306,262.2L332.7,265.1L359.3,267.4L386,268.5" class="xch-line" style="stroke:var(--mute);stroke-width:1.1;opacity:.75;stroke-dasharray:3 2;"/>
+<path d="M226,267.1L252.7,268.7L279.3,268.2L306,268.9L332.7,270.4L359.3,272.3L386,273.6" class="xch-line" style="stroke:var(--mute);stroke-width:1.1;opacity:.75;stroke-dasharray:3 2;"/>
+<path d="M226,173.4L252.7,178.3L279.3,182.3L306,191.3L332.7,199.5L359.3,207.8L386,212.7" class="xch-line" style="stroke:var(--fg);stroke-width:2.2"/>
+<circle cx="226" cy="173.4" r="2.6" style="fill:var(--fg)"/>
+<circle cx="252.7" cy="178.3" r="2.6" style="fill:var(--fg)"/>
+<circle cx="279.3" cy="182.3" r="2.6" style="fill:var(--fg)"/>
+<circle cx="306" cy="191.3" r="2.6" style="fill:var(--fg)"/>
+<circle cx="332.7" cy="199.5" r="2.6" style="fill:var(--fg)"/>
+<circle cx="359.3" cy="207.8" r="2.6" style="fill:var(--fg)"/>
+<circle cx="386" cy="212.7" r="2.6" style="fill:var(--fg)"/>
+<text x="226" y="299" class="xch-tick" text-anchor="middle">4</text>
+<text x="252.7" y="299" class="xch-tick" text-anchor="middle">8</text>
+<text x="279.3" y="299" class="xch-tick" text-anchor="middle">16</text>
+<text x="306" y="299" class="xch-tick" text-anchor="middle">32</text>
+<text x="332.7" y="299" class="xch-tick" text-anchor="middle">64</text>
+<text x="359.3" y="299" class="xch-tick" text-anchor="middle">128</text>
+<text x="386" y="299" class="xch-tick" text-anchor="middle">256</text>
+<text x="44" y="165" class="xch-end" text-anchor="start">chance-adjusted</text>
+<text x="204" y="312" class="xch-axis" text-anchor="middle">K, number of modes compared (log scale)</text>
+</svg>
+<div class="xm-key"><span class="xm-chip"><i style="background:var(--fg)"></i>reference ResNet-20 (left) / second seed (right)</span><span class="xm-chip"><i style="background:var(--x-set-anim)"></i>ResNet-56</span><span class="xm-chip"><i style="background:var(--x-set-veh)"></i>VGG-16</span><span class="xm-chip"><i style="background:var(--x-set-c100)"></i>CIFAR-100</span><span class="xm-chip"><i style="background:var(--x-set-svhn)"></i>SVHN</span><span class="xm-chip"><i style="background:var(--mute)"></i>shuffled labels (dashed)</span><span class="xm-chip"><i style="background:var(--mute)"></i>untrained (dashed)</span><span class="xm-chip"><i style="background:none;border-top:2px dashed var(--mute);border-radius:0;height:0"></i>chance</span></div>
+<!-- /gen:kcurve -->
+      <figcaption>One line per network. Chance (dashed) is the overlap two random K-dimensional subspaces would have; it grows with K because the comparison images span only so many directions (at K 256: {{fact:x.robustness.k.split.c10_s0.k256.chance}} for the {{fact:x.robustness.split.dev.knn15.evaluation_images}} split-half images, {{fact:x.robustness.k.pair.c10_s1.k256.chance}} between networks). Chance-adjusted overlap is $(o-c)/(1-c)$; the dotted rule at ½ marks “reproduced”.<sup class="x-n"><a href="#experiments/n-rb-3">3</a></sup></figcaption>
+    </figure>
+    <p>Chance-adjusted split-half overlap stays at or above ½ up to K = {{fact:x.robustness.k.split.c10_s0.largest_reproduced}} for the reference network, and to between {{fact:x.robustness.k.split.largest_reproduced.min}} (SVHN) and {{fact:x.robustness.k.split.largest_reproduced.max}} across networks. That is the dimension of a subspace that reproduces by an operational threshold, not a count of individual modes that each reproduce. Is overlap monotone in K? Raw overlap is not: {{fact:x.robustness.k.split.monotone}} of {{fact:x.robustness.fig.k.split.n}} split-half curves are, because every one turns up at the right as chance does. Chance-adjusted overlap falls with K for {{fact:x.robustness.fig.k.split.excess_nonincreasing}} of {{fact:x.robustness.fig.k.split.n}}; the untrained network’s rises from K 4 to 8 first. Between networks, the second seed is closest at K 16 ({{fact:x.robustness.k.pair.c10_s1.k16.excess}}) and the untrained network furthest ({{fact:x.robustness.k.pair.init_s0.k16.excess}}).</p>
+  </div>
+
+  <div class="x-slide">
+    <h3>What this does not show</h3>
+    <ul class="x-limits x-scope">
+      <li><strong>That κ 5 is better for every network.</strong> The choice used one pair of ResNet-20 seeds, and the fresh test changed the images, not the networks. Against the reference, κ 5 gives higher mode overlap than kNN 15 for {{fact:x.robustness.delta.vmf5.fractional_overlap.n_higher}} of the {{fact:x.robustness.fig.nets.paired}} other networks and lower for the rest; the most negative difference Δ = κ 5 − kNN 15 is {{fact:x.robustness.delta.vmf5.fractional_overlap.min}}, for the CIFAR-100 network.</li>
+      <li><strong>That κ 5 is significantly better than the runner-up.</strong> A selection null repeats the whole choice (the best of seven development scores) on {{fact:x.robustness.pair.knn15.default.design.draws}} shuffles of which image is which, shared by all seven weightings, with the split-half scores held fixed. No shuffle reached the observed best (p = {{fact:x.robustness.selection.null.p}}, calibrated best {{fact:x.robustness.selection.null.calibrated}}). This tests the best score under shuffled identities. The fresh probe compares κ 5 directly with the shipped graph.</li>
+      <li><strong>How a symmetric entropic weighting would score.</strong> Its fits failed, so it was left out, not measured.<sup class="x-n"><a href="#experiments/n-rb-2">2</a></sup></li>
+      <li><strong>Independent support from Michaud et al.’s clusters for the dense kernels.</strong> Their recipe uses the angular kernel itself, and most of its agreement with our clusters is shared class membership (below).</li>
+    </ul>
+  </div>
+
+  <details class="x-check">
+    <summary>A check: through depth, how much of one half’s modes lies inside the other’s</summary>
+    <p>All layers stacked, the share of one split half’s first K modes that lies inside the other half’s first K (or, “in wider”, inside its first 2K + 10). Reference network, all seven weightings. 1 is full containment; shuffling images at all layers together gives {{fact:x.robustness.containment.dev.knn15.split_seed0.k16.a_in_b.chance}} at K 16. At K 16 the stacked share runs from {{fact:x.robustness.containment.dev.vmf20.split_seed0.k16.a_in_b.joint}} (κ 20) to {{fact:x.robustness.containment.dev.angular.split_seed0.k16.a_in_b.joint}} (angular). The kNN graphs give lower containment when measured one layer at a time, with the size of the difference varying by layer.<sup class="x-n"><a href="#experiments/n-rb-4">4</a></sup></p>
+<!-- gen:tab-containment -->
+<div style="overflow-x:auto"><table class="x-mini"><thead><tr><th>all layers stacked</th><th>K 8</th><th>K 16</th><th>K 16 in wider</th><th>K 32</th><th>K 16, one layer at a time</th></tr></thead><tbody><tr><th>cos kernel, κ 5</th><td>{{fact:x.robustness.containment.dev.vmf5.split_seed0.k8.a_in_b.joint}}</td><td>{{fact:x.robustness.containment.dev.vmf5.split_seed0.k16.a_in_b.joint}}</td><td>{{fact:x.robustness.containment.dev.vmf5.split_seed0.k16.a_in_wide_b.joint}}</td><td>{{fact:x.robustness.containment.dev.vmf5.split_seed0.k32.a_in_b.joint}}</td><td>{{fact:x.robustness.containment.dev.vmf5.split_seed0.k16.a_in_b.site_min}}–{{fact:x.robustness.containment.dev.vmf5.split_seed0.k16.a_in_b.site_max}}</td></tr><tr><th>angular kernel</th><td>{{fact:x.robustness.containment.dev.angular.split_seed0.k8.a_in_b.joint}}</td><td>{{fact:x.robustness.containment.dev.angular.split_seed0.k16.a_in_b.joint}}</td><td>{{fact:x.robustness.containment.dev.angular.split_seed0.k16.a_in_wide_b.joint}}</td><td>{{fact:x.robustness.containment.dev.angular.split_seed0.k32.a_in_b.joint}}</td><td>{{fact:x.robustness.containment.dev.angular.split_seed0.k16.a_in_b.site_min}}–{{fact:x.robustness.containment.dev.angular.split_seed0.k16.a_in_b.site_max}}</td></tr><tr><th>kNN, 30</th><td>{{fact:x.robustness.containment.dev.knn30.split_seed0.k8.a_in_b.joint}}</td><td>{{fact:x.robustness.containment.dev.knn30.split_seed0.k16.a_in_b.joint}}</td><td>{{fact:x.robustness.containment.dev.knn30.split_seed0.k16.a_in_wide_b.joint}}</td><td>{{fact:x.robustness.containment.dev.knn30.split_seed0.k32.a_in_b.joint}}</td><td>{{fact:x.robustness.containment.dev.knn30.split_seed0.k16.a_in_b.site_min}}–{{fact:x.robustness.containment.dev.knn30.split_seed0.k16.a_in_b.site_max}}</td></tr><tr><th>entropic, P 100</th><td>{{fact:x.robustness.containment.dev.ea100.split_seed0.k8.a_in_b.joint}}</td><td>{{fact:x.robustness.containment.dev.ea100.split_seed0.k16.a_in_b.joint}}</td><td>{{fact:x.robustness.containment.dev.ea100.split_seed0.k16.a_in_wide_b.joint}}</td><td>{{fact:x.robustness.containment.dev.ea100.split_seed0.k32.a_in_b.joint}}</td><td>{{fact:x.robustness.containment.dev.ea100.split_seed0.k16.a_in_b.site_min}}–{{fact:x.robustness.containment.dev.ea100.split_seed0.k16.a_in_b.site_max}}</td></tr><tr><th>kNN, 15 (shipped)</th><td>{{fact:x.robustness.containment.dev.knn15.split_seed0.k8.a_in_b.joint}}</td><td>{{fact:x.robustness.containment.dev.knn15.split_seed0.k16.a_in_b.joint}}</td><td>{{fact:x.robustness.containment.dev.knn15.split_seed0.k16.a_in_wide_b.joint}}</td><td>{{fact:x.robustness.containment.dev.knn15.split_seed0.k32.a_in_b.joint}}</td><td>{{fact:x.robustness.containment.dev.knn15.split_seed0.k16.a_in_b.site_min}}–{{fact:x.robustness.containment.dev.knn15.split_seed0.k16.a_in_b.site_max}}</td></tr><tr><th>kNN, 10</th><td>{{fact:x.robustness.containment.dev.knn10.split_seed0.k8.a_in_b.joint}}</td><td>{{fact:x.robustness.containment.dev.knn10.split_seed0.k16.a_in_b.joint}}</td><td>{{fact:x.robustness.containment.dev.knn10.split_seed0.k16.a_in_wide_b.joint}}</td><td>{{fact:x.robustness.containment.dev.knn10.split_seed0.k32.a_in_b.joint}}</td><td>{{fact:x.robustness.containment.dev.knn10.split_seed0.k16.a_in_b.site_min}}–{{fact:x.robustness.containment.dev.knn10.split_seed0.k16.a_in_b.site_max}}</td></tr><tr><th>cos kernel, κ 20</th><td>{{fact:x.robustness.containment.dev.vmf20.split_seed0.k8.a_in_b.joint}}</td><td>{{fact:x.robustness.containment.dev.vmf20.split_seed0.k16.a_in_b.joint}}</td><td>{{fact:x.robustness.containment.dev.vmf20.split_seed0.k16.a_in_wide_b.joint}}</td><td>{{fact:x.robustness.containment.dev.vmf20.split_seed0.k32.a_in_b.joint}}</td><td>{{fact:x.robustness.containment.dev.vmf20.split_seed0.k16.a_in_b.site_min}}–{{fact:x.robustness.containment.dev.vmf20.split_seed0.k16.a_in_b.site_max}}</td></tr></tbody></table></div>
+<!-- /gen:tab-containment -->
+  </details>
+
+  <details class="x-check">
+    <summary>A check: Michaud et al.’s clusters agree with ours mainly at the last layers, and mostly through class</summary>
+    <figure class="x-static">
+<!-- gen:qdg -->
+<svg viewBox="0 0 400 214" role="img" aria-label="Line chart over the twelve layers: agreement between our map&#x27;s twelve clusters at each layer and the clusters found by the QDG recipe on raw activations. All weightings agree weakly before layer 10 and more at layer 10, pooled and scores. The angular kernel is lowest at layers 1 to 4 and the κ 20 kernel lowest from layer 5 on. Dotted: k-means on raw activations, which agrees with QDG only at layer 10 and the scores." class="" style="width:100%;max-width:560px;height:auto;display:block;font-family:var(--sans)">
+<line x1="40" y1="176" x2="374" y2="176" class="xch-grid"/>
+<text x="35" y="180" class="xch-tick" text-anchor="end">0</text>
+<line x1="40" y1="136.5" x2="374" y2="136.5" class="xch-grid"/>
+<text x="35" y="140.5" class="xch-tick" text-anchor="end">0.25</text>
+<line x1="40" y1="97" x2="374" y2="97" class="xch-grid"/>
+<text x="35" y="101" class="xch-tick" text-anchor="end">0.5</text>
+<line x1="40" y1="57.5" x2="374" y2="57.5" class="xch-grid"/>
+<text x="35" y="61.5" class="xch-tick" text-anchor="end">0.75</text>
+<line x1="40" y1="18" x2="374" y2="18" class="xch-grid"/>
+<text x="35" y="22" class="xch-tick" text-anchor="end">1</text>
+<text x="40" y="190" class="xch-tick" text-anchor="middle">1</text>
+<text x="70.4" y="190" class="xch-tick" text-anchor="middle">2</text>
+<text x="100.7" y="190" class="xch-tick" text-anchor="middle">3</text>
+<text x="131.1" y="190" class="xch-tick" text-anchor="middle">4</text>
+<text x="161.5" y="190" class="xch-tick" text-anchor="middle">5</text>
+<text x="191.8" y="190" class="xch-tick" text-anchor="middle">6</text>
+<text x="222.2" y="190" class="xch-tick" text-anchor="middle">7</text>
+<text x="252.5" y="190" class="xch-tick" text-anchor="middle">8</text>
+<text x="282.9" y="190" class="xch-tick" text-anchor="middle">9</text>
+<text x="313.3" y="190" class="xch-tick" text-anchor="middle">10</text>
+<text x="343.6" y="190" class="xch-tick" text-anchor="middle">pool</text>
+<text x="374" y="190" class="xch-tick" text-anchor="middle">scores</text>
+<text x="207" y="206" class="xch-axis" text-anchor="middle">layer of the reference network</text>
+<text x="4" y="10" class="xch-end" text-anchor="start">agreement with QDG clusters (ARI; 0 = chance)</text>
+<path d="M40,173.9L70.4,168.8L100.7,170.6L131.1,168.9L161.5,171.5L191.8,168.4L222.2,175.2L252.5,171.4L282.9,164L313.3,61.2L343.6,168.4L374,46.5" class="xch-line" style="stroke:var(--mute);stroke-width:2;stroke-dasharray:1.5 3"/>
+<path d="M40,144.6L70.4,148.1L100.7,148.2L131.1,145.4L161.5,144.7L191.8,134.6L222.2,145.9L252.5,133.5L282.9,134.8L313.3,92.3L343.6,90.5L374,92.1" class="xch-line" style="stroke:var(--mute);stroke-width:1.1;"/>
+<path d="M40,143.7L70.4,149.1L100.7,148.5L131.1,144.2L161.5,146L191.8,136.5L222.2,150.1L252.5,143.8L282.9,140.1L313.3,103.3L343.6,101L374,104.1" class="xch-line" style="stroke:var(--mute);stroke-width:1.1;"/>
+<path d="M40,136.8L70.4,142.9L100.7,141.4L131.1,140.4L161.5,143L191.8,136.3L222.2,148.3L252.5,144.9L282.9,142.4L313.3,111.2L343.6,109.2L374,110" class="xch-line" style="stroke:var(--mute);stroke-width:1.1;"/>
+<path d="M40,159.3L70.4,161.4L100.7,161.2L131.1,161L161.5,162.2L191.8,166.4L222.2,159L252.5,153.4L282.9,151.8L313.3,132.5L343.6,130.8L374,130.8" class="xch-line" style="stroke:var(--mute);stroke-width:1.1;"/>
+<path d="M40,163.8L70.4,164.2L100.7,165.4L131.1,163.3L161.5,155L191.8,153.9L222.2,151.9L252.5,138.9L282.9,132.7L313.3,54.5L343.6,44.9L374,51.2" class="xch-line" style="stroke:var(--mute);stroke-width:1.1;stroke-dasharray:5 3;"/>
+<path d="M40,140.5L70.4,144L100.7,143.2L131.1,142L161.5,143.6L191.8,139.3L222.2,149.9L252.5,145.3L282.9,141.9L313.3,111L343.6,108.4L374,109.4" class="xch-line" style="stroke:var(--fg);stroke-width:2.2;"/>
+<path d="M40,159.9L70.4,157.7L100.7,160.4L131.1,159.8L161.5,151.7L191.8,152.7L222.2,151.5L252.5,138.3L282.9,133L313.3,51.7L343.6,45.5L374,47.8" class="xch-line" style="stroke:var(--accent);stroke-width:2.2;"/>
+</svg>
+<div class="xm-key"><span class="xm-chip"><i style="background:var(--accent)"></i>cos kernel, κ 5</span><span class="xm-chip"><i style="background:var(--fg)"></i>kNN, 15 (shipped)</span><span class="xm-chip"><i style="background:var(--mute)"></i>angular kernel (dashed)</span><span class="xm-chip"><i style="background:var(--mute)"></i>other kNN, entropic, κ 20 (thin)</span><span class="xm-chip"><i style="background:none;border-top:2px dotted var(--mute);border-radius:0;height:0"></i>k-means on raw activations</span></div>
+<!-- /gen:qdg -->
+      <figcaption>At each layer of the reference network, the adjusted Rand index between the twelve clusters of Michaud et al.’s recipe (angular kernel, spectral embedding, k-means; run on raw activations) and our map’s twelve clusters, on {{fact:x.robustness.qdg.dev.knn15.default.c10_s0.images}} images. Dotted: plain spherical k-means on raw activations, {{fact:x.robustness.fig.qdg.raw.images}} images. The per-layer ARI and matched-cluster IoU for every weighting are in the measurements file (pairs → dev.&lt;weighting&gt;.c10_s1.default → qdg → per_site_ari, per_site_matched_jaccard).<sup class="x-n"><a href="#experiments/n-rb-5">5</a></sup></figcaption>
+    </figure>
+<!-- gen:tab-qdg -->
+<div style="overflow-x:auto"><table class="x-mini"><thead><tr><th></th><th>mean over layers</th><th>best layer</th><th>matched cluster IoU, mean</th></tr></thead><tbody><tr><th>cos kernel, κ 5</th><td>{{fact:x.robustness.qdg.dev.vmf5.default.c10_s0.mean_ari}}</td><td>{{fact:x.robustness.qdg.dev.vmf5.default.c10_s0.max_ari}}</td><td>{{fact:x.robustness.qdg.dev.vmf5.default.c10_s0.mean_matched_jaccard}}</td></tr><tr><th>angular kernel</th><td>{{fact:x.robustness.qdg.dev.angular.default.c10_s0.mean_ari}}</td><td>{{fact:x.robustness.qdg.dev.angular.default.c10_s0.max_ari}}</td><td>{{fact:x.robustness.qdg.dev.angular.default.c10_s0.mean_matched_jaccard}}</td></tr><tr><th>kNN, 30</th><td>{{fact:x.robustness.qdg.dev.knn30.default.c10_s0.mean_ari}}</td><td>{{fact:x.robustness.qdg.dev.knn30.default.c10_s0.max_ari}}</td><td>{{fact:x.robustness.qdg.dev.knn30.default.c10_s0.mean_matched_jaccard}}</td></tr><tr><th>entropic, P 100</th><td>{{fact:x.robustness.qdg.dev.ea100.default.c10_s0.mean_ari}}</td><td>{{fact:x.robustness.qdg.dev.ea100.default.c10_s0.max_ari}}</td><td>{{fact:x.robustness.qdg.dev.ea100.default.c10_s0.mean_matched_jaccard}}</td></tr><tr><th>kNN, 15 (shipped)</th><td>{{fact:x.robustness.qdg.dev.knn15.default.c10_s0.mean_ari}}</td><td>{{fact:x.robustness.qdg.dev.knn15.default.c10_s0.max_ari}}</td><td>{{fact:x.robustness.qdg.dev.knn15.default.c10_s0.mean_matched_jaccard}}</td></tr><tr><th>kNN, 10</th><td>{{fact:x.robustness.qdg.dev.knn10.default.c10_s0.mean_ari}}</td><td>{{fact:x.robustness.qdg.dev.knn10.default.c10_s0.max_ari}}</td><td>{{fact:x.robustness.qdg.dev.knn10.default.c10_s0.mean_matched_jaccard}}</td></tr><tr><th>cos kernel, κ 20</th><td>{{fact:x.robustness.qdg.dev.vmf20.default.c10_s0.mean_ari}}</td><td>{{fact:x.robustness.qdg.dev.vmf20.default.c10_s0.max_ari}}</td><td>{{fact:x.robustness.qdg.dev.vmf20.default.c10_s0.mean_matched_jaccard}}</td></tr></tbody></table></div>
+<!-- /gen:tab-qdg -->
+    <p>Shuffling images only within their class already gives a mean ARI up to {{fact:x.robustness.fig.qdg.vmf5.within_class.threshold95}} for κ 5 ({{fact:x.robustness.fig.qdg.knn15.within_class.threshold95}} for kNN 15). Rescaled against that, kNN 15 keeps {{fact:x.robustness.fig.qdg.knn15.within_class.calibrated}} and κ 5 {{fact:x.robustness.fig.qdg.vmf5.within_class.calibrated}}. Raw-activation k-means agrees with the recipe at mean {{fact:x.robustness.fig.qdg.raw.mean_ari}}.</p>
+  </details>
+
+  <details class="x-check">
+    <summary>A check: the seed agreement covers movement through depth, survives within-class shuffles, and needs the right links</summary>
+    <p>Two seeds, after the shared rotation: cosine of the positions, cosine of the moves from each layer to the next, and seed similarity rescaled against shuffling images only within their class.</p>
+<!-- gen:tab-seedpair -->
+<div style="overflow-x:auto"><table class="x-mini"><thead><tr><th></th><th>positions</th><th>moves between layers</th><th>against within-class shuffles</th></tr></thead><tbody><tr><th>cos kernel, κ 5</th><td>{{fact:x.robustness.pair.vmf5.default.rotation_cosine}}</td><td>{{fact:x.robustness.pair.vmf5.default.rotation_displacement}}</td><td>{{fact:x.robustness.affinity.dev.vmf5.seed_within.calibrated}}</td></tr><tr><th>angular kernel</th><td>{{fact:x.robustness.pair.angular.default.rotation_cosine}}</td><td>{{fact:x.robustness.pair.angular.default.rotation_displacement}}</td><td>{{fact:x.robustness.affinity.dev.angular.seed_within.calibrated}}</td></tr><tr><th>kNN, 30</th><td>{{fact:x.robustness.pair.knn30.default.rotation_cosine}}</td><td>{{fact:x.robustness.pair.knn30.default.rotation_displacement}}</td><td>{{fact:x.robustness.affinity.dev.knn30.seed_within.calibrated}}</td></tr><tr><th>entropic, P 100</th><td>{{fact:x.robustness.pair.ea100.default.rotation_cosine}}</td><td>{{fact:x.robustness.pair.ea100.default.rotation_displacement}}</td><td>{{fact:x.robustness.affinity.dev.ea100.seed_within.calibrated}}</td></tr><tr><th>kNN, 15 (shipped)</th><td>{{fact:x.robustness.pair.knn15.default.rotation_cosine}}</td><td>{{fact:x.robustness.pair.knn15.default.rotation_displacement}}</td><td>{{fact:x.robustness.affinity.dev.knn15.seed_within.calibrated}}</td></tr><tr><th>kNN, 10</th><td>{{fact:x.robustness.pair.knn10.default.rotation_cosine}}</td><td>{{fact:x.robustness.pair.knn10.default.rotation_displacement}}</td><td>{{fact:x.robustness.affinity.dev.knn10.seed_within.calibrated}}</td></tr><tr><th>cos kernel, κ 20</th><td>{{fact:x.robustness.pair.vmf20.default.rotation_cosine}}</td><td>{{fact:x.robustness.pair.vmf20.default.rotation_displacement}}</td><td>{{fact:x.robustness.affinity.dev.vmf20.seed_within.calibrated}}</td></tr></tbody></table></div>
+<!-- /gen:tab-seedpair -->
+    <p>Rebuilding the shipped graph with its layers in shuffled order, or with each image linked to a random image at the next layer, removes most of the agreement:</p>
+<!-- gen:tab-controls -->
+<div style="overflow-x:auto"><table class="x-mini"><thead><tr><th>kNN 15, two seeds</th><th>mode overlap</th><th>positions</th><th>moves between layers</th></tr></thead><tbody><tr><th>as built</th><td>{{fact:x.robustness.pair.knn15.default.fractional_overlap}}</td><td>{{fact:x.robustness.pair.knn15.default.rotation_cosine}}</td><td>{{fact:x.robustness.pair.knn15.default.rotation_displacement}}</td></tr><tr><th>layer order shuffled</th><td>{{fact:x.robustness.pair.knn15.sites.fractional_overlap}}</td><td>{{fact:x.robustness.pair.knn15.sites.rotation_cosine}}</td><td>{{fact:x.robustness.pair.knn15.sites.rotation_displacement}}</td></tr><tr><th>image links shuffled</th><td>{{fact:x.robustness.pair.knn15.links.fractional_overlap}}</td><td>{{fact:x.robustness.pair.knn15.links.rotation_cosine}}</td><td>{{fact:x.robustness.pair.knn15.links.rotation_displacement}}</td></tr></tbody></table></div>
+<!-- /gen:tab-controls -->
+    <p><b>How much the fitted alignment adds.</b> Each map’s coordinates are an arbitrary basis of its modes, so the cosine of two maps’ positions means nothing before they are aligned; up to that point only comparisons that ignore the basis count. The same holds for readouts of single coordinates: the <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/rob/audit_site.md">audit of the site’s measurements</a> found that how concentrated one coordinate of the adversarial-examples map is on its top two images changes almost entirely under one fixed rotation of the same map, while that page’s headline, which uses distances, does not. Matching layers by relative depth gives mode overlap {{fact:x.robustness.pair.knn15.default.fractional_overlap}} for the second seed and {{fact:x.robustness.fig.ladder.v16s0.fractional_overlap}} for VGG-16; matching them by dynamic time warping, fitted on training images only, gives {{fact:x.robustness.pair.knn15.default.dtw_overlap}} and {{fact:x.robustness.fig.ladder.v16s0.dtw_overlap}}. Then each further rung fits more parameters on the training images and scores positions and moves between layers on held-out images:</p>
+<!-- gen:tab-ladder -->
+<div style="overflow-x:auto"><table class="x-mini"><thead><tr><th>fitted on one set of images, scored on another</th><th>second seed: positions</th><th>moves</th><th>VGG-16: positions</th><th>moves</th></tr></thead><tbody><tr><th>one rotation for all layers (the score above)</th><td>{{fact:x.robustness.pair.knn15.default.rotation_cosine}}</td><td>{{fact:x.robustness.pair.knn15.default.rotation_displacement}}</td><td>{{fact:x.robustness.fig.ladder.v16s0.rotation_cosine}}</td><td>{{fact:x.robustness.fig.ladder.v16s0.rotation_displacement}}</td></tr><tr><th>+ one scale per layer</th><td>{{fact:x.robustness.pair.knn15.default.scale_cosine}}</td><td>{{fact:x.robustness.pair.knn15.default.scale_displacement}}</td><td>{{fact:x.robustness.fig.ladder.v16s0.scale_cosine}}</td><td>{{fact:x.robustness.fig.ladder.v16s0.scale_displacement}}</td></tr><tr><th>one rotation per layer</th><td>{{fact:x.robustness.pair.knn15.default.site_rotation_cosine}}</td><td>{{fact:x.robustness.pair.knn15.default.site_rotation_displacement}}</td><td>{{fact:x.robustness.fig.ladder.v16s0.site_rotation_cosine}}</td><td>{{fact:x.robustness.fig.ladder.v16s0.site_rotation_displacement}}</td></tr><tr><th>one linear map per layer</th><td>{{fact:x.robustness.pair.knn15.default.site_linear_cosine}}</td><td>{{fact:x.robustness.pair.knn15.default.site_linear_displacement}}</td><td>{{fact:x.robustness.fig.ladder.v16s0.site_linear_cosine}}</td><td>{{fact:x.robustness.fig.ladder.v16s0.site_linear_displacement}}</td></tr></tbody></table></div>
+<!-- /gen:tab-ladder -->
+    <p>For the second seed the extra parameters add almost nothing. For VGG-16 a linear map per layer lifts the position score a good deal, which shows how much the most flexible fit tested can align positions. Agreement of moves between layers stays lower. Each layer’s map was fitted to image positions.</p>
+    <p><b>Without choosing K.</b> The heat operator of the whole walk at τ = 1, compared between the two seeds through its columns for {{fact:x.robustness.fig.heat.sources}} source images on {{fact:x.robustness.fig.heat.heldout}} held-out images, against shuffles of which image is which. Every weighting is far above its shuffles once rescaled. For the κ 5 and angular kernels, even shuffled operators have cosine close to one. The observed scores and shuffle thresholds need the extra decimal places shown here.</p>
+<!-- gen:tab-heat -->
+<div style="overflow-x:auto"><table class="x-mini"><thead><tr><th>two seeds, heat at τ = 1</th><th>observed cosine</th><th>shuffled images, mean</th><th>95% of shuffles</th><th>rescaled</th></tr></thead><tbody><tr><th>cos kernel, κ 5</th><td>{{fact:x.robustness.fig.heat.vmf5.cosine}}</td><td>{{fact:x.robustness.fig.heat.vmf5.null_mean}}</td><td>{{fact:x.robustness.fig.heat.vmf5.threshold95}}</td><td>{{fact:x.robustness.fig.heat.vmf5.calibrated}}</td></tr><tr><th>angular kernel</th><td>{{fact:x.robustness.fig.heat.angular.cosine}}</td><td>{{fact:x.robustness.fig.heat.angular.null_mean}}</td><td>{{fact:x.robustness.fig.heat.angular.threshold95}}</td><td>{{fact:x.robustness.fig.heat.angular.calibrated}}</td></tr><tr><th>kNN, 30</th><td>{{fact:x.robustness.fig.heat.knn30.cosine}}</td><td>{{fact:x.robustness.fig.heat.knn30.null_mean}}</td><td>{{fact:x.robustness.fig.heat.knn30.threshold95}}</td><td>{{fact:x.robustness.fig.heat.knn30.calibrated}}</td></tr><tr><th>entropic, P 100</th><td>{{fact:x.robustness.fig.heat.ea100.cosine}}</td><td>{{fact:x.robustness.fig.heat.ea100.null_mean}}</td><td>{{fact:x.robustness.fig.heat.ea100.threshold95}}</td><td>{{fact:x.robustness.fig.heat.ea100.calibrated}}</td></tr><tr><th>kNN, 15 (shipped)</th><td>{{fact:x.robustness.fig.heat.knn15.cosine}}</td><td>{{fact:x.robustness.fig.heat.knn15.null_mean}}</td><td>{{fact:x.robustness.fig.heat.knn15.threshold95}}</td><td>{{fact:x.robustness.fig.heat.knn15.calibrated}}</td></tr><tr><th>kNN, 10</th><td>{{fact:x.robustness.fig.heat.knn10.cosine}}</td><td>{{fact:x.robustness.fig.heat.knn10.null_mean}}</td><td>{{fact:x.robustness.fig.heat.knn10.threshold95}}</td><td>{{fact:x.robustness.fig.heat.knn10.calibrated}}</td></tr><tr><th>cos kernel, κ 20</th><td>{{fact:x.robustness.fig.heat.vmf20.cosine}}</td><td>{{fact:x.robustness.fig.heat.vmf20.null_mean}}</td><td>{{fact:x.robustness.fig.heat.vmf20.threshold95}}</td><td>{{fact:x.robustness.fig.heat.vmf20.calibrated}}</td></tr></tbody></table></div>
+<!-- /gen:tab-heat -->
+    <p>The tie between layers, scaled up and down around the shipped value (kNN 15, two seeds):<sup class="x-n"><a href="#experiments/n-rb-6">6</a></sup></p>
+<!-- gen:tab-coupling -->
+<div style="overflow-x:auto"><table class="x-mini"><thead><tr><th>tie between layers, relative to shipped</th><th>mode overlap</th><th>positions</th></tr></thead><tbody><tr><th>1/64</th><td>{{fact:x.robustness.coupling.seed.t0_015625.overlap}}</td><td>{{fact:x.robustness.coupling.seed.t0_015625.cosine}}</td></tr><tr><th>1/16</th><td>{{fact:x.robustness.coupling.seed.t0_0625.overlap}}</td><td>{{fact:x.robustness.coupling.seed.t0_0625.cosine}}</td></tr><tr><th>1/4</th><td>{{fact:x.robustness.coupling.seed.t0_25.overlap}}</td><td>{{fact:x.robustness.coupling.seed.t0_25.cosine}}</td></tr><tr><th>1 (shipped)</th><td>{{fact:x.robustness.coupling.seed.t1.overlap}}</td><td>{{fact:x.robustness.coupling.seed.t1.cosine}}</td></tr><tr><th>4</th><td>{{fact:x.robustness.coupling.seed.t4.overlap}}</td><td>{{fact:x.robustness.coupling.seed.t4.cosine}}</td></tr><tr><th>16</th><td>{{fact:x.robustness.coupling.seed.t16.overlap}}</td><td>{{fact:x.robustness.coupling.seed.t16.cosine}}</td></tr><tr><th>64</th><td>{{fact:x.robustness.coupling.seed.t64.overlap}}</td><td>{{fact:x.robustness.coupling.seed.t64.cosine}}</td></tr><tr><th>no tie (each layer alone)</th><td>{{fact:x.robustness.coupling.seed.tseparate.overlap}}</td><td>–</td></tr><tr><th>layers averaged</th><td>{{fact:x.robustness.coupling.seed.taverage.overlap}}</td><td>{{fact:x.robustness.coupling.seed.taverage.cosine}}</td></tr></tbody></table></div>
+<!-- /gen:tab-coupling -->
+  </details>
+
+  <details class="x-check">
+    <summary>A check: raw-activation comparisons, cluster information, and what “Jaccard” means here</summary>
+    <p>The same two seeds compared on raw activations, without any map ({{fact:x.robustness.fig.qdg.raw.images}} images per comparison; averaged over layers):</p>
+<!-- gen:tab-raw -->
+<div style="overflow-x:auto"><table class="x-mini"><thead><tr><th>activations, two seeds</th><th>observed</th><th>95% of free shuffles</th><th>calibrated, within-class</th></tr></thead><tbody><tr><th>15-neighbour overlap</th><td>{{fact:x.robustness.raw.seed.knn_overlap}}</td><td>{{fact:x.robustness.raw.seed.free.knn_overlap.threshold95}}</td><td>{{fact:x.robustness.raw.seed.within.knn_overlap.calibrated}}</td></tr><tr><th>15-neighbour Jaccard</th><td>{{fact:x.robustness.raw.seed.knn_jaccard}}</td><td>{{fact:x.robustness.raw.seed.free.knn_jaccard.threshold95}}</td><td>{{fact:x.robustness.raw.seed.within.knn_jaccard.calibrated}}</td></tr><tr><th>linear CKA</th><td>{{fact:x.robustness.raw.seed.cka}}</td><td>{{fact:x.robustness.raw.seed.free.cka.threshold95}}</td><td>{{fact:x.robustness.raw.seed.within.cka.calibrated}}</td></tr><tr><th>RSA</th><td>{{fact:x.robustness.raw.seed.rsa}}</td><td>{{fact:x.robustness.raw.seed.free.rsa.threshold95}}</td><td>{{fact:x.robustness.raw.seed.within.rsa.calibrated}}</td></tr><tr><th>SVCCA, held-out images</th><td>{{fact:x.robustness.raw.seed.svcca_heldout}}</td><td>{{fact:x.robustness.raw.seed.free.svcca_heldout.threshold95}}</td><td>{{fact:x.robustness.raw.seed.within.svcca_heldout.calibrated}}</td></tr><tr><th>Procrustes</th><td>{{fact:x.robustness.raw.seed.procrustes}}</td><td>{{fact:x.robustness.raw.seed.free.procrustes.threshold95}}</td><td>{{fact:x.robustness.raw.seed.within.procrustes.calibrated}}</td></tr><tr><th>spherical k-means ARI</th><td>{{fact:x.robustness.raw.seed.spherical_ari}}</td><td>{{fact:x.robustness.raw.seed.free.spherical_ari.threshold95}}</td><td>{{fact:x.robustness.raw.seed.within.spherical_ari.calibrated}}</td></tr></tbody></table></div>
+<!-- /gen:tab-raw -->
+    <p>Twelve k-means clusters of the map, as a partition of (image, layer) pairs: the χ² information they keep about the walk’s unit-time heat kernel $e^{-H}$, truncated to the retained modes, against random partitions of the same sizes and against an upper bound.<sup class="x-n"><a href="#experiments/n-rb-7">7</a></sup></p>
+<!-- gen:tab-chi2 -->
+<div style="overflow-x:auto"><table class="x-mini"><thead><tr><th></th><th>χ² kept by the 12 clusters</th><th>95% of random partitions, same sizes</th><th>upper bound</th><th>kept ÷ bound</th></tr></thead><tbody><tr><th>cos kernel, κ 5</th><td>{{fact:x.robustness.pair.vmf5.default.chi2.retained}}</td><td>{{fact:x.robustness.pair.vmf5.default.chi2.null.threshold95}}</td><td>{{fact:x.robustness.pair.vmf5.default.chi2.bound}}</td><td>{{fact:x.robustness.pair.vmf5.default.chi2.frac_bound}}</td></tr><tr><th>angular kernel</th><td>{{fact:x.robustness.pair.angular.default.chi2.retained}}</td><td>{{fact:x.robustness.pair.angular.default.chi2.null.threshold95}}</td><td>{{fact:x.robustness.pair.angular.default.chi2.bound}}</td><td>{{fact:x.robustness.pair.angular.default.chi2.frac_bound}}</td></tr><tr><th>kNN, 30</th><td>{{fact:x.robustness.pair.knn30.default.chi2.retained}}</td><td>{{fact:x.robustness.pair.knn30.default.chi2.null.threshold95}}</td><td>{{fact:x.robustness.pair.knn30.default.chi2.bound}}</td><td>{{fact:x.robustness.pair.knn30.default.chi2.frac_bound}}</td></tr><tr><th>entropic, P 100</th><td>{{fact:x.robustness.pair.ea100.default.chi2.retained}}</td><td>{{fact:x.robustness.pair.ea100.default.chi2.null.threshold95}}</td><td>{{fact:x.robustness.pair.ea100.default.chi2.bound}}</td><td>{{fact:x.robustness.pair.ea100.default.chi2.frac_bound}}</td></tr><tr><th>kNN, 15 (shipped)</th><td>{{fact:x.robustness.pair.knn15.default.chi2.retained}}</td><td>{{fact:x.robustness.pair.knn15.default.chi2.null.threshold95}}</td><td>{{fact:x.robustness.pair.knn15.default.chi2.bound}}</td><td>{{fact:x.robustness.pair.knn15.default.chi2.frac_bound}}</td></tr><tr><th>kNN, 10</th><td>{{fact:x.robustness.pair.knn10.default.chi2.retained}}</td><td>{{fact:x.robustness.pair.knn10.default.chi2.null.threshold95}}</td><td>{{fact:x.robustness.pair.knn10.default.chi2.bound}}</td><td>{{fact:x.robustness.pair.knn10.default.chi2.frac_bound}}</td></tr><tr><th>cos kernel, κ 20</th><td>{{fact:x.robustness.pair.vmf20.default.chi2.retained}}</td><td>{{fact:x.robustness.pair.vmf20.default.chi2.null.threshold95}}</td><td>{{fact:x.robustness.pair.vmf20.default.chi2.bound}}</td><td>{{fact:x.robustness.pair.vmf20.default.chi2.frac_bound}}</td></tr></tbody></table></div>
+<!-- /gen:tab-chi2 -->
+    <p>Comparing clusters and comparing geometry can disagree. Between the two seeds the κ 20 map’s twelve clusters match best of all seven (ARI {{fact:x.robustness.pair.vmf20.default.fractional_ari}}, against {{fact:x.robustness.pair.vmf5.default.fractional_ari}} for κ 5), although its modes reproduce worst across halves of the data. The set-overlap measures in the data files each compare something different:</p>
+<!-- gen:tab-jaccard -->
+<div style="overflow-x:auto"><table class="x-mini"><thead><tr><th>name</th><th>what is compared (kNN 15)</th><th>between</th><th>value</th></tr></thead><tbody><tr><th>mode overlap (not a Jaccard)</th><td>the two seeds’ first {{fact:x.robustness.pair.knn15.default.design.k}} modes, $\operatorname{tr}(P_AP_B)/\bar r$</td><td>two seeds</td><td>{{fact:x.robustness.pair.knn15.default.fractional_overlap}}</td></tr><tr><th>neighbour-set IoU in the map</th><td>each image’s fifteen nearest images in one map against the other, intersection over union</td><td>two seeds</td><td>{{fact:x.robustness.pair.knn15.default.fractional_jaccard}}</td></tr><tr><th>co-membership Jaccard</th><td>image pairs put in the same one of 12 clusters by both maps, over pairs put together by either</td><td>two seeds</td><td>{{fact:x.robustness.pair.knn15.default.fractional_co_jaccard}}</td></tr><tr><th>matched-cluster IoU</th><td>our 12 clusters against the QDG recipe’s 12, matched one to one, mean IoU</td><td>reference seed only, same images</td><td>{{fact:x.robustness.qdg.dev.knn15.default.c10_s0.mean_matched_jaccard}}</td></tr><tr><th>neighbour-set IoU in raw activations</th><td>as the second row, on activations instead of the map</td><td>two seeds</td><td>{{fact:x.robustness.raw.seed.knn_jaccard}}</td></tr></tbody></table></div>
+<!-- /gen:tab-jaccard -->
+  </details>
+
+  <details class="x-notes-wrap">
+    <summary>Notes</summary>
+    <ol class="x-notes">
+      <li id="n-rb-1"><b>What changes.</b> Each image has one position at each layer, with one coordinate per retained mode. Within each layer there is a walk over images, built here from one of the seven weightings, joined by a tie from each image to itself at the next layer. kNN graphs are the union of each image’s nearest neighbours, balanced so every image has the same total weight; the dense kernels are balanced by Sinkhorn scaling and used as the lazy walk $(P+I)/2$. Development and fresh images are both drawn from the CIFAR-10 test set; held-out images enter through the walk’s out-of-sample extension.</li>
+      <li id="n-rb-2"><b>Dropped weightings.</b> TorchDR’s symmetric entropic affinity at perplexity 15, 50 and 150. At 15, full fits on the seed pair failed the entropy, row-mass or frozen-row checks. At 50, Adam fits failed the row-mass and entropy checks, and a bounded repeat with the LBFGS solver produced non-finite dual variables on the full probe and exceeded the row-mass tolerance on a half. At 150, the first half-size pilot layer still failed the row-mass tolerance at the end of its step budget. These are failures to solve the weighting, so nothing is known about how a solved one would score.</li>
+      <li id="n-rb-3"><b>Chance for overlap.</b> For two random subspaces of ranks $r_A, r_B$ among $N$ centred images, $c = r_A r_B / ((N-1)\,\bar r)$, $\bar r = (r_A + r_B)/2$. Split halves are compared on {{fact:x.robustness.split.dev.knn15.evaluation_images}} images, so at K 256 chance is {{fact:x.robustness.k.split.c10_s0.k256.chance}} and the raw overlap {{fact:x.robustness.k.split.c10_s0.k256.overlap}} is barely above it. Following the spec, the number of modes that reproduce is the largest K whose chance-adjusted overlap is at least ½, reported with the whole curve.</li>
+      <li id="n-rb-4"><b>Containment.</b> Wider containment is computed only up to K 16 for most weightings (K 64 for kNN 15), because the wider space needs 2K + 10 modes. At equal rank containment is symmetric, so one direction is shown. The whole-space value for every weighting, both directions, the per-layer values and their nulls are in the measurements file under <code>splits</code> and <code>split_nulls</code>.</li>
+      <li id="n-rb-5"><b>Michaud et al.’s recipe.</b> As in §5 and Appendix C.1 of <a href="https://arxiv.org/abs/2303.13506">Michaud et al. (2023)</a> and the authors’ <a href="https://github.com/ejmichaud/quantization-model/blob/4f4f1a20cc37f62ae56d5772a4fed234355b4266/tinystories/spectral_clustering.ipynb">TinyStories notebook</a>: angular affinity $1-\arccos(\cos)/\pi$, scikit-learn spectral embedding, k-means with 30 restarts and seed 0, here applied to each layer’s activations rather than to gradients. Matched cluster IoU pairs clusters one to one (Hungarian matching) and counts unmatched clusters as 0.</li>
+      <li id="n-rb-6"><b>Coupling ladder.</b> Each rung multiplies the shipped tie by the given factor. “No tie” fits each layer separately; its layers have no shared coordinates, so there is no shared rotation and no position score. “Layers averaged” builds one map from the walks averaged over layers, which does have a position score.</li>
+      <li id="n-rb-7"><b>χ² information.</b> Each (image, layer) row of the map, weighted by $e^{-\lambda}$ per mode, gives the eigenbasis coefficients of the corresponding column of the truncated heat kernel $e^{-H}$ at unit time. A partition keeps $\sum_c \lVert \sum_{i\in c}\phi_i\rVert^2/|c|$ of its χ² information. No partition into twelve blocks can keep more than the sum of the eleven largest terms $e^{-2\lambda}$; that is an upper bound, which a partition need not be able to reach.</li>
+    </ol>
+  </details>
+
+  <details class="x-defs">
+    <summary>Exact definitions</summary>
+    <p><b>Mode overlap.</b> For maps A and B with projectors $P_A, P_B$ onto their first K modes at matched relative depth, $o = \operatorname{tr}(P_A P_B) / \tfrac12(r_A + r_B)$, averaged over the matched layers. Split-half reproducibility is $o$ between the two halves on the held-out images, averaged over the two seeds.</p>
+    <p><b>Eigengaps at the tested cutoffs.</b> The difference between spatial eigenvalues $\lambda_{K+1}-\lambda_K$ for each full-probe seed network, using the shipped graph. Smaller gaps give less spectral separation at the cutoff.</p>
+<!-- gen:tab-gaps -->
+<div style="overflow-x:auto"><table class="x-mini"><thead><tr><th>K</th><th>reference seed</th><th>second seed</th></tr></thead><tbody><tr><th>4</th><td>{{fact:x.robustness.k.pair.c10_s1.k4.gap_a}}</td><td>{{fact:x.robustness.k.pair.c10_s1.k4.gap_b}}</td></tr><tr><th>8</th><td>{{fact:x.robustness.k.pair.c10_s1.k8.gap_a}}</td><td>{{fact:x.robustness.k.pair.c10_s1.k8.gap_b}}</td></tr><tr><th>16</th><td>{{fact:x.robustness.k.pair.c10_s1.k16.gap_a}}</td><td>{{fact:x.robustness.k.pair.c10_s1.k16.gap_b}}</td></tr><tr><th>32</th><td>{{fact:x.robustness.k.pair.c10_s1.k32.gap_a}}</td><td>{{fact:x.robustness.k.pair.c10_s1.k32.gap_b}}</td></tr><tr><th>64</th><td>{{fact:x.robustness.k.pair.c10_s1.k64.gap_a}}</td><td>{{fact:x.robustness.k.pair.c10_s1.k64.gap_b}}</td></tr><tr><th>128</th><td>{{fact:x.robustness.k.pair.c10_s1.k128.gap_a}}</td><td>{{fact:x.robustness.k.pair.c10_s1.k128.gap_b}}</td></tr><tr><th>256</th><td>{{fact:x.robustness.k.pair.c10_s1.k256.gap_a}}</td><td>{{fact:x.robustness.k.pair.c10_s1.k256.gap_b}}</td></tr></tbody></table></div>
+<!-- /gen:tab-gaps -->
+    <p><b>Seed similarity.</b> Layers matched by dynamic time warping on depth; one orthogonal rotation $R$ fitted on the training images’ embeddings at all matched layers; $s = \cos(A, RB)$ on the held-out images. Calibrated as in <a href="https://arxiv.org/abs/2602.14486">Gröger et al. (2026)</a>: $\tilde s = \max\!\big(0, (s - q_{95})/(1 - q_{95})\big)$, where $q_{95}$ is the 95% order statistic of $s$ together with its values under {{fact:x.robustness.pair.knn15.default.design.draws}} random relabellings of the images, one relabelling shared by all layers. The within-class version relabels only within each class.</p>
+    <p><b>Development score.</b> $\tfrac12(\text{split-half} + \tilde s)$, chosen before any fresh image was scored; the fresh images are a separate stratified probe with no image in common with development.</p>
+    <p><b>Containment.</b> All layers stacked, $\operatorname{tr}(P_A P_B)/r_A$, with chance and its adjustment computed under one relabelling shared by all layers.</p>
+    <p><b>Selection.</b> Each weighting’s development score uses the same development images and the same {{fact:x.robustness.pair.knn15.default.design.draws}} shuffles. The selection null recomputes every weighting’s calibrated seed similarity under each shuffle (one relabelling shared by all seven), adds the fixed split-half score, takes the maximum over weightings, and ranks the observed maximum among them.</p>
+    <p><b>Images.</b> Split halves: disjoint halves of each network’s development probe, compared on {{fact:x.robustness.split.dev.knn15.evaluation_images}} images in neither half. Seed pair: rotation fitted on {{fact:x.robustness.pair.knn15.default.design.n_train}} images, scored on {{fact:x.robustness.pair.knn15.default.design.n_test}} others. Fresh: a separate stratified probe from the CIFAR-10 test set sharing {{fact:x.robustness.fresh.overlap_ids}} images with development. Scope: the selection used ResNet-20 seeds on CIFAR-10 only; the other networks enter only through the K curves and pair comparisons.</p>
+  </details>
+
+  <p class="x-links">Code: <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/rob/affinity.py">affinity.py</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/rob/metrics.py">metrics.py</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/rob/analyze.py">analyze.py</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/rob/qdg.py">qdg.py</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/rob/figures.py">figures.py</a> · Plan and decision: <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/rob/SPEC.md">SPEC.md</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/rob/selection.json">selection.json</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/rob/audit_site.md">audit of the site’s measurements</a> · Data: <a href="assets/x/robustness.measurements.json">all measurements</a>, <a href="assets/x/robustness.facts.json">every number on this page</a></p>
+</section>

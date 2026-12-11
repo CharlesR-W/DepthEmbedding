@@ -1,0 +1,12 @@
+{
+  "cpu_memory_dollars_per_second": 7.904e-05,
+  "pilot_ref": "pilot-extras/c10-s1_4.0",
+  "pilot_wall_seconds": 15.545865291,
+  "est_coupling_preparation": 0.11553453168707288,
+  "split_seconds_sample": 3.633625831,
+  "summary_seconds_sample": 9.858614959,
+  "notes": "Preparation scales by native site count and square root of strong coupling for heat polynomial degree; summaries use pilot wall time; split uses the fresh split pilot. Summary timing from pilot-measures/seed-pair.",
+  "prelaunch_estimate_usd": 0.2101775859618476,
+  "prelaunch_summary_seconds_proxy": 15.545865291,
+  "refined_estimate_usd": 0.18185780918864697
+}

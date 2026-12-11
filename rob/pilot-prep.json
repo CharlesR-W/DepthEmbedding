@@ -1,0 +1,1 @@
+[{"kind":"prepare","net":"c10-s0","name":"inputs-seed0","hardware":"gpu"},{"kind":"prepare","net":"c10-s1","name":"inputs-seed1","hardware":"gpu"}]

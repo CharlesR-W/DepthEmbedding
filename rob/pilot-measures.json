@@ -1,0 +1,1 @@
+[{"kind":"pair","net":"c10-s1","name":"seed-pair"},{"kind":"raw","net":"c10-s1","name":"raw-pair"},{"kind":"fit","net":"c10-s0","aff":"knn15","bank":"half0","k":257,"name":"sparse-half-high"},{"kind":"fit","net":"c10-s0","aff":"vmf5","bank":"half0","k":42,"name":"dense-half-low"}]

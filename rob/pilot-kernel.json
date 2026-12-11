@@ -1,0 +1,1 @@
+[{"kind":"affinity","aff":"sne15","name":"entropy15","hardware":"gpu"},{"kind":"affinity","aff":"sne50","name":"entropy50","hardware":"gpu"},{"kind":"affinity","aff":"sne150","name":"entropy150","hardware":"gpu"},{"kind":"affinity","aff":"ea100","name":"ea100","hardware":"cpu"}]
