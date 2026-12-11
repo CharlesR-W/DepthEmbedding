@@ -449,8 +449,8 @@ def sch_carry():
     b.append(formula(W / 2, 176, f"z = ln( D{sub('carried')} / D{sub('own')} )  at equal distance moved", "middle", 14))
     n.append('D: output KL after the centroid swap; z < 0: the carried partition beats the layer’s own (a second ratio, not the previous section’s y)')
     return svg(W, 194, "Schematic: a grid of images by layers coloured by cluster. Left: one partition carried unchanged "
-               "to every layer. Right: k-means fitted separately at each layer, the reference. Formula: y equals ln of "
-               "D carried over D own at equal distance moved; y below 0 means the carried partition does better.", 520, b) + note(n)
+               "to every layer. Right: k-means fitted separately at each layer, the reference. Formula: z equals ln of "
+               "D carried over D own at equal distance moved; z below 0 means the carried partition does better.", 520, b) + note(n)
 
 
 def sch_ladder(t_overlap):

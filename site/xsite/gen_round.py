@@ -245,7 +245,7 @@ def fig_same_map():
     ]
     label = ("Dot plot, one row per affinity, eleven rows, on fresh images with two ResNet-20 seeds. "
              "Column 1: subspace overlap of the map's 16 modes with the default 15-NN map. The top seven rows (10-, 15-, 30-NN, entropic, "
-             "three SNEkhorn) all sit near 1; the four smooth kernels (vMF, 1 - arccos/pi, 1 + cos) sit far lower. Column 2: overlap of each "
+             "three SNEkhorn) all sit at about 0.8 or above; the four smooth kernels (vMF, 1 - arccos/pi, 1 + cos) sit far lower. Column 2: overlap of each "
              "layer's modes with that layer's principal components; the smooth kernels other than vMF kappa 20 sit further right. "
              "Column 3, 15-NN recall: share of each image's 15 nearest activation neighbours that stay among its 15 nearest in the map; the top "
              "seven keep more than the smooth kernels; a dashed line marks PCA's own 16 components.")
@@ -722,8 +722,8 @@ def fig_cg():
     b.append(text(x1 + 10, Y2(0) + 4, "through-depth", "xch-end", "start", "fill:var(--fg);font-weight:700"))
     b.append(text(x1 + 10, Y2(0) + 18, "= 0", "xch-end", "start"))
     label = ("Line chart, layers 2 to 10: the same log KL ratio measured relative to the through-depth clusters instead "
-             "of random sets; below zero is a smaller output change than through-depth. The layer's own clusters sit below "
-             "zero from layer 5 and the all-layer clusters assigned at the layer from layer 6, furthest at layer 9; the "
+             "of random sets; below zero is a smaller output change than through-depth. The means for the layer's own clusters "
+             "and for the all-layer clusters assigned at the layer are mostly slightly below zero, furthest at layer 9; the "
              "adapted Michaud clustering crosses zero.")
     off = ba + 30
     B = svg(W, bb + 36 - off, label, 600, [f'<g transform="translate(0,{-off})">'] + b + ["</g>"])
@@ -760,10 +760,11 @@ def fig_carry():
              get=lambda n: v(n, "worst"), refs=[(0, "layer’s own = 0")], fmt=lambda x: rnd(x, 2)),
     ]
     rows = [n for n, _, _ in CARRY_ROWS]
-    desc = "; ".join(f"{lab[n]} {rnd(v(n, 'mean'), 2)} and {rnd(v(n, 'worst'), 2)}" for n in rows)
+    mn = lambda x: rnd(x, 2).replace("-", "−")
+    desc = "; ".join(f"{lab[n]} {mn(v(n, 'mean'))} and {mn(v(n, 'worst'))}" for n in rows)
     label = ("Dot plot, one row per partition used unchanged at every layer from 2 to 10, target 32 clusters, mean of 4 "
              "replicates. z is ln of the output KL divergence over that of the layer's own clusters at equal distance; below 0 "
-             f"the carried partition changes the output less. Mean and worst-layer z: {desc}.").replace("-", "−")
+             f"the carried partition changes the output less. Mean and worst-layer z: {desc}.")
     return dotplot(rows, cols, label, row_label=lambda n: H.escape(lab[n]), colour=lambda n: col[n],
                    shipped=("a2", "a1"), group_break=4, lw=172)
 
