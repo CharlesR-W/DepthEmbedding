@@ -160,3 +160,19 @@ wall-clock under an hour.
 
 An experiment page in the live site's Experiments tab, with the selectors above, numbers audited, deployed from a
 tree that also holds the Talk tab and everything currently live.
+
+## Question B follow-up: compare the geometries directly
+
+For each of the seven published units, make site-by-site matrices for raw RSA, 15-neighbour overlap, linear CKA
+with both ordinary and unbiased HSIC, and RSA in the weighted `full+pix` frames. Include the class reference
+on both axes. Recover activation dot-product Grams from the saved cosines and their matching norms, and compute
+pixel dot products from the stored inputs. Keep the spectral fit unsupervised by using one-hot class distances
+as an external reference. Use the existing pairs, image draws and two rise intervals. The overlap and spectral
+intervals use the fitted graph and embedding, respectively.
+
+The matrix axes are the ordered sites. The logits column gives the depth curves. Compare the strict upper
+triangles by Spearman correlation, and compare the signs and fixed-edge intervals of the three resolved raw RSA
+rises on upsampled CIFAR. Check CKA against self-pairs, an orthogonally transformed and scaled representation,
+independent wide random features, and explicit indexing of a bootstrap draw. Run one CPU worker per unit from
+the archived inputs. The four sensitivity units rebuild only the `full+pix` fit. Estimated wall time is six minutes
+and estimated spend is under $0.30.

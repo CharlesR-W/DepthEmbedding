@@ -33,6 +33,8 @@ class Inputs:
     original_labels: np.ndarray
     classes: list
     pinned: dict
+    layer_dot_sources: tuple
+    pixel_dot: np.ndarray
     provenance: dict
 
 
@@ -40,7 +42,7 @@ def sha256(array):
     return hashlib.sha256(np.ascontiguousarray(array)).hexdigest()
 
 
-def pixel_gram(images, std):
+def pixel_dot_gram(images, std):
     # The channel means cancel on probe centring. Accumulate 224px inputs in
     # feature chunks to avoid materializing their full double-precision copy.
     n = len(images)
@@ -51,7 +53,7 @@ def pixel_gram(images, std):
             part = pixels[:, lo:lo + 2048].astype(float) / (255 * scale)
             part -= part.mean(0)
             gram += part @ part.T
-    return cosine(gram)
+    return gram
 
 
 def cosine(gram):
@@ -88,7 +90,7 @@ def sprite(images, dest, labels, classes):
     (dest / "sprite.json").write_text(json.dumps(doc) + "\n")
 
 
-def load(case, subset, dest):
+def load(case, subset, dest=None):
     net, probe = CASES[case]
     walks, pinned = [None], {}
     provenance = dict(network=net, probe=probe, seed=1 if case == "cifar-seed1" else 0)
@@ -116,6 +118,7 @@ def load(case, subset, dest):
         gram_source = legacy / "gram.npy"
         grams = list(np.load(gram_source, mmap_mode="r"))
         neighbours = list(np.load(legacy / "knn.npy"))
+        dot_grams = grams
         if short == "r20s0":
             work = OLD / "work/r20s0b"
             grams = [np.load(work / f"gram_{STEP}_{j}.npy", mmap_mode="r") for j in range(len(sites))]
@@ -148,6 +151,7 @@ def load(case, subset, dest):
             provenance.update(probe_sha256=probe_hash, weights_sha256=str(meta["weights_sha256"]),
                               tap_sha256=str(meta["tap_sha256"]))
         grams = [*np.load(base / "gram.npy", mmap_mode="r"), *np.load(base / "gram_head.npy", mmap_mode="r")]
+        dot_grams = grams
         neighbours = [*np.load(base / "knn.npy"), *np.load(base / "knn_head.npy")]
         if not subset:
             with np.load(base / "op_knn15_free.npz") as z:
@@ -166,13 +170,14 @@ def load(case, subset, dest):
         provenance.update(gram_source=str(base), walk_source="float64 neighbour lists in knn*.npy",
                           sprite="ImageNet probe" if probe == "inval" else "talk sprite, original CIFAR pixels")
 
+    take = None
     if subset:
         take = select_subset(labels, "inval" if probe == "inval" else "cifar")
         ids, labels, images = ids[take], labels[take], images[take]
         grams = [subset_gram(gram, nrm, take) for gram, nrm in zip(grams, norms, strict=True)]
         neighbours, walks, pinned = [None] * len(sites), [None], {}
         provenance["subset"] = dict(seed=51229, parent_positions=take.tolist())
-    elif probe == "inval":
+    elif probe == "inval" and dest is not None:
         unique, compact = np.unique(labels, return_inverse=True)
         sprite(images, dest, compact, [names[c] for c in unique])
     unique, compact = np.unique(labels, return_inverse=True)
@@ -182,6 +187,8 @@ def load(case, subset, dest):
     assert len(np.unique(ids)) == len(ids)
     assert len(grams) == len(neighbours) == len(sites)
     walks.extend([None] * (len(sites) + 1 - len(walks)))
-    return Inputs(("pixels", *sites, "labels"), [pixel_gram(images, std), *grams, None],
+    pixel_dot = pixel_dot_gram(images, std)
+    return Inputs(("pixels", *sites, "labels"), [cosine(pixel_dot), *grams, None],
                   [None, *neighbours, None], [*walks, None], ids, compact, labels,
-                  [names[c] for c in unique], pinned, provenance)
+                  [names[c] for c in unique], pinned, layer_dot_sources=(dot_grams, norms, take),
+                  pixel_dot=pixel_dot, provenance=provenance)

@@ -260,3 +260,75 @@ and `chain-3` is `full+pix/labels`.
   `classes` construction appears only at k = classes and contains the original class partition.
 - `ends/` found the two ends barely couple at `t*`, so a two-site trajectory is close to the two single-site maps
   side by side.
+
+## All-site geometry comparison
+
+Every unit has a [`cka.npz`](../data/mono/cifar/cka.npz) with a `sites` vector and five symmetric arrays named
+`cka`, `cka_debiased`, `rsa`, `nn_overlap` and `spectral_rsa`. Both axes follow `sites`, which starts at pixels and runs through the stem, residual blocks, pool and logits,
+with labels at the end. The logits column is at `geometry_comparison.logits_index` in
+[`summary.json`](../data/mono/cifar/summary.json). Each `bootstrap_<measure>` array is 400 draws × network and
+pixel sites, in the same order with the labels site omitted. Units whose original archive lacks the joint frames
+include the rebuilt `spectral_frames` in `cka.npz`.
+
+The new `geometry_comparison` key gives all five logits curves, rank agreement between the strict upper triangles,
+and each curve's largest rise in distance (`1 − similarity`). Both `native_rise` and `with_pixels_rise` report the
+maximum signed step, its fixed-edge percentile interval, the nonnegative largest rise and its interval after
+reselecting the maximum in each draw. `all_step_bootstrap_95` contains pointwise intervals for every edge.
+The code and findings use the native-chain maximum unless specified otherwise.
+
+- **Linear CKA.** The preceding `pre/` analysis double-centred the cosine Gram, equivalent to linear CKA on
+  probe-centred, row-normalised activations. Here each archived cosine Gram is multiplied by its matching
+  saved centred norms on both axes before double centring, which recovers the centred dot-product Gram up to
+  archive precision. ResNet-20 uses the legacy XP Gram and norm pair. ResNet-50 uses `gram.npy`,
+  `gram_head.npy`, and their norms from `meta.npz`. A subset restricts the recovered Gram before centring.
+  Pixels use the centred dot-product Gram of the same normalised inputs as the existing pixels site.
+  The labels Gram is the dot product of one-hot vectors. Both ordinary CKA and CKA with the unbiased HSIC
+  estimator are included. The latter can take negative values. [Kornblith et al.](https://proceedings.mlr.press/v97/kornblith19a.html)
+- **Raw RSA and neighbour overlap.** RSA is Spearman similarity on Question B's fixed sampled pairs of images.
+  Overlap uses Question B's saved 15 neighbours per query. Off-diagonal overlap with labels averages over the
+  ties among same-class images, as in Question B. The labels self-comparison is 1 by convention.
+- **Spectral RSA.** Squared Euclidean distances in the heat-weighted `full+pix` frames use the first 32
+  image-varying modes with the experiment's degeneracy rule. Using the same pairs and rank statistic as raw
+  RSA isolates the change of geometry. The labels reference uses binary class dissimilarity from one-hot
+  vectors. Labels are external to the fit that supplies the other rows.
+- **Uncertainty.** All measures use the same 400 image draws as Question B. RSA weights each sampled pair by
+  the product of the two image counts. CKA recomputes the centred statistic on each resampled Gram, including
+  distinct copies of the same image in a draw. Duplicates can shift the bootstrap distribution, particularly
+  for wide layers. Overlap averages the fixed graph's query-image scores under those same draws. The spectral
+  intervals condition on the fitted joint embedding and resample images within it.
+
+To rerun the comparison, use the packaged Mono results as input. The command stages only the relevant slices
+and sends one CPU worker per unit. The main cases use the shipped frames. The sensitivity units rebuild just
+`full+pix` and check the coupling, cutoff, and eigenvalues against their summaries.
+
+```bash
+W=/data/tmp/DepthEmbedding-mono-cka
+RUN=mono-cka-YYYYMMDD
+UNITS="cifar inval c10up cifar-seed1 cifar-500 inval-500 c10up-500"
+DEPS="--with numpy --with scipy --with scikit-learn --with pillow"
+PYTHONPATH=.:xp:ends uv run $DEPS python -m mono.cka_package stage data/mono "$W/inputs"
+uv run --with modal modal deploy -m mono.cka_modal
+CALL=$(uv run --with modal python -m mono.cka_modal launch "$RUN" $UNITS)
+uv run --with modal python -m mono.cka_modal status "$CALL"
+```
+
+After the workers finish, fetch and merge the two result files per unit.
+
+```bash
+mkdir -p "$W/parts"
+for unit in $UNITS; do
+  uv run --with modal modal volume get crw-depth-xp-results "/analysis/mono-cka/$RUN/$unit/" "$W/parts/"
+done
+PYTHONPATH=.:xp:ends uv run $DEPS python -m mono.cka_package merge "$W/parts" data/mono
+OPENBLAS_NUM_THREADS=2 PYTHONPATH=.:xp:ends uv run $DEPS python -m mono.check_results data/mono
+```
+
+The checker recomputes raw RSA, overlap, spectral RSA and their draws from the packaged arrays. It also checks
+the CKA known answers and recomputes all agreement, curves and intervals from the saved matrices and draws.
+The original activation Grams and norms remain on the Modal volumes.
+
+The successful CPU run `mono-cka-20261210-b` (`fc-01M9HWT9DT9GYT0997EMEAD9D5`) completed in 53 seconds,
+with worker times of 22–48 seconds and an estimated $0.018 in compute. The initial run
+(`fc-01M9HWQR9Q5E51HNBVZ31GEZW2`) failed during input checking. Including that run at the full 34-second
+coordinator time for all seven workers gives a conservative compute estimate of about $0.04 in total.
+[Modal pricing](https://modal.com/pricing)

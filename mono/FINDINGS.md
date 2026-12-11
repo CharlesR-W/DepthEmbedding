@@ -274,3 +274,63 @@ rises whose intervals exclude 0, b5 → b6 (+0.019, largest-rise interval [0.012
 −0.0015 on `c10up-500`), an edge where RSA does not rise.
 
 Switching (talk k-means, k = 10) peaks at b9 → b10 on `inval-500` (40%) and b8 → b9 on `c10up-500` (43%).
+
+## All-site comparison of progress toward the logits
+
+Question B used two direct measurements of the representations. The raw RSA statistic ranks probe-centred
+cosine dissimilarities. The overlap statistic counts common neighbours in the 15-NN lists that also define the
+graph support. This follow-up compares them to standard linear CKA on the original feature scales and to RSA
+in the joint spectral coordinates. The archive held both cosine Grams and matching activation norms, so the
+linear Grams could be reconstructed without another network pass. The legacy ResNet-20 seed-0 cosine archive
+for CKA and the viewer archive for RSA differ by at most `1.62e-6`.
+
+### Largest steps away from the logits
+
+The entries are rises in `1 − similarity` between network sites. A negative value means the largest signed
+step was toward the logits. Brackets give the paired image-bootstrap interval for the named edge. The
+matrices and both the fixed-edge and reselected-maximum intervals are in the seven unit packages.
+
+| Probe and network | Raw RSA | Linear CKA | Debiased linear CKA |
+|---|---|---|---|
+| CIFAR-10, ResNet-20 | stem → b1, −0.0004 [−0.0088, 0.0081] | b4 → b5, −0.0052 [−0.0067, 0.0002] | b4 → b5, −0.0078 [−0.0088, −0.0017] |
+| ImageNet, ResNet-50 | b12 → b13, +0.0055 [−0.0004, 0.0112] | b12 → b13, +0.0227 [0.0205, 0.0257] | b12 → b13, +0.0129 [0.0196, 0.0254] |
+| Upsampled CIFAR-10, ResNet-50 | b5 → b6, +0.0203 [0.0165, 0.0243] | b5 → b6, +0.0270 [0.0290, 0.0353] | b10 → b11, +0.0181 [0.0057, 0.0112] |
+
+On upsampled CIFAR, all three rises seen with raw RSA also have positive point estimates and intervals for
+both CKA variants. At those same three edges, spectral RSA moves closer to the logits.
+
+| Edge | Raw RSA | Linear CKA | Debiased linear CKA | Spectral RSA |
+|---|---:|---:|---:|---:|
+| b5 → b6 | +0.0203 [0.0165, 0.0243] | +0.0270 [0.0290, 0.0353] | +0.0154 [0.0242, 0.0302] | −0.0576 [−0.0617, −0.0535] |
+| b8 → b9 | +0.0072 [0.0019, 0.0129] | +0.0118 [0.0101, 0.0177] | +0.0080 [0.0080, 0.0160] | −0.0689 [−0.0739, −0.0641] |
+| b10 → b11 | +0.0111 [0.0064, 0.0157] | +0.0087 [0.0009, 0.0060] | +0.0181 [0.0057, 0.0112] | −0.0552 [−0.0593, −0.0516] |
+
+Spectral RSA to the logits rises at every step from pixels to logits in all seven units. Its smallest
+similarity gain is the pool to logits step in every unit. This includes both ResNet-50 cases, where the direct
+measures resolve several reversals. The spectral comparison conditions on a joint fit whose operator couples
+adjacent sites. The smoother trajectory describes the fitted geometry.
+
+Image duplication shifts several CKA bootstrap distributions. For example, on upsampled CIFAR the largest
+debiased CKA step is b10 → b11 on the original probe, while b5 → b6 dominates the resampled maxima. Use the
+fixed-edge intervals for the named steps, and interpret their location with this bootstrap shift in mind.
+On the 500-image ImageNet probe, the debiased CKA b12 → b13 point estimate is slightly negative while the
+bootstrap interval is positive. That subset does not reproduce the estimated direction at this edge.
+
+### Agreement over all site pairs
+
+Spearman correlations use the strict upper triangle of each matrix, including the class reference. The full
+five-by-five agreement matrices are in `summary.json`.
+
+| Unit | CKA / RSA | CKA / overlap | CKA / spectral | RSA / overlap | RSA / spectral | Overlap / spectral | Debiased CKA / RSA | Debiased CKA / spectral |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| cifar | 0.993 | 0.937 | 0.878 | 0.951 | 0.897 | 0.864 | 0.995 | 0.895 |
+| inval | 0.975 | 0.968 | 0.813 | 0.969 | 0.880 | 0.881 | 0.987 | 0.862 |
+| c10up | 0.989 | 0.984 | 0.863 | 0.993 | 0.896 | 0.892 | 0.998 | 0.889 |
+| cifar-seed1 | 0.991 | 0.924 | 0.874 | 0.943 | 0.901 | 0.875 | 0.992 | 0.890 |
+| cifar-500 | 0.980 | 0.982 | 0.828 | 0.989 | 0.888 | 0.890 | 0.995 | 0.886 |
+| inval-500 | 0.944 | 0.921 | 0.747 | 0.973 | 0.864 | 0.847 | 0.987 | 0.847 |
+| c10up-500 | 0.961 | 0.959 | 0.800 | 0.996 | 0.895 | 0.895 | 0.998 | 0.885 |
+
+The raw measures agree well on the ordering of site pairs, especially debiased CKA and raw RSA. The differences
+in step direction on the upsampled probe show why all-pair rank agreement and local progress are both worth
+checking.

@@ -237,6 +237,11 @@ def rise(curve, names, trials=None):
     return row
 
 
+def bootstrap_counts(n, rng):
+    for _ in range(BOOTSTRAPS):
+        yield np.bincount(rng.integers(n, size=n), minlength=n)
+
+
 def progress(inputs, sites, arrays, seed=10312):
     n = len(inputs.labels)
     rng = np.random.default_rng(seed)
@@ -252,8 +257,7 @@ def progress(inputs, sites, arrays, seed=10312):
     weights = np.ones(len(pairs[0]), dtype=float)
     curves = rsa(left, right, weights)
     trials = []
-    for _ in range(BOOTSTRAPS):
-        counts = np.bincount(rng.integers(n, size=n), minlength=n)
+    for counts in bootstrap_counts(n, rng):
         weights = counts[pairs[0]] * counts[pairs[1]]
         trials.append(rsa(left, right, weights))
     trials = np.stack(trials)

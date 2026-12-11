@@ -13,6 +13,9 @@ from scipy.stats import spearmanr
 from sklearn.metrics import adjusted_rand_score, adjusted_mutual_info_score
 
 from ends.viewer import archive_code_errors, frames
+from mono.cka import (MEASURES, bootstrap_rsa, comparison_summary, known_answers,
+                      neighbour_comparison, rank_matrix, spectral_distances)
+from mono.geometry import bootstrap_counts, fixed_pairs
 from mono.inputs import select_subset
 from mono.partitions import FULL_CHAINS, KS
 from mono.summarize import PRIMARY, REQUIRED, ROOT, check_cifar_sprite, digest
@@ -269,12 +272,73 @@ def check_chains(d):
     assert label["eigenvalues"][nclass - 1] > 700
 
 
+def check_comparison(path, summary, z, truth):
+    record = summary["geometry_comparison"]
+    sites = tuple(summary["progress"]["sites"]) + ("labels",)
+    chain = summary["chains"]["full+pix"]
+    assert list(sites[:-1]) == chain["sites"]
+    cka_atol = 1e-10  # BLAS sums up to four million Gram entries.
+    with np.load(path / "cka.npz") as result:
+        np.testing.assert_array_equal(result["sites"], sites)
+        matrices = {key: result[key] for key in MEASURES}
+        trials = {key: result[f"bootstrap_{key}"] for key in MEASURES}
+        for matrix, draws in zip(matrices.values(), trials.values(), strict=True):
+            assert matrix.shape == (len(sites), len(sites))
+            assert draws.shape == (summary["progress"]["bootstrap_draws"], len(sites) - 1)
+            assert np.isfinite(matrix).all() and np.isfinite(draws).all()
+            assert np.max(np.abs(matrix)) <= 1 + cka_atol
+            close(matrix, matrix.T)
+            close(matrix.diagonal(), 1, atol=cka_atol)
+            close(draws[:, -1], 1, atol=cka_atol)
+        assert record["spectral_frames_rebuilt"] == ("frames/full+pix" not in z)
+        if record["spectral_frames_rebuilt"]:
+            frames = result["spectral_frames"]
+        else:
+            frames = z["frames/full+pix"]
+
+    rng = np.random.default_rng(summary["progress"]["seed"])
+    pairs = fixed_pairs(len(truth), rng)
+    np.testing.assert_array_equal(pairs, z["progress/pairs"])
+    counts = np.array(list(bootstrap_counts(len(truth), rng)), dtype=float).T
+    label_distance = truth[pairs[0]] != truth[pairs[1]]
+    rsa_distances = np.vstack([z["progress/dissimilarities"], label_distance])
+    spectral = spectral_distances(frames, chain, truth, pairs)
+    for key, distances in (("rsa", rsa_distances), ("spectral_rsa", spectral)):
+        close(matrices[key], rank_matrix(distances))
+        close(trials[key], bootstrap_rsa(distances, pairs, counts))
+    nn, overlap = neighbour_comparison(z["progress/neighbours"], truth)
+    close(matrices["nn_overlap"], nn)
+    close(trials["nn_overlap"], counts.T @ overlap.T / len(truth))
+    original = summary["progress"]["targets"]["logits"]
+    close(1 - matrices["rsa"][:-1, -2], original["distance"])
+    close(matrices["nn_overlap"][:-1, -2], original["kernel_nn_overlap"])
+
+    rebuilt = comparison_summary(sites, matrices, trials)
+    close(rebuilt["matrix_spearman"], record["matrix_spearman"])
+    assert list(rebuilt["sites"]) == record["sites"]
+    for key in ("logits_index", "measures", "bootstrap_draws"):
+        assert rebuilt[key] == record[key]
+    for measure, row in rebuilt["progress"].items():
+        reference = record["progress"][measure]
+        close(row["similarity_to_logits"], reference["similarity_to_logits"])
+        for kind in ("native_rise", "with_pixels_rise"):
+            assert row[kind]["edge"] == reference[kind]["edge"]
+            for key, value in row[kind].items():
+                if key != "edge":
+                    close(value, reference[kind][key])
+    assert record.get("cka_source_vs_rsa_cosine_max_abs", 0.) < 1e-5
+
+
 def verify(output):
     index = read(output / "index.json")
     assert index["units"] == list(REQUIRED)
     assert sum(p.stat().st_size for p in output.rglob("*") if p.is_file()) < 300_000_000
     for filename, sha in index["sha256"].items():
         assert digest(output / filename) == sha, filename
+    comparisons = [(output / unit / "cka.npz").is_file() for unit in REQUIRED]
+    if any(comparisons):
+        assert all(comparisons)
+        known_answers()
     probes = {}
     for unit in REQUIRED:
         path = output / unit
@@ -295,6 +359,10 @@ def verify(output):
                     assert im.size == (doc["cols"] * doc["tile"], doc["rows"] * doc["tile"])
             check_partitions(path, summary, z, truth)
             check_progress(summary, z, truth)
+            assert ("geometry_comparison" in summary) == any(comparisons)
+            if any(comparisons):
+                assert f"{unit}/cka.npz" in index["sha256"]
+                check_comparison(path, summary, z, truth)
             check_layers(path, summary, z)
             check_controls(summary, z)
             check_label_units(summary, z, truth)
