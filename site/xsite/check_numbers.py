@@ -28,6 +28,7 @@ import audit_ae
 import audit_cg
 import audit_ends
 import audit_inv
+import audit_mono
 import audit_pre
 import audit_x4
 from audit_story import judge_story
@@ -43,7 +44,7 @@ XV = 'crw-depth-xp-results'
 PKG = 'data/sitex/ops'
 X3 = 'xp/out/x3'
 SITES = ('stem', *(f'b{i}' for i in range(1, 10)), 'pool', 'logits')
-ENTRIES = (audit_inv.ENTRY, 'x1-data', 'x3-adversarial', 'x4-paths', 'ae-objective', 'pre-pipelines', audit_cg.ENTRY, audit_ends.ENTRY)
+ENTRIES = (audit_inv.ENTRY, 'x1-data', 'x3-adversarial', 'x4-paths', 'ae-objective', 'pre-pipelines', audit_cg.ENTRY, audit_ends.ENTRY, audit_mono.ENTRY)
 TOKEN = re.compile(r'\{\{\s*fact:([^}]+?)\s*\}\}')
 STORY_CHECKS = {'ae-objective': audit_ae.story, 'pre-pipelines': audit_pre.story}
 STORY_FIGURES = {'ae-objective': ('maps', 'story_ref', 'story_width'),
@@ -51,8 +52,9 @@ STORY_FIGURES = {'ae-objective': ('maps', 'story_ref', 'story_width'),
                  'x4-paths': ('walk', 'peaks'),
                  audit_inv.ENTRY: ('agree', 'explore'),
                  audit_cg.ENTRY: ('patch', 'patch_t8', 'patch_t16', 'patch_t64', 'patch_t128', 'vsref', 'kept'),
-                 audit_ends.ENTRY: ('maps', 'strip', 'kept', 'sweep', 'pixstrip')}
-STORY_CARD_NUMBERS = {'ae-objective': 4, 'pre-pipelines': 3, 'x4-paths': 3, audit_inv.ENTRY: 3, audit_cg.ENTRY: 3, audit_ends.ENTRY: 3}
+                 audit_ends.ENTRY: ('maps', 'strip', 'kept', 'sweep', 'pixstrip'),
+                 audit_mono.ENTRY: ('depth', 'reversal', 'ends', 'explore', 'layers', 'planted')}
+STORY_CARD_NUMBERS = {'ae-objective': 4, 'pre-pipelines': 3, 'x4-paths': 3, audit_inv.ENTRY: 3, audit_cg.ENTRY: 3, audit_ends.ENTRY: 3, audit_mono.ENTRY: 4}
 # Newly recomputed facts declare their precision at the calculation. These
 # historical rows are still produced by ae() and pre().
 STORY_LEGACY_PLACES = {
@@ -64,8 +66,8 @@ STORY_LEGACY_PLACES = {
                       'read.inval.deit.out': 0},
 }
 STORY_PERCENTS = frozenset(('acc.c10x_s0', 'acc.c10x_s1', 'read.inval.mae.b12',
-                             'read.inval.mae.out', 'read.inval.deit.out')) | audit_x4.PERCENTS | audit_cg.PERCENTS | audit_ends.PERCENTS
-STORY_GROUPED = frozenset(('probe.n', 'sample.half', 'inval.n', 'train.steps')) | audit_x4.GROUPED | audit_cg.GROUPED | audit_ends.GROUPED
+                             'read.inval.mae.out', 'read.inval.deit.out')) | audit_x4.PERCENTS | audit_cg.PERCENTS | audit_ends.PERCENTS | audit_mono.PERCENTS
+STORY_GROUPED = frozenset(('probe.n', 'sample.half', 'inval.n', 'train.steps')) | audit_x4.GROUPED | audit_cg.GROUPED | audit_ends.GROUPED | audit_mono.GROUPED
 UNSPECIFIED = object()
 
 
@@ -1148,7 +1150,7 @@ def pre(add, note, *, story_keys=()):
             note(f'no independent check for {key}')
 
 
-CHECKS = (inv, x1, x3, x4, ae, pre, cg, audit_ends.story)
+CHECKS = (inv, x1, x3, x4, ae, pre, cg, audit_ends.story, audit_mono.story)
 
 # Summary values are checked, but archived measurements cannot always be replayed.
 RAW_WAIVERS = {
@@ -1210,6 +1212,12 @@ def story_asset_problems(entry, doc, build):
         files.append((f'site/{audit_inv.SPRITE}', audit_inv.SPRITE))
         yield from built_asset_problems(files, output, build)
         yield from audit_inv.sprites(output)
+        return
+    if entry == audit_mono.ENTRY:
+        files.extend((str(p.relative_to(ROOT)), str(p.relative_to(ROOT / 'site')))
+                     for p in (ROOT / 'site/assets/x/mono').rglob('*') if p.is_file())
+        files.append(('site/assets/talk/sets/sprite.png', 'assets/talk/sets/sprite.png'))
+        yield from built_asset_problems(files, output, build)
         return
     if entry == audit_ends.ENTRY:
         files.extend([('build/site/d/sprite.webp', 'd/sprite.webp'),
@@ -1273,7 +1281,7 @@ def coverage(entry, facts, built, build, lede):
     cards = re.findall(r'<article class="x-card">(.*?)</article>', built, flags=re.S)
     card_body = next((v for v in cards if f'href="#experiments/x-{entry}"' in v), '')
     if story:
-        figure_attrs = 'chart|back' if entry == audit_inv.ENTRY else 'chart|maps|walk|ends'
+        figure_attrs = 'chart|back' if entry == audit_inv.ENTRY else 'chart|maps|walk|ends|mono'
         refs = re.findall(rf'\bdata-(?:{figure_attrs})="([^"]+)"', frag)
         expected_refs = [f'assets/x/{entry}.json#{key}' for key in STORY_FIGURES[entry]]
         if refs != expected_refs:
@@ -1345,7 +1353,7 @@ def judge(actual, record, raw_atol=None, raw_reason='FP arithmetic'):
     return math.isfinite(actual) and dist_ok and raw_ok, why
 
 
-def main(build=BUILD):
+def main(build=BUILD, selected=None):
     rows, findings, notes = [], [], []
     required_count = 0
     try:
@@ -1365,6 +1373,8 @@ def main(build=BUILD):
     elif source_text is None or built_text is None or normalize(source_text[1]) != normalize(built_text[1]):
         findings.append(('lede', f'{build}: summary differs from resolved _lede.html source'))
     for entry, check in zip(ENTRIES, CHECKS, strict=True):
+        if selected and entry != selected:
+            continue
         facts = catalog[entry]
         for key, record in facts.items():
             if record.get('tier') not in {'R', 'P', 'S'}:
@@ -1394,8 +1404,13 @@ def main(build=BUILD):
             elif entry == audit_x4.ENTRY and key == 'pace.layers.bound':
                 ok, why = audit_x4.judge_bound(actual, record)
             elif places is not UNSPECIFIED:
-                ok, why = judge_story(actual, record, places, percent=key in STORY_PERCENTS,
+                checked_record = record
+                if entry == audit_mono.ENTRY and record['text'].startswith('+'):
+                    checked_record = dict(record, text=record['text'][1:])
+                ok, why = judge_story(actual, checked_record, places, percent=key in STORY_PERCENTS,
                                       group=key in STORY_GROUPED, raw_atol=raw_atol)
+                if entry == audit_mono.ENTRY and audit_mono.signed(key) and actual > 0 and not record['text'].startswith('+'):
+                    ok, why = False, 'positive signed value must have a plus sign'
             else:
                 ok, why = judge(actual, record, raw_atol, raw_reason)
             rows.append((entry, key, record['text'], actual, why, f'{record["tier"]}/{tier}', 'PASS' if ok else 'FAIL', paths))
@@ -1440,4 +1455,6 @@ def main(build=BUILD):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('build', nargs='?', default=BUILD, help=f'built HTML page (default {BUILD})')
-    raise SystemExit(main(parser.parse_args().build))
+    parser.add_argument('--entry', choices=ENTRIES, help='audit only this entry')
+    args = parser.parse_args()
+    raise SystemExit(main(args.build, args.entry))

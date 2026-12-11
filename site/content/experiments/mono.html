@@ -1,0 +1,108 @@
+<section class="experiment x-story" id="x-mono">
+  <h2>Is the network’s computation monotonic?</h2>
+  <p class="x-answer"><strong>ResNet-20 on CIFAR-10 gets closer to its logits’ geometry at every measured step; ResNet-50 on ImageNet shows no step away that the measurement resolves, but on the same CIFAR images it takes three small resolved steps away.</strong> Grouping images by their two ends instead of their whole path recovers only part of the whole-path groups in every case, but that comparison ignores the order of the layers, so it cannot tell monotonic from not. Measured on {{fact:x.mono.n}} test images per case.</p>
+
+  <div class="x-slide">
+    <h3>Three networks, each read from its first layer to its logits</h3>
+    <figure class="x-static">
+      <div class="xe-setup">
+        <div class="x-net-cap">ResNet-20: the stem, nine residual blocks, pooled features and the logits. ResNet-50 is the same with sixteen blocks.</div>
+        <div class="xe-srow"><b>Whole path<small>every layer, tied in order</small></b>
+          <div class="x-net xe-net" style="--n:16" role="img" aria-label="Whole path: the pixels and every layer of ResNet-20 are used, each tied to the next"><i class="on" style="grid-column:1 / span 2">pixels</i><i class="on" style="grid-column:3 / span 2">stem</i><i class="on res">1</i><i class="on res">2</i><i class="on res">3</i><i class="on res">4</i><i class="on res">5</i><i class="on res">6</i><i class="on res">7</i><i class="on res">8</i><i class="on res">9</i><i class="on">pool</i><i class="on" style="grid-column:15 / span 2">logits</i><div class="x-net-brace" style="grid-column:1 / 17"><span>each layer tied to the next; the pixels are included or not</span></div></div>
+        </div>
+        <div class="xe-srow"><b>Two ends<small>the proposed shortcut</small></b>
+          <div class="x-net xe-net" style="--n:16" role="img" aria-label="Two ends: only the stem (or the pixels) and the logits (or the true labels) are used, tied directly"><i class="on" style="grid-column:1 / span 2">pixels</i><i class="on" style="grid-column:3 / span 2">stem</i><i class="res xe-gone">1</i><i class="res xe-gone">2</i><i class="res xe-gone">3</i><i class="res xe-gone">4</i><i class="res xe-gone">5</i><i class="res xe-gone">6</i><i class="res xe-gone">7</i><i class="res xe-gone">8</i><i class="res xe-gone">9</i><i class="xe-gone">pool</i><i class="on" style="grid-column:15 / span 2">logits</i><div class="x-net-brace xe-tie" style="grid-column:1 / 17"><span>stem or pixels, tied to the logits or to the true labels</span></div></div>
+        </div>
+      </div>
+      <ul class="xo-cases">
+        <li><b>ResNet-20 on CIFAR-10</b> test images, {{fact:x.mono.cls.cifar.n}} classes.</li>
+        <li><b>ResNet-50 on ImageNet</b> validation images, {{fact:x.mono.cls.inval.n}} classes.</li>
+        <li><b>ResNet-50 on CIFAR-10 images</b>, enlarged to its input size: the ImageNet-trained network, read up to its own ImageNet logits.</li>
+      </ul>
+      <figcaption>Faded boxes are layers left out. The map ties each image to itself from one layer to the next;<sup class="x-n"><a href="#experiments/mono-n1">1</a></sup> each image’s path is its point at every layer.</figcaption>
+    </figure>
+    <p>“Monotonic” here means the layers move steadily toward what the network outputs, never back. We test it two ways: directly, by how far each layer’s geometry is from the logits’; and by a test a friend proposed: cluster the images by their whole paths, and ask how much of that grouping the two ends alone recover.</p>
+  </div>
+
+  <div class="x-slide">
+    <h3>ResNet-20 gets closer to its logits at every step; only ResNet-50 on CIFAR images clearly steps away</h3>
+    <figure class="x-mono x-wide" data-mono="assets/x/mono.json#depth">
+      <div class="x-figtitle">Distance of each layer’s geometry from the logits’ <span class="x-figsub">top: distance; bottom: change at each step, with its 95% interval</span></div>
+      <figcaption>Distance is one minus the rank correlation between the two layers’ image-to-image distances, on {{fact:x.mono.pairs}} image pairs (0 = same ordering of pairs).<sup class="x-n"><a href="#experiments/mono-n2">2</a></sup> Below, a step above zero moves away from the logits. Open mark: an observed step away; filled: its interval ({{fact:x.mono.draws}} resamples of the images) lies above zero. Hover a column to read it.</figcaption>
+    </figure>
+    <p>ResNet-20 never steps away; its biggest move is the last block, from {{fact:x.mono.b.cifar.drop.from}} to {{fact:x.mono.b.cifar.drop.to}}. ResNet-50 on ImageNet steps away twice, by at most {{fact:x.mono.b.inval.maxstep}}, and both intervals include zero. On CIFAR images it steps away {{fact:x.mono.b.c10up.rises}} times, {{fact:x.mono.b.c10up.resolved}} of them resolved; the largest, {{fact:x.mono.b.c10up.rise2}} at resblock 6, also moves away from the stem and the pixels.<sup class="x-n"><a href="#experiments/mono-n3">3</a></sup></p>
+  </div>
+
+  <div class="x-slide">
+    <h3>The measurement finds steps away where they are planted</h3>
+    <figure class="x-mono" data-mono="assets/x/mono.json#reversal">
+      <div class="x-figtitle">A synthetic chain, in order and out of order <span class="x-figsub">toy data built from each case’s stem and logits</span></div>
+      <figcaption>Each layer of the toy chain is a mix of the stem and the logits, moving from one to the other. In order (solid), the distance only falls; with the mixes shuffled to go back twice (dashed), the same measurement shows both planted steps away (marked).</figcaption>
+    </figure>
+  </div>
+
+  <div class="x-slide">
+    <h3>The two-ends test recovers part of the whole-path groups, but it cannot see the order of layers</h3>
+    <figure class="x-mono x-wide" data-mono="assets/x/mono.json#ends">
+      <div class="x-figtitle">Agreement between groupings of the images <span class="x-figsub">k-means into k groups; 1 = same groups, 0 = chance</span></div>
+      <figcaption>Each row compares two groupings by the adjusted Rand index.<sup class="x-n"><a href="#experiments/mono-n4">4</a></sup> “Every layer” clusters whole paths; “read at its two ends” clusters the same map using only its first and last layer; “two ends” is a map built from those two layers alone. The first row is the friend’s test; the other two split it into its two parts: ignoring the middle layers when reading the map, and building the map without them. The ticks show how well each grouping agrees with itself when k-means restarts: no comparison can be expected to beat them. The three networks are compared at the same k; choose another above.</figcaption>
+    </figure>
+    <p>At k = 10, the two ends alone recover {{fact:x.mono.a.cifar.stem.ends}} of ResNet-20’s whole-path grouping, {{fact:x.mono.a.inval.stem.ends}} on ImageNet and {{fact:x.mono.a.c10up.stem.ends}} on CIFAR images, below the restart ticks in every case. But this cannot be read as non-monotonicity. The distance between two whole paths averages over layers,</p>
+    <p class="x-eq">$$d^2(i,j) = \frac{1}{L}\sum_{\ell=1}^{L} \lVert x_{i\ell}-x_{j\ell}\rVert^2,$$</p>
+    <p>so once the map is built, putting its layers in any other order leaves every distance, and every cluster, unchanged. Replacing one inner layer of a toy chain with a random grouping moves the index only from {{fact:x.mono.plant.cifar.before}} to {{fact:x.mono.plant.cifar.after}} on ResNet-20 (it moves more on ResNet-50 with CIFAR images, but layer order plays no part either way).<sup class="x-n"><a href="#experiments/mono-n5">5</a></sup></p>
+  </div>
+
+  <div class="x-slide">
+    <h3>Explore the groups through depth</h3>
+    <figure class="x-mono x-wide" data-mono="assets/x/mono.json#explore">
+      <div class="x-figtitle">Groups through depth, and where each image sits <span class="x-figsub">choose a network, the grouping to colour by, and k</span></div>
+      <figcaption>Colours are the groups of the chosen comparison (stem or pixels against logits or labels), matched to the whole-path groups they are compared with. Bands: every image at every layer is grouped at once (the grouping used in the Talk tab), one group per row; a group covers the layers where it holds images, so early groups end and later ones begin partway through. A band’s thickness at a layer is its number of images there; its colours show which chosen group they belong to. Right: the whole-path map at the slider’s layer, drawn on its first two coordinates, each ring an image. Hover a ring for its image; hover a card to light its group.</figcaption>
+    </figure>
+    <p>The comparisons with the labels rebuild the true classes exactly when k equals the number of classes, so they say little there; at other k they depend on an arbitrary scale for the labels.<sup class="x-n"><a href="#experiments/mono-n6">6</a></sup></p>
+  </div>
+
+  <div class="x-slide">
+    <h3>What this does not show</h3>
+    <ul class="x-limits">
+      <li>Three networks, one seed each except ResNet-20 (a second seed gives the same reading); “monotonic” is measured against the logits’ geometry only.</li>
+      <li>The ImageNet steps away are small and unresolved, not absent: their intervals reach {{fact:x.mono.b.inval.rise1.hi}}.</li>
+      <li>The steps are between measured layers; what happens inside a block is not seen.</li>
+    </ul>
+  </div>
+
+  <details class="x-check">
+    <summary>How each grouping changes through depth, layer by layer</summary>
+    <figure class="x-mono" data-mono="assets/x/mono.json#layers">
+      <div class="x-figtitle">Each layer’s own grouping against the first and the last layer’s <span class="x-figsub">k = 10</span></div>
+      <figcaption>The whole-path map’s coordinates at one layer are grouped by k-means on their own; each line is the adjusted Rand index between that grouping and the one at the stem (falling) or at the logits (rising).</figcaption>
+    </figure>
+  </details>
+
+  <details class="x-check">
+    <summary>A random inner layer barely moves the two-ends test, except on ResNet-50 with CIFAR images</summary>
+    <figure class="x-mono" data-mono="assets/x/mono.json#planted">
+      <div class="x-figtitle">Two ends against the whole path, before and after planting <span class="x-figsub">toy chain, k = 10</span></div>
+      <figcaption>A toy chain from each case’s stem to its logits, then the same chain with one inner layer replaced by a random balanced grouping. Grouped on its own, the planted layer recovers the plant (exactly, except on ImageNet, where the plant has 40 groups and k is 10); the whole-path grouping does not match the plant at all. The toy chain’s scores are not comparable with the real networks’.</figcaption>
+    </figure>
+    <p>On ResNet-50 with CIFAR images the index drops from {{fact:x.mono.plant.c10up.before}} to {{fact:x.mono.plant.c10up.after}}, so the test can respond, but not in a way tied to layer order.</p>
+  </details>
+
+  <details class="x-check">
+    <summary>Robustness: another seed and fewer images give the same reading</summary>
+    <p>A second ResNet-20 seed has no step away (largest {{fact:x.mono.r.cifar_seed1.maxstep}}, interval [{{fact:x.mono.r.cifar_seed1.maxstep.lo}}, {{fact:x.mono.r.cifar_seed1.maxstep.hi}}]) and its two ends recover {{fact:x.mono.r.cifar_seed1.ends}}. With 500 images, ResNet-20 and ImageNet still have no resolved step away (largest {{fact:x.mono.r.cifar_500.maxstep}} and {{fact:x.mono.r.inval_500.maxstep}}); ResNet-50 on CIFAR images has {{fact:x.mono.r.c10up_500.resolved}}, the largest {{fact:x.mono.r.c10up_500.maxstep}}.</p>
+  </details>
+
+  <details class="x-notes-wrap">
+    <summary>Notes</summary>
+    <ol class="x-notes">
+      <li id="mono-n1"><b>The map.</b> The site’s joint map: at each layer, a balanced nearest-neighbour graph of the images; the layers’ graphs joined in order into one supra-Laplacian, each image tied to its own copy at the next layer, and the map is its 32 slowest modes. The two-ends maps are the same construction on two layers. Groups are k-means (best of 20 starts) on each image’s whole row of coordinates. The labels “layer” links images of the same class strongly and images of different classes very weakly.</li>
+      <li id="mono-n2"><b>Distance between layers.</b> For each layer, the centred-cosine distances between {{fact:x.mono.pairs}} fixed random pairs of images; the distance between two layers is $1-\rho$, with $\rho$ the Spearman correlation of those pair distances, as in representational similarity analysis (Kriegeskorte et al., 2008). It uses the activations, not the map. Intervals resample the images {{fact:x.mono.draws}} times and recompute every step.</li>
+      <li id="mono-n3"><b>The largest step away.</b> At resblock 5 → 6 of ResNet-50 on CIFAR images the distance to the logits rises by {{fact:x.mono.b.c10up.rise2}} [{{fact:x.mono.b.c10up.rise2.lo}}, {{fact:x.mono.b.c10up.rise2.hi}}], to the stem by {{fact:x.mono.b.c10up.big.stem}} and to the pixels by {{fact:x.mono.b.c10up.big.pixels}}: the layer moves away from all three at once.</li>
+      <li id="mono-n4"><b>Adjusted Rand index</b> (Hubert &amp; Arabie, 1985): agreement of two groupings of the same images, corrected for chance; 1 means the same groups, 0 what random groups would give. It is an index, not the share of groups recovered. Restart ticks are the mean over pairs of 10 independent k-means runs; hover for their range.</li>
+      <li id="mono-n5"><b>Planted layer.</b> A six-layer toy chain interpolating each case’s stem into its logits, with layer 2 replaced by a random balanced grouping. The whole-path grouping moves by {{fact:x.mono.plant.cifar.before}} → {{fact:x.mono.plant.cifar.after}} in this index on ResNet-20, {{fact:x.mono.plant.inval.before}} → {{fact:x.mono.plant.inval.after}} on ImageNet.</li>
+      <li id="mono-n6"><b>Labels.</b> With k equal to the number of classes, stem against labels recovers the classes with index {{fact:x.mono.cls.cifar.k10.stem_labels}} on CIFAR; on ImageNet at k = 10 it is only {{fact:x.mono.cls.inval.k10.stem_labels}} (pixels against labels {{fact:x.mono.cls.inval.k10.pix_labels}}). The label layer’s scale relative to the network’s layers is a free choice, and changing it changes these groupings.</li>
+    </ol>
+  </details>
+
+  <p class="x-links"><a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/mono/FINDINGS.md">Findings</a> · <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/mono/SPEC.md">Specification</a> · Code: <a href="https://github.com/CharlesR-W/DepthEmbedding/tree/experiments-site/mono">mono/</a>, <a href="https://github.com/CharlesR-W/DepthEmbedding/blob/experiments-site/site/xsite/gen_mono.py">page generator</a></p>
+</section>

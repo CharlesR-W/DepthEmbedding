@@ -1,0 +1,752 @@
+{
+  "b.cifar.rises": {
+    "value": 0.0,
+    "text": "0",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "b.cifar.resolved": {
+    "value": 0.0,
+    "text": "0",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "b.cifar.maxstep": {
+    "value": -0.00040612341804080465,
+    "text": "−0.0004",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "b.cifar.maxstep.lo": {
+    "value": -0.008830094221604145,
+    "text": "−0.0088",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "b.cifar.maxstep.hi": {
+    "value": 0.008107560602446552,
+    "text": "+0.0081",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "b.cifar.d.stem": {
+    "value": 0.7630215353785894,
+    "text": "0.763",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "b.cifar.d.pool": {
+    "value": 0.04966708144686671,
+    "text": "0.050",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "b.inval.rises": {
+    "value": 2.0,
+    "text": "2",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "b.inval.resolved": {
+    "value": 0.0,
+    "text": "0",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "b.inval.maxstep": {
+    "value": 0.0054995244610132055,
+    "text": "+0.0055",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "b.inval.maxstep.lo": {
+    "value": -0.00038454821554892156,
+    "text": "−0.0004",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "b.inval.maxstep.hi": {
+    "value": 0.011170657868430972,
+    "text": "+0.0112",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "b.inval.rise1": {
+    "value": 0.0054995244610132055,
+    "text": "+0.0055",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "b.inval.rise1.lo": {
+    "value": -0.00038454821554892156,
+    "text": "−0.0004",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "b.inval.rise1.hi": {
+    "value": 0.011170657868430972,
+    "text": "+0.0112",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "b.inval.rise2": {
+    "value": 0.0012003725572419244,
+    "text": "+0.0012",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "b.inval.rise2.lo": {
+    "value": -0.009502870765918017,
+    "text": "−0.0095",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "b.inval.rise2.hi": {
+    "value": 0.011389402068078433,
+    "text": "+0.0114",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "b.inval.d.stem": {
+    "value": 0.9094839797204066,
+    "text": "0.909",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "b.inval.d.pool": {
+    "value": 0.1830855712157634,
+    "text": "0.183",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "b.c10up.rises": {
+    "value": 4.0,
+    "text": "4",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "b.c10up.resolved": {
+    "value": 3.0,
+    "text": "3",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "b.c10up.maxstep": {
+    "value": 0.020346863794092673,
+    "text": "+0.0203",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "b.c10up.maxstep.lo": {
+    "value": 0.016510788085121277,
+    "text": "+0.0165",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "b.c10up.maxstep.hi": {
+    "value": 0.024329161717584237,
+    "text": "+0.0243",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "b.c10up.rise1": {
+    "value": 0.005293522728157418,
+    "text": "+0.0053",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "b.c10up.rise1.lo": {
+    "value": -0.005294959441304081,
+    "text": "−0.0053",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "b.c10up.rise1.hi": {
+    "value": 0.016909761447438536,
+    "text": "+0.0169",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "b.c10up.rise2": {
+    "value": 0.020346863794092673,
+    "text": "+0.0203",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "b.c10up.rise2.lo": {
+    "value": 0.016510788085121277,
+    "text": "+0.0165",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "b.c10up.rise2.hi": {
+    "value": 0.024329161717584237,
+    "text": "+0.0243",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "b.c10up.rise3": {
+    "value": 0.007207849850840109,
+    "text": "+0.0072",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "b.c10up.rise3.lo": {
+    "value": 0.0018606936472493258,
+    "text": "+0.0019",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "b.c10up.rise3.hi": {
+    "value": 0.012943616869584455,
+    "text": "+0.0129",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "b.c10up.rise4": {
+    "value": 0.01112045348174684,
+    "text": "+0.0111",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "b.c10up.rise4.lo": {
+    "value": 0.006402300522101972,
+    "text": "+0.0064",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "b.c10up.rise4.hi": {
+    "value": 0.015690362506819305,
+    "text": "+0.0157",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "b.c10up.d.stem": {
+    "value": 0.7410074519419649,
+    "text": "0.741",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "b.c10up.d.pool": {
+    "value": 0.10150800655292247,
+    "text": "0.102",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "b.cifar.drop.from": {
+    "value": 0.5394383222017771,
+    "text": "0.539",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "b.cifar.drop.to": {
+    "value": 0.1301055287825028,
+    "text": "0.130",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "b.c10up.big.stem": {
+    "value": 0.09043661937421521,
+    "text": "+0.0904",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "b.c10up.big.pixels": {
+    "value": 0.06259986663689943,
+    "text": "+0.0626",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "rev.cifar.rise1": {
+    "value": 0.27588395019503886,
+    "text": "+0.28",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "rev.cifar.rise2": {
+    "value": 0.08962806713667859,
+    "text": "+0.09",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "a.cifar.stem.ends": {
+    "value": 0.6854341779900498,
+    "text": "0.69",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "a.cifar.stem.crop": {
+    "value": 0.7185694588349268,
+    "text": "0.72",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "a.cifar.stem.reembed": {
+    "value": 0.9020146508406216,
+    "text": "0.90",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "a.cifar.stem.rs.full": {
+    "value": 0.9772040972858854,
+    "text": "0.98",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "a.cifar.stem.rs.ends": {
+    "value": 0.9226215545748654,
+    "text": "0.92",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "a.cifar.pix.ends": {
+    "value": 0.5818127913550503,
+    "text": "0.58",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "a.cifar.pix.crop": {
+    "value": 0.7257291752526654,
+    "text": "0.73",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "a.cifar.pix.reembed": {
+    "value": 0.6352760299906387,
+    "text": "0.64",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "a.cifar.pix.rs.full": {
+    "value": 0.9106113378362954,
+    "text": "0.91",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "a.cifar.pix.rs.ends": {
+    "value": 0.9956469333172352,
+    "text": "1.00",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "a.inval.stem.ends": {
+    "value": 0.5671200127474781,
+    "text": "0.57",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "a.inval.stem.crop": {
+    "value": 0.7952524278683699,
+    "text": "0.80",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "a.inval.stem.reembed": {
+    "value": 0.6432542660409138,
+    "text": "0.64",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "a.inval.stem.rs.full": {
+    "value": 0.9984571130864678,
+    "text": "1.00",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "a.inval.stem.rs.ends": {
+    "value": 0.9813414034557753,
+    "text": "0.98",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "a.inval.pix.ends": {
+    "value": 0.35347392947306944,
+    "text": "0.35",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "a.inval.pix.crop": {
+    "value": 0.6408811719781797,
+    "text": "0.64",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "a.inval.pix.reembed": {
+    "value": 0.3424933624777149,
+    "text": "0.34",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "a.inval.pix.rs.full": {
+    "value": 0.872850120839956,
+    "text": "0.87",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "a.inval.pix.rs.ends": {
+    "value": 0.9511868096274398,
+    "text": "0.95",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "a.c10up.stem.ends": {
+    "value": 0.5484717948332438,
+    "text": "0.55",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "a.c10up.stem.crop": {
+    "value": 0.6526467322966771,
+    "text": "0.65",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "a.c10up.stem.reembed": {
+    "value": 0.6983052348308024,
+    "text": "0.70",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "a.c10up.stem.rs.full": {
+    "value": 0.9686491398823138,
+    "text": "0.97",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "a.c10up.stem.rs.ends": {
+    "value": 0.9004935330450287,
+    "text": "0.90",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "a.c10up.pix.ends": {
+    "value": 0.4599404420792672,
+    "text": "0.46",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "a.c10up.pix.crop": {
+    "value": 0.5247945779514666,
+    "text": "0.52",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "a.c10up.pix.reembed": {
+    "value": 0.6432763196301577,
+    "text": "0.64",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "a.c10up.pix.rs.full": {
+    "value": 0.8378856870415874,
+    "text": "0.84",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "a.c10up.pix.rs.ends": {
+    "value": 0.9853174672056895,
+    "text": "0.99",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "plant.cifar.before": {
+    "value": 0.6805,
+    "text": "0.68",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "plant.cifar.after": {
+    "value": 0.6177,
+    "text": "0.62",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "plant.inval.before": {
+    "value": 0.3755,
+    "text": "0.38",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "plant.inval.after": {
+    "value": 0.3749,
+    "text": "0.37",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "plant.c10up.before": {
+    "value": 0.7561,
+    "text": "0.76",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "plant.c10up.after": {
+    "value": 0.4956,
+    "text": "0.50",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "cls.cifar.k10.stem_labels": {
+    "value": 1.0,
+    "text": "1.00",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "cls.cifar.k10.pix_labels": {
+    "value": 1.0,
+    "text": "1.00",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "cls.cifar.k10.stem_logits": {
+    "value": 0.5416328861025526,
+    "text": "0.54",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "cls.cifar.k40.stem_labels": {
+    "value": 0.40070871986145945,
+    "text": "0.40",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "cls.cifar.k40.pix_labels": {
+    "value": 0.40715507296465375,
+    "text": "0.41",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "cls.cifar.k40.stem_logits": {
+    "value": 0.2483098624500561,
+    "text": "0.25",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "cls.cifar.n": {
+    "value": 10.0,
+    "text": "10",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "cls.inval.k10.stem_labels": {
+    "value": 0.09913751673095055,
+    "text": "0.10",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "cls.inval.k10.pix_labels": {
+    "value": 0.07334485927465646,
+    "text": "0.07",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "cls.inval.k10.stem_logits": {
+    "value": 0.14403519490997502,
+    "text": "0.14",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "cls.inval.k40.stem_labels": {
+    "value": 1.0,
+    "text": "1.00",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "cls.inval.k40.pix_labels": {
+    "value": 1.0,
+    "text": "1.00",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "cls.inval.k40.stem_logits": {
+    "value": 0.22597222607191494,
+    "text": "0.23",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "cls.inval.n": {
+    "value": 40.0,
+    "text": "40",
+    "tier": "S",
+    "source": "data/mono/inval/summary.json"
+  },
+  "cls.c10up.k10.stem_labels": {
+    "value": 1.0,
+    "text": "1.00",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "cls.c10up.k10.pix_labels": {
+    "value": 1.0,
+    "text": "1.00",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "cls.c10up.k10.stem_logits": {
+    "value": 0.33214477352412747,
+    "text": "0.33",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "cls.c10up.k40.stem_labels": {
+    "value": 0.41646509749264177,
+    "text": "0.42",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "cls.c10up.k40.pix_labels": {
+    "value": 0.4058629817443831,
+    "text": "0.41",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "cls.c10up.k40.stem_logits": {
+    "value": 0.18138664217234135,
+    "text": "0.18",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "cls.c10up.n": {
+    "value": 10.0,
+    "text": "10",
+    "tier": "S",
+    "source": "data/mono/c10up/summary.json"
+  },
+  "r.cifar_seed1.maxstep": {
+    "value": -0.005283203430113681,
+    "text": "−0.0053",
+    "tier": "S",
+    "source": "data/mono/cifar-seed1/summary.json"
+  },
+  "r.cifar_seed1.maxstep.lo": {
+    "value": -0.00984239945996975,
+    "text": "−0.0098",
+    "tier": "S",
+    "source": "data/mono/cifar-seed1/summary.json"
+  },
+  "r.cifar_seed1.maxstep.hi": {
+    "value": -0.0011983835757043587,
+    "text": "−0.0012",
+    "tier": "S",
+    "source": "data/mono/cifar-seed1/summary.json"
+  },
+  "r.cifar_seed1.resolved": {
+    "value": 0.0,
+    "text": "0",
+    "tier": "S",
+    "source": "data/mono/cifar-seed1/summary.json"
+  },
+  "r.cifar_seed1.ends": {
+    "value": 0.7009291586364718,
+    "text": "0.70",
+    "tier": "S",
+    "source": "data/mono/cifar-seed1/summary.json"
+  },
+  "r.cifar_500.maxstep": {
+    "value": -0.0010863066010216027,
+    "text": "−0.0011",
+    "tier": "S",
+    "source": "data/mono/cifar-500/summary.json"
+  },
+  "r.cifar_500.maxstep.lo": {
+    "value": -0.015983685615764725,
+    "text": "−0.0160",
+    "tier": "S",
+    "source": "data/mono/cifar-500/summary.json"
+  },
+  "r.cifar_500.maxstep.hi": {
+    "value": 0.013026661788393798,
+    "text": "+0.0130",
+    "tier": "S",
+    "source": "data/mono/cifar-500/summary.json"
+  },
+  "r.cifar_500.resolved": {
+    "value": 0.0,
+    "text": "0",
+    "tier": "S",
+    "source": "data/mono/cifar-500/summary.json"
+  },
+  "r.cifar_500.ends": {
+    "value": 0.7315291568963451,
+    "text": "0.73",
+    "tier": "S",
+    "source": "data/mono/cifar-500/summary.json"
+  },
+  "r.inval_500.maxstep": {
+    "value": -0.0003122275991118695,
+    "text": "−0.0003",
+    "tier": "S",
+    "source": "data/mono/inval-500/summary.json"
+  },
+  "r.inval_500.maxstep.lo": {
+    "value": -0.009520570016852267,
+    "text": "−0.0095",
+    "tier": "S",
+    "source": "data/mono/inval-500/summary.json"
+  },
+  "r.inval_500.maxstep.hi": {
+    "value": 0.00844835675232768,
+    "text": "+0.0084",
+    "tier": "S",
+    "source": "data/mono/inval-500/summary.json"
+  },
+  "r.inval_500.resolved": {
+    "value": 0.0,
+    "text": "0",
+    "tier": "S",
+    "source": "data/mono/inval-500/summary.json"
+  },
+  "r.inval_500.ends": {
+    "value": 0.6971245191487818,
+    "text": "0.70",
+    "tier": "S",
+    "source": "data/mono/inval-500/summary.json"
+  },
+  "r.c10up_500.maxstep": {
+    "value": 0.019386235924850226,
+    "text": "+0.0194",
+    "tier": "S",
+    "source": "data/mono/c10up-500/summary.json"
+  },
+  "r.c10up_500.maxstep.lo": {
+    "value": 0.011885571449578396,
+    "text": "+0.0119",
+    "tier": "S",
+    "source": "data/mono/c10up-500/summary.json"
+  },
+  "r.c10up_500.maxstep.hi": {
+    "value": 0.026441113456419214,
+    "text": "+0.0264",
+    "tier": "S",
+    "source": "data/mono/c10up-500/summary.json"
+  },
+  "r.c10up_500.resolved": {
+    "value": 2.0,
+    "text": "2",
+    "tier": "S",
+    "source": "data/mono/c10up-500/summary.json"
+  },
+  "r.c10up_500.ends": {
+    "value": 0.5093462341786165,
+    "text": "0.51",
+    "tier": "S",
+    "source": "data/mono/c10up-500/summary.json"
+  },
+  "n": {
+    "value": 2000.0,
+    "text": "2,000",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "pairs": {
+    "value": 65536.0,
+    "text": "65,536",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  },
+  "draws": {
+    "value": 400.0,
+    "text": "400",
+    "tier": "S",
+    "source": "data/mono/cifar/summary.json"
+  }
+}
