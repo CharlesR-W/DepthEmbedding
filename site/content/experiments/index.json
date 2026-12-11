@@ -4,5 +4,6 @@
   {"id":"pre-pipelines", "group":"probing", "pending":true, "story":true, "title":"Do big networks trained in different ways end up with the same map?"},
   {"id":"x3-adversarial", "group":"probing", "pending":true, "story":true, "title":"At which layer does the wrong class overtake the right one?"},
   {"id":"x4-paths", "group":"probing", "pending":true, "story":true, "title":"When the network changes its answer, do its activations jump too?"},
-  {"id":"inv-back", "group":"inverting", "pending":true, "story":true, "title":"Can the map be run backwards?"}
+  {"id":"inv-back", "group":"inverting", "pending":true, "story":true, "title":"Can the map be run backwards?"},
+  {"id":"ends", "group":"engineering", "pending":true, "story":true, "title":"Does the map need the layers in between?"}
 ]

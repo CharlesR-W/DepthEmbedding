@@ -139,7 +139,7 @@ function figures() {
   io = new IntersectionObserver(es => {
     for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); renderFigure(e.target); }
   }, { rootMargin: "600px 0px" });
-  document.querySelectorAll("#tab-experiments figure.emb-fig, #tab-experiments figure.live, #tab-experiments figure.x-maps, #tab-experiments figure.x-chart, #tab-experiments figure.x-counts, #tab-experiments figure.x-walk, #tab-experiments figure.x-back, #tab-experiments .x-recap-pic").forEach(f => {
+  document.querySelectorAll("#tab-experiments figure.emb-fig, #tab-experiments figure.live, #tab-experiments figure.x-maps, #tab-experiments figure.x-chart, #tab-experiments figure.x-counts, #tab-experiments figure.x-walk, #tab-experiments figure.x-back, #tab-experiments figure.x-ends, #tab-experiments .x-recap-pic").forEach(f => {
     const d = f.closest("details");
     if (d && !d.open) d.addEventListener("toggle", () => { if (d.open) renderFigure(f); }, { once: true });
     else io.observe(f);
@@ -154,6 +154,7 @@ async function renderFigure(f) {
     else if (f.matches(".x-counts")) await (await import("./xnbrs.js")).mount(f);
     else if (f.matches(".x-walk")) await (await import("./xwalk.js")).mount(f);
     else if (f.matches(".x-back")) await (await import("./xback.js")).mount(f);
+    else if (f.matches(".x-ends")) await (await import("./xends.js")).mount(f);
     else if (f.matches(".emb-fig")) await (await import("./embfig.js")).mount(f);
     else await (await import("./live.js")).render(f);
   } catch (e) { console.error("figure:", e); }

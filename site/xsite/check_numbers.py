@@ -25,6 +25,7 @@ from scipy.spatial.distance import cdist
 from scipy.stats import spearmanr
 
 import audit_ae
+import audit_ends
 import audit_inv
 import audit_pre
 import audit_x4
@@ -41,14 +42,15 @@ XV = 'crw-depth-xp-results'
 PKG = 'data/sitex/ops'
 X3 = 'xp/out/x3'
 SITES = ('stem', *(f'b{i}' for i in range(1, 10)), 'pool', 'logits')
-ENTRIES = (audit_inv.ENTRY, 'x1-data', 'x3-adversarial', 'x4-paths', 'ae-objective', 'pre-pipelines')
+ENTRIES = (audit_inv.ENTRY, 'x1-data', 'x3-adversarial', 'x4-paths', 'ae-objective', 'pre-pipelines', audit_ends.ENTRY)
 TOKEN = re.compile(r'\{\{\s*fact:([^}]+?)\s*\}\}')
 STORY_CHECKS = {'ae-objective': audit_ae.story, 'pre-pipelines': audit_pre.story}
 STORY_FIGURES = {'ae-objective': ('maps', 'story_ref', 'story_width'),
                  'pre-pipelines': ('story_sets', 'maps', 'story_r50'),
                  'x4-paths': ('walk', 'peaks'),
-                 audit_inv.ENTRY: ('agree', 'explore')}
-STORY_CARD_NUMBERS = {'ae-objective': 4, 'pre-pipelines': 3, 'x4-paths': 3, audit_inv.ENTRY: 3}
+                 audit_inv.ENTRY: ('agree', 'explore'),
+                 audit_ends.ENTRY: ('maps', 'strip', 'kept', 'sweep', 'pixstrip')}
+STORY_CARD_NUMBERS = {'ae-objective': 4, 'pre-pipelines': 3, 'x4-paths': 3, audit_inv.ENTRY: 3, audit_ends.ENTRY: 3}
 # Newly recomputed facts declare their precision at the calculation. These
 # historical rows are still produced by ae() and pre().
 STORY_LEGACY_PLACES = {
@@ -60,8 +62,8 @@ STORY_LEGACY_PLACES = {
                       'read.inval.deit.out': 0},
 }
 STORY_PERCENTS = frozenset(('acc.c10x_s0', 'acc.c10x_s1', 'read.inval.mae.b12',
-                             'read.inval.mae.out', 'read.inval.deit.out')) | audit_x4.PERCENTS
-STORY_GROUPED = frozenset(('probe.n', 'sample.half', 'inval.n', 'train.steps')) | audit_x4.GROUPED
+                             'read.inval.mae.out', 'read.inval.deit.out')) | audit_x4.PERCENTS | audit_ends.PERCENTS
+STORY_GROUPED = frozenset(('probe.n', 'sample.half', 'inval.n', 'train.steps')) | audit_x4.GROUPED | audit_ends.GROUPED
 UNSPECIFIED = object()
 
 
@@ -1140,7 +1142,7 @@ def pre(add, note, *, story_keys=()):
             note(f'no independent check for {key}')
 
 
-CHECKS = (inv, x1, x3, x4, ae, pre)
+CHECKS = (inv, x1, x3, x4, ae, pre, audit_ends.story)
 
 # Summary values are checked, but archived measurements cannot always be replayed.
 RAW_WAIVERS = {
@@ -1200,6 +1202,16 @@ def story_asset_problems(entry, doc, build):
         yield from built_asset_problems(files, output, build)
         yield from audit_inv.sprites(output)
         return
+    if entry == audit_ends.ENTRY:
+        files.extend([('build/site/d/sprite.webp', 'd/sprite.webp'),
+                      ('build/site/d/labels.bin', 'd/labels.bin')])
+        yield from built_asset_problems(files, output, build)
+        if doc['maps']['sprites']['probe'] != 'd/sprite.webp':
+            yield f'{build}: unexpected ends sprite path'
+        labels = (output / 'd/labels.bin')
+        if labels.is_file() and hashlib.sha256(labels.read_bytes()).hexdigest() != '5c1dd0bad0d2b9d8b6dc3158c13c7f28721d9063cc6023e8fa7ec81cb9be2565':
+            yield f'{build}: ends probe labels do not match the pinned probe'
+        return
     maps = doc['maps']
     if maps['root'] != 'x/':
         yield f'{build}: unexpected map asset root {maps["root"]!r}'
@@ -1252,7 +1264,7 @@ def coverage(entry, facts, built, build, lede):
     cards = re.findall(r'<article class="x-card">(.*?)</article>', built, flags=re.S)
     card_body = next((v for v in cards if f'href="#experiments/x-{entry}"' in v), '')
     if story:
-        figure_attrs = 'chart|back' if entry == audit_inv.ENTRY else 'chart|maps|walk'
+        figure_attrs = 'chart|back' if entry == audit_inv.ENTRY else 'chart|maps|walk|ends'
         refs = re.findall(rf'\bdata-(?:{figure_attrs})="([^"]+)"', frag)
         expected_refs = [f'assets/x/{entry}.json#{key}' for key in STORY_FIGURES[entry]]
         if refs != expected_refs:
