@@ -577,6 +577,129 @@ def cm_panel():
             f'<div><div class="x-figtitle">Proposed mainline</div><ol class="r10-pipe">{pipe}</ol></div></div>')
 
 
+# ---------------------------------------------------------------- centroid patching (cg/results/pooled.json)
+
+CG_POOLED = ROOT / "cg/results/pooled.json"
+CG_SHA = "c254545ab9487ce3a040a19cdebd1a90428c69c0e2db8b1d268faddd3677ffe7"   # the pin in site/xsite/gen_cg.py
+CG_FACTS = ROOT / "site/assets/x/cg-patching.facts.json"
+CG_SITES = ("stem", *(f"b{i}" for i in range(1, 10)))                       # layer 1 = stem, layer k + 1 = b_k
+CG_T = "32"
+CG_LINES = [  # (method, label, colour, dash, width)
+    ("logit", "output-score k-means", "var(--mute)", "4 3", 1.4),
+    ("td_full_src", "all layers, assigned at ℓ", "var(--x-set-svhn)", "5 3", 1.6),
+    ("sc_act", "Michaud et al. (adapted)", "var(--x-set-anim)", None, 1.6),
+    ("persite", "layer ℓ’s own graph", "var(--x-set-c100)", None, 1.8),
+    ("td_pairs", "through-depth clusters", "var(--fg)", None, 2.6),
+]
+
+
+def cg_cell(P, site, m, key):
+    r = P[site][CG_T].get(m)
+    return None if r is None else r["raw"].get(key)
+
+
+def cg_cp(new, src):
+    F = json.loads(CG_FACTS.read_text())
+    f = F[src]
+    OUT[new] = {"value": f["value"], "text": f["text"], "tier": f.get("tier", "P"),
+                "source": f"cg-patching.facts.json:{src} ← {f['source']}"}
+
+
+def cg_fact(new, P, site, m, key, digits, *, field="mean", pct=False):
+    v = cg_cell(P, site, m, key)[field]
+    t = (rnd(v * 100, digits) + "%") if pct else rnd(v, digits)
+    derive(new, v, t.replace("-", "−"), f"cg/results/pooled.json:pooled[{site}][{CG_T}][{m}].raw.{key}.{field}")
+
+
+def fig_cg():
+    raw = CG_POOLED.read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == CG_SHA, "cg/results/pooled.json changed; update CG_SHA deliberately"
+    PINS["cg/results/pooled.json"] = CG_SHA
+    PINS["site/assets/x/cg-patching.facts.json"] = sha(CG_FACTS)
+    P = json.loads(raw)["pooled"]
+    for k in ("disp.lo", "disp.hi", "rep.n"):
+        cg_cp(f"cg.{k}", k)
+    for m, _, _, _, _ in CG_LINES:
+        cg_fact(f"cg.l9.{m}", P, "b8", m, "vs_rand", 2)
+    for m in ("td_pairs", "persite", "rand"):
+        cg_fact(f"cg.kept.l9.{m}", P, "b8", m, "kept_a1", 0, pct=True)
+    W, x0, x1 = 400, 40, 244
+    X = lambda l: x0 + (l - 1) / 9 * (x1 - x0)
+    b = []
+    # panel A: against random sets
+    ta, ba = 34, 214
+    lo, hi = -5.6, 1.6
+    Y = lambda v: ta + (hi - v) / (hi - lo) * (ba - ta)
+    b.append(text(x0, 11, "A · Output change vs random sets of the same size", "xch-label"))
+    b.append(text(x0, 25, "log KL ratio at equal distance moved", "xch-end"))
+    b.append(f'<rect x="{f1(X(4.5))}" y="{ta}" width="{f1(X(10) + 6 - X(4.5))}" height="{f1(ba - ta)}" style="fill:var(--x-set-in32);opacity:.08"/>')
+    b.append(text(X(4.5) + 4, Y(1.25), "every activation grouping gentler,", "xch-end", style="fill:var(--x-set-in32)"))
+    b.append(text(X(4.5) + 4, Y(1.25) + 12, f"in all {tok('cg.rep.n')} replicates", "xch-end", style="fill:var(--x-set-in32)"))
+    for v in (-4, -2, 0):
+        b.append(line(x0, Y(v), x1 + 6, Y(v), "xch-grid"))
+        b.append(text(x0 - 5, Y(v) + 4, f"{v:g}".replace("-", "−"), anchor="end"))
+    b.append(line(x0, Y(0), x1 + 6, Y(0), style="stroke:var(--mute);stroke-width:1.4;stroke-dasharray:6 3"))
+    b.append(text(x1 + 10, Y(0) + 4, "random sets = 0", "xch-end", "start"))
+    b.append(text(8, Y(-5.2), "gentler ↓", "xch-end", "start"))
+    # replicate band for through-depth
+    td = [(l, cg_cell(P, s, "td_pairs", "vs_rand")) for l, s in enumerate(CG_SITES, 1)]
+    td = [(l, r) for l, r in td if r]
+    band = [(X(l), Y(r["min"])) for l, r in td] + [(X(l), Y(r["max"])) for l, r in reversed(td)]
+    b.append(f'<path d="M{"L".join(f"{f1(x)},{f1(y)}" for x, y in band)}Z" style="fill:var(--fg);opacity:.12"/>')
+    ends = []
+    for m, name, col, dash, w in CG_LINES:
+        pts = [(l, cg_cell(P, s, m, "vs_rand")) for l, s in enumerate(CG_SITES, 1)]
+        pts = [(X(l), Y(r["mean"])) for l, r in pts if r]
+        st = f"stroke:{col};stroke-width:{w}" + (f";stroke-dasharray:{dash}" if dash else "")
+        b.append(path(pts, st))
+        if m == "td_pairs":
+            for (l, r), (px, py) in zip(td, pts):
+                b.append(dot(px, py, col, 2.6, ring=True, title=f"through-depth, layer {l}: {rnd(r['mean'], 2)}"))
+        ends.append([pts[-1][1], name, col, m])
+    ends.sort()
+    orig = sum(e[0] for e in ends) / len(ends)
+    for i in range(1, len(ends)):
+        ends[i][0] = max(ends[i][0], ends[i - 1][0] + 11)
+    shift = orig - sum(e[0] for e in ends) / len(ends)
+    for e in ends:
+        e[0] += shift
+    for y, name, col, m in ends:
+        b.append(text(x1 + 10, y + 4, H.escape(name), "xch-end", "start", f"fill:{col};font-weight:{700 if m == 'td_pairs' else 500}"))
+    # panel B: against through-depth
+    tb, bb = ba + 70, ba + 70 + 110
+    lo2, hi2 = -1.4, 0.6
+    Y2 = lambda v: tb + (hi2 - v) / (hi2 - lo2) * (bb - tb)
+    b.append(text(x0, ba + 42, "B · Same, but vs the through-depth clusters", "xch-label"))
+    b.append(text(x0, ba + 56, "below 0: gentler than through-depth", "xch-end"))
+    for v in (-1, 0, .5):
+        b.append(line(x0, Y2(v), x1 + 6, Y2(v), "xch-grid"))
+        b.append(text(x0 - 5, Y2(v) + 4, f"{v:g}".replace("-", "−"), anchor="end"))
+    b.append(line(X(2), Y2(0), x1 + 6, Y2(0), style="stroke:var(--fg);stroke-width:2.6"))
+    for l in range(2, 11):
+        b.append(dot(X(l), Y2(0), "var(--fg)", 2.6, ring=True))
+    ends = []
+    for m, name, col, dash, w in CG_LINES:
+        if m in ("td_pairs", "logit"):
+            continue
+        pts = [(l, cg_cell(P, s, m, "vs_ref")) for l, s in enumerate(CG_SITES, 1) if l >= 2]
+        pts = [(X(l), Y2(r["mean"])) for l, r in pts if r]
+        st = f"stroke:{col};stroke-width:{w}" + (f";stroke-dasharray:{dash}" if dash else "")
+        b.append(path(pts, st))
+    for l in range(1, 11):
+        b.append(text(X(l), bb + 14, str(l), anchor="middle"))
+    b.append(text((x0 + x1) / 2, bb + 30, "layer (1 = stem, 10 = last block)", "xch-axis", "middle"))
+    b.append(text(x1 + 10, Y2(0) + 4, "through-depth", "xch-end", "start", "fill:var(--fg);font-weight:700"))
+    b.append(text(x1 + 10, Y2(0) + 18, "= 0", "xch-end", "start"))
+    label = ("Two line charts sharing the layer axis, 1 to 10, two ResNet-20 seeds by two splits, about 32 clusters. "
+             "A: how much the output moves when each image's activation is replaced by its cluster's average, as a log KL "
+             "ratio against random sets of the same sizes at equal distance moved; below zero is gentler. All groupings sit "
+             "near or above zero at layers 1 to 3 and fall well below it from layer 5, with output-score k-means lowest. "
+             "B: the same measure relative to the through-depth clusters: the layer's own graph sits below zero from layer 5 "
+             "and the all-layer clusters assigned at the layer from layer 6, furthest at layer 9; the adapted Michaud "
+             "clustering crosses zero.")
+    return svg(W, bb + 36, label, 600, b)
+
+
 # ---------------------------------------------------------------- page assembly
 
 def blocks():
@@ -592,6 +715,7 @@ def blocks():
         "sne": fig_sne(),
         "audit": audit_grid(),
         "cm": cm_panel(),
+        "cg": fig_cg(),
     }
 
 

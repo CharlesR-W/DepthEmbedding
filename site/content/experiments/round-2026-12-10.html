@@ -8,6 +8,7 @@
     <li><a href="#experiments/r10-controls">Two seeds agree far above every shuffle: moves between layers {{fact:x.round-2026-12-10.ctl.default.rotation_displacement}}, 95% of within-class shuffles below {{fact:x.round-2026-12-10.ctl.within.move}}.</a></li>
     <li><a href="#experiments/r10-coupling">The shipped tie between layers sits on the plateau of seed agreement.</a></li>
     <li><a href="#experiments/r10-audit">Headlines survive a change of eigenvector basis; several per-mode readouts do not.</a></li>
+    <li><a href="#experiments/r10-cg">From layer 5, swapping an image for its cluster’s average <b>moves the output less</b> than moving it as far toward a random set; through-depth clusters do no better than clusters of the one layer.</a></li>
   </ol>
 
   <aside class="x-interp" aria-label="Interpretation">
@@ -448,11 +449,90 @@
     <p class="r10-cap">The audit page is on the <code>audit-2026-12</code> branch of CoherentModes, not yet deployed. Its mainline text still says SLaTE chose e<sup>5 cos</sup> and that SNEkhorn failed numerically; both are superseded (<a href="#experiments/r10-sne">fits</a>, decision 20).</p>
   </div>
 
+  <div class="x-slide" id="r10-cg">
+    <h3>Does the network treat a cluster’s images alike?</h3>
+    <figure class="x-static">
+      <div class="x-figtitle">Replace each image’s activation at one layer by its cluster’s average <span class="x-figsub">· about 32 clusters, {{fact:x.round-2026-12-10.cg.rep.n}} replicates (2 seeds × 2 image splits), line = mean of replicates, grey band = through-depth’s range across them</span></div>
+<!-- gen:cg -->
+<svg viewBox="0 0 400 430" role="img" aria-label="Two line charts sharing the layer axis, 1 to 10, two ResNet-20 seeds by two splits, about 32 clusters. A: how much the output moves when each image&#x27;s activation is replaced by its cluster&#x27;s average, as a log KL ratio against random sets of the same sizes at equal distance moved; below zero is gentler. All groupings sit near or above zero at layers 1 to 3 and fall well below it from layer 5, with output-score k-means lowest. B: the same measure relative to the through-depth clusters: the layer&#x27;s own graph sits below zero from layer 5 and the all-layer clusters assigned at the layer from layer 6, furthest at layer 9; the adapted Michaud clustering crosses zero." style="width:100%;max-width:600px;height:auto;display:block;font-family:var(--sans)">
+<text x="40" y="11" class="xch-label" text-anchor="start">A · Output change vs random sets of the same size</text>
+<text x="40" y="25" class="xch-end" text-anchor="start">log KL ratio at equal distance moved</text>
+<rect x="119.3" y="34" width="130.7" height="180" style="fill:var(--x-set-in32);opacity:.08"/>
+<text x="123.3" y="42.8" class="xch-end" text-anchor="start" style="fill:var(--x-set-in32)">every activation grouping gentler,</text>
+<text x="123.3" y="54.8" class="xch-end" text-anchor="start" style="fill:var(--x-set-in32)">in all {{fact:x.round-2026-12-10.cg.rep.n}} replicates</text>
+<line x1="40" y1="174" x2="250" y2="174" class="xch-grid"/>
+<text x="35" y="178" class="xch-tick" text-anchor="end">−4</text>
+<line x1="40" y1="124" x2="250" y2="124" class="xch-grid"/>
+<text x="35" y="128" class="xch-tick" text-anchor="end">−2</text>
+<line x1="40" y1="74" x2="250" y2="74" class="xch-grid"/>
+<text x="35" y="78" class="xch-tick" text-anchor="end">0</text>
+<line x1="40" y1="74" x2="250" y2="74" class="xch-grid" style="stroke:var(--mute);stroke-width:1.4;stroke-dasharray:6 3"/>
+<text x="254" y="78" class="xch-end" text-anchor="start">random sets = 0</text>
+<text x="8" y="204" class="xch-end" text-anchor="start">gentler ↓</text>
+<path d="M62.7,69.8L85.3,73.7L108,75.7L130.7,85.4L153.3,135.5L176,148.3L198.7,146.7L221.3,170.2L244,196.8L244,194L221.3,156.6L198.7,137L176,128.5L153.3,103.9L130.7,80L108,72.1L85.3,67.5L62.7,60.4Z" style="fill:var(--fg);opacity:.12"/>
+<path d="M40,76.5L62.7,77.4L85.3,81.4L108,84.5L130.7,93.2L153.3,152.7L176,181.7L198.7,202.9L221.3,208.9L244,205.8" style="fill:none;stroke:var(--mute);stroke-width:1.4;stroke-dasharray:4 3"/>
+<path d="M62.7,66.5L85.3,72.9L108,76.3L130.7,82.1L153.3,125.2L176,145.5L198.7,163.9L221.3,193.9L244,198.3" style="fill:none;stroke:var(--x-set-svhn);stroke-width:1.6;stroke-dasharray:5 3"/>
+<path d="M40,51.5L62.7,69.7L85.3,75.3L108,78.1L130.7,84.6L153.3,116.8L176,137.5L198.7,151.7L221.3,181.6L244,193" style="fill:none;stroke:var(--x-set-anim);stroke-width:1.6"/>
+<path d="M40,42.9L62.7,65.7L85.3,70.8L108,75.1L130.7,85L153.3,122.4L176,139.9L198.7,155L221.3,184.8L244,202.6" style="fill:none;stroke:var(--x-set-c100);stroke-width:1.8"/>
+<path d="M62.7,65.3L85.3,70.5L108,74L130.7,82.5L153.3,118.1L176,136.3L198.7,142.3L221.3,163.6L244,195.2" style="fill:none;stroke:var(--fg);stroke-width:2.6"/>
+<g><circle cx="62.7" cy="65.3" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="62.7" cy="65.3" r="2.6" style="fill:var(--fg)"><title>through-depth, layer 2: 0.35</title></circle></g>
+<g><circle cx="85.3" cy="70.5" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="85.3" cy="70.5" r="2.6" style="fill:var(--fg)"><title>through-depth, layer 3: 0.14</title></circle></g>
+<g><circle cx="108" cy="74" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="108" cy="74" r="2.6" style="fill:var(--fg)"><title>through-depth, layer 4: 0.00</title></circle></g>
+<g><circle cx="130.7" cy="82.5" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="130.7" cy="82.5" r="2.6" style="fill:var(--fg)"><title>through-depth, layer 5: -0.34</title></circle></g>
+<g><circle cx="153.3" cy="118.1" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="153.3" cy="118.1" r="2.6" style="fill:var(--fg)"><title>through-depth, layer 6: -1.76</title></circle></g>
+<g><circle cx="176" cy="136.3" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="176" cy="136.3" r="2.6" style="fill:var(--fg)"><title>through-depth, layer 7: -2.49</title></circle></g>
+<g><circle cx="198.7" cy="142.3" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="198.7" cy="142.3" r="2.6" style="fill:var(--fg)"><title>through-depth, layer 8: -2.73</title></circle></g>
+<g><circle cx="221.3" cy="163.6" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="221.3" cy="163.6" r="2.6" style="fill:var(--fg)"><title>through-depth, layer 9: -3.58</title></circle></g>
+<g><circle cx="244" cy="195.2" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="244" cy="195.2" r="2.6" style="fill:var(--fg)"><title>through-depth, layer 10: -4.85</title></circle></g>
+<text x="254" y="181" class="xch-end" text-anchor="start" style="fill:var(--x-set-anim);font-weight:500">Michaud et al. (adapted)</text>
+<text x="254" y="192" class="xch-end" text-anchor="start" style="fill:var(--fg);font-weight:700">through-depth clusters</text>
+<text x="254" y="203" class="xch-end" text-anchor="start" style="fill:var(--x-set-svhn);font-weight:500">all layers, assigned at ℓ</text>
+<text x="254" y="214" class="xch-end" text-anchor="start" style="fill:var(--x-set-c100);font-weight:500">layer ℓ’s own graph</text>
+<text x="254" y="225" class="xch-end" text-anchor="start" style="fill:var(--mute);font-weight:500">output-score k-means</text>
+<text x="40" y="256" class="xch-label" text-anchor="start">B · Same, but vs the through-depth clusters</text>
+<text x="40" y="270" class="xch-end" text-anchor="start">below 0: gentler than through-depth</text>
+<line x1="40" y1="372" x2="250" y2="372" class="xch-grid"/>
+<text x="35" y="376" class="xch-tick" text-anchor="end">−1</text>
+<line x1="40" y1="317" x2="250" y2="317" class="xch-grid"/>
+<text x="35" y="321" class="xch-tick" text-anchor="end">0</text>
+<line x1="40" y1="289.5" x2="250" y2="289.5" class="xch-grid"/>
+<text x="35" y="293.5" class="xch-tick" text-anchor="end">0.5</text>
+<line x1="62.7" y1="317" x2="250" y2="317" class="xch-grid" style="stroke:var(--fg);stroke-width:2.6"/>
+<g><circle cx="62.7" cy="317" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="62.7" cy="317" r="2.6" style="fill:var(--fg)"></circle></g>
+<g><circle cx="85.3" cy="317" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="85.3" cy="317" r="2.6" style="fill:var(--fg)"></circle></g>
+<g><circle cx="108" cy="317" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="108" cy="317" r="2.6" style="fill:var(--fg)"></circle></g>
+<g><circle cx="130.7" cy="317" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="130.7" cy="317" r="2.6" style="fill:var(--fg)"></circle></g>
+<g><circle cx="153.3" cy="317" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="153.3" cy="317" r="2.6" style="fill:var(--fg)"></circle></g>
+<g><circle cx="176" cy="317" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="176" cy="317" r="2.6" style="fill:var(--fg)"></circle></g>
+<g><circle cx="198.7" cy="317" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="198.7" cy="317" r="2.6" style="fill:var(--fg)"></circle></g>
+<g><circle cx="221.3" cy="317" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="221.3" cy="317" r="2.6" style="fill:var(--fg)"></circle></g>
+<g><circle cx="244" cy="317" r="5.6" style="fill:none;stroke:var(--fg);stroke-width:1.6"/><circle cx="244" cy="317" r="2.6" style="fill:var(--fg)"></circle></g>
+<path d="M62.7,319.5L85.3,322.2L108,322.2L130.7,316.1L153.3,332L176,336.1L198.7,362.5L221.3,382.5L244,319.6" style="fill:none;stroke:var(--x-set-svhn);stroke-width:1.6;stroke-dasharray:5 3"/>
+<path d="M62.7,326.7L85.3,327.6L108,326.1L130.7,321.5L153.3,313.9L176,319L198.7,336.9L221.3,355.8L244,314.3" style="fill:none;stroke:var(--x-set-anim);stroke-width:1.6"/>
+<path d="M62.7,317.9L85.3,317.6L108,319.4L130.7,322.3L153.3,326.3L176,324.8L198.7,344.8L221.3,362.8L244,331.6" style="fill:none;stroke:var(--x-set-c100);stroke-width:1.8"/>
+<text x="40" y="408" class="xch-tick" text-anchor="middle">1</text>
+<text x="62.7" y="408" class="xch-tick" text-anchor="middle">2</text>
+<text x="85.3" y="408" class="xch-tick" text-anchor="middle">3</text>
+<text x="108" y="408" class="xch-tick" text-anchor="middle">4</text>
+<text x="130.7" y="408" class="xch-tick" text-anchor="middle">5</text>
+<text x="153.3" y="408" class="xch-tick" text-anchor="middle">6</text>
+<text x="176" y="408" class="xch-tick" text-anchor="middle">7</text>
+<text x="198.7" y="408" class="xch-tick" text-anchor="middle">8</text>
+<text x="221.3" y="408" class="xch-tick" text-anchor="middle">9</text>
+<text x="244" y="408" class="xch-tick" text-anchor="middle">10</text>
+<text x="142" y="424" class="xch-axis" text-anchor="middle">layer (1 = stem, 10 = last block)</text>
+<text x="254" y="321" class="xch-end" text-anchor="start" style="fill:var(--fg);font-weight:700">through-depth</text>
+<text x="254" y="335" class="xch-end" text-anchor="start">= 0</text>
+</svg>
+<!-- /gen:cg -->
+    </figure>
+    <p class="r10-cap">Layer 9: through-depth {{fact:x.round-2026-12-10.cg.l9.td_pairs}}, own graph {{fact:x.round-2026-12-10.cg.l9.persite}}, Michaud et al. {{fact:x.round-2026-12-10.cg.l9.sc_act}}, output scores {{fact:x.round-2026-12-10.cg.l9.logit}}; top class kept {{fact:x.round-2026-12-10.cg.kept.l9.td_pairs}} vs {{fact:x.round-2026-12-10.cg.kept.l9.persite}}, random sets {{fact:x.round-2026-12-10.cg.kept.l9.rand}}. <a href="#experiments/x-cg-patching">Full page</a></p>
+  </div>
+
   <div class="x-slide" id="r10-other">
     <h3>Also this round</h3>
     <ul class="r10-also">
       <li><b>Primer</b> rewritten along the talk’s argument — <a href="#primer">open the Primer</a>.</li>
-      <li class="r10-pending"><b>Centroid patching</b> (average then run, or run then average?) — <span>still running; results go here.</span></li>
       <li><b>Proposals</b> for next experiments, draft page (local, not on the site): <code>proposals/proposals.html</code>
         <span class="r10-chips"><span>average then run, or run then average</span><span>what makes a cluster a cluster</span><span>who moves a cluster</span><span>measures that see only the subspace</span><span>the alignment ladder</span><span>calibrated nulls</span><span>a network-free baseline</span><span>from a trajectory back to an image</span></span></li>
     </ul>
@@ -472,12 +552,15 @@
       <li value="14"><b>Uncommitted work on the VPS</b> (37 changed files plus untracked ones, including sources of live CoherentModes pages). <i>Default:</i> left untouched; the k-means switch there waits.</li>
       <li value="18"><b>CoherentModes replication batch</b>, no pilot yet. <i>Default:</i> waits for you.
         <details class="r10-cost"><summary>cost</summary>Roughly $10–25, unpiloted estimate.</details></li>
+      <li value="21"><b>Centroid test: a nearer stand-in</b> than the cluster average, which sits {{fact:x.round-2026-12-10.cg.disp.lo}}–{{fact:x.round-2026-12-10.cg.disp.hi}} layer spreads from its members, so every swap is a large move (<a href="#experiments/r10-cg">figure</a>). <i>Default:</i> as run; the full page states the move size among its limits.</li>
+      <li value="22"><b>Centroid test: multislice modularity</b> as a baseline. <i>Default:</i> skipped, not cheap.</li>
     </ol>
   </div>
 
   <details class="x-defs">
     <summary>What the measures mean</summary>
     <ul>
+      <li><b>Log KL ratio</b> (centroid test): an image is moved toward its cluster’s average; the change in its class probabilities (KL divergence) is compared, as a natural-log ratio at equal distance moved, with the change from moving toward a random set’s average. Random sets reshuffle the through-depth clusters, keeping their sizes. Below 0 is gentler than random; −1 is e times smaller.</li>
       <li><b>Overlap</b> of two maps: how much the 16 modes of one span the 16 modes of the other, averaged over layers; 0 is chance, 1 the same subspace.</li>
       <li><b>Neighbours kept</b>: for each image, the share of its 15 nearest images in activation space that are also among its 15 nearest in the map; averaged over images and layers.</li>
       <li><b>Calibrated</b>: rescaled so that shuffling images within their class gives 0 and perfect agreement gives 1.</li>

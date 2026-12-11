@@ -653,6 +653,72 @@
   "tier": "S",
   "source": "rob/audit_site.md, Adversarial examples row"
  },
+ "cg.disp.hi": {
+  "value": 0.9855738580226898,
+  "text": "0.99",
+  "tier": "P",
+  "source": "cg-patching.facts.json:disp.hi ← cg/results/pooled.json:pooled[stem,b1,b2,b3,b4,b5,b6,b7,b8,b9][32][td_pairs|td_traj|td_site|td_full|td_full_src|persite|avgwalk|sph|pca|sc_act|sc_grad|ball|pixball|logit|class].raw.disp_a1.mean; max (median displacement at alpha=1 / D, all groupings)"
+ },
+ "cg.disp.lo": {
+  "value": 0.7316842526197433,
+  "text": "0.73",
+  "tier": "P",
+  "source": "cg-patching.facts.json:disp.lo ← cg/results/pooled.json:pooled[stem,b1,b2,b3,b4,b5,b6,b7,b8,b9][32][td_pairs|td_traj|td_site|td_full|td_full_src|persite|avgwalk|sph|pca|sc_act|sc_grad|ball|pixball|logit|class].raw.disp_a1.mean; min (median displacement at alpha=1 / D, all groupings)"
+ },
+ "cg.kept.l9.persite": {
+  "value": 0.674,
+  "text": "67%",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][persite].raw.kept_a1.mean"
+ },
+ "cg.kept.l9.rand": {
+  "value": 0.09987500000000002,
+  "text": "10%",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][rand].raw.kept_a1.mean"
+ },
+ "cg.kept.l9.td_pairs": {
+  "value": 0.605875,
+  "text": "61%",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][td_pairs].raw.kept_a1.mean"
+ },
+ "cg.l9.logit": {
+  "value": -5.3948830546705775,
+  "text": "−5.39",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][logit].raw.vs_rand.mean"
+ },
+ "cg.l9.persite": {
+  "value": -4.430046083944921,
+  "text": "−4.43",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][persite].raw.vs_rand.mean"
+ },
+ "cg.l9.sc_act": {
+  "value": -4.305322086444396,
+  "text": "−4.31",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][sc_act].raw.vs_rand.mean"
+ },
+ "cg.l9.td_full_src": {
+  "value": -4.797213099199526,
+  "text": "−4.80",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][td_full_src].raw.vs_rand.mean"
+ },
+ "cg.l9.td_pairs": {
+  "value": -3.5847506778895477,
+  "text": "−3.58",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][td_pairs].raw.vs_rand.mean"
+ },
+ "cg.rep.n": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg-patching.facts.json:rep.n ← cg/results/pooled.json:pooled[*][*][*].k_l; replicates per cell"
+ },
  "cm.r1.bound": {
   "value": 14.22,
   "text": "14.22%",
