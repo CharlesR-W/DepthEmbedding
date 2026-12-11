@@ -1,0 +1,602 @@
+{
+  "probe.n": {
+    "value": 2000,
+    "text": "2,000",
+    "tier": "R",
+    "source": "probe images"
+  },
+  "nbrs.k": {
+    "value": 15,
+    "text": "15",
+    "tier": "R",
+    "source": "neighbours compared per image"
+  },
+  "modes.k": {
+    "value": 8,
+    "text": "8",
+    "tier": "R",
+    "source": "map coordinates (K)"
+  },
+  "nets.n": {
+    "value": 6,
+    "text": "6",
+    "tier": "R",
+    "source": "networks"
+  },
+  "sites.r20": {
+    "value": 12,
+    "text": "12",
+    "tier": "R",
+    "source": "ResNet-20 native chain sites"
+  },
+  "sites.r32": {
+    "value": 18,
+    "text": "18",
+    "tier": "R",
+    "source": "ResNet-32 native chain sites"
+  },
+  "sites.r56": {
+    "value": 30,
+    "text": "30",
+    "tier": "R",
+    "source": "ResNet-56 native chain sites"
+  },
+  "chance": {
+    "value": 0.007503751875937969,
+    "text": "0.75%",
+    "tier": "R",
+    "source": "exact chance agreement 15/1999"
+  },
+  "chance.measured": {
+    "value": 0.007546111111111111,
+    "text": "0.75%",
+    "tier": "S",
+    "source": "mean over 6 networks of chance stem agreement"
+  },
+  "ends.logits.r20": {
+    "value": 0.7323833333333334,
+    "text": "73%",
+    "tier": "S",
+    "source": "mean of two seeds of r20 ends logits agreement"
+  },
+  "ends.logits.r32": {
+    "value": 0.57395,
+    "text": "57%",
+    "tier": "S",
+    "source": "mean of two seeds of r32 ends logits agreement"
+  },
+  "ends.logits.r56": {
+    "value": 0.47204999999999997,
+    "text": "47%",
+    "tier": "S",
+    "source": "mean of two seeds of r56 ends logits agreement"
+  },
+  "purity.full.stem": {
+    "value": 0.26509444444444447,
+    "text": "26.5%",
+    "tier": "S",
+    "source": "mean over 6 networks of full stem class purity"
+  },
+  "purity.full.logits": {
+    "value": 0.8858777777777779,
+    "text": "88.6%",
+    "tier": "S",
+    "source": "mean over 6 networks of full logits class purity"
+  },
+  "purity.ends.stem": {
+    "value": 0.23796666666666663,
+    "text": "23.8%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends stem class purity"
+  },
+  "purity.ends.logits": {
+    "value": 0.8827333333333333,
+    "text": "88.3%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends logits class purity"
+  },
+  "broken.stem": {
+    "value": 0.35680555555555554,
+    "text": "36%",
+    "tier": "S",
+    "source": "mean over 6 networks of broken stem"
+  },
+  "pairing.gain.stem": {
+    "value": 3.5005555555555565,
+    "text": "3.5",
+    "tier": "S",
+    "source": "ends minus broken stem, percentage points"
+  },
+  "own.gain.stem": {
+    "value": 5.255000000000004,
+    "text": "5.3",
+    "tier": "S",
+    "source": "ends minus own stem, percentage points"
+  },
+  "own4.stem": {
+    "value": 0.3561055555555555,
+    "text": "36%",
+    "tier": "S",
+    "source": "mean over 6 networks: own stem, first 4 coordinates only"
+  },
+  "broken.logits": {
+    "value": 0.5666688888888889,
+    "text": "57%",
+    "tier": "S",
+    "source": "mean over 6 networks of broken logits"
+  },
+  "pairing.gain.logits": {
+    "value": 2.6125555555555624,
+    "text": "2.6",
+    "tier": "S",
+    "source": "ends minus broken logits, percentage points"
+  },
+  "own.gain.logits": {
+    "value": 9.020555555555564,
+    "text": "9.0",
+    "tier": "S",
+    "source": "ends minus own logits, percentage points"
+  },
+  "own4.logits": {
+    "value": 0.5595166666666667,
+    "text": "56%",
+    "tier": "S",
+    "source": "mean over 6 networks: own logits, first 4 coordinates only"
+  },
+  "sv.share4.min": {
+    "value": 0.9333678754782347,
+    "text": "93.3%",
+    "tier": "S",
+    "source": "two-site end frames: smallest share of squared norm in top 4 directions"
+  },
+  "sv.share4.max": {
+    "value": 0.9926140814558172,
+    "text": "99.3%",
+    "tier": "S",
+    "source": "two-site end frames: largest share of squared norm in top 4 directions"
+  },
+  "sv.fifth.max": {
+    "value": 0.5262096962246351,
+    "text": "0.53",
+    "tier": "S",
+    "source": "two-site end frames: largest fifth singular value"
+  },
+  "tfull.ratio.min": {
+    "value": 36.61918261244343,
+    "text": "37",
+    "tier": "S",
+    "source": "full-chain t over two-site t*, minimum over 6 networks"
+  },
+  "tfull.ratio.max": {
+    "value": 307.39547288978156,
+    "text": "307",
+    "tier": "S",
+    "source": "full-chain t over two-site t*, maximum over 6 networks"
+  },
+  "tfull.stem": {
+    "value": 0.06126111111111112,
+    "text": "6%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends@tfull stem"
+  },
+  "gap.stem": {
+    "value": 0.40856111111111115,
+    "text": "41%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends@gap stem"
+  },
+  "sweepmax.stem": {
+    "value": 0.39545,
+    "text": "39.5%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends@sweep-max stem"
+  },
+  "ends1.stem": {
+    "value": 0.3918111111111111,
+    "text": "39.2%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends stem (one decimal)"
+  },
+  "tfull.logits": {
+    "value": 0.42244444444444446,
+    "text": "42%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends@tfull logits"
+  },
+  "gap.logits": {
+    "value": 0.6034444444444444,
+    "text": "60%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends@gap logits"
+  },
+  "sweepmax.logits": {
+    "value": 0.5953777777777779,
+    "text": "59.5%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends@sweep-max logits"
+  },
+  "ends1.logits": {
+    "value": 0.5927944444444445,
+    "text": "59.3%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends logits (one decimal)"
+  },
+  "tfull.purity.stem": {
+    "value": 0.8706611111111111,
+    "text": "87%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends@tfull stem class purity"
+  },
+  "k3.ends.stem": {
+    "value": 0.19399999999999998,
+    "text": "19%",
+    "tier": "S",
+    "source": "mean over 6 of ends stem at K=3"
+  },
+  "k3.ends.logits": {
+    "value": 0.4721666666666666,
+    "text": "47%",
+    "tier": "S",
+    "source": "mean over 6 of ends logits at K=3"
+  },
+  "k16.ends.stem": {
+    "value": 0.3979,
+    "text": "40%",
+    "tier": "S",
+    "source": "mean over 6 of ends stem at K=16"
+  },
+  "k16.ends.logits": {
+    "value": 0.6500944444444444,
+    "text": "65%",
+    "tier": "S",
+    "source": "mean over 6 of ends logits at K=16"
+  },
+  "repro.min": {
+    "value": 0.9993666666666667,
+    "text": "99.94%",
+    "tier": "S",
+    "source": "minimum over networks and ends of agreement with the archived 16-bit frames"
+  },
+  "viewer8.stem.min": {
+    "value": 0.9678,
+    "text": "97%",
+    "tier": "S",
+    "source": "minimum over 6 of agreement with 8-bit viewer frames, stem"
+  },
+  "viewer8.stem.max": {
+    "value": 0.9811666666666666,
+    "text": "98%",
+    "tier": "S",
+    "source": "maximum over 6 of agreement with 8-bit viewer frames, stem"
+  },
+  "viewer8.logits.min": {
+    "value": 0.9007666666666666,
+    "text": "90%",
+    "tier": "S",
+    "source": "minimum over 6 of agreement with 8-bit viewer frames, logits"
+  },
+  "viewer8.logits.max": {
+    "value": 0.9313,
+    "text": "93%",
+    "tier": "S",
+    "source": "maximum over 6 of agreement with 8-bit viewer frames, logits"
+  },
+  "ex.full.stem": {
+    "value": 1.0,
+    "text": "100%",
+    "tier": "P",
+    "source": "r20s0 full stem: mean shared neighbours / 15"
+  },
+  "ex.purity.full.stem": {
+    "value": 0.27753333333333335,
+    "text": "28%",
+    "tier": "P",
+    "source": "r20s0 full stem: class purity"
+  },
+  "ex.ends.stem": {
+    "value": 0.39013333333333333,
+    "text": "39%",
+    "tier": "P",
+    "source": "r20s0 ends stem: mean shared neighbours / 15"
+  },
+  "ex.purity.ends.stem": {
+    "value": 0.23723333333333332,
+    "text": "24%",
+    "tier": "P",
+    "source": "r20s0 ends stem: class purity"
+  },
+  "ex.own.stem": {
+    "value": 0.3521,
+    "text": "35%",
+    "tier": "P",
+    "source": "r20s0 own stem: mean shared neighbours / 15"
+  },
+  "ex.purity.own.stem": {
+    "value": 0.2157,
+    "text": "22%",
+    "tier": "P",
+    "source": "r20s0 own stem: class purity"
+  },
+  "ex.pca.stem": {
+    "value": 0.272,
+    "text": "27%",
+    "tier": "P",
+    "source": "r20s0 full stem: 2-D projection neighbours shared with 8-D"
+  },
+  "ex.full.logits": {
+    "value": 1.0,
+    "text": "100%",
+    "tier": "P",
+    "source": "r20s0 full logits: mean shared neighbours / 15"
+  },
+  "ex.purity.full.logits": {
+    "value": 0.8693666666666666,
+    "text": "87%",
+    "tier": "P",
+    "source": "r20s0 full logits: class purity"
+  },
+  "ex.ends.logits": {
+    "value": 0.7394666666666667,
+    "text": "74%",
+    "tier": "P",
+    "source": "r20s0 ends logits: mean shared neighbours / 15"
+  },
+  "ex.purity.ends.logits": {
+    "value": 0.8653,
+    "text": "87%",
+    "tier": "P",
+    "source": "r20s0 ends logits: class purity"
+  },
+  "ex.own.logits": {
+    "value": 0.6015,
+    "text": "60%",
+    "tier": "P",
+    "source": "r20s0 own logits: mean shared neighbours / 15"
+  },
+  "ex.purity.own.logits": {
+    "value": 0.8693,
+    "text": "87%",
+    "tier": "P",
+    "source": "r20s0 own logits: class purity"
+  },
+  "ex.pca.logits": {
+    "value": 0.48993333333333333,
+    "text": "49%",
+    "tier": "P",
+    "source": "r20s0 full logits: 2-D projection neighbours shared with 8-D"
+  },
+  "main.ends.stem": {
+    "value": 0.3918111111111111,
+    "text": "39%",
+    "tier": "S",
+    "source": "mean over 6 of ends stem neighbour agreement, K=8"
+  },
+  "main.ends.logits": {
+    "value": 0.5927944444444445,
+    "text": "59%",
+    "tier": "S",
+    "source": "mean over 6 of ends logits neighbour agreement, K=8"
+  },
+  "main.interior.stem": {
+    "value": 0.3905166666666667,
+    "text": "39%",
+    "tier": "S",
+    "source": "mean over 6 of interior-replaced stem neighbour agreement, K=8"
+  },
+  "main.interior.logits": {
+    "value": 0.5818666666666666,
+    "text": "58%",
+    "tier": "S",
+    "source": "mean over 6 of interior-replaced logits neighbour agreement, K=8"
+  },
+  "main.own.stem": {
+    "value": 0.33926111111111107,
+    "text": "34%",
+    "tier": "S",
+    "source": "mean over 6 of own stem neighbour agreement, K=8"
+  },
+  "main.own.logits": {
+    "value": 0.5025888888888889,
+    "text": "50%",
+    "tier": "S",
+    "source": "mean over 6 of own logits neighbour agreement, K=8"
+  },
+  "main.seed.stem": {
+    "value": 0.4759777777777778,
+    "text": "48%",
+    "tier": "S",
+    "source": "mean over 3 of another-seed stem neighbour agreement, K=8"
+  },
+  "main.seed.logits": {
+    "value": 0.15413333333333334,
+    "text": "15%",
+    "tier": "S",
+    "source": "mean over 3 of another-seed logits neighbour agreement, K=8"
+  },
+  "pix.ends.pixels": {
+    "value": 0.12636111111111112,
+    "text": "13%",
+    "tier": "S",
+    "source": "mean over 6 of pix-ends pixels neighbour agreement, K=8"
+  },
+  "pix.ends.logits": {
+    "value": 0.5652666666666667,
+    "text": "57%",
+    "tier": "S",
+    "source": "mean over 6 of pix-ends logits neighbour agreement, K=8"
+  },
+  "pix.interior.pixels": {
+    "value": 0.12497777777777778,
+    "text": "12%",
+    "tier": "S",
+    "source": "mean over 6 of pix-interior-replaced pixels neighbour agreement, K=8"
+  },
+  "pix.interior.logits": {
+    "value": 0.5641222222222223,
+    "text": "56%",
+    "tier": "S",
+    "source": "mean over 6 of pix-interior-replaced logits neighbour agreement, K=8"
+  },
+  "pix.own.pixels": {
+    "value": 0.15448888888888893,
+    "text": "15%",
+    "tier": "S",
+    "source": "mean over 6 of pix-own pixels neighbour agreement, K=8"
+  },
+  "pix.own.logits": {
+    "value": 0.5117944444444444,
+    "text": "51%",
+    "tier": "S",
+    "source": "mean over 6 of pix-own logits neighbour agreement, K=8"
+  },
+  "kept.3.stem": {
+    "value": 0.43921111111111105,
+    "text": "44%",
+    "tier": "S",
+    "source": "mean over 6 networks of kept-3 stem neighbour agreement"
+  },
+  "kept.4.stem": {
+    "value": 0.4927055555555555,
+    "text": "49%",
+    "tier": "S",
+    "source": "mean over 6 networks of kept-4 stem neighbour agreement"
+  },
+  "kept.6.stem": {
+    "value": 0.6104222222222223,
+    "text": "61%",
+    "tier": "S",
+    "source": "mean over 6 networks of kept-6 stem neighbour agreement"
+  },
+  "kept.6.stem.min": {
+    "value": 0.5323,
+    "text": "53%",
+    "tier": "S",
+    "source": "minimum over 6 networks of kept-6 stem"
+  },
+  "kept.6.stem.max": {
+    "value": 0.6533,
+    "text": "65%",
+    "tier": "S",
+    "source": "maximum over 6 networks of kept-6 stem"
+  },
+  "kept.3.logits": {
+    "value": 0.6282111111111112,
+    "text": "63%",
+    "tier": "S",
+    "source": "mean over 6 networks of kept-3 logits neighbour agreement"
+  },
+  "kept.4.logits": {
+    "value": 0.6658444444444443,
+    "text": "67%",
+    "tier": "S",
+    "source": "mean over 6 networks of kept-4 logits neighbour agreement"
+  },
+  "kept.6.logits": {
+    "value": 0.7120444444444445,
+    "text": "71%",
+    "tier": "S",
+    "source": "mean over 6 networks of kept-6 logits neighbour agreement"
+  },
+  "kept.6.logits.min": {
+    "value": 0.5546000000000001,
+    "text": "55%",
+    "tier": "S",
+    "source": "minimum over 6 networks of kept-6 logits"
+  },
+  "kept.6.logits.max": {
+    "value": 0.8240333333333333,
+    "text": "82%",
+    "tier": "S",
+    "source": "maximum over 6 networks of kept-6 logits"
+  },
+  "sweep.0_0625.stem.agree": {
+    "value": 0.35636111111111113,
+    "text": "36%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends@0.0625x stem neighbour_agreement"
+  },
+  "sweep.0_25.stem.agree": {
+    "value": 0.35945,
+    "text": "36%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends@0.25x stem neighbour_agreement"
+  },
+  "sweep.1.stem.agree": {
+    "value": 0.3918111111111111,
+    "text": "39%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends@1x stem neighbour_agreement"
+  },
+  "sweep.4.stem.agree": {
+    "value": 0.36968333333333336,
+    "text": "37%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends@4x stem neighbour_agreement"
+  },
+  "sweep.16.stem.agree": {
+    "value": 0.12597777777777777,
+    "text": "13%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends@16x stem neighbour_agreement"
+  },
+  "sweep.0_0625.logits.agree": {
+    "value": 0.5599444444444445,
+    "text": "56%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends@0.0625x logits neighbour_agreement"
+  },
+  "sweep.0_25.logits.agree": {
+    "value": 0.5653111111111112,
+    "text": "57%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends@0.25x logits neighbour_agreement"
+  },
+  "sweep.1.logits.agree": {
+    "value": 0.5927944444444445,
+    "text": "59%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends@1x logits neighbour_agreement"
+  },
+  "sweep.4.logits.agree": {
+    "value": 0.5649166666666666,
+    "text": "56%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends@4x logits neighbour_agreement"
+  },
+  "sweep.16.logits.agree": {
+    "value": 0.4672333333333334,
+    "text": "47%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends@16x logits neighbour_agreement"
+  },
+  "sweep.0_0625.stem.purity": {
+    "value": 0.19793333333333332,
+    "text": "20%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends@0.0625x stem class_purity"
+  },
+  "sweep.0_25.stem.purity": {
+    "value": 0.20096111111111106,
+    "text": "20%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends@0.25x stem class_purity"
+  },
+  "sweep.1.stem.purity": {
+    "value": 0.23796666666666663,
+    "text": "24%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends@1x stem class_purity"
+  },
+  "sweep.4.stem.purity": {
+    "value": 0.43476111111111115,
+    "text": "43%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends@4x stem class_purity"
+  },
+  "sweep.16.stem.purity": {
+    "value": 0.795838888888889,
+    "text": "80%",
+    "tier": "S",
+    "source": "mean over 6 networks of ends@16x stem class_purity"
+  }
+}

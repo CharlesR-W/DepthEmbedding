@@ -1,0 +1,83 @@
+/* Talk tab, rounds 6-7: slides t-lineup, t-data, t-objective (site/js/talk_v2_results.js).
+   Rows, top to bottom: head (probe strip + network(s), the column pictures, names) -> panels (the player) -> slider
+   -> chart. Every row has the same height on the three slides, so they line up when paged through.
+   A left gutter of 150px holds the chart's row label and measure selector. */
+.talk .pfig.rs-player { max-width: 100%; }
+/* centred in the room under the title like every content slide (overrides an older t-lineup rule's margin) */
+.talk .tslide:is(#t-lineup, #t-data, #t-objective) .pfig.rs-player[data-minimal] { margin-top: auto; }
+/* the deck's default slide padding on all three (primer-fig.css gave t-data and t-objective a smaller one) */
+.talk .tslide:is(#t-lineup, #t-data, #t-objective) { --t-pad: clamp(20px, 4vh, 44px); }
+.talk .pfig.rs-player .pf-player { display: flex; flex-direction: column; }
+.talk .pfig.rs-player .rs-head { order: 1; margin: 0; }
+.talk .pfig.rs-player .pf-panels { order: 2; margin-left: 150px; }
+/* the slider spans the chart's x axis (the play button lives in the slide's fixed slot, placed by talk.js) */
+.talk .pfig.rs-player .pf-bar { order: 3; margin: 10px 170px 0 200px; flex-wrap: nowrap; }
+.talk .pfig.rs-player .pf-foot { display: none; }
+.talk .pfig.rs-player .pf-ptitle { display: none; }
+.talk .pfig.rs-player .pf-min-note { display: none; }
+.talk .pfig.rs-player .pf-play { min-width: 84px; }
+.talk #t-lineup .pfig.rs-player .pf-panels, .talk #t-objective .pfig.rs-player .pf-panels { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.talk #t-data .pfig.rs-player .pf-panels { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+/* one panel height on all three slides (4 or 6 columns), so the rows below line up */
+.talk .pfig.rs-player .pf-panel > canvas.pf-cv { aspect-ratio: auto !important; height: 210px !important;
+  border: var(--t-box-w) solid var(--t-box); }
+
+.talk .rs-head-svg { display: block; overflow: visible; font-family: var(--sans); }
+.talk .rs-head-svg text, .talk .rs-svg text { fill: var(--fg); }
+.talk .rs-stage { font: 600 18px var(--sans); fill: var(--fg); }
+.talk .rs-stage-sub { font: 400 16px var(--sans); fill: var(--mute) !important; }
+.talk .rs-strip-lab { font: 500 16px var(--sans); fill: var(--ink-2) !important; }
+.talk .rs-name { font: 650 20px var(--sans); }
+.talk .rs-name-sub { font: 400 16px var(--sans); fill: var(--ink-2) !important; }
+.talk .rs-net-name { font: 650 18px var(--sans); fill: var(--fg) !important; }
+/* network glyphs in the deck's ink colour, drawn large and a little heavier; only the active layer is orange */
+.talk .rs-big .v2-net-b { stroke-width: 2; }
+.talk .rs-big .v2-net-s { stroke-width: 2.2; }
+.talk .rs-big .v2-net-s.cls { stroke-width: 3; }
+.talk .rs-big .v2-net-leg { stroke-width: 1.4; stroke-opacity: .75; }
+.talk .rs-big .v2-net-b.on { fill: var(--accent); stroke: var(--accent); }
+.talk .rs-stub { stroke: var(--accent); stroke-width: 5; stroke-linecap: round; opacity: 0; }
+.talk .rs-stub.on { opacity: 1; }
+.talk .rs-uline { stroke-width: 4; stroke-linecap: round; }
+.talk .rs-tframe { fill: none; stroke: var(--line); stroke-width: 1; }
+.talk .rs-empty { fill: none; stroke: var(--mute); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.talk .rs-empty-lab { font: 400 16px var(--sans); fill: var(--mute) !important; }
+.talk .rs-mask { fill: var(--mute); stroke: var(--bg); stroke-width: .8; }
+.talk .rs-out { fill: var(--ink-2); }
+.talk .rs-picto-word { font: 600 18px var(--sans); fill: var(--fg) !important; }
+.talk .rs-arrow { stroke: var(--mute); stroke-width: 1.4; }
+.talk .rs-fan { fill: none; stroke: var(--mute); stroke-width: 1.4; }
+.talk .rs-ahead { fill: var(--mute); }
+.talk .rs-skip { fill: none; stroke: var(--ink-2); stroke-width: 1.1; stroke-opacity: .75; }
+
+.talk .rs-chart { position: relative; margin-top: 4px; }
+.talk .rs-svg { display: block; width: 100%; height: 176px; overflow: visible; font-family: var(--sans); }
+.talk .rs-tick { font-size: 16px; fill: var(--mute) !important; font-variant-numeric: tabular-nums; }
+.talk .rs-end { font-size: 16px; fill: var(--mute) !important; }
+.talk .rs-grid { stroke: var(--line); stroke-width: 1; }
+.talk .rs-zero { stroke: var(--mute); stroke-width: 1.25; }
+.talk .rs-line { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.talk .rs-line.rs-quiet { stroke-width: 2; stroke-opacity: .85; }
+.talk .rs-line.rs-dash { stroke-width: 1.6; stroke-dasharray: 7 6; }
+.talk .rs-leader { stroke-width: 1.2; }
+.talk .rs-lab { font-size: 17px; font-weight: 650; }
+.talk .rs-lab.rs-lab-q { font-weight: 450; font-size: 16px; }
+.talk .rs-cline { stroke: var(--accent); stroke-width: 2; }
+.talk .rs-dot { stroke: var(--bg); stroke-width: 2; }
+.talk .rs-box { fill: var(--surface); stroke: var(--t-box); stroke-width: var(--t-box-w); }
+.talk .rs-rim { fill: none; stroke-width: 3; }
+.talk .rs-px image { image-rendering: pixelated; }
+.talk .rs-cls-lab { font: 500 16px var(--sans); fill: var(--accent) !important; }
+.talk .rs-arrow-cls { stroke: var(--accent); }
+/* the chart's measure: a button naming it (the y-axis title) and a small menu of the measures present in the data */
+.talk .rs-sel { position: absolute; left: 0; top: 58px; width: 142px; z-index: 3; }
+.talk .rs-sel-btn { display: block; width: 100%; text-align: left; font: 500 16px/1.3 var(--sans); color: var(--ink-2); background: none;
+  border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+.talk .rs-sel-btn:disabled { border-color: transparent; padding-left: 0; cursor: default; }
+.talk .rs-sel-btn:hover:not(:disabled) { color: var(--fg); border-color: var(--mute); }
+.talk .rs-caret { color: var(--mute); }
+.talk .rs-sel-menu { position: absolute; left: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none; min-width: 230px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 24px rgba(0, 0, 0, .28); }
+.talk .rs-sel-menu li { font: 400 16px/1.3 var(--sans); color: var(--ink-2); padding: 5px 10px; border-radius: 5px; cursor: pointer; white-space: nowrap; }
+.talk .rs-sel-menu li:hover, .talk .rs-sel-menu li:focus { background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg); outline: none; }
+.talk .rs-sel-menu li[aria-selected="true"] { color: var(--fg); font-weight: 600; }

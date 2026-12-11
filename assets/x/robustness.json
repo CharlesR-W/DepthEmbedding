@@ -1,0 +1,12 @@
+{
+ "card": {
+  "answer": "How neighbours are weighted changes split-half reproducibility far more than seed similarity. A broad cosine kernel scored above the shipped 15-neighbour graph on fresh images; the site's maps still use the shipped graph.",
+  "numbers": [
+   "{{fact:x.robustness.affinity.fresh.vmf5.split}} split-half overlap, κ 5 kernel, fresh images",
+   "{{fact:x.robustness.affinity.fresh.knn15.split}} split-half overlap, shipped kNN 15, fresh images",
+   "{{fact:x.robustness.affinity.fresh.vmf5.seed_calibrated}} vs {{fact:x.robustness.affinity.fresh.knn15.seed_calibrated}} seed similarity, κ 5 vs kNN 15",
+   "{{fact:x.robustness.k.split.largest_reproduced.min}}–{{fact:x.robustness.k.split.largest_reproduced.max}} modes: dimension of the reproducible subspace"
+  ],
+  "thumb": "assets/fig/x_robustness_thumb.webp"
+ }
+}

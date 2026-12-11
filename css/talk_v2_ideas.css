@@ -1,0 +1,42 @@
+/* Talk tab: the two ideas (t-idea, t-two-nets) and the closing comparison (t-compare). js/talk_v2_ideas.js */
+.talk .v2i { overflow: visible; }
+.talk .v2i text { font-family: var(--sans); }
+.talk .v2i-tile { fill: none; stroke: var(--line); }
+.talk .v2i-tile.on { stroke: var(--accent); }
+.talk .v2i-guides line { stroke: var(--line); stroke-width: 1; }
+.talk .v2i-lab { font-size: 18px; font-weight: 600; fill: var(--fg); }
+.talk .v2i-lab-m { font-size: 15.5px; fill: var(--mute); }
+.talk .v2i-name { font-size: 20px; font-weight: 650; fill: var(--fg); }
+.talk .v2i-acc { fill: var(--accent); }
+.talk .v2i-fade { transition: opacity .3s; }
+.talk .v2i-arrow { fill: none; stroke: var(--mute); stroke-width: 1.4; }
+.talk .v2i-big2 { font-size: 24px; }
+.talk .v2i-big3 { font-size: 19px; }
+.talk .v2i-big4 { font-size: 16px; }
+
+/* rings round inputs held together (idea 1 and idea 2) */
+.talk .v2i-lump { fill: none; stroke: var(--mute-2); stroke-width: 1.3; }
+.talk .v2i-lump.on { stroke: var(--accent); stroke-width: 2.2; }
+
+/* idea 1 */
+.talk .v2i-path { fill: none; stroke-width: 2.6; stroke-linecap: round; }
+.talk .v2i-dot { stroke: var(--bg); stroke-width: 1.6; }
+.talk .v2i-lead { fill: none; stroke-width: 1.6; stroke-opacity: .7; }
+.talk .v2i-near { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-dasharray: 3 5; stroke-linecap: round; transition: opacity .3s; }
+
+/* idea 2 */
+.talk .v2i-trail { fill: none; stroke-width: 2.4; stroke-linecap: round; }
+.talk .v2i-nets .v2i-box { stroke: var(--t-box); stroke-width: var(--t-box-w); }
+.talk .v2i-nets .v2-net-lab { font-size: 16px; }
+.talk .v2i-cursor { stroke: var(--accent); stroke-width: 1.6; stroke-opacity: .55; }
+
+.talk .v2i-ctl { display: flex; align-items: center; gap: 14px; margin: 6px auto 0; max-width: 560px; }
+.talk .v2i-ctl .pf-range { flex: 1; }
+
+/* t-compare (PCA vs SLaTE per network) */
+.talk .v2i-colh { font-size: 24px; font-weight: 650; fill: var(--fg); }
+.talk .v2i-name2 { font-size: 21px; font-weight: 650; fill: var(--fg); }
+.talk .v2i-arrow2 { fill: none; stroke: var(--ink-2); stroke-width: 2; }
+.talk .v2i-odot { stroke: var(--bg); stroke-width: .5; }
+.talk .v2i-ctl-ov { max-width: 640px; margin-top: 2px; }
+.talk .v2i-deplab { font: 500 16px var(--sans); color: var(--mute); min-width: 8.5em; }

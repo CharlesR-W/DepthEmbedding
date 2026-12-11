@@ -1,0 +1,27 @@
+/* Talk tab: t-graph (js/talk_fig_supra.js). Prefix every selector with .talk */
+.talk .tsu-svg text { fill: var(--fg); }
+.talk .tsu-svg .tsu-lab { font: 500 22px var(--sans); }
+.talk .tsu-svg .tsu-acc { fill: var(--accent); }
+.talk .tsu-svg .tsu-h { font: 700 24px var(--sans); }
+.talk .tsu-svg .tsu-sub { font: 400 21px var(--sans); fill: var(--ink-2); }
+.talk .tsu-svg .tsu-note { font: 400 20px var(--sans); fill: var(--ink-2); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; }
+.talk .tsu-svg .tsu-ax { font: 400 24px var(--sans); fill: var(--ink-2); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; }
+.talk .tsu-svg .tsu-cur { font: 700 22px var(--sans); fill: var(--accent); }
+.talk .tsu-plane { fill: color-mix(in srgb, var(--surface) 82%, transparent); stroke: var(--line); stroke-width: 1.2; }
+.talk .tsu-pe { stroke: var(--mute); stroke-width: .9; }
+.talk .tsu-pdot { stroke: none; }
+.talk .tsu-pk { stroke: var(--bg); stroke-width: .8; }
+.talk .tsu-link { stroke: var(--accent); stroke-width: 1.6; stroke-opacity: .85; }
+.talk .tsu-e-key { stroke: var(--mute); stroke-width: 2; }
+.talk .tsu-box { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+.talk .tsu-ae { stroke: var(--mute); stroke-width: 1.3; }
+.talk .tsu-he { stroke: var(--accent); stroke-width: 1.8; }
+.talk .tsu-dot { stroke: var(--bg); stroke-width: 1; }
+.talk .tsu-ring { stroke: var(--accent); stroke-width: 2.6; }
+.talk .tsu-axis { fill: none; stroke: var(--line); stroke-width: 1; }
+.talk .tsu-trail { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linejoin: round; stroke-opacity: .9; }
+.talk .tsu-btn { cursor: pointer; }
+.talk .tsu-btn-c { fill: color-mix(in srgb, var(--accent) 14%, var(--surface)); stroke: var(--accent); stroke-width: 1.5; }
+.talk .tsu-btn:focus-visible .tsu-btn-c { stroke-width: 3; }
+.talk .tsu-icon { fill: var(--accent); }
+.talk #t-graph .tfig-body svg { max-height: calc(100vh - 300px); }

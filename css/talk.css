@@ -1,0 +1,511 @@
+/* Talk tab: a deck inside the page. The article is `.primer.talk`, so headings, primer figures (.pfig) and
+   equations come from primer.css; everything here is scoped to .talk or body[data-tab="talk"].
+   Two states: rehearsal (default: page chrome and speaker notes visible) and presenting (body.t-present:
+   chrome and notes hidden, one slide per screen). js/talk.js owns the keys, the counter and the drawn figures. */
+
+.talk { --p-w: 1240px; --t-pad: clamp(20px, 4vh, 44px);
+  /* round 8: every plot box and outline box uses these (hairlines did not show in the dark theme on a projector) */
+  --t-box: color-mix(in srgb, var(--fg) 42%, var(--bg)); --t-box-w: 2px; }
+body[data-tab="talk"] .tabs-inner { max-width: calc(1240px + 48px); }
+body[data-tab="talk"] .foot { max-width: 1240px; }
+
+/* ---------- a slide ---------- */
+.talk .tslide {
+  min-height: calc(100vh - var(--tabs-h)); min-height: calc(100svh - var(--tabs-h));
+  display: flex; flex-direction: column; justify-content: center;
+  padding: var(--t-pad) 0 calc(var(--t-pad) + 18px);
+  border-top: 1px solid var(--line);
+  scroll-margin-top: var(--tabs-h);
+}
+.talk .tslide:first-child { border-top: 0; }
+.talk .tslide > * { margin-top: 0; margin-bottom: 0; }
+.talk .tslide[data-part="backup"] { background: linear-gradient(to right, color-mix(in srgb, var(--accent) 7%, transparent), transparent 22%); }
+
+.talk .t-kicker {
+  font: 600 13px/1.3 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--accent);
+  margin-bottom: 12px;
+}
+.talk h1, .talk h2 { max-width: 30em; }
+.talk .tslide > h1 { margin-bottom: 22px; } .talk .tslide > h2 { margin-bottom: 12px; }
+.talk h1 { font-size: clamp(34px, 5vw, 60px); line-height: 1.08; margin-bottom: 20px; max-width: 18em; }
+.talk h2 { font-size: clamp(26px, 3.1vw, 40px); line-height: 1.16; margin-bottom: 12px; }
+.talk .t-sub { font: 400 clamp(18px, 1.9vw, 23px)/1.4 var(--serif); color: var(--ink-2); max-width: 46em; margin-bottom: 6px; text-wrap: pretty; }
+.talk .t-src { margin-top: 12px; font-size: 13px; line-height: 1.5; color: var(--mute); max-width: 100ch; }
+.talk .t-src a { color: var(--mute); }
+.talk .t-credits { margin-top: 22px; font-size: clamp(16px, 1.6vw, 20px); line-height: 1.6; color: var(--ink-2); max-width: 48em; }
+.talk .t-credits b { color: var(--fg); }
+
+/* ---------- figures ---------- */
+.talk .pfig, .talk .tfig { margin: 16px 0 0; width: 100%; min-width: 0; }
+.talk .pfig > figcaption, .talk .tfig > figcaption {
+  margin-top: 10px; max-width: 110ch; color: var(--mute); font-size: 14.5px; line-height: 1.5; text-wrap: pretty;
+}
+.talk .tfig > figcaption b, .talk .pfig > figcaption b { color: var(--fg); }
+/* nothing taller than the screen: figures are capped by height and centred */
+.talk .pfig[data-fig="player"] { max-width: min(100%, calc((100vh - 330px) * 2.45)); }
+.talk .pfig[data-fig="player"][data-views] { max-width: min(100%, calc((100vh - 400px) * 2.45)); }
+.talk .pfig[data-fig="stack"] { max-width: min(100%, calc((100vh - 330px) * 1.9)); }
+.talk .pfig[data-fig="strip-nbrs"] { max-width: min(100%, calc((100vh - 360px) * 2.6)); }
+/* the smoothing strip as four panels in a row, so it is wide and short (talk.js scales whatever is still too tall) */
+@media (min-width: 900px) { .talk .pfig[data-fig="strip-smooth"] .pf-smooth { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: "a b1 b2 c"; } }
+.talk .t-img img {
+  display: block; max-width: 100%; width: auto; height: auto; max-height: calc(100vh - 340px); min-height: 0;
+  border-radius: var(--radius); border: 1px solid var(--line);
+}
+.talk .t-img.t-paper img { background: #fff; padding: 6px; }
+/* the toy network on one screen: a small map beside the two line plots */
+.talk .pfig[data-fig="net-joint"] .pf-toymain { grid-template-columns: minmax(0, .46fr) minmax(0, 2fr); }
+.talk .pfig[data-fig="net-joint"] .pf-toylines { grid-template-columns: 1fr 1fr; }
+/* a score written beside a panel's name (figure[data-scores]) */
+.talk .pf-psub.t-score { color: var(--fg); font-weight: 650; font-size: 13.5px; }
+.talk .pf-psub.t-score:empty { display: none; }
+:root[data-theme="dark"] .talk .t-img.t-paper img { filter: brightness(.93); }
+
+/* ---------- lists ---------- */
+.talk .t-points, .talk .t-road { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: clamp(12px, 2.2vh, 22px); max-width: 1000px; }
+.talk .t-points li, .talk .t-road li {
+  position: relative; padding: 2px 0 2px 22px; border-left: 3px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  font-size: clamp(17px, 1.75vw, 22px); line-height: 1.42; color: var(--ink-2); text-wrap: pretty;
+}
+.talk .t-points li b, .talk .t-road li b { color: var(--fg); font-weight: 650; }
+.talk .t-road li { padding-left: 46px; border-left: 0; }
+.talk .t-road li::before {
+  position: absolute; left: 0; top: .12em; width: 1.35em; height: 1.35em; display: grid; place-items: center;
+  border-radius: 99px; font: 700 .78em/1 var(--sans);
+}
+.talk .t-road li.done::before { content: "\2713"; background: var(--c-set-2); color: var(--bg); }
+.talk .t-road li.open::before { content: ""; border: 2px dashed var(--mute); box-sizing: border-box; }
+.talk .p-table { font-size: 15px; margin-top: 14px; max-width: 640px; }
+.talk .p-eq { margin: 12px 0 2px; }
+
+/* ---------- speaker notes: shown when rehearsing ---------- */
+.talk .t-say {
+  margin-top: 18px; max-width: 86ch; padding: 12px 16px 12px 18px; border-radius: var(--radius);
+  background: var(--wash); border-left: 3px solid var(--mute-2);
+  font: 400 15.5px/1.6 var(--sans); color: var(--ink-2);
+}
+.talk .t-say::before { content: "Say"; display: block; font: 650 11px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); margin-bottom: 6px; }
+.talk .t-say p { margin: 0 0 8px; } .talk .t-say p:last-child { margin: 0; }
+body.t-nonotes .talk .t-say, body.t-present .talk .t-say { display: none; }
+
+/* ---------- backup index ---------- */
+.talk .t-index { margin-top: 14px; columns: 3 300px; column-gap: 36px; }
+.talk .t-igroup { break-inside: avoid; margin-bottom: 14px; }
+.talk .t-index a {
+  display: flex; gap: 12px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid var(--line);
+  color: var(--fg); text-decoration: none; font-size: clamp(15px, 1.35vw, 18px); line-height: 1.3;
+}
+.talk .t-index a:hover { color: var(--accent); }
+.talk .t-index a span { flex: none; min-width: 1.6em; color: var(--mute); font-variant-numeric: tabular-nums; font-size: .85em; }
+.talk .t-index h3 { margin: 0 0 4px; font: 650 12px/1.3 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--mute); }
+
+/* ---------- counter, keys, progress ---------- */
+.t-hud {
+  position: fixed; right: 14px; bottom: 10px; z-index: 30; display: none; align-items: center; gap: 12px;
+  padding: 6px 12px; border-radius: 99px; background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--line); font: 500 12.5px/1 var(--sans); color: var(--mute); font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(6px);
+}
+body[data-tab="talk"] .t-hud { display: flex; }
+.t-hud b { color: var(--fg); font-weight: 600; }
+.t-hud button { all: unset; cursor: pointer; padding: 4px 6px; border-radius: 6px; color: var(--mute); }
+.t-hud button:hover { color: var(--fg); background: var(--wash); }
+.t-hud button:focus-visible { outline: 2px solid var(--focus); }
+.t-hud .t-keys { color: var(--mute-2); }
+.t-bar { position: fixed; left: 0; top: 0; height: 3px; width: 0; z-index: 40; background: var(--accent); display: none; transition: width .2s; }
+body.t-present .t-bar { display: block; }
+body.t-present .t-hud { border-color: transparent; background: transparent; backdrop-filter: none; opacity: .55; }
+body.t-present .t-hud .t-keys, body.t-present .t-hud button { display: none; }
+
+/* ---------- presenting: no page chrome, one slide per screen ---------- */
+body.t-present .banner, body.t-present .tabs, body.t-present .foot { display: none; }
+body.t-present .talk .tslide { min-height: 100vh; scroll-margin-top: 0; border-top-color: transparent; padding-top: clamp(18px, 3.5vh, 40px); }
+body.t-present { scrollbar-width: none; }
+body.t-present::-webkit-scrollbar { display: none; }
+html:has(body.t-present) { scroll-snap-type: y mandatory; scroll-padding-top: 0; }
+body.t-present .talk .tslide { scroll-snap-align: start; scroll-snap-stop: always; }
+body.t-present .talk .t-img img { max-height: calc(100vh - 290px); }
+body.t-present .talk { --p-w: min(93vw, 1500px); }
+
+/* ---------- title and closing ---------- */
+.talk .t-title { justify-content: center; }
+.talk .t-title .t-sub { font-size: clamp(20px, 2.3vw, 28px); margin-bottom: 10px; }
+
+/* ---------- drawn figures (js/talk.js) ---------- */
+.talk .tfig-body { width: 100%; }
+.talk .tfig-body svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 330px); overflow: visible; }
+.talk .tf-t { font: 500 15px var(--sans); fill: var(--fg); }
+.talk .tf-s { font: 400 13px var(--sans); fill: var(--mute); }
+.talk .tf-h { font: 650 13px var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+.talk .tf-axis { stroke: var(--line); stroke-width: 1; }
+.talk .tf-a { --k: var(--c-set-0); } .talk .tf-b { --k: var(--c-set-1); } .talk .tf-m { --k: var(--c-set-2); }
+.talk .tf-lane { fill: none; stroke: var(--k); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.talk .tf-dot { fill: var(--bg); stroke: var(--k); stroke-width: 3.5; }
+.talk .tf-h.tf-a, .talk .tf-h.tf-b, .talk .tf-h.tf-m { fill: var(--k); }
+.talk .tf-tick { font: 600 12px var(--sans); fill: var(--mute); letter-spacing: .06em; text-transform: uppercase; }
+
+/* thread: the question running under both strands */
+.talk .tf-q { font: 600 italic 17px var(--serif); fill: var(--fg); }
+
+/* cells: canvas and its dial */
+.talk .tc-wrap { display: grid; gap: 10px; max-width: min(100%, calc((100vh - 400px) * 2.6)); }
+.talk .tc-wrap canvas { width: 100%; height: auto; aspect-ratio: 26 / 10; border-radius: var(--radius); display: block; background: var(--surface); }
+.talk .tc-ctl { display: flex; align-items: center; gap: 14px; font: 500 14px var(--sans); color: var(--mute); }
+.talk .tc-ctl input[type="range"] { flex: 1; max-width: 520px; accent-color: var(--accent); height: 28px; }
+.talk .tc-ctl output { font: 650 16px var(--sans); color: var(--fg); min-width: 9.5em; font-variant-numeric: tabular-nums; }
+.talk .tc-tag { font: 400 14px var(--sans); color: var(--mute); }
+
+/* bridge */
+.talk .tb-panel { fill: var(--surface); stroke: var(--line); }
+.talk .tb-curve { fill: none; stroke: var(--c-set-1); stroke-width: 3.5; stroke-linecap: round; }
+.talk .tb-edge { stroke: var(--mute-2); stroke-width: 1; opacity: .7; }
+.talk .tb-cell { stroke-width: 1.5; stroke-dasharray: 5 4; fill-opacity: .1; }
+.talk .tb-arrow { fill: none; stroke: var(--fg); stroke-width: 2; }
+.talk .tb-test { fill: color-mix(in srgb, var(--accent) 10%, transparent); stroke: color-mix(in srgb, var(--accent) 55%, transparent); }
+
+/* pipeline */
+.talk .tp-flow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 26px; counter-reset: tp; margin-top: 6px; }
+.talk .tp-step {
+  position: relative; padding: 14px 14px 16px; border: 1px solid var(--line); border-top: 4px solid var(--k);
+  border-radius: var(--radius); background: var(--surface); display: flex; flex-direction: column; gap: 8px; min-width: 0;
+}
+.talk .tp-step:not(:last-child)::after { content: "\2192"; position: absolute; right: -22px; top: 50%; transform: translateY(-50%); color: var(--mute); font-size: 18px; }
+.talk .tp-step b { font: 650 clamp(17px, 1.6vw, 23px)/1.25 var(--sans); color: var(--fg); }
+.talk .tp-step span { font-size: clamp(12.5px, 1.05vw, 14.5px); line-height: 1.4; color: var(--ink-2); }
+.talk .tp-step i { font: 500 clamp(14px, 1.2vw, 17px)/1.35 var(--sans); font-style: normal; color: var(--ink-2); margin-top: auto; padding-top: 14px; }
+.talk .tp-kind { align-self: flex-start; font: 700 12.5px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--k); }
+.talk .tp-choice { --k: var(--c-set-1); } .talk .tp-eig { --k: var(--c-set-0); } .talk .tp-bound { --k: var(--c-set-2); } .talk .tp-fit { --k: var(--mute); }
+.talk .tp-key { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 18px; font-size: clamp(14px, 1.2vw, 17px); color: var(--ink-2); }
+.talk .tp-key span::before { content: ""; display: inline-block; width: 18px; height: 4px; border-radius: 2px; background: var(--k); margin-right: 8px; vertical-align: middle; }
+.talk .tp-opt { margin-top: 12px; padding: 10px 14px; border: 1px dashed var(--line); border-radius: var(--radius); font-size: 14px; color: var(--ink-2); max-width: 720px; }
+.talk .tp-opt b { color: var(--fg); }
+
+/* ---------- concept figures (talk.js: problems, idea, two-nets, graph, modes-graph, compare, limits, plateau-idea) ---------- */
+.talk .tfig { --nb: var(--c-set-0); }
+.talk .td-h { font: 650 17px var(--sans); letter-spacing: .07em; text-transform: uppercase; fill: var(--accent); }
+.talk .td-q { font: italic 400 26px var(--serif); fill: var(--fg); }
+.talk .td-t { font: 500 22px var(--sans); fill: var(--fg); }
+.talk .td-s { font: 400 19px var(--sans); fill: var(--ink-2); }
+.talk .td-big { font: 600 25px var(--sans); fill: var(--fg); }
+.talk .td-bold { font-weight: 700; }
+.talk .td-nbt { fill: var(--nb); }
+.talk .td-yes { fill: var(--c-set-2); } .talk .td-no { fill: var(--c-set-1); } .talk .td-mute { fill: var(--mute); } .talk .td-acc { fill: var(--accent); }
+.talk .td-eq { font: 700 44px var(--sans); fill: var(--fg); }
+.talk .td-tag { font: 650 15px var(--sans); letter-spacing: .05em; text-transform: uppercase; fill: var(--mute); }
+.talk .td-tagbox { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+.talk .td-rule { stroke: var(--line); stroke-width: 1.5; }
+.talk .td-panel { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.talk .td-funnel { fill: none; stroke-width: 2; opacity: .55; }
+.talk .td-input { fill: var(--mute-2); stroke: var(--bg); stroke-width: 1.5; }
+.talk .td-input.td-solid { fill: var(--fg); }
+.talk .td-wire { stroke: var(--line); stroke-width: 1.2; }
+.talk .td-unit { fill: var(--surface); stroke-width: 3.5; }
+.talk .td-nbedge { fill: none; stroke: var(--nb); stroke-width: 5; stroke-linecap: round; }
+.talk .td-arrow { fill: none; stroke: var(--fg); stroke-width: 2.5; }
+.talk .td-pair { fill: none; stroke: var(--nb); stroke-width: 5; }
+.talk .td-guide { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 3 5; }
+.talk .td-tie { stroke: var(--mute); stroke-width: 2.5; }
+.talk .td-node { fill: var(--surface); stroke: var(--fg); stroke-width: 2.5; }
+.talk .td-node.td-fn { stroke: var(--bg); stroke-width: 2; }
+.talk .td-node.td-nodeB { stroke: var(--mute); }
+.talk .td-tvar { font: italic 600 26px var(--serif); fill: var(--fg); }
+.talk .td-lead { fill: none; stroke: var(--mute); stroke-width: 1.5; }
+.talk .td-leaddot { fill: var(--mute); }
+.talk .td-match { stroke: var(--mute-2); stroke-width: 2; }
+.talk .td-ruler { stroke: var(--mute); stroke-width: 2.5; }
+.talk .td-ring { fill: var(--bg); stroke-width: 4; }
+.talk .td-gap { stroke: var(--fg); stroke-width: 2.5; stroke-dasharray: 4 4; }
+.talk .td-open { fill: none; stroke: var(--mute); stroke-width: 2; stroke-dasharray: 8 6; }
+.talk .td-curve { fill: none; stroke: var(--c-set-1); stroke-width: 5; stroke-linecap: round; }
+.talk .td-cell { stroke: var(--bg); stroke-width: 3; fill-opacity: .55; }
+.talk .td-perturb { fill: none; stroke: var(--fg); stroke-width: 2; stroke-dasharray: 5 4; }
+.talk .tt-tile { stroke: var(--mute-2); stroke-width: 1.5; }
+.talk .tt-tile.tt-hl { stroke: var(--nb); stroke-width: 6; }
+/* the energy under the modes graph: two terms in the colours of their edges */
+.talk .t-energy { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 6px 26px; margin-top: 6px; font-size: clamp(20px, 2.1vw, 30px); color: var(--fg); }
+.talk .t-energy > span { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 12px 6px; border-radius: 10px; }
+.talk .t-energy small { font: 500 17px var(--sans); }
+.talk .t-energy .te-nb { color: var(--c-set-0); background: color-mix(in srgb, var(--c-set-0) 12%, transparent); }
+.talk .t-energy .te-tie { color: var(--ink-2); background: color-mix(in srgb, var(--mute) 14%, transparent); }
+.talk .t-energy .te-plus { align-self: center; color: var(--mute); padding: 0; background: none; }
+/* the two scores, defined once */
+.talk .t-key2 { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin-top: 12px; font-size: clamp(16px, 1.45vw, 19px); line-height: 1.4; color: var(--ink-2); max-width: 1100px; }
+.talk .t-key2 b { color: var(--fg); font-weight: 700; }
+/* three limits in a row, beside the drawing */
+.talk .t-points.t-three { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; gap: 18px 26px; }
+.talk .t-points.t-three li { font-size: clamp(16px, 1.5vw, 19px); }
+/* thread: three columns read top to bottom */
+.talk .tt-thread { display: grid; grid-template-columns: 1fr 1fr auto 1.3fr; gap: 0 26px; align-items: start; }
+.talk .tt-lane { border-top: 5px solid var(--k); padding-top: 10px; }
+.talk .tt-lane h3 { margin: 0 0 10px; font: 650 15px/1.3 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--k); }
+.talk .tt-lane ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.talk .tt-lane li { display: grid; grid-template-columns: 4.1em 1fr; column-gap: 10px; font-size: clamp(16px, 1.55vw, 21px); line-height: 1.3; }
+.talk .tt-lane li b { font-weight: 600; color: var(--fg); }
+.talk .tt-when { grid-row: span 2; color: var(--mute); font-variant-numeric: tabular-nums; font-size: .88em; padding-top: .1em; }
+.talk .tt-sub { grid-column: 2; color: var(--ink-2); font-size: .85em; }
+.talk .tt-join { align-self: center; font-size: 44px; color: var(--mute); }
+.talk .tt-spine { margin: 18px 0 0; font: italic 400 clamp(19px, 1.9vw, 24px)/1.35 var(--serif); color: var(--fg); }
+/* the projections slide: three players side by side, one network, started together */
+.talk .t-trio .t-trio-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.talk .t-trio .pfig { margin: 0; }
+.talk .t-trio h3 { margin: 0 0 6px; font: 650 clamp(17px, 1.6vw, 21px)/1.25 var(--sans); color: var(--fg); }
+.talk .t-trio h3 small { display: block; font: 400 .78em var(--sans); color: var(--mute); }
+.talk .t-trio .pf-foot, .talk .t-trio .pf-ptitle, .talk .t-trio .pf-where { display: none; }
+.talk .t-trio .pf-panels[data-n="1"] { grid-template-columns: minmax(0, 1fr); }
+.talk .t-trio .pf-bar { margin-bottom: 6px; }
+.talk .t-trio .pfig-body { min-height: 0; }
+.talk .t-playall { font: 650 16px var(--sans); min-height: 42px; padding: 0 20px; border-radius: 99px; border: 0; background: var(--accent); color: var(--on-accent); cursor: pointer; margin: 0 0 10px; }
+.talk .t-trio { max-width: min(100%, calc((100vh - 360px) * 3.1)); }
+
+/* a light aside under a slide's points, and a long sentence used as a headline */
+.talk .t-aside { margin-top: 22px; font: italic 400 clamp(17px, 1.7vw, 21px)/1.45 var(--serif); color: var(--ink-2); max-width: 50em; }
+.talk .t-aside a { color: var(--accent); }
+.talk h2.t-long { font-size: clamp(24px, 2.6vw, 34px); max-width: 34em; }
+/* a row of short fragments in place of prose bullets */
+.talk .t-frags { display: flex; flex-wrap: wrap; gap: 12px 14px; margin-top: 22px; }
+.talk .t-frags span { font: 600 clamp(17px, 1.75vw, 23px)/1.25 var(--sans); padding: 10px 18px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--fg); }
+.talk .t-frags.t-open span { background: none; border: 2px dashed var(--mute-2); color: var(--ink-2); font-weight: 500; }
+.talk .t-frags + .t-frags { margin-top: 12px; }
+/* the two scores as formulas */
+.talk .t-key2 { align-items: center; }
+.talk .t-key2 > b { font-size: 1.15em; }
+.talk .t-key2 > span { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; color: var(--fg); font-size: 1.3em; }
+.talk .t-key2 > span small { font: 500 17px/1.35 var(--sans); color: var(--ink-2); }
+
+/* ---------- narrow screens (reading on a phone, not presenting) ---------- */
+@media (max-width: 900px) {
+  .talk .tp-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .talk .tp-step:not(:last-child)::after { display: none; }
+  .talk .pfig, .talk .tc-wrap { max-width: 100% !important; }
+  .talk .t-img img { max-height: none; }
+  .t-hud .t-keys { display: none; }
+}
+@media (max-width: 600px) {
+  .talk .tslide { min-height: 0; padding: 36px 0 44px; }
+  .talk .tfig-body svg { max-height: none; }
+  .talk .tfig[data-tfig="thread"] .tfig-body, .talk .tfig[data-tfig="bridge"] .tfig-body { overflow-x: auto; }
+  .talk .tfig[data-tfig="thread"] svg, .talk .tfig[data-tfig="bridge"] svg { min-width: 760px; }
+}
+@media print {
+  .t-hud, .t-bar { display: none !important; }
+  .talk .tslide { min-height: 0; break-inside: avoid; }
+}
+.talk .t-eqbig { font-size: clamp(22px, 2.4vw, 34px); margin: 14px 0 20px; color: var(--fg); }
+
+/* ---------- round two: the network glyph, quiet corner word, the aim, small fixes ---------- */
+/* a network, drawn the same way everywhere (talk.js net() and fwd()) */
+.talk .tn-wire { stroke: var(--line); stroke-width: 1.2; }
+.talk .tn-layer { fill: var(--surface); stroke: var(--mute-2); stroke-width: 1.5; }
+.talk .tn-layer.tn-hl { stroke: var(--accent); stroke-width: 4; }
+.talk .tn-unit { fill: var(--bg); stroke-width: 3; }
+.talk .tn-in { stroke: var(--mute); stroke-width: 2.5; }
+.talk .tn-fwd { fill: none; stroke: var(--accent); stroke-width: 3; }
+.talk .tn-fwdt { font: 600 18px var(--sans); fill: var(--accent); }
+.talk .tn-tap { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 7 5; }
+.talk .tn-band { fill: color-mix(in srgb, var(--accent) 6%, transparent); stroke: none; }
+.talk .td-note { font: 400 15px var(--sans); fill: var(--mute); }
+.talk .tg-pick { fill: none; stroke: var(--accent); stroke-width: 3.5; }
+/* the constraint and the eigenproblem, under the energy */
+.talk .t-constraint { margin: 10px auto 0; text-align: center; font-size: clamp(17px, 1.6vw, 22px); color: var(--fg); }
+.talk .t-constraint small { display: block; margin-top: 4px; font: 500 16px var(--sans); color: var(--ink-2); }
+/* pipeline: arrows between the cards that can be seen from the back */
+.talk .tp-step:not(:last-child)::after { color: var(--fg); font-size: 26px; font-weight: 700; right: -25px; }
+/* the language-model screenshot: one frame (its own), no border round it */
+.talk #t-lm .t-img img { border: 0; border-radius: 6px; }
+/* presenting: no viewer link; the primer figures' smallest labels a size up */
+body.t-present .talk .pf-open { display: none; }
+body.t-present .talk .pf-tick { font-size: 14px; }
+body.t-present .talk .pf-ticks { height: 18px; }
+body.t-present .talk .pf-psub { font-size: 14.5px; }
+body.t-present .talk .pf-ptitle, body.t-present .talk .pf-small .pf-ptitle b { font-size: 15.5px; }
+body.t-present .talk .pf-key { font-size: 15.5px; }
+body.t-present .talk .pf-where, body.t-present .talk .pf-tielab { font-size: 15px; }
+body.t-present .talk .pf-readout, body.t-present .talk .pf-hint { font-size: 16px; }
+
+/* ---- redesign: two-column figure row, a line of mathematics under a figure, and fold-away detail */
+.talk .t-two { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; }
+.talk .t-two > figure { margin: 0; min-width: 0; }
+.talk .t-math { text-align: center; margin: 14px 0 4px; font-size: clamp(17px, 1.6vw, 22px); color: var(--fg); }
+.talk details.t-how { margin: 8px 0 0; max-width: 1100px; font: 400 15px/1.5 var(--sans); color: var(--ink-2); }
+.talk details.t-how > summary { cursor: pointer; font-weight: 600; }
+.talk details.t-how > p { margin: 6px 0 0; }
+.talk .t-vid .t-vid-wrap { width: min(100%, 100vh); margin: 0 auto; }
+.talk .t-vid video { display: block; width: 100%; height: auto; border-radius: 8px; }
+.talk .t-vid .t-vid-labels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 14px 6px; font: 400 18px/1.3 var(--sans); color: var(--ink-2); }
+.talk .t-vid .t-vid-labels b { color: var(--fg); font-weight: 650; }
+.talk .t-warn { max-width: 1100px; margin: 10px auto 0; padding: 10px 18px; border: 1.5px solid var(--accent); border-radius: 10px; font: 600 clamp(18px, 1.5vw, 22px)/1.35 var(--sans); color: var(--fg); text-align: center; }
+
+/* t-neighbours: a side note in the empty space right of the figure (wide screens); below it otherwise */
+.talk .t-sidewrap { position: relative; }
+.talk .t-side { margin: 12px 0 0; padding: 10px 16px; border-left: 3px solid var(--line-2, var(--mute)); font-size: 18px; line-height: 1.35; color: var(--ink-2); max-width: 70ch; }
+.talk .t-side h3 { margin: 0 0 6px; font-size: 18px; font-weight: 700; color: var(--fg); }
+.talk .t-side p { margin: 0 0 8px; }
+.talk .t-side a.p-cite { color: var(--ink-2); }
+@media (min-width: 1400px) { .talk .t-side { position: absolute; top: 0; right: 0; width: 375px; margin: 0; line-height: 1.3; } }
+
+/* ---------- section dividers ---------- */
+.talk .t-divider { justify-content: center; }
+.talk .t-divider > h1 { font-size: clamp(40px, 5.6vw, 84px); line-height: 1.08; margin-bottom: 34px; }
+.talk .t-secs { display: flex; flex-wrap: wrap; gap: 10px 14px; font: 500 clamp(15px, 1.35vw, 19px) var(--sans); color: var(--mute); }
+.talk .t-secs span { padding: 6px 16px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--mute) 35%, transparent); }
+.talk .t-secs span.on { color: var(--on-accent); background: var(--accent); border-color: var(--accent); font-weight: 650; }
+/* two players, or one, in the trio layout */
+.talk .t-duo .t-trio-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.talk .t-duo { max-width: min(100%, calc((100vh - 360px) * 2.05)); }
+.talk .t-solo .t-trio-row { grid-template-columns: minmax(0, 1fr); }
+.talk .t-solo { max-width: min(100%, calc((100vh - 360px) * 1.02)); }
+
+/* ---------- titles, section labels, type signatures ---------- */
+.talk .t-kicker { font: 700 clamp(15px, 1.45vw, 21px)/1.3 var(--sans); letter-spacing: .07em; margin-bottom: 10px; }
+.talk .t-crumbs { margin-left: .9em; font-weight: 600; text-transform: none; letter-spacing: .01em; }
+.talk .t-crumbs span { color: color-mix(in srgb, var(--mute) 80%, transparent); }
+.talk .t-crumbs span + span::before { content: "→"; margin: 0 .55em; color: color-mix(in srgb, var(--mute) 55%, transparent); font-weight: 400; }
+.talk .t-crumbs span.on { color: var(--accent); font-weight: 750; text-decoration: underline; text-underline-offset: .28em; text-decoration-thickness: 2px; }
+.talk .tslide > h2 { margin-bottom: 8px; }
+.talk .t-lede { font: 400 clamp(18px, 1.85vw, 25px)/1.35 var(--serif); color: var(--ink-2); max-width: 52em; margin-bottom: 14px; text-wrap: pretty; }
+.talk .t-lede.t-long { font-size: clamp(21px, 2.3vw, 31px); color: var(--fg); max-width: 36em; }
+.talk .t-sig { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 8px 14px; margin: 14px 0 6px; }
+.talk .t-sig > div { padding: 9px 18px 10px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--accent) 7%, transparent); font-size: clamp(17px, 1.55vw, 22px); text-align: center; color: var(--fg); max-width: 34em; }
+.talk .t-sig b { display: block; font: 700 .7em/1.3 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--accent); margin-bottom: 5px; }
+.talk .t-sig small { display: block; font: 400 .74em/1.35 var(--sans); color: var(--ink-2); margin-top: 5px; }
+.talk .t-sig > i { align-self: center; font-style: normal; color: var(--accent); font-size: 1.7em; line-height: 1; }
+.talk .t-duo, .talk .t-solo { margin-left: auto; margin-right: auto; }
+.talk .t-beside { display: flex; gap: clamp(20px, 2.6vw, 44px); align-items: center; justify-content: center; }
+.talk .t-beside > figure { flex: 1 1 0; min-width: 0; margin: 0; }
+.talk .t-besidecol { flex: 0 0 min(23em, 30%); display: flex; flex-direction: column; gap: 18px; }
+.talk .t-besidecol .t-sig { margin: 0; }
+.talk .t-besidecol .t-sig > div { max-width: none; width: 100%; }
+.talk .t-cap { font: 400 clamp(14px, 1.15vw, 17px)/1.45 var(--sans); color: var(--ink-2); }
+.talk .t-beside .t-duo { max-width: min(100%, calc((100vh - 290px) * 2.02)); }
+.talk .t-beside .t-solo { max-width: min(100%, calc((100vh - 290px) * 1.0)); }
+@media (max-width: 900px) { .talk .t-beside { flex-direction: column; align-items: stretch; } .talk .t-besidecol { flex-basis: auto; } }
+
+/* ---- shared network glyph (js/talk_fig_common.js): a residual stream with grey blocks */
+.talk .tg-stream { fill: none; stroke: var(--fg); stroke-width: 3; stroke-linecap: round; }
+.talk .tg-tap { fill: none; stroke: var(--mute); stroke-width: 1.6; }
+.talk .tg-block { fill: color-mix(in srgb, var(--mute) 34%, var(--surface)); stroke: var(--mute); stroke-width: 1.4; }
+.talk .tg-read { fill: var(--accent); stroke: var(--bg); stroke-width: 2.5; }
+.talk .tg-lab { fill: var(--ink-2); font: 500 19px var(--sans); }
+.talk .tg-dim .tg-stream { stroke: var(--mute); stroke-width: 2; }
+.talk .tg-dim .tg-block { fill: color-mix(in srgb, var(--mute) 18%, transparent); stroke: color-mix(in srgb, var(--mute) 60%, transparent); }
+
+/* ---- method slides (section[data-mstep]): the overview picture as a grey mini-map in the top-right corner (talk.js) */
+.talk .tslide[data-mstep] { position: relative; }
+.talk .t-mini { position: absolute; top: calc(var(--t-pad) - 6px); right: 0; width: 300px; pointer-events: none; z-index: 1; }
+body.t-present .talk .t-mini { top: clamp(12px, 2.6vh, 30px); }
+.talk .t-mini svg { display: block; width: 100%; height: auto; }
+@media (max-width: 900px) { .talk .t-mini { display: none; } }
+/* the projections slide: a Play-all button and the one shared note above the three players */
+.talk .t-trio-top { display: flex; align-items: center; gap: 18px; margin-bottom: 8px; font: 500 clamp(16px, 1.3vw, 19px)/1.3 var(--sans); color: var(--ink-2); }
+.talk .t-trio-top > span { margin-left: auto; font: 400 13px/1.3 var(--sans); color: var(--ink-2); }
+.talk .t-trio-top .t-playall { margin: 0; flex: none; }
+.talk .t-trio3 { margin-left: auto; margin-right: auto; }
+.talk .t-trio3 h3 { font-size: clamp(17px, 1.45vw, 21px); }
+
+/* ---------- round 6: no kicker on content slides; logo; a quiet progress line ---------- */
+/* the kicker stays in the HTML (the backup index groups by its text) but shows only on the title and the dividers */
+.talk .tslide:not(.t-title):not(.t-divider):not(.t-backup-index) > .t-kicker { display: none; }
+/* title slide: the logo beside the title block */
+.talk .t-title { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(28px, 4vw, 72px); align-content: center; }
+.talk .t-title > * { grid-column: 1; }
+.talk .t-title > .t-logo { grid-column: 2; grid-row: 1 / span 6; align-self: center; width: clamp(150px, 15vw, 230px); color: var(--fg); }
+.talk .t-logo svg { display: block; width: 100%; height: auto; }
+@media (max-width: 900px) { .talk .t-title { display: flex; } .talk .t-title > .t-logo { width: 120px; margin-bottom: 18px; } }
+/* every other slide: the mark only, small, bottom-left (the counter and buttons sit bottom-right) */
+.talk .t-mark { position: fixed; left: 20px; bottom: 12px; z-index: 29; width: 72px; color: color-mix(in srgb, var(--fg) 62%, var(--mute)); pointer-events: none; }
+.talk .t-mark svg { display: block; width: 100%; height: auto; }
+.talk[data-slide="title"] .t-mark { display: none; }
+/* the parts of the talk as small stations at the bottom edge of content slides; add class "t-noprog" to .talk to remove */
+.talk .t-prog { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 29; pointer-events: none; opacity: .9; }
+.talk .t-prog svg { display: block; }
+.talk:not([data-slide="content"]) .t-prog, .talk.t-noprog .t-prog { display: none; }
+.fr-prog .fr-rail { stroke: color-mix(in srgb, var(--mute) 45%, transparent); stroke-width: 2.2; }
+.fr-prog .fr-rail.done { stroke: color-mix(in srgb, var(--mute) 80%, transparent); }
+.fr-prog .fr-st.done { fill: var(--mute); }
+.fr-prog .fr-st.now { fill: var(--accent); }
+.fr-prog .fr-st.next { fill: var(--bg); stroke: color-mix(in srgb, var(--mute) 65%, transparent); stroke-width: 1.6; }
+.fr-prog .fr-stn { font: 500 16px var(--sans); letter-spacing: .02em; fill: var(--mute); }
+.fr-prog .fr-stn.now { fill: var(--accent); font-weight: 650; }
+/* option: the section's name as a small grey word beside the counter (class "t-secword" on .talk) */
+.t-hud .t-secname { display: none; color: var(--mute); letter-spacing: .02em; }
+body:has(.talk.t-secword[data-slide="content"]) .t-hud .t-secname:not(:empty) { display: inline; }
+@media (max-width: 900px) { .talk .t-prog { display: none; } }
+@media print { .talk .t-mark, .talk .t-prog { display: none; } }
+/* round 6b: content slides keep their title at the top (the kicker is gone, so nothing sits above it) and centre the
+   rest of the slide in the room left below the title. Title slide, dividers and backups keep the centred layout. */
+.talk .tslide[data-part="main"]:not(.t-title):not(.t-divider) { justify-content: flex-start; }
+.talk .tslide[data-part="main"]:not(.t-title):not(.t-divider) > h2 + * { margin-top: auto; }
+.talk .tslide[data-part="main"]:not(.t-title):not(.t-divider)::after { content: ""; flex: 0 0 0; margin-top: auto; }
+
+/* ---------- round 7: presenting at any screen size (talk.js). Off the design size (1920 x 1080), presenting mode
+   shows the deck in a 1920 x 1080 iframe scaled to fit and letterboxed; the page underneath is hidden. ---------- */
+.t-stage { position: fixed; inset: 0; z-index: 2147483000; background: var(--bg); overflow: hidden; }
+.t-stage iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; background: var(--bg); }
+body.t-staged > :not(.t-stage) { visibility: hidden; }
+html:has(body.t-staged) { overflow: hidden; }
+
+/* ---------- round 7: the play slot, bottom left beside the logo mark (talk.js); the figure's own button is hidden */
+.talk .t-psrc, .talk .t-ssrc { display: none !important; }
+/* round 8: the footer at 1920 x 1080. Left: logo mark (x 20-92), then .t-footl from x 108: the orange play button and
+   the scrub slider standing in for the slide's own (talk.js). Centre: the progress line (x 580-1340, 48 px tall).
+   Right: the slide's citations on the bottom line, level with the progress labels; the counter above them. */
+.talk .t-footl { position: fixed; left: 108px; bottom: 16px; z-index: 31; display: flex; align-items: center; gap: 18px; }
+.talk .t-play {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 10px 20px 10px 16px; border-radius: 99px; border: 0;
+  background: var(--accent); color: var(--on-accent); cursor: pointer;
+  font: 650 19px/1 var(--sans); letter-spacing: .01em;
+}
+.talk .t-play[hidden], .talk .t-scrub[hidden] { display: none; }
+.talk .t-play:hover { filter: brightness(1.08); }
+.talk .t-play:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.talk .t-play svg { width: 17px; height: 17px; display: block; fill: currentColor; }
+.talk .t-play .t-pause-i, .talk .t-play.on .t-play-i { display: none; }
+.talk .t-play.on .t-pause-i { display: inline; }
+.talk .t-play span { min-width: 3.1em; }
+.talk .t-scrub { width: 320px; height: 28px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.talk .t-scrub:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.talk .tslide > .t-cites { display: none; }
+.talk .t-footcites {
+  position: fixed; right: 20px; bottom: 12px; z-index: 30; max-width: 540px; text-align: right;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 14.5px/1.3 var(--sans); color: var(--mute);
+}
+.talk .t-footcites[hidden] { display: none; }
+.talk .t-footcites a { color: inherit; text-decoration-color: color-mix(in srgb, var(--mute) 45%, transparent); }
+.talk .t-footcites a:hover { color: var(--fg); }
+/* the counter sits above the citations (presenting); in the page view the citations sit above the counter's pill */
+body.t-present .t-hud { bottom: 38px; right: 8px; }
+body:not(.t-present) .talk .t-footcites { bottom: 50px; }
+/* the taller footer: slide content stops above it (talk.js fit() shrinks a figure that is then too tall) */
+body.t-present .talk .tslide { padding-bottom: 96px; }
+@media (max-width: 900px) { .talk .t-footcites { display: none; } .talk .tslide > .t-cites { display: block; margin-top: 12px; font-size: 13px; color: var(--mute); } }
+@media print { .talk .t-footl, .talk .t-footcites { display: none; } .talk .tslide > .t-cites { display: block; font-size: 12px; color: var(--mute); } }
+
+/* ---------- round 7: title slide hierarchy: title, then author, collaborators, thanks; seminar line small above */
+.talk .t-title > .t-kicker { font-size: clamp(15px, 1.1vw, 21px); letter-spacing: .12em; margin-bottom: clamp(14px, 1.4vw, 26px); }
+.talk .t-title > h1 { font-size: clamp(40px, 4.7vw, 90px); line-height: 1.04; max-width: 13em; margin-bottom: clamp(26px, 2.6vw, 50px); }
+.talk .t-title .t-credits { margin-top: 0; max-width: none; }
+.talk .t-title .t-credits.t-author { font: 600 clamp(20px, 1.7vw, 32px)/1.3 var(--sans); color: var(--fg); margin-bottom: 6px; }
+.talk .t-title .t-credits:not(.t-author):not(.t-thanks) { font-size: clamp(16px, 1.25vw, 24px); color: var(--ink-2); }
+.talk .t-title .t-credits.t-thanks { margin-top: clamp(20px, 1.8vw, 34px); font-size: clamp(14px, 1vw, 19px); color: var(--mute); }
+.talk .t-title > .t-logo { width: clamp(150px, 15.5vw, 300px); }
+
+/* epigraph on the title and final slides. Source Serif 4 ships no polytonic Greek (U+1F00-1FFF), so the Greek line is set in Gentium Plus throughout */
+@font-face { font-family: "Gentium Plus Greek"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(../vendor/fonts/gentium-plus-greek-400-normal.woff2) format("woff2");
+  unicode-range: U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF; }
+@font-face { font-family: "Gentium Plus Greek"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(../vendor/fonts/gentium-plus-greek-ext-400-normal.woff2) format("woff2");
+  unicode-range: U+1F00-1FFF; }
+.talk .t-epi { margin: clamp(26px, 2.6vw, 50px) 0 0; max-width: none; }
+.talk .t-epi p { margin: 0; max-width: none; text-wrap: balance; }
+.talk .t-epi .t-epi-gr { font: 400 clamp(19px, 1.5vw, 29px)/1.4 "Gentium Plus Greek", var(--serif); color: color-mix(in srgb, var(--fg) 74%, var(--bg)); }
+.talk .t-epi .t-epi-en { font: italic 400 clamp(15px, 1.1vw, 21px)/1.45 var(--serif); color: color-mix(in srgb, var(--fg) 54%, var(--bg)); margin-top: 4px; }
+.talk .t-epi .t-epi-by { font: 500 clamp(12px, .85vw, 16px)/1.3 var(--sans); letter-spacing: .05em; color: var(--mute); margin-top: 10px; }
+.talk .t-epi .t-epi-by::before { content: "\2014\00a0"; }
+.talk #t-final > .t-epi { text-align: center; margin-top: clamp(30px, 3vw, 58px); }
+/* title slide: the epigraph sits apart, bottom right under the logo, not in the text column */
+.talk .t-title > .t-logo { grid-row: 1 / span 6; }
+.talk .t-title .t-credits.t-video { margin-top: clamp(12px, 1.2vw, 22px); font-size: clamp(15px, 1.3vw, 19px); }
+.talk .t-title .t-video a { color: var(--accent); }
+.talk .t-title > .t-epi { grid-column: 1 / -1; grid-row: 7; justify-self: end; text-align: right; margin-top: clamp(40px, 5vw, 96px); }

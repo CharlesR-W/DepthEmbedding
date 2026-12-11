@@ -1,0 +1,1346 @@
+{
+ "aff.angular.chi2_frac": {
+  "value": 0.6569731003363765,
+  "text": "0.657",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.angular.chi2_frac ← smooth_measurements.json / probes.fresh.rows.angular.metrics.chi2_frac"
+ },
+ "aff.angular.effective_neighbors": {
+  "value": 1986.1568548262896,
+  "text": "1986.157",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.angular.effective_neighbors ← smooth_measurements.json / probes.fresh.rows.angular.metrics.effective_neighbors"
+ },
+ "aff.angular.map_knn15": {
+  "value": 0.4273885302632762,
+  "text": "0.427",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.angular.map_knn15 ← smooth_measurements.json / probes.fresh.rows.angular.metrics.map_knn15"
+ },
+ "aff.angular.pca_unit_independent": {
+  "value": 0.9722282399707071,
+  "text": "0.972",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.angular.pca_unit_independent ← smooth_measurements.json / probes.fresh.rows.angular.metrics.pca_unit_independent"
+ },
+ "aff.angular.recall15": {
+  "value": 0.17039027777777777,
+  "text": "0.170",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.angular.recall15 ← smooth_measurements.json / probes.fresh.rows.angular.metrics.recall15"
+ },
+ "aff.angular.seed_ari_calibrated": {
+  "value": 0.2603850714245383,
+  "text": "0.260",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.angular.seed_ari_calibrated ← smooth_measurements.json / probes.fresh.rows.angular.metrics.seed_ari_calibrated"
+ },
+ "aff.angular.seed_calibrated": {
+  "value": 0.9228268997644548,
+  "text": "0.923",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.angular.seed_calibrated ← smooth_measurements.json / probes.fresh.rows.angular.metrics.seed_calibrated"
+ },
+ "aff.angular.split16": {
+  "value": 0.9498521928909316,
+  "text": "0.950",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.angular.split16 ← smooth_measurements.json / probes.fresh.rows.angular.metrics.split16"
+ },
+ "aff.angular.split_ari_calibrated": {
+  "value": 0.4661442238974952,
+  "text": "0.466",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.angular.split_ari_calibrated ← smooth_measurements.json / probes.fresh.rows.angular.metrics.split_ari_calibrated"
+ },
+ "aff.ea100.chi2_frac": {
+  "value": 0.7539896560640633,
+  "text": "0.754",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.ea100.chi2_frac ← smooth_measurements.json / probes.fresh.rows.ea100.metrics.chi2_frac"
+ },
+ "aff.ea100.effective_neighbors": {
+  "value": 144.51591369367878,
+  "text": "144.516",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.ea100.effective_neighbors ← smooth_measurements.json / probes.fresh.rows.ea100.metrics.effective_neighbors"
+ },
+ "aff.ea100.map_knn15": {
+  "value": 0.8935814713855467,
+  "text": "0.894",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.ea100.map_knn15 ← smooth_measurements.json / probes.fresh.rows.ea100.metrics.map_knn15"
+ },
+ "aff.ea100.pca_unit_independent": {
+  "value": 0.5487836935470835,
+  "text": "0.549",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.ea100.pca_unit_independent ← smooth_measurements.json / probes.fresh.rows.ea100.metrics.pca_unit_independent"
+ },
+ "aff.ea100.recall15": {
+  "value": 0.22668472222222225,
+  "text": "0.227",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.ea100.recall15 ← smooth_measurements.json / probes.fresh.rows.ea100.metrics.recall15"
+ },
+ "aff.ea100.seed_ari_calibrated": {
+  "value": 0.5793437748472838,
+  "text": "0.579",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.ea100.seed_ari_calibrated ← smooth_measurements.json / probes.fresh.rows.ea100.metrics.seed_ari_calibrated"
+ },
+ "aff.ea100.seed_calibrated": {
+  "value": 0.9628077132909659,
+  "text": "0.963",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.ea100.seed_calibrated ← smooth_measurements.json / probes.fresh.rows.ea100.metrics.seed_calibrated"
+ },
+ "aff.ea100.split16": {
+  "value": 0.7705855908825754,
+  "text": "0.771",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.ea100.split16 ← smooth_measurements.json / probes.fresh.rows.ea100.metrics.split16"
+ },
+ "aff.ea100.split_ari_calibrated": {
+  "value": 0.41998633800873464,
+  "text": "0.420",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.ea100.split_ari_calibrated ← smooth_measurements.json / probes.fresh.rows.ea100.metrics.split_ari_calibrated"
+ },
+ "aff.knn10.chi2_frac": {
+  "value": 0.7867164959405106,
+  "text": "0.787",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn10.chi2_frac ← smooth_measurements.json / probes.fresh.rows.knn10.metrics.chi2_frac"
+ },
+ "aff.knn10.effective_neighbors": {
+  "value": 11.641569476018187,
+  "text": "11.642",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn10.effective_neighbors ← smooth_measurements.json / probes.fresh.rows.knn10.metrics.effective_neighbors"
+ },
+ "aff.knn10.map_knn15": {
+  "value": 0.9529975149632235,
+  "text": "0.953",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn10.map_knn15 ← smooth_measurements.json / probes.fresh.rows.knn10.metrics.map_knn15"
+ },
+ "aff.knn10.pca_unit_independent": {
+  "value": 0.45749007400095787,
+  "text": "0.457",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn10.pca_unit_independent ← smooth_measurements.json / probes.fresh.rows.knn10.metrics.pca_unit_independent"
+ },
+ "aff.knn10.recall15": {
+  "value": 0.26258888888888887,
+  "text": "0.263",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn10.recall15 ← smooth_measurements.json / probes.fresh.rows.knn10.metrics.recall15"
+ },
+ "aff.knn10.seed_ari_calibrated": {
+  "value": 0.3753557772092149,
+  "text": "0.375",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn10.seed_ari_calibrated ← smooth_measurements.json / probes.fresh.rows.knn10.metrics.seed_ari_calibrated"
+ },
+ "aff.knn10.seed_calibrated": {
+  "value": 0.9042593300258523,
+  "text": "0.904",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn10.seed_calibrated ← smooth_measurements.json / probes.fresh.rows.knn10.metrics.seed_calibrated"
+ },
+ "aff.knn10.split16": {
+  "value": 0.6805338326330204,
+  "text": "0.681",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn10.split16 ← smooth_measurements.json / probes.fresh.rows.knn10.metrics.split16"
+ },
+ "aff.knn10.split_ari_calibrated": {
+  "value": 0.37560465415071853,
+  "text": "0.376",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn10.split_ari_calibrated ← smooth_measurements.json / probes.fresh.rows.knn10.metrics.split_ari_calibrated"
+ },
+ "aff.knn15.chi2_frac": {
+  "value": 0.7828929378712859,
+  "text": "0.783",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn15.chi2_frac ← smooth_measurements.json / probes.fresh.rows.knn15.metrics.chi2_frac"
+ },
+ "aff.knn15.effective_neighbors": {
+  "value": 17.68208567768002,
+  "text": "17.682",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn15.effective_neighbors ← smooth_measurements.json / probes.fresh.rows.knn15.metrics.effective_neighbors"
+ },
+ "aff.knn15.map_knn15": {
+  "value": 1.0,
+  "text": "1.000",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn15.map_knn15 ← smooth_measurements.json / probes.fresh.rows.knn15.metrics.map_knn15"
+ },
+ "aff.knn15.pca_unit_independent": {
+  "value": 0.49349894472731337,
+  "text": "0.493",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn15.pca_unit_independent ← smooth_measurements.json / probes.fresh.rows.knn15.metrics.pca_unit_independent"
+ },
+ "aff.knn15.recall15": {
+  "value": 0.25250833333333333,
+  "text": "0.253",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn15.recall15 ← smooth_measurements.json / probes.fresh.rows.knn15.metrics.recall15"
+ },
+ "aff.knn15.seed_ari_calibrated": {
+  "value": 0.41246234798670317,
+  "text": "0.412",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn15.seed_ari_calibrated ← smooth_measurements.json / probes.fresh.rows.knn15.metrics.seed_ari_calibrated"
+ },
+ "aff.knn15.seed_calibrated": {
+  "value": 0.9487640525935165,
+  "text": "0.949",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn15.seed_calibrated ← smooth_measurements.json / probes.fresh.rows.knn15.metrics.seed_calibrated"
+ },
+ "aff.knn15.split16": {
+  "value": 0.728927223264981,
+  "text": "0.729",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn15.split16 ← smooth_measurements.json / probes.fresh.rows.knn15.metrics.split16"
+ },
+ "aff.knn15.split_ari_calibrated": {
+  "value": 0.3393234590631488,
+  "text": "0.339",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn15.split_ari_calibrated ← smooth_measurements.json / probes.fresh.rows.knn15.metrics.split_ari_calibrated"
+ },
+ "aff.knn30.chi2_frac": {
+  "value": 0.7758270897771999,
+  "text": "0.776",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn30.chi2_frac ← smooth_measurements.json / probes.fresh.rows.knn30.metrics.chi2_frac"
+ },
+ "aff.knn30.effective_neighbors": {
+  "value": 35.83083207031953,
+  "text": "35.831",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn30.effective_neighbors ← smooth_measurements.json / probes.fresh.rows.knn30.metrics.effective_neighbors"
+ },
+ "aff.knn30.map_knn15": {
+  "value": 0.972495553253067,
+  "text": "0.972",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn30.map_knn15 ← smooth_measurements.json / probes.fresh.rows.knn30.metrics.map_knn15"
+ },
+ "aff.knn30.pca_unit_independent": {
+  "value": 0.5383902738268292,
+  "text": "0.538",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn30.pca_unit_independent ← smooth_measurements.json / probes.fresh.rows.knn30.metrics.pca_unit_independent"
+ },
+ "aff.knn30.recall15": {
+  "value": 0.2352986111111111,
+  "text": "0.235",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn30.recall15 ← smooth_measurements.json / probes.fresh.rows.knn30.metrics.recall15"
+ },
+ "aff.knn30.seed_ari_calibrated": {
+  "value": 0.4676651465249094,
+  "text": "0.468",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn30.seed_ari_calibrated ← smooth_measurements.json / probes.fresh.rows.knn30.metrics.seed_ari_calibrated"
+ },
+ "aff.knn30.seed_calibrated": {
+  "value": 0.9614369284541241,
+  "text": "0.961",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn30.seed_calibrated ← smooth_measurements.json / probes.fresh.rows.knn30.metrics.seed_calibrated"
+ },
+ "aff.knn30.split16": {
+  "value": 0.8014638440234194,
+  "text": "0.801",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn30.split16 ← smooth_measurements.json / probes.fresh.rows.knn30.metrics.split16"
+ },
+ "aff.knn30.split_ari_calibrated": {
+  "value": 0.43808419426526435,
+  "text": "0.438",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.knn30.split_ari_calibrated ← smooth_measurements.json / probes.fresh.rows.knn30.metrics.split_ari_calibrated"
+ },
+ "aff.linear.chi2_frac": {
+  "value": 0.6319506453301855,
+  "text": "0.632",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.linear.chi2_frac ← smooth_measurements.json / probes.fresh.rows.linear.metrics.chi2_frac"
+ },
+ "aff.linear.effective_neighbors": {
+  "value": 1971.6192401284866,
+  "text": "1971.619",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.linear.effective_neighbors ← smooth_measurements.json / probes.fresh.rows.linear.metrics.effective_neighbors"
+ },
+ "aff.linear.map_knn15": {
+  "value": 0.42545440507465815,
+  "text": "0.425",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.linear.map_knn15 ← smooth_measurements.json / probes.fresh.rows.linear.metrics.map_knn15"
+ },
+ "aff.linear.pca_unit_independent": {
+  "value": 0.9756099826741491,
+  "text": "0.976",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.linear.pca_unit_independent ← smooth_measurements.json / probes.fresh.rows.linear.metrics.pca_unit_independent"
+ },
+ "aff.linear.recall15": {
+  "value": 0.17352083333333335,
+  "text": "0.174",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.linear.recall15 ← smooth_measurements.json / probes.fresh.rows.linear.metrics.recall15"
+ },
+ "aff.linear.seed_ari_calibrated": {
+  "value": 0.35068080445831035,
+  "text": "0.351",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.linear.seed_ari_calibrated ← smooth_measurements.json / probes.fresh.rows.linear.metrics.seed_ari_calibrated"
+ },
+ "aff.linear.seed_calibrated": {
+  "value": 0.9212805619416847,
+  "text": "0.921",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.linear.seed_calibrated ← smooth_measurements.json / probes.fresh.rows.linear.metrics.seed_calibrated"
+ },
+ "aff.linear.split16": {
+  "value": 0.9514672370815167,
+  "text": "0.951",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.linear.split16 ← smooth_measurements.json / probes.fresh.rows.linear.metrics.split16"
+ },
+ "aff.linear.split_ari_calibrated": {
+  "value": 0.5703733106875246,
+  "text": "0.570",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.linear.split_ari_calibrated ← smooth_measurements.json / probes.fresh.rows.linear.metrics.split_ari_calibrated"
+ },
+ "aff.pca.recall15": {
+  "value": 0.3743013888888889,
+  "text": "0.374",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.literal.pca_unit_recall15 ← smooth_measurements.json / probes.fresh.literal_pca.metrics.pca_unit_recall15"
+ },
+ "aff.pca.split16": {
+  "value": 0.876285194000846,
+  "text": "0.876",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.literal.pca_unit_split_overlap ← smooth_measurements.json / probes.fresh.literal_pca.metrics.pca_unit_split_overlap"
+ },
+ "aff.sea15.chi2_frac": {
+  "value": 0.7710875917541916,
+  "text": "0.771",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea15.chi2_frac ← smooth_measurements.json / probes.fresh.rows.sea15.metrics.chi2_frac"
+ },
+ "aff.sea15.effective_neighbors": {
+  "value": 15.000000000019782,
+  "text": "15.000",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea15.effective_neighbors ← smooth_measurements.json / probes.fresh.rows.sea15.metrics.effective_neighbors"
+ },
+ "aff.sea15.map_knn15": {
+  "value": 0.7980837055197652,
+  "text": "0.798",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea15.map_knn15 ← smooth_measurements.json / probes.fresh.rows.sea15.metrics.map_knn15"
+ },
+ "aff.sea15.pca_unit_independent": {
+  "value": 0.4588140096592891,
+  "text": "0.459",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea15.pca_unit_independent ← smooth_measurements.json / probes.fresh.rows.sea15.metrics.pca_unit_independent"
+ },
+ "aff.sea15.recall15": {
+  "value": 0.21355833333333335,
+  "text": "0.214",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea15.recall15 ← smooth_measurements.json / probes.fresh.rows.sea15.metrics.recall15"
+ },
+ "aff.sea15.seed_ari_calibrated": {
+  "value": 0.6025778663906037,
+  "text": "0.603",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea15.seed_ari_calibrated ← smooth_measurements.json / probes.fresh.rows.sea15.metrics.seed_ari_calibrated"
+ },
+ "aff.sea15.seed_calibrated": {
+  "value": 0.9040117297003083,
+  "text": "0.904",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea15.seed_calibrated ← smooth_measurements.json / probes.fresh.rows.sea15.metrics.seed_calibrated"
+ },
+ "aff.sea15.split16": {
+  "value": 0.6492122822824419,
+  "text": "0.649",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea15.split16 ← smooth_measurements.json / probes.fresh.rows.sea15.metrics.split16"
+ },
+ "aff.sea15.split_ari_calibrated": {
+  "value": 0.3377500483142503,
+  "text": "0.338",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea15.split_ari_calibrated ← smooth_measurements.json / probes.fresh.rows.sea15.metrics.split_ari_calibrated"
+ },
+ "aff.sea150.chi2_frac": {
+  "value": 0.7504921245304725,
+  "text": "0.750",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea150.chi2_frac ← smooth_measurements.json / probes.fresh.rows.sea150.metrics.chi2_frac"
+ },
+ "aff.sea150.effective_neighbors": {
+  "value": 149.9999999999805,
+  "text": "150.000",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea150.effective_neighbors ← smooth_measurements.json / probes.fresh.rows.sea150.metrics.effective_neighbors"
+ },
+ "aff.sea150.map_knn15": {
+  "value": 0.8404379124800146,
+  "text": "0.840",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea150.map_knn15 ← smooth_measurements.json / probes.fresh.rows.sea150.metrics.map_knn15"
+ },
+ "aff.sea150.pca_unit_independent": {
+  "value": 0.5539143869938501,
+  "text": "0.554",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea150.pca_unit_independent ← smooth_measurements.json / probes.fresh.rows.sea150.metrics.pca_unit_independent"
+ },
+ "aff.sea150.recall15": {
+  "value": 0.20243194444444446,
+  "text": "0.202",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea150.recall15 ← smooth_measurements.json / probes.fresh.rows.sea150.metrics.recall15"
+ },
+ "aff.sea150.seed_ari_calibrated": {
+  "value": 0.48813348817239005,
+  "text": "0.488",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea150.seed_ari_calibrated ← smooth_measurements.json / probes.fresh.rows.sea150.metrics.seed_ari_calibrated"
+ },
+ "aff.sea150.seed_calibrated": {
+  "value": 0.9329979877831069,
+  "text": "0.933",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea150.seed_calibrated ← smooth_measurements.json / probes.fresh.rows.sea150.metrics.seed_calibrated"
+ },
+ "aff.sea150.split16": {
+  "value": 0.8601830555799203,
+  "text": "0.860",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea150.split16 ← smooth_measurements.json / probes.fresh.rows.sea150.metrics.split16"
+ },
+ "aff.sea150.split_ari_calibrated": {
+  "value": 0.39970242023972957,
+  "text": "0.400",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea150.split_ari_calibrated ← smooth_measurements.json / probes.fresh.rows.sea150.metrics.split_ari_calibrated"
+ },
+ "aff.sea50.chi2_frac": {
+  "value": 0.7715877212404537,
+  "text": "0.772",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea50.chi2_frac ← smooth_measurements.json / probes.fresh.rows.sea50.metrics.chi2_frac"
+ },
+ "aff.sea50.effective_neighbors": {
+  "value": 50.00000000000891,
+  "text": "50.000",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea50.effective_neighbors ← smooth_measurements.json / probes.fresh.rows.sea50.metrics.effective_neighbors"
+ },
+ "aff.sea50.map_knn15": {
+  "value": 0.8236927784877007,
+  "text": "0.824",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea50.map_knn15 ← smooth_measurements.json / probes.fresh.rows.sea50.metrics.map_knn15"
+ },
+ "aff.sea50.pca_unit_independent": {
+  "value": 0.5038256000555807,
+  "text": "0.504",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea50.pca_unit_independent ← smooth_measurements.json / probes.fresh.rows.sea50.metrics.pca_unit_independent"
+ },
+ "aff.sea50.recall15": {
+  "value": 0.2059875,
+  "text": "0.206",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea50.recall15 ← smooth_measurements.json / probes.fresh.rows.sea50.metrics.recall15"
+ },
+ "aff.sea50.seed_ari_calibrated": {
+  "value": 0.32478777589134133,
+  "text": "0.325",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea50.seed_ari_calibrated ← smooth_measurements.json / probes.fresh.rows.sea50.metrics.seed_ari_calibrated"
+ },
+ "aff.sea50.seed_calibrated": {
+  "value": 0.9338946242884738,
+  "text": "0.934",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea50.seed_calibrated ← smooth_measurements.json / probes.fresh.rows.sea50.metrics.seed_calibrated"
+ },
+ "aff.sea50.split16": {
+  "value": 0.7630061326457382,
+  "text": "0.763",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea50.split16 ← smooth_measurements.json / probes.fresh.rows.sea50.metrics.split16"
+ },
+ "aff.sea50.split_ari_calibrated": {
+  "value": 0.3475311434965313,
+  "text": "0.348",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.sea50.split_ari_calibrated ← smooth_measurements.json / probes.fresh.rows.sea50.metrics.split_ari_calibrated"
+ },
+ "aff.vmf20.chi2_frac": {
+  "value": 0.7907131671728975,
+  "text": "0.791",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.vmf20.chi2_frac ← smooth_measurements.json / probes.fresh.rows.vmf20.metrics.chi2_frac"
+ },
+ "aff.vmf20.effective_neighbors": {
+  "value": 583.5985887567565,
+  "text": "583.599",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.vmf20.effective_neighbors ← smooth_measurements.json / probes.fresh.rows.vmf20.metrics.effective_neighbors"
+ },
+ "aff.vmf20.map_knn15": {
+  "value": 0.22972657129030866,
+  "text": "0.230",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.vmf20.map_knn15 ← smooth_measurements.json / probes.fresh.rows.vmf20.metrics.map_knn15"
+ },
+ "aff.vmf20.pca_unit_independent": {
+  "value": 0.3389758790620989,
+  "text": "0.339",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.vmf20.pca_unit_independent ← smooth_measurements.json / probes.fresh.rows.vmf20.metrics.pca_unit_independent"
+ },
+ "aff.vmf20.recall15": {
+  "value": 0.12961944444444443,
+  "text": "0.130",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.vmf20.recall15 ← smooth_measurements.json / probes.fresh.rows.vmf20.metrics.recall15"
+ },
+ "aff.vmf20.seed_ari_calibrated": {
+  "value": 0.36787326004333715,
+  "text": "0.368",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.vmf20.seed_ari_calibrated ← smooth_measurements.json / probes.fresh.rows.vmf20.metrics.seed_ari_calibrated"
+ },
+ "aff.vmf20.seed_calibrated": {
+  "value": 0.9517872060989906,
+  "text": "0.952",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.vmf20.seed_calibrated ← smooth_measurements.json / probes.fresh.rows.vmf20.metrics.seed_calibrated"
+ },
+ "aff.vmf20.split16": {
+  "value": 0.625767452662529,
+  "text": "0.626",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.vmf20.split16 ← smooth_measurements.json / probes.fresh.rows.vmf20.metrics.split16"
+ },
+ "aff.vmf20.split_ari_calibrated": {
+  "value": 0.246452862208688,
+  "text": "0.246",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.vmf20.split_ari_calibrated ← smooth_measurements.json / probes.fresh.rows.vmf20.metrics.split_ari_calibrated"
+ },
+ "aff.vmf5.chi2_frac": {
+  "value": 0.7509147744662766,
+  "text": "0.751",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.vmf5.chi2_frac ← smooth_measurements.json / probes.fresh.rows.vmf5.metrics.chi2_frac"
+ },
+ "aff.vmf5.effective_neighbors": {
+  "value": 1584.131880883323,
+  "text": "1584.132",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.vmf5.effective_neighbors ← smooth_measurements.json / probes.fresh.rows.vmf5.metrics.effective_neighbors"
+ },
+ "aff.vmf5.map_knn15": {
+  "value": 0.5655149421884038,
+  "text": "0.566",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.vmf5.map_knn15 ← smooth_measurements.json / probes.fresh.rows.vmf5.metrics.map_knn15"
+ },
+ "aff.vmf5.pca_unit_independent": {
+  "value": 0.7332922527140895,
+  "text": "0.733",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.vmf5.pca_unit_independent ← smooth_measurements.json / probes.fresh.rows.vmf5.metrics.pca_unit_independent"
+ },
+ "aff.vmf5.recall15": {
+  "value": 0.14443333333333336,
+  "text": "0.144",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.vmf5.recall15 ← smooth_measurements.json / probes.fresh.rows.vmf5.metrics.recall15"
+ },
+ "aff.vmf5.seed_ari_calibrated": {
+  "value": 0.3626230711951349,
+  "text": "0.363",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.vmf5.seed_ari_calibrated ← smooth_measurements.json / probes.fresh.rows.vmf5.metrics.seed_ari_calibrated"
+ },
+ "aff.vmf5.seed_calibrated": {
+  "value": 0.959708433362709,
+  "text": "0.960",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.vmf5.seed_calibrated ← smooth_measurements.json / probes.fresh.rows.vmf5.metrics.seed_calibrated"
+ },
+ "aff.vmf5.split16": {
+  "value": 0.9308078855269364,
+  "text": "0.931",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.vmf5.split16 ← smooth_measurements.json / probes.fresh.rows.vmf5.metrics.split16"
+ },
+ "aff.vmf5.split_ari_calibrated": {
+  "value": 0.7247659439037111,
+  "text": "0.725",
+  "tier": "P",
+  "source": "robustness.facts.json:smooth.fresh.vmf5.split_ari_calibrated ← smooth_measurements.json / probes.fresh.rows.vmf5.metrics.split_ari_calibrated"
+ },
+ "audit.inv.a": {
+  "value": 0.5,
+  "text": "0.50",
+  "tier": "S",
+  "source": "rob/audit_site.md, Inversion row"
+ },
+ "audit.inv.b": {
+  "value": 0.1,
+  "text": "0.10",
+  "tier": "S",
+  "source": "rob/audit_site.md, Inversion row"
+ },
+ "audit.seba.changed": {
+  "value": 19,
+  "text": "19",
+  "tier": "S",
+  "source": "rob/audit_site.md, Sets row"
+ },
+ "audit.seba.rows": {
+  "value": 64,
+  "text": "64",
+  "tier": "S",
+  "source": "rob/audit_site.md, Sets row"
+ },
+ "audit.spd.gram": {
+  "value": 0.5294,
+  "text": "0.5294",
+  "tier": "S",
+  "source": "rob/audit_site.md, Talk slides row"
+ },
+ "audit.spd.proj": {
+  "value": 0,
+  "text": "0",
+  "tier": "S",
+  "source": "rob/audit_site.md, Talk slides row"
+ },
+ "audit.x3.after": {
+  "value": 0.92,
+  "text": "0.92%",
+  "tier": "S",
+  "source": "rob/audit_site.md, Adversarial examples row"
+ },
+ "audit.x3.before": {
+  "value": 14.28,
+  "text": "14.28%",
+  "tier": "S",
+  "source": "rob/audit_site.md, Adversarial examples row"
+ },
+ "cg.carry.k10.a1.mean": {
+  "value": -0.26703312372167903,
+  "text": "−0.27",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.a1.mean ← cg/results/carry.json:by_k[10].rules.W[a1_traj].all.mean"
+ },
+ "cg.carry.k10.a1.worse": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.a1.worse ← cg/results/carry.json:by_k[10].rules.W[a1_traj].per_rep[*].all.{mean,worst} > b_b9; replicates worse on both"
+ },
+ "cg.carry.k10.a1.worst": {
+  "value": 1.8990739285945892,
+  "text": "1.90",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.a1.worst ← cg/results/carry.json:by_k[10].rules.W[a1_traj].all.worst"
+ },
+ "cg.carry.k10.a2.mean": {
+  "value": -0.10335497410900037,
+  "text": "−0.10",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.a2.mean ← cg/results/carry.json:by_k[10].rules.W[a2_pairs].all.mean"
+ },
+ "cg.carry.k10.a2.worse": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.a2.worse ← cg/results/carry.json:by_k[10].rules.W[a2_pairs].per_rep[*].all.{mean,worst} > b_b9; replicates worse on both"
+ },
+ "cg.carry.k10.a2.worst": {
+  "value": 1.20616315305233,
+  "text": "1.21",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.a2.worst ← cg/results/carry.json:by_k[10].rules.W[a2_pairs].all.worst"
+ },
+ "cg.carry.k10.l10.mean": {
+  "value": -0.9311868540114826,
+  "text": "−0.93",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.l10.mean ← cg/results/carry.json:by_k[10].rules.W[b_b9].all.mean"
+ },
+ "cg.carry.k10.l10.worst": {
+  "value": 0.0,
+  "text": "0.00",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.l10.worst ← cg/results/carry.json:by_k[10].rules.W[b_b9].all.worst"
+ },
+ "cg.carry.k10.l9.mean": {
+  "value": -0.1356236595246527,
+  "text": "−0.14",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.l9.mean ← cg/results/carry.json:by_k[10].rules.W[b_b8].all.mean"
+ },
+ "cg.carry.k10.l9.worst": {
+  "value": 2.8366987109184265,
+  "text": "2.84",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.l9.worst ← cg/results/carry.json:by_k[10].rules.W[b_b8].all.worst"
+ },
+ "cg.carry.k10.logit.mean": {
+  "value": -0.959669254720211,
+  "text": "−0.96",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.logit.mean ← cg/results/carry.json:by_k[10].rules.W[e_logit].all.mean"
+ },
+ "cg.carry.k10.logit.worst": {
+  "value": -0.04538506269454956,
+  "text": "−0.05",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.logit.worst ← cg/results/carry.json:by_k[10].rules.W[e_logit].all.worst"
+ },
+ "cg.carry.k10.pca.mean": {
+  "value": -0.23271948202616638,
+  "text": "−0.23",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.pca.mean ← cg/results/carry.json:by_k[10].rules.W[c_pca].all.mean"
+ },
+ "cg.carry.k10.pca.worst": {
+  "value": 2.118937909603119,
+  "text": "2.12",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.pca.worst ← cg/results/carry.json:by_k[10].rules.W[c_pca].all.worst"
+ },
+ "cg.carry.k10.walk.mean": {
+  "value": -0.35643823279274833,
+  "text": "−0.36",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.walk.mean ← cg/results/carry.json:by_k[10].rules.W[d_avgwalk].all.mean"
+ },
+ "cg.carry.k10.walk.worst": {
+  "value": 1.9691858887672424,
+  "text": "1.97",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k10.walk.worst ← cg/results/carry.json:by_k[10].rules.W[d_avgwalk].all.worst"
+ },
+ "cg.carry.k32.a1.mean": {
+  "value": -0.15529515925380918,
+  "text": "−0.16",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a1.mean ← cg/results/carry.json:by_k[32].rules.W[a1_traj].all.mean"
+ },
+ "cg.carry.k32.a1.worse": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a1.worse ← cg/results/carry.json:by_k[32].rules.W[a1_traj].per_rep[*].all.{mean,worst} > b_b9; replicates worse on both"
+ },
+ "cg.carry.k32.a1.worst": {
+  "value": 1.5000144243240356,
+  "text": "1.50",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a1.worst ← cg/results/carry.json:by_k[32].rules.W[a1_traj].all.worst"
+ },
+ "cg.carry.k32.a2.mean": {
+  "value": -0.29624016104369527,
+  "text": "−0.30",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a2.mean ← cg/results/carry.json:by_k[32].rules.W[a2_pairs].all.mean"
+ },
+ "cg.carry.k32.a2.worse": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a2.worse ← cg/results/carry.json:by_k[32].rules.W[a2_pairs].per_rep[*].all.{mean,worst} > b_b9; replicates worse on both"
+ },
+ "cg.carry.k32.a2.worst": {
+  "value": 0.14667488262057304,
+  "text": "0.15",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a2.worst ← cg/results/carry.json:by_k[32].rules.W[a2_pairs].all.worst"
+ },
+ "cg.carry.k32.l10.mean": {
+  "value": -0.8353422838780615,
+  "text": "−0.84",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.l10.mean ← cg/results/carry.json:by_k[32].rules.W[b_b9].all.mean"
+ },
+ "cg.carry.k32.l10.worst": {
+  "value": 0.0,
+  "text": "0.00",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.l10.worst ← cg/results/carry.json:by_k[32].rules.W[b_b9].all.worst"
+ },
+ "cg.carry.k32.l9.mean": {
+  "value": -0.4710529463158713,
+  "text": "−0.47",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.l9.mean ← cg/results/carry.json:by_k[32].rules.W[b_b8].all.mean"
+ },
+ "cg.carry.k32.l9.worst": {
+  "value": 2.096880853176117,
+  "text": "2.10",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.l9.worst ← cg/results/carry.json:by_k[32].rules.W[b_b8].all.worst"
+ },
+ "cg.carry.k32.logit.mean": {
+  "value": -0.8124574752421015,
+  "text": "−0.81",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.logit.mean ← cg/results/carry.json:by_k[32].rules.W[e_logit].all.mean"
+ },
+ "cg.carry.k32.logit.worst": {
+  "value": -0.11825696984305978,
+  "text": "−0.12",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.logit.worst ← cg/results/carry.json:by_k[32].rules.W[e_logit].all.worst"
+ },
+ "cg.carry.k32.pca.mean": {
+  "value": -0.3247664322455724,
+  "text": "−0.32",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.pca.mean ← cg/results/carry.json:by_k[32].rules.W[c_pca].all.mean"
+ },
+ "cg.carry.k32.pca.worst": {
+  "value": 1.34647735953331,
+  "text": "1.35",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.pca.worst ← cg/results/carry.json:by_k[32].rules.W[c_pca].all.worst"
+ },
+ "cg.carry.k32.walk.mean": {
+  "value": -0.3625194114736385,
+  "text": "−0.36",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.walk.mean ← cg/results/carry.json:by_k[32].rules.W[d_avgwalk].all.mean"
+ },
+ "cg.carry.k32.walk.worst": {
+  "value": 1.570526510477066,
+  "text": "1.57",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.walk.worst ← cg/results/carry.json:by_k[32].rules.W[d_avgwalk].all.worst"
+ },
+ "cg.carry.rep.n": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.rep.n ← cg/results/carry.json:replicates"
+ },
+ "cg.disp.hi": {
+  "value": 0.9855738580226898,
+  "text": "0.99",
+  "tier": "P",
+  "source": "cg-patching.facts.json:disp.hi ← cg/results/pooled.json:pooled[stem,b1,b2,b3,b4,b5,b6,b7,b8,b9][32][td_pairs|td_traj|td_site|td_full|td_full_src|persite|avgwalk|sph|pca|sc_act|sc_grad|ball|pixball|logit|class].raw.disp_a1.mean; max (median displacement at alpha=1 / D, all groupings)"
+ },
+ "cg.disp.lo": {
+  "value": 0.7316842526197433,
+  "text": "0.73",
+  "tier": "P",
+  "source": "cg-patching.facts.json:disp.lo ← cg/results/pooled.json:pooled[stem,b1,b2,b3,b4,b5,b6,b7,b8,b9][32][td_pairs|td_traj|td_site|td_full|td_full_src|persite|avgwalk|sph|pca|sc_act|sc_grad|ball|pixball|logit|class].raw.disp_a1.mean; min (median displacement at alpha=1 / D, all groupings)"
+ },
+ "cg.kept.l9.persite": {
+  "value": 0.674,
+  "text": "67%",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][persite].raw.kept_a1.mean"
+ },
+ "cg.kept.l9.rand": {
+  "value": 0.09987500000000002,
+  "text": "10%",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][rand].raw.kept_a1.mean"
+ },
+ "cg.kept.l9.td_pairs": {
+  "value": 0.605875,
+  "text": "61%",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][td_pairs].raw.kept_a1.mean"
+ },
+ "cg.l9.logit": {
+  "value": -5.3948830546705775,
+  "text": "−5.39",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][logit].raw.vs_rand.mean"
+ },
+ "cg.l9.persite": {
+  "value": -4.430046083944921,
+  "text": "−4.43",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][persite].raw.vs_rand.mean"
+ },
+ "cg.l9.sc_act": {
+  "value": -4.305322086444396,
+  "text": "−4.31",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][sc_act].raw.vs_rand.mean"
+ },
+ "cg.l9.td_full_src": {
+  "value": -4.797213099199526,
+  "text": "−4.80",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][td_full_src].raw.vs_rand.mean"
+ },
+ "cg.l9.td_pairs": {
+  "value": -3.5847506778895477,
+  "text": "−3.58",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][td_pairs].raw.vs_rand.mean"
+ },
+ "cg.rep.n": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg-patching.facts.json:rep.n ← cg/results/pooled.json:pooled[*][*][*].k_l; replicates per cell"
+ },
+ "cm.r1.bound": {
+  "value": 14.22,
+  "text": "14.22%",
+  "tier": "S",
+  "source": "CoherentModes/pages/audit-2026-12.html, heading R1"
+ },
+ "cm.r1.hi": {
+  "value": 12.85,
+  "text": "12.85%",
+  "tier": "S",
+  "source": "CoherentModes/pages/audit-2026-12.html, heading R1"
+ },
+ "cm.r1.lo": {
+  "value": 12.39,
+  "text": "12.39%",
+  "tier": "S",
+  "source": "CoherentModes/pages/audit-2026-12.html, heading R1"
+ },
+ "ctl.default.fractional_overlap": {
+  "value": 0.8791291392572506,
+  "text": "0.879",
+  "tier": "P",
+  "source": "robustness.facts.json:pair.knn15.default.fractional_overlap ← rob/results/dev-scores/c10-s1_knn15_pair.json / observed / fractional_overlap"
+ },
+ "ctl.default.rotation_cosine": {
+  "value": 0.9559326778155764,
+  "text": "0.956",
+  "tier": "P",
+  "source": "robustness.facts.json:pair.knn15.default.rotation_cosine ← rob/results/dev-scores/c10-s1_knn15_pair.json / observed / rotation_cosine"
+ },
+ "ctl.default.rotation_displacement": {
+  "value": 0.8800532475483201,
+  "text": "0.880",
+  "tier": "P",
+  "source": "robustness.facts.json:pair.knn15.default.rotation_displacement ← rob/results/dev-scores/c10-s1_knn15_pair.json / observed / rotation_displacement"
+ },
+ "ctl.draws": {
+  "value": 39,
+  "text": "39",
+  "tier": "P",
+  "source": "robustness.facts.json:pair.knn15.default.design.draws ← rob/results/dev-scores/c10-s1_knn15_pair.json / draws"
+ },
+ "ctl.free.pos": {
+  "value": 0.01154128787257675,
+  "text": "0.012",
+  "tier": "P",
+  "source": "robustness.facts.json:pair.knn15.default.free.rotation_cosine.threshold95 ← rob/results/dev-scores/c10-s1_knn15_pair.json / free.rotation_cosine / threshold95"
+ },
+ "ctl.links.fractional_overlap": {
+  "value": 0.06370384420687487,
+  "text": "0.064",
+  "tier": "P",
+  "source": "robustness.facts.json:pair.knn15.links.fractional_overlap ← rob/results/dev-control-scores/c10-s1_links.json / observed / fractional_overlap"
+ },
+ "ctl.links.rotation_cosine": {
+  "value": 0.09503111974081663,
+  "text": "0.095",
+  "tier": "P",
+  "source": "robustness.facts.json:pair.knn15.links.rotation_cosine ← rob/results/dev-control-scores/c10-s1_links.json / observed / rotation_cosine"
+ },
+ "ctl.links.rotation_displacement": {
+  "value": 0.01984177061494047,
+  "text": "0.020",
+  "tier": "P",
+  "source": "robustness.facts.json:pair.knn15.links.rotation_displacement ← rob/results/dev-control-scores/c10-s1_links.json / observed / rotation_displacement"
+ },
+ "ctl.ntest": {
+  "value": 1000,
+  "text": "1,000",
+  "tier": "P",
+  "source": "robustness.facts.json:pair.knn15.default.design.n_test ← rob/results/dev-scores/c10-s1_knn15_pair.json / n_test"
+ },
+ "ctl.sites.fractional_overlap": {
+  "value": 0.49841313466758086,
+  "text": "0.498",
+  "tier": "P",
+  "source": "robustness.facts.json:pair.knn15.sites.fractional_overlap ← rob/results/dev-control-scores/c10-s1_sites.json / observed / fractional_overlap"
+ },
+ "ctl.sites.rotation_cosine": {
+  "value": 0.4422873782124547,
+  "text": "0.442",
+  "tier": "P",
+  "source": "robustness.facts.json:pair.knn15.sites.rotation_cosine ← rob/results/dev-control-scores/c10-s1_sites.json / observed / rotation_cosine"
+ },
+ "ctl.sites.rotation_displacement": {
+  "value": 0.015502714815489314,
+  "text": "0.016",
+  "tier": "P",
+  "source": "robustness.facts.json:pair.knn15.sites.rotation_displacement ← rob/results/dev-control-scores/c10-s1_sites.json / observed / rotation_displacement"
+ },
+ "ctl.within.move": {
+  "value": 0.38197614057457385,
+  "text": "0.382",
+  "tier": "P",
+  "source": "robustness.facts.json:pair.knn15.default.within_class.rotation_displacement.threshold95 ← rob/results/dev-scores/c10-s1_knn15_pair.json / within_class.rotation_displacement / threshold95"
+ },
+ "ctl.within.pos": {
+  "value": 0.4700406698319937,
+  "text": "0.470",
+  "tier": "P",
+  "source": "robustness.facts.json:pair.knn15.default.within_class.rotation_cosine.threshold95 ← rob/results/dev-scores/c10-s1_knn15_pair.json / within_class.rotation_cosine / threshold95"
+ },
+ "k.monotone": {
+  "value": 1,
+  "text": "1",
+  "tier": "P",
+  "source": "robustness.facts.json:k.pair.monotone ← group-26 in measurements.source_groups / curves monotone at every sampled K in either direction"
+ },
+ "k.n": {
+  "value": 7,
+  "text": "7",
+  "tier": "P",
+  "source": "robustness.facts.json:k.pair.n ← group-26 in measurements.source_groups / network count"
+ },
+ "k.nonmono": {
+  "value": 6,
+  "text": "6",
+  "tier": "P",
+  "source": "k.n − k.monotone (robustness k.pair.n − k.pair.monotone)"
+ },
+ "lad.seed.rotation": {
+  "value": 0.9559326778155764,
+  "text": "0.956",
+  "tier": "P",
+  "source": "robustness.facts.json:pair.knn15.default.rotation_cosine ← rob/results/dev-scores/c10-s1_knn15_pair.json / observed / rotation_cosine"
+ },
+ "lad.seed.scale": {
+  "value": 0.9560148143252379,
+  "text": "0.956",
+  "tier": "P",
+  "source": "robustness.facts.json:pair.knn15.default.scale_cosine ← rob/results/dev-scores/c10-s1_knn15_pair.json / observed / scale_cosine"
+ },
+ "lad.seed.site_linear": {
+  "value": 0.9636881119549118,
+  "text": "0.964",
+  "tier": "P",
+  "source": "robustness.facts.json:pair.knn15.default.site_linear_cosine ← rob/results/dev-scores/c10-s1_knn15_pair.json / observed / site_linear_cosine"
+ },
+ "lad.seed.site_rotation": {
+  "value": 0.9572390608375656,
+  "text": "0.957",
+  "tier": "P",
+  "source": "robustness.facts.json:pair.knn15.default.site_rotation_cosine ← rob/results/dev-scores/c10-s1_knn15_pair.json / observed / site_rotation_cosine"
+ },
+ "lad.vgg.rotation": {
+  "value": 0.7855732293650062,
+  "text": "0.786",
+  "tier": "P",
+  "source": "robustness.facts.json:fig.ladder.v16s0.rotation_cosine ← robustness.measurements.json / pairs['dev.knn15.v16s0.default'].observed.rotation_cosine"
+ },
+ "lad.vgg.scale": {
+  "value": 0.791918924853348,
+  "text": "0.792",
+  "tier": "P",
+  "source": "robustness.facts.json:fig.ladder.v16s0.scale_cosine ← robustness.measurements.json / pairs['dev.knn15.v16s0.default'].observed.scale_cosine"
+ },
+ "lad.vgg.site_linear": {
+  "value": 0.8971422710672932,
+  "text": "0.897",
+  "tier": "P",
+  "source": "robustness.facts.json:fig.ladder.v16s0.site_linear_cosine ← robustness.measurements.json / pairs['dev.knn15.v16s0.default'].observed.site_linear_cosine"
+ },
+ "lad.vgg.site_rotation": {
+  "value": 0.8314410546416351,
+  "text": "0.831",
+  "tier": "P",
+  "source": "robustness.facts.json:fig.ladder.v16s0.site_rotation_cosine ← robustness.measurements.json / pairs['dev.knn15.v16s0.default'].observed.site_rotation_cosine"
+ },
+ "qdg.images": {
+  "value": 1000,
+  "text": "1,000",
+  "tier": "P",
+  "source": "robustness.facts.json:qdg.dev.knn15.default.c10_s0.images ← rob/results/dev-scores/c10-s1_knn15_pair.json / qdg.c10-s0 / images"
+ },
+ "qdg.knn15.ari": {
+  "value": 0.2603821789573259,
+  "text": "0.260",
+  "tier": "P",
+  "source": "robustness.facts.json:qdg.dev.knn15.default.c10_s0.mean_ari ← rob/results/dev-scores/c10-s1_knn15_pair.json / qdg.c10-s0 / mean_ari"
+ },
+ "qdg.knn15.cal": {
+  "value": 0.13484555433014453,
+  "text": "0.135",
+  "tier": "P",
+  "source": "robustness.facts.json:fig.qdg.knn15.within_class.calibrated ← robustness.measurements.json / pairs['dev.knn15.c10_s1.default'].qdg['c10-s0'].within_class.mean_ari.calibrated"
+ },
+ "qdg.knn15.jac": {
+  "value": 0.23401780382477835,
+  "text": "0.234",
+  "tier": "P",
+  "source": "robustness.facts.json:qdg.dev.knn15.default.c10_s0.mean_matched_jaccard ← rob/results/dev-scores/c10-s1_knn15_pair.json / qdg.c10-s0 / mean_matched_jaccard"
+ },
+ "qdg.knn15.thr": {
+  "value": 0.14510313765998537,
+  "text": "0.145",
+  "tier": "P",
+  "source": "robustness.facts.json:fig.qdg.knn15.within_class.threshold95 ← robustness.measurements.json / pairs['dev.knn15.c10_s1.default'].qdg['c10-s0'].within_class.mean_ari.threshold95"
+ },
+ "qdg.vmf5.ari": {
+  "value": 0.3175980151650104,
+  "text": "0.318",
+  "tier": "P",
+  "source": "robustness.facts.json:qdg.dev.vmf5.default.c10_s0.mean_ari ← rob/results/dev-scores/c10-s1_vmf5_pair.json / qdg.c10-s0 / mean_ari"
+ },
+ "qdg.vmf5.cal": {
+  "value": 0.09966163115601791,
+  "text": "0.100",
+  "tier": "P",
+  "source": "robustness.facts.json:fig.qdg.vmf5.within_class.calibrated ← robustness.measurements.json / pairs['dev.vmf5.c10_s1.default'].qdg['c10-s0'].within_class.mean_ari.calibrated"
+ },
+ "qdg.vmf5.jac": {
+  "value": 0.34267983641511496,
+  "text": "0.343",
+  "tier": "P",
+  "source": "robustness.facts.json:qdg.dev.vmf5.default.c10_s0.mean_matched_jaccard ← rob/results/dev-scores/c10-s1_vmf5_pair.json / qdg.c10-s0 / mean_matched_jaccard"
+ },
+ "qdg.vmf5.thr": {
+  "value": 0.2420605314075627,
+  "text": "0.242",
+  "tier": "P",
+  "source": "robustness.facts.json:fig.qdg.vmf5.within_class.threshold95 ← robustness.measurements.json / pairs['dev.vmf5.c10_s1.default'].qdg['c10-s0'].within_class.mean_ari.threshold95"
+ },
+ "same.max": {
+  "value": 0.972495553253067,
+  "text": "0.97",
+  "tier": "P",
+  "source": "min/max over kNN 10, kNN 30, entropic P 100, SNEkhorn P 15/50/150 of smooth.fresh.<arm>.map_knn15"
+ },
+ "same.min": {
+  "value": 0.7980837055197652,
+  "text": "0.80",
+  "tier": "P",
+  "source": "min/max over kNN 10, kNN 30, entropic P 100, SNEkhorn P 15/50/150 of smooth.fresh.<arm>.map_knn15"
+ },
+ "seedcal.min": {
+  "value": 0.9040117297003083,
+  "text": "0.90",
+  "tier": "P",
+  "source": "min over the eleven arms of smooth.fresh.<arm>.seed_calibrated"
+ },
+ "smooth.max": {
+  "value": 0.5655149421884038,
+  "text": "0.57",
+  "tier": "P",
+  "source": "min/max over vMF 5, vMF 20, angular, 1 + cos of smooth.fresh.<arm>.map_knn15"
+ },
+ "smooth.min": {
+  "value": 0.22972657129030866,
+  "text": "0.23",
+  "tier": "P",
+  "source": "min/max over vMF 5, vMF 20, angular, 1 + cos of smooth.fresh.<arm>.map_knn15"
+ },
+ "sne.dual64": {
+  "value": 397,
+  "text": "397",
+  "tier": "P",
+  "source": "sum of robustness.facts.json:sne.sea15.dual64, robustness.facts.json:sne.sea50.dual64, robustness.facts.json:sne.sea150.dual64"
+ },
+ "sne.ea_dual64": {
+  "value": 33,
+  "text": "33",
+  "tier": "P",
+  "source": "sum of robustness.facts.json:sne.sea15.ea_dual64, robustness.facts.json:sne.sea50.ea_dual64, robustness.facts.json:sne.sea150.ea_dual64"
+ },
+ "sne.expected": {
+  "value": 432,
+  "text": "432",
+  "tier": "P",
+  "source": "robustness.facts.json:sne.expected ← sne_validation.json / expected_sites"
+ },
+ "sne.pilot.authors64.passed": {
+  "value": 0,
+  "text": "0",
+  "tier": "P",
+  "source": "robustness.facts.json:sne.pilot.authors64.passed ← sne_validation.json / pilot_by_method.authors64.passed"
+ },
+ "sne.pilot.authors64.tried": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "robustness.facts.json:sne.pilot.authors64.tried ← sne_validation.json / pilot_by_method.authors64.tried"
+ },
+ "sne.pilot.dual64.passed": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "robustness.facts.json:sne.pilot.dual64.passed ← sne_validation.json / pilot_by_method.dual64.passed"
+ },
+ "sne.pilot.dual64.tried": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "robustness.facts.json:sne.pilot.dual64.tried ← sne_validation.json / pilot_by_method.dual64.tried"
+ },
+ "sne.pilot.torchdr64.passed": {
+  "value": 2,
+  "text": "2",
+  "tier": "P",
+  "source": "robustness.facts.json:sne.pilot.torchdr64.passed ← sne_validation.json / pilot_by_method.torchdr64.passed"
+ },
+ "sne.pilot.torchdr64.tried": {
+  "value": 6,
+  "text": "6",
+  "tier": "P",
+  "source": "robustness.facts.json:sne.pilot.torchdr64.tried ← sne_validation.json / pilot_by_method.torchdr64.tried"
+ },
+ "sne.split.max": {
+  "value": 0.8601830555799203,
+  "text": "0.86",
+  "tier": "P",
+  "source": "min/max over SNEkhorn perplexity 15, 50, 150 of smooth.fresh.<arm>.split16"
+ },
+ "sne.split.min": {
+  "value": 0.6492122822824419,
+  "text": "0.65",
+  "tier": "P",
+  "source": "min/max over SNEkhorn perplexity 15, 50, 150 of smooth.fresh.<arm>.split16"
+ },
+ "sne.torchdr64": {
+  "value": 2,
+  "text": "2",
+  "tier": "P",
+  "source": "sum of robustness.facts.json:sne.sea15.torchdr64, robustness.facts.json:sne.sea50.torchdr64, robustness.facts.json:sne.sea150.torchdr64"
+ },
+ "sne.valid": {
+  "value": 432,
+  "text": "432",
+  "tier": "P",
+  "source": "robustness.facts.json:sne.valid ← sne_validation.json / valid_sites"
+ },
+ "tie.average.overlap": {
+  "value": 0.6996135471119179,
+  "text": "0.700",
+  "tier": "P",
+  "source": "robustness.facts.json:coupling.seed.taverage.overlap ← rob/results/dev-control-scores/c10-s1_couplings.json / settings.average.fractional_overlap.observed"
+ },
+ "tie.separate.overlap": {
+  "value": 0.6979840642534018,
+  "text": "0.698",
+  "tier": "P",
+  "source": "robustness.facts.json:coupling.seed.tseparate.overlap ← rob/results/dev-control-scores/c10-s1_couplings.json / settings.separate.fractional_overlap.observed"
+ },
+ "tie.t0_015625.cosine": {
+  "value": 0.9482497589127314,
+  "text": "0.948",
+  "tier": "P",
+  "source": "robustness.facts.json:coupling.seed.t0_015625.cosine ← rob/results/dev-control-scores/c10-s1_couplings.json / settings.0.015625.shared_rotation.observed"
+ },
+ "tie.t0_015625.overlap": {
+  "value": 0.5168943858208707,
+  "text": "0.517",
+  "tier": "P",
+  "source": "robustness.facts.json:coupling.seed.t0_015625.overlap ← rob/results/dev-control-scores/c10-s1_couplings.json / settings.0.015625.fractional_overlap.observed"
+ },
+ "tie.t0_0625.cosine": {
+  "value": 0.9247941777637554,
+  "text": "0.925",
+  "tier": "P",
+  "source": "robustness.facts.json:coupling.seed.t0_0625.cosine ← rob/results/dev-control-scores/c10-s1_couplings.json / settings.0.0625.shared_rotation.observed"
+ },
+ "tie.t0_0625.overlap": {
+  "value": 0.6829083576211824,
+  "text": "0.683",
+  "tier": "P",
+  "source": "robustness.facts.json:coupling.seed.t0_0625.overlap ← rob/results/dev-control-scores/c10-s1_couplings.json / settings.0.0625.fractional_overlap.observed"
+ },
+ "tie.t0_25.cosine": {
+  "value": 0.9440478903986476,
+  "text": "0.944",
+  "tier": "P",
+  "source": "robustness.facts.json:coupling.seed.t0_25.cosine ← rob/results/dev-control-scores/c10-s1_couplings.json / settings.0.25.shared_rotation.observed"
+ },
+ "tie.t0_25.overlap": {
+  "value": 0.7976146657218909,
+  "text": "0.798",
+  "tier": "P",
+  "source": "robustness.facts.json:coupling.seed.t0_25.overlap ← rob/results/dev-control-scores/c10-s1_couplings.json / settings.0.25.fractional_overlap.observed"
+ },
+ "tie.t1.cosine": {
+  "value": 0.9559326132479519,
+  "text": "0.956",
+  "tier": "P",
+  "source": "robustness.facts.json:coupling.seed.t1.cosine ← rob/results/dev-control-scores/c10-s1_couplings.json / settings.1.shared_rotation.observed"
+ },
+ "tie.t1.overlap": {
+  "value": 0.8791301353133063,
+  "text": "0.879",
+  "tier": "P",
+  "source": "robustness.facts.json:coupling.seed.t1.overlap ← rob/results/dev-control-scores/c10-s1_couplings.json / settings.1.fractional_overlap.observed"
+ },
+ "tie.t16.cosine": {
+  "value": 0.9013392915321147,
+  "text": "0.901",
+  "tier": "P",
+  "source": "robustness.facts.json:coupling.seed.t16.cosine ← rob/results/dev-control-scores/c10-s1_couplings.json / settings.16.shared_rotation.observed"
+ },
+ "tie.t16.overlap": {
+  "value": 0.8305085270420545,
+  "text": "0.831",
+  "tier": "P",
+  "source": "robustness.facts.json:coupling.seed.t16.overlap ← rob/results/dev-control-scores/c10-s1_couplings.json / settings.16.fractional_overlap.observed"
+ },
+ "tie.t4.cosine": {
+  "value": 0.952461960175161,
+  "text": "0.952",
+  "tier": "P",
+  "source": "robustness.facts.json:coupling.seed.t4.cosine ← rob/results/dev-control-scores/c10-s1_couplings.json / settings.4.shared_rotation.observed"
+ },
+ "tie.t4.overlap": {
+  "value": 0.8914072230165057,
+  "text": "0.891",
+  "tier": "P",
+  "source": "robustness.facts.json:coupling.seed.t4.overlap ← rob/results/dev-control-scores/c10-s1_couplings.json / settings.4.fractional_overlap.observed"
+ },
+ "tie.t64.cosine": {
+  "value": 0.8184289408604493,
+  "text": "0.818",
+  "tier": "P",
+  "source": "robustness.facts.json:coupling.seed.t64.cosine ← rob/results/dev-control-scores/c10-s1_couplings.json / settings.64.shared_rotation.observed"
+ },
+ "tie.t64.overlap": {
+  "value": 0.7191192455496104,
+  "text": "0.719",
+  "tier": "P",
+  "source": "robustness.facts.json:coupling.seed.t64.overlap ← rob/results/dev-control-scores/c10-s1_couplings.json / settings.64.fractional_overlap.observed"
+ }
+}

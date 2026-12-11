@@ -1,0 +1,554 @@
+{
+  "n.images": {
+    "value": 2000,
+    "text": "2,000",
+    "tier": "S",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "ckpt.all": {
+    "value": 73,
+    "text": "73",
+    "tier": "S",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "ckpt.lin": {
+    "value": 51,
+    "text": "51",
+    "tier": "S",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "ckpt.gap": {
+    "value": 1280,
+    "text": "1,280",
+    "tier": "S",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "steps.total": {
+    "value": 64000,
+    "text": "64,000",
+    "tier": "S",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "lr.drop1": {
+    "value": 32000,
+    "text": "32,000",
+    "tier": "S",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "lr.drop2": {
+    "value": 48000,
+    "text": "48,000",
+    "tier": "S",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "k": {
+    "value": 16,
+    "text": "16",
+    "tier": "S",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "d.unrelated": {
+    "value": 0.9921,
+    "text": "0.99",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.d.pre": {
+    "value": 0.276325,
+    "text": "0.28",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.d.mid": {
+    "value": 0.06540833333333332,
+    "text": "0.065",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.d.post": {
+    "value": 0.02765833333333333,
+    "text": "0.028",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.d.drop": {
+    "value": 0.1541,
+    "text": "0.15",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.d.first": {
+    "value": 0.9326,
+    "text": "0.93",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "acc.before": {
+    "value": 0.8604,
+    "text": "0.860",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "acc.after": {
+    "value": 0.9128,
+    "text": "0.913",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "drop.from": {
+    "value": 32000,
+    "text": "32,000",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "drop.to": {
+    "value": 33280,
+    "text": "33,280",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "n.pre": {
+    "value": 24,
+    "text": "24",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l6.d.pre": {
+    "value": 0.2340375,
+    "text": "0.23",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b5_lin_k16.json"
+  },
+  "l6.d.mid": {
+    "value": 0.0792,
+    "text": "0.079",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b5_lin_k16.json"
+  },
+  "l6.d.post": {
+    "value": 0.032133333333333326,
+    "text": "0.032",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b5_lin_k16.json"
+  },
+  "l6.d.drop": {
+    "value": 0.1649,
+    "text": "0.16",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b5_lin_k16.json"
+  },
+  "l6.d.first": {
+    "value": 0.8453,
+    "text": "0.85",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b5_lin_k16.json"
+  },
+  "acc.final": {
+    "value": 0.9156,
+    "text": "0.916",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.supra_d.max": {
+    "value": 0.0022,
+    "text": "0.002",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.t.star": {
+    "value": 107.3668,
+    "text": "107",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.n.early": {
+    "value": 6,
+    "text": "6",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.n.late": {
+    "value": 9,
+    "text": "9",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.n.middle": {
+    "value": 1,
+    "text": "1",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.early.end.min": {
+    "value": 28160,
+    "text": "28,160",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.early.end.max": {
+    "value": 43520,
+    "text": "43,520",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.late.start.min": {
+    "value": 26880,
+    "text": "26,880",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.late.start.max": {
+    "value": 40960,
+    "text": "40,960",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.early.purity.min": {
+    "value": 0.866,
+    "text": ".87",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.early.purity.max": {
+    "value": 0.971,
+    "text": ".97",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.early.classes": {
+    "value": "ship, truck, horse, automobile, frog, airplane",
+    "text": "ship, truck, horse, automobile, frog, airplane",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.late.n_classes": {
+    "value": 10,
+    "text": "10",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.shuf.eig1": {
+    "value": 8.0166,
+    "text": "8.0",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.eig1": {
+    "value": 0.4073,
+    "text": "0.41",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.shuf.max": {
+    "value": 0.156,
+    "text": ".16",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.jaccard.n": {
+    "value": 6,
+    "text": "6",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.jaccard.min": {
+    "value": 0.6994535519125683,
+    "text": ".70",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.jaccard.max": {
+    "value": 0.9158415841584159,
+    "text": ".92",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l10.cp.q.split": {
+    "value": 16,
+    "text": "16",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_coupling.json"
+  },
+  "l10.cp.q.whole": {
+    "value": 0,
+    "text": "0",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_coupling.json"
+  },
+  "l10.cp.t.split": {
+    "value": 16,
+    "text": "16",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_coupling.json"
+  },
+  "l10.cp.t.whole": {
+    "value": 0,
+    "text": "0",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_coupling.json"
+  },
+  "l10.cp.x4.split": {
+    "value": 11,
+    "text": "11",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_coupling.json"
+  },
+  "l10.cp.x4.whole": {
+    "value": 5,
+    "text": "5",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_coupling.json"
+  },
+  "l10.cp.x16.split": {
+    "value": 0,
+    "text": "0",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_coupling.json"
+  },
+  "l10.cp.x16.whole": {
+    "value": 16,
+    "text": "16",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_coupling.json"
+  },
+  "l10.chi.seba": {
+    "value": 0.78607,
+    "text": ".79",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "l10.chi.kmeans": {
+    "value": 0.85278,
+    "text": ".85",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "l10.chi.class": {
+    "value": 0.51873,
+    "text": ".52",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "l10.chi.class_half": {
+    "value": 0.81517,
+    "text": ".82",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "l6.cp.q.split": {
+    "value": 16,
+    "text": "16",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_coupling.json"
+  },
+  "l6.cp.q.whole": {
+    "value": 0,
+    "text": "0",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_coupling.json"
+  },
+  "l6.cp.t.split": {
+    "value": 11,
+    "text": "11",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_coupling.json"
+  },
+  "l6.cp.t.whole": {
+    "value": 5,
+    "text": "5",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_coupling.json"
+  },
+  "l6.cp.x4.split": {
+    "value": 0,
+    "text": "0",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_coupling.json"
+  },
+  "l6.cp.x4.whole": {
+    "value": 16,
+    "text": "16",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_coupling.json"
+  },
+  "l6.cp.x16.split": {
+    "value": 0,
+    "text": "0",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_coupling.json"
+  },
+  "l6.cp.x16.whole": {
+    "value": 16,
+    "text": "16",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_coupling.json"
+  },
+  "l6.chi.seba": {
+    "value": 0.57277,
+    "text": ".57",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "l6.chi.kmeans": {
+    "value": 0.68183,
+    "text": ".68",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "l6.chi.class": {
+    "value": 0.31904,
+    "text": ".32",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "l6.chi.class_half": {
+    "value": 0.43666,
+    "text": ".44",
+    "tier": "P",
+    "source": "site/assets/talk/sets/chi2.json"
+  },
+  "l10.cp.x4.begin.min": {
+    "value": 29440,
+    "text": "29,440",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_coupling.json"
+  },
+  "l10.cp.x4.begin.max": {
+    "value": 32000,
+    "text": "32,000",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_coupling.json"
+  },
+  "l10.cp.x4.begin.n": {
+    "value": 5,
+    "text": "5",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_coupling.json"
+  },
+  "l10.cp.x4.end.min": {
+    "value": 35840,
+    "text": "35,840",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_coupling.json"
+  },
+  "l10.cp.x4.end.max": {
+    "value": 38400,
+    "text": "38,400",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_coupling.json"
+  },
+  "l10.only_late": {
+    "value": "bird, cat, deer, dog",
+    "text": "bird, cat, deer, dog",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "log.ckpt": {
+    "value": 62,
+    "text": "62",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_log_k16.json"
+  },
+  "log.mid.a": {
+    "value": 24320,
+    "text": "24,320",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_log_k16.json"
+  },
+  "log.mid.b": {
+    "value": 25600,
+    "text": "25,600",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_log_k16.json"
+  },
+  "log.near.n": {
+    "value": 6,
+    "text": "6",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_log_k16.json"
+  },
+  "log.near.min": {
+    "value": 32000,
+    "text": "32,000",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_log_k16.json"
+  },
+  "log.near.max": {
+    "value": 34560,
+    "text": "34,560",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_log_k16.json"
+  },
+  "log.early.n": {
+    "value": 4,
+    "text": "4",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_log_k16.json"
+  },
+  "log.early.min": {
+    "value": 21760,
+    "text": "21,760",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_log_k16.json"
+  },
+  "log.early.max": {
+    "value": 24320,
+    "text": "24,320",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_log_k16.json"
+  },
+  "lin.mid_step": {
+    "value": 32000,
+    "text": "32,000",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b9_lin_k16.json"
+  },
+  "l6.n.whole": {
+    "value": 5,
+    "text": "5",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b5_lin_k16.json"
+  },
+  "l6.n.later": {
+    "value": 8,
+    "text": "8",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b5_lin_k16.json"
+  },
+  "l6.n.early": {
+    "value": 3,
+    "text": "3",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b5_lin_k16.json"
+  },
+  "l6.later.start.min": {
+    "value": 6400,
+    "text": "6,400",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b5_lin_k16.json"
+  },
+  "l6.later.start.max": {
+    "value": 26880,
+    "text": "26,880",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b5_lin_k16.json"
+  },
+  "l6.purity.min": {
+    "value": 0.228,
+    "text": ".23",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b5_lin_k16.json"
+  },
+  "l6.purity.max": {
+    "value": 0.817,
+    "text": ".82",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b5_lin_k16.json"
+  },
+  "l6.t.star": {
+    "value": 153.7019,
+    "text": "154",
+    "tier": "P",
+    "source": "site/assets/talk/sets/train_sets_b5_lin_k16.json"
+  }
+}

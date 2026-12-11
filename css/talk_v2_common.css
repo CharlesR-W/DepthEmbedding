@@ -1,0 +1,32 @@
+/* Talk tab, second pass: the shared network picture, divider subtitle and the "why" line. */
+.talk .v2-net-e { stroke: var(--mute); stroke-width: 1; stroke-opacity: .38; }
+.talk .v2-net-n { fill: var(--bg); stroke: var(--ink-2); stroke-width: 1.4; }
+.talk .v2-net-n.on { fill: var(--accent); stroke: var(--accent); }
+.talk .v2-dim .v2-net-e { stroke-opacity: .2; }
+.talk .v2-dim .v2-net-n { stroke: var(--mute); }
+.talk .v2-net-lab { font: 500 15px var(--sans); fill: var(--mute); }
+
+.talk .t-divider > h1 { margin-bottom: 14px; }
+.talk .t-divsub { font: 400 clamp(22px, 2.6vw, 38px)/1.2 var(--serif); color: var(--ink-2); margin: 0 0 40px; }
+.talk .t-why { margin: 12px 0 0; font: 400 clamp(15px, 1.35vw, 19px)/1.4 var(--sans); color: var(--ink-2); max-width: 110ch; }
+.talk .t-why > b { color: var(--accent); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: .82em; margin-right: .7em; }
+.talk .t-why > span { color: var(--mute); margin-left: .6em; }
+.talk .t-why a { color: inherit; }
+
+
+/* claim titles (Idea 1, Idea 2): the claim is the title, so it runs to two lines at a smaller size */
+.talk h2.t-claim { font-size: clamp(22px, 2.3vw, 34px); line-height: 1.22; max-width: 34em; text-wrap: balance; }
+.talk h2.t-claim b { display: inline-block; margin-right: .5em; padding: .05em .5em; border: 1.5px solid var(--accent); border-radius: 8px; color: var(--accent); font-size: .72em; letter-spacing: .06em; text-transform: uppercase; vertical-align: .14em; }
+.talk .t-credits.t-thanks { margin-top: 8px; font-size: clamp(14px, 1.3vw, 17px); color: var(--ink-3, var(--ink-2)); }
+
+/* round 6: residual-stream pictures (resnet, transformer) and the box that marks a panel of plotted points */
+.talk .v2-net-s { stroke: var(--ink-2); stroke-width: 1.5; stroke-linecap: round; }
+.talk .v2-net-s.cls { stroke: var(--accent); }
+.talk .v2-net-b { fill: var(--bg); stroke: var(--ink-2); stroke-width: 1.3; }
+.talk .v2-net-b.att { fill: color-mix(in srgb, var(--ink-2) 14%, var(--bg)); }
+.talk .v2-net-b.on { fill: var(--accent); stroke: var(--accent); }
+.talk .v2-dim .v2-net-s, .talk .v2-dim .v2-net-b { stroke: var(--mute); }
+.talk .v2-net-tok { font: italic 400 11.5px var(--serif); fill: var(--ink-2); }
+.talk .v2-net-leg { fill: none; stroke: var(--ink-2); stroke-width: 1; stroke-opacity: .55; }
+.talk .v2-dim .v2-net-leg { stroke: var(--mute); }
+.talk .v2-plot { fill: color-mix(in srgb, var(--fg) 3%, transparent); stroke: var(--t-box); stroke-width: var(--t-box-w); rx: 6; }

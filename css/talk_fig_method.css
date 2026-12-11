@@ -1,0 +1,78 @@
+/* Talk tab: method figures (method-overview, compare-fit). Colours from theme variables only. */
+.talk .tm-svg text { font-family: var(--sans); }
+.talk .tm-t { font-size: 23px; font-weight: 500; fill: var(--fg); }
+.talk .tm-b { font-weight: 650; }
+.talk .tm-s { font-size: 20px; fill: var(--ink-2); }
+.talk .tm-op { font-size: 20px; font-style: italic; fill: var(--accent); }
+.talk .tm-h { font-size: 20px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.talk .tm-pt-h { font-size: 23px; font-weight: 700; fill: var(--fg); }
+.talk .tm-mute { fill: var(--mute); }
+.talk .tm-acc { fill: var(--accent); }
+.talk .tm-acc2 { fill: var(--accent); font-weight: 600; }
+.talk .tm-rule { stroke: var(--line); stroke-width: 1.5; }
+.talk .tm-thumb { fill: none; stroke: var(--line); stroke-width: 1; }
+.talk .tm-pt { fill: var(--fg); opacity: .8; }
+.talk .tm-tap { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 5; }
+.talk .tm-arrow { fill: none; stroke: var(--fg); stroke-width: 2.5; }
+.talk .tm-arrow-m { stroke: var(--mute); }
+.talk .tm-arrow-a { stroke: var(--accent); stroke-width: 3; }
+.talk .tm-dense rect { fill: var(--mute); }
+.talk .tm-frame { fill: none; stroke: var(--mute); stroke-width: 1.5; }
+.talk .tm-bgbox { fill: var(--surface); }
+.talk .tm-edge { stroke: var(--accent); stroke-width: 2.5; opacity: .75; }
+.talk .tm-node { fill: var(--surface); stroke: var(--fg); stroke-width: 2.5; }
+.talk .tm-nz { fill: var(--accent); opacity: .75; }
+.talk .tm-nz.tm-diag { fill: var(--fg); opacity: .85; }
+.talk .tm-blk { fill: color-mix(in srgb, var(--accent) 22%, transparent); stroke: var(--accent); stroke-width: 2; }
+.talk .tm-blkt { font-size: 20px; font-weight: 650; fill: var(--fg); text-anchor: middle; }
+.talk .tm-offd { stroke: var(--accent); stroke-width: 3; }
+.talk .tm-lead { stroke: var(--accent); stroke-width: 1.5; }
+.talk .tm-tick { stroke: var(--mute); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.talk .tm-row { fill: var(--accent); opacity: .85; }
+.talk .tm-axis { stroke: var(--mute); stroke-width: 1.5; }
+.talk .tm-traj { fill: none; stroke-width: 3.5; stroke-linejoin: round; }
+.talk .tm-start { fill: var(--bg); stroke-width: 3; }
+/* compare-fit */
+.talk .tm-plotbg { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.talk .tm-diagref { stroke: var(--mute); stroke-width: 2; stroke-dasharray: 6 6; }
+.talk .tm-dtw { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linejoin: round; }
+.talk .tm-dtwpt { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.talk .tm-corr { stroke: var(--mute); stroke-width: 1.8; opacity: .8; }
+.talk .tm-A { fill: var(--c-set-0); stroke: var(--surface); stroke-width: 1.5; }
+.talk .tm-B { fill: var(--c-set-1); stroke: var(--surface); stroke-width: 1.5; }
+.talk .tm-fitbar { fill: color-mix(in srgb, var(--c-set-0) 30%, var(--surface)); stroke: var(--c-set-0); stroke-width: 2; }
+.talk .tm-scorebar { fill: color-mix(in srgb, var(--c-set-2) 30%, var(--surface)); stroke: var(--c-set-2); stroke-width: 2; }
+.talk .tm-bart { font-size: 20px; font-weight: 600; fill: var(--fg); }
+.talk .tm-offt { font-size: 19px; font-weight: 600; fill: var(--accent); text-anchor: middle; }
+/* method-overview (slide t-method) and its grey corner copy (.tov-mini, placed by talk.js on slides with data-mstep) */
+.talk .tov-svg { overflow: visible; }
+.talk .tov-svg text { font-family: var(--sans); }
+.talk .tov-name { font-size: 26px; font-weight: 700; fill: var(--fg); }
+.talk .tov-sub { font-size: 20px; fill: var(--ink-2); }
+.talk .tov-lay { font-size: 20px; font-weight: 600; fill: var(--accent); }
+.talk .tov-dots { font-size: 30px; font-weight: 700; fill: var(--mute); text-anchor: middle; }
+.talk .tov-num { fill: var(--accent); stroke: none; }
+.talk .tov-numt { font-size: 22px; font-weight: 800; fill: var(--on-accent, var(--bg)); text-anchor: middle; }
+.talk .tov-spine { stroke: color-mix(in srgb, var(--accent) 55%, transparent); stroke-width: 3; }
+.talk .tov-tap { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 5; }
+.talk .tov-panel { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.talk .tov-edge { stroke: var(--mute); stroke-width: 1.6; }
+.talk .tov-link { stroke-width: 3; opacity: .85; }
+.talk .tov-gap { stroke-dasharray: 7 5; }
+.talk .tov-acc { stroke: var(--accent); stroke-width: 3.5; opacity: 1; }
+.talk .tov-pt { stroke: var(--surface); stroke-width: 1.2; }
+.talk .tov-ring { fill: none; stroke: var(--accent); stroke-width: 3; }
+.talk .tov-off .tov-link, .talk .tov-off .tov-edge { stroke: var(--mute-2); opacity: .7; }
+/* the mini-map: grey, the slide's stage in colour */
+.talk .tov-mini .tov-num { fill: none; stroke: var(--mute-2); stroke-width: 3; }
+.talk .tov-mini .tov-numt { font-size: 28px; fill: var(--mute); }
+.talk .tov-mini .tov-num.tov-hot { fill: var(--accent); stroke: var(--accent); }
+.talk .tov-mini .tov-numt.tov-hot { fill: var(--on-accent, var(--bg)); }
+.talk .tov-mini .tov-spine { stroke: var(--line); }
+.talk .tov-mini .tov-tap.tov-off { stroke: var(--mute-2); }
+.talk .tov-mini .tov-panel { stroke: var(--line); stroke-width: 3; }
+.talk .tov-mini .tov-panel.tov-lit { stroke: var(--accent); stroke-width: 5; fill: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.talk .tov-mini .tov-off .tov-panel { fill: transparent; }
+.talk .tov-mini .tov-dots { fill: var(--mute-2); }
+.talk .tov-mini .tov-link { stroke-width: 2.5; }
+.talk .tov-mini .tov-edge { stroke-width: 2.2; }

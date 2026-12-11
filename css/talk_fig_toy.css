@@ -1,0 +1,17 @@
+/* Talk tab: toy-coupling (slide t-tie). Colours from theme variables only. */
+.talk .tt-lead { font: 600 21px var(--sans); fill: var(--fg); }
+.talk .tt-head { font: 600 20px var(--sans); fill: var(--fg); }
+.talk .tt-sub { font: 400 19px var(--sans); fill: var(--mute); }
+.talk .tt-col { font: 600 19px var(--sans); fill: var(--mute); }
+.talk .tt-box { fill: color-mix(in srgb, var(--fg) 3%, transparent); stroke: var(--line); stroke-width: 1; }
+.talk .tt-ax { stroke: var(--line); stroke-width: 1; }
+.talk .tt-dot { opacity: .85; }
+.talk .tt-ring { fill: none; stroke: var(--fg); stroke-width: 2.5; }
+.talk .tt-halo { fill: none; stroke: var(--bg); stroke-width: 5; opacity: .8; }
+.talk .tt-ex { font: 700 18px var(--sans); fill: var(--fg); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+.talk .tt-axl { font: 600 18px var(--sans); fill: var(--mute); }
+.talk .tt-path { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.talk .tt-pdot { stroke: var(--bg); stroke-width: 1; }
+.talk .tt-num { font: 600 18px var(--sans); fill: var(--fg); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+.talk .tt-ring-b { stroke-dasharray: 4 3; }
+.talk .tt-pstart { fill: var(--bg); stroke-width: 2.5; }

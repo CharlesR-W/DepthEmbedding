@@ -1,0 +1,31 @@
+/* Talk tab: t-goal. Prefix every selector with .talk */
+.talk .aim-grid { display: grid; grid-template-columns: 540px 1fr; gap: 44px; align-items: center; margin-top: 6px; }
+.talk .tfig[data-tfig="aim"] { margin: 0; }
+.talk .tfig[data-tfig="aim"] .tfig-body svg { width: 540px; max-height: none; }
+.talk .aim-cut { stroke: var(--ink-2); stroke-width: 1.6; stroke-dasharray: 6 5; fill: none; }
+.talk .aim-seg { stroke: var(--accent); stroke-width: 1.6; opacity: 0.8; }
+.talk .aim-dot { fill: var(--fg); }
+.talk .aim-mean { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.talk .aim-frame { fill: none; stroke: var(--line); stroke-width: 1.2; }
+.talk .aim-lead { stroke: var(--ink-2); stroke-width: 1.2; fill: none; }
+.talk .aim-ax { fill: var(--ink-2); font: italic 400 22px var(--serif); }
+.talk .aim-lab { fill: var(--fg); font: italic 400 24px var(--serif); }
+.talk .aim-cap { fill: var(--fg); font: 500 22px var(--sans); }
+.talk .aim-lossk { fill: var(--ink-2); font: 400 20px var(--sans); }
+.talk .aim-loss { fill: var(--accent); font: 600 26px var(--sans); }
+.talk .aim-note { fill: var(--ink-2); font: 400 18px var(--sans); }
+
+.talk .aim-thm { font: 400 21px/1.45 var(--serif); color: var(--fg); }
+.talk .aim-thm p { margin: 0 0 10px; }
+.talk .aim-thm .aim-hd { font-weight: 600; font-style: normal; }
+.talk .aim-eq { display: grid; grid-template-columns: auto auto auto; justify-content: start; column-gap: 18px; row-gap: 2px; align-items: baseline; margin: 10px 0 18px; font-size: 32px; }
+.talk .aim-eq .aim-eqlab { font: 400 18px/1.3 var(--sans); color: var(--ink-2); text-align: center; max-width: 15em; justify-self: center; }
+.talk .aim-thm .aim-defs { font-size: 20px; }
+.talk .aim-thm .aim-cor { margin-top: 12px; }
+.talk .aim-thm .aim-ex { margin-top: 12px; font-size: 20px; color: var(--ink-2); }
+.talk .aim-thm .aim-more { font: 400 18px var(--sans); color: var(--ink-2); }
+.talk .aim-thm .aim-more a { color: var(--accent); }
+.talk .aim-bar { stroke: var(--fg); stroke-width: 1.6; }
+.talk .aim-defs { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; row-gap: 6px; margin: 0 0 6px; font-size: 20px; }
+.talk .aim-defs > span:nth-child(odd) { text-align: right; }
+.talk .aim-nw { white-space: nowrap; }
