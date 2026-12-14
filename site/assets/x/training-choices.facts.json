@@ -1961,6 +1961,12 @@
   "tier": "R",
   "source": "x1-data.facts.json:pair.c10_svhn.stem ← data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos replay, upper triangle in nets order, mean of c10|svhn at stem"
  },
+ "x1.ref.init_s0.b9": {
+  "value": 0.13867796762955203,
+  "text": "0.14",
+  "tier": "R",
+  "source": "x1-data.facts.json:ref.init_s0.b9 ← data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos[c10-s0, init-s0] at b9 (rotation onto the reference, scored half)"
+ },
  "x1.sample.half": {
   "value": 1000,
   "text": "1,000",

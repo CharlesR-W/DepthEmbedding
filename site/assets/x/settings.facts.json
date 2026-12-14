@@ -455,6 +455,12 @@
   "tier": "P",
   "source": "robustness.measurements.json / couplings['rand-s0'].settings['64'].fractional_overlap.observed"
  },
+ "coupling.separate_total": {
+  "value": 192,
+  "text": "192",
+  "tier": "P",
+  "source": "smooth.k × smooth.sites: eigenvectors in all when each layer is embedded alone (rob/coupling.py, K per site)"
+ },
  "coupling.svhn-s0.average": {
   "value": 0.15721560775593038,
   "text": "0.157",
@@ -654,6 +660,12 @@
   "tier": "P",
   "source": "min of smooth.fresh.<arm>.map_knn15 over vMF κ 5 and 20, 1 − arccos/π, 1 + cos"
  },
+ "kernel.dense.n": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "all-pairs kernels compared"
+ },
  "kernel.local.max": {
   "value": 0.972495553253067,
   "text": "0.97",
@@ -689,6 +701,12 @@
   "text": "0.32",
   "tier": "P",
   "source": "min of smooth.fresh.<arm>.pca_unit_joint over the 11 kernels (each layer's block of the joint embedding against per-layer PCA)"
+ },
+ "layers.trunk": {
+  "value": 10,
+  "text": "10",
+  "tier": "P",
+  "source": "smooth.sites − 2: the stem and the residual blocks, without the pooled features and the logits"
  },
  "method.scale_r": {
   "value": 8,
@@ -2399,6 +2417,18 @@
   "text": "432",
   "tier": "P",
   "source": "robustness.facts.json:sne.valid ← sne_validation.json / valid_sites"
+ },
+ "split.dense_above.max": {
+  "value": 0.9514672370815167,
+  "text": "0.951",
+  "tier": "P",
+  "source": "max of smooth.fresh.<arm>.split16 over the all-pairs kernels above per-layer PCA"
+ },
+ "split.dense_above.min": {
+  "value": 0.9308078855269364,
+  "text": "0.931",
+  "tier": "P",
+  "source": "min of smooth.fresh.<arm>.split16 over the all-pairs kernels above per-layer PCA"
  },
  "split.dense_above_pca": {
   "value": 3,

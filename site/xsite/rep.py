@@ -66,7 +66,7 @@ KERNEL_LABEL = {"knn10": "10-NN", "knn15": "15-NN (default)", "knn30": "30-NN", 
 NET_LABEL = {"c10_s0": "ResNet-20, seed 0", "c10_s1": "second seed", "r56s0": "ResNet-56", "v16s0": "VGG-16",
              "c100_s0": "CIFAR-100", "svhn_s0": "SVHN", "rand_s0": "shuffled labels", "init_s0": "untrained"}
 NET_COLOUR = {"c10_s0": COL["default"], "c10_s1": COL["seed"], "r56s0": "var(--x-set-anim)", "v16s0": "var(--x-set-veh)",
-              "c100_s0": "var(--x-set-c100)", "svhn_s0": "var(--x-set-svhn)", "rand_s0": COL["null"], "init_s0": COL["null"]}
+              "c100_s0": "var(--x-set-c100)", "svhn_s0": "var(--c-set-7)", "rand_s0": COL["null"], "init_s0": COL["null"]}
 NET_DASH = {"rand_s0": "5 3", "init_s0": "2 3"}
 
 
@@ -186,7 +186,11 @@ def note(*lines: str) -> str:
 
 
 # ---------------------------------------------------------------- report HTML
+# Tones were a held / mixed / against tag with its own colour on cards and verdict lines.  Readers found that most panels are
+# measurements, not tests, so the tag is no longer drawn: `tone` is still accepted, and only "none" (not run) changes the markup.
 TONES = {"held": "held", "mixed": "mixed", "against": "against", "none": "not run"}
+PHI_LINE = ("Φ: the K = 16 lowest eigenvectors of the graph Laplacian of the probe images’ activations, "
+            'all layers coupled into one graph (<a href="#primer">primer</a>).')
 
 
 def strip(lit) -> str:
@@ -206,9 +210,9 @@ def card(tone: str, varied: str, number: str, stat: str, href: str | None = None
     assert tone in TONES, tone
     tag, attr = ("a", f' href="#experiments/{href}"') if href else ("div", "")
     ex = f'<span class="rp-card-x">{extra}</span>' if extra else ""
-    return (f'<{tag} class="rp-card {tone}"{attr}><span class="rp-card-v">{varied}</span>'
-            f'<b class="rp-card-n">{number}</b><span class="rp-card-s">{stat}</span>{ex}'
-            f'<span class="rp-card-t">{TONES[tone]}</span></{tag}>')
+    cls, mark = ("rp-card none", f'<span class="rp-card-t">{TONES[tone]}</span>') if tone == "none" else ("rp-card", "")
+    return (f'<{tag} class="{cls}"{attr}><span class="rp-card-v">{varied}</span>'
+            f'<b class="rp-card-n">{number}</b><span class="rp-card-s">{stat}</span>{ex}{mark}</{tag}>')
 
 
 def summary(cols, caption: str, id_: str) -> str:
@@ -234,8 +238,9 @@ def plot(svg_html: str, mark: str = "", head: str = "What came back") -> str:
 
 
 def verdict(tone: str, html: str) -> str:
-    assert tone in ("held", "mixed", "against"), tone
-    return f'<p class="rp-verdict {tone}"><span class="rp-tone">{TONES[tone]}</span>{html}</p>'
+    """The one-line reading under a panel's figures. `tone` is accepted and not drawn (see TONES)."""
+    assert tone in TONES, tone
+    return f'<p class="rp-verdict">{html}</p>'
 
 
 def details(summary_: str, body: str, id_: str | None = None, cls: str = "") -> str:
@@ -268,6 +273,7 @@ def report(entry: str, title: str, answer: str, lit, summary_: str, panels, numb
     return "\n".join([
         f'<section class="experiment x-report" id="x-{entry}">',
         strip(lit),
+        f'<p class="rp-phi">{PHI_LINE}</p>',
         f"<h2>{H.escape(title)}</h2>",
         f'<p class="x-answer">{answer}</p>',
         summary_,
@@ -286,6 +292,7 @@ def visible_words(fragment: str) -> int:
     s = re.sub(r"<(figure|details|svg)\b.*?</\1>", " ", fragment, flags=re.S)
     s = re.sub(r"<(h2|h3|ol)\b.*?</\1>", " ", s, flags=re.S)
     s = re.sub(r'<span class="rp-(tag|tone)">.*?</span>', " ", s, flags=re.S)
+    s = re.sub(r'<p class="rp-phi">.*?</p>', " ", s, flags=re.S)      # the fixed line every report carries
     s = re.sub(r'<p class="x-links">.*?</p>', " ", s, flags=re.S)
     s = re.sub(r"\{\{[^}]*\}\}", "0", s)
     return len(re.sub(r"<[^>]+>", " ", s).split())
@@ -296,7 +303,7 @@ def check_limits(fragment: str) -> list[str]:
     words = lambda t: len(re.sub(r"<[^>]+>", " ", re.sub(r"\{\{[^}]*\}\}", "0", t)).split())
     out = []
     for pat, lim, what in [(r"<h2>(.*?)</h2>", 10, "h2"), (r'<p class="x-answer">(.*?)</p>', 25, "answer"), (r"<h3>(.*?)</h3>", 12, "h3"),
-                           (r'<p class="rp-verdict[^"]*"><span class="rp-tone">.*?</span>(.*?)</p>', 20, "verdict")]:
+                           (r'<p class="rp-verdict[^"]*">(?:<span class="rp-tone">.*?</span>)?(.*?)</p>', 20, "verdict")]:
         for m in re.finditer(pat, fragment, re.S):
             if words(m.group(1)) > lim:
                 out.append(f"{what} has {words(m.group(1))} words (limit {lim}): {re.sub('<[^>]+>', '', m.group(1))[:70]}")

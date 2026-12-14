@@ -72,7 +72,7 @@ STAT = f"{CL}, cosine similarity after one rotation Q"
 AEC = "var(--x-set-anim)"
 # ResNet-20 networks compared with CIFAR-10 ResNet-20s (x1-data): payload `set` -> label, colour, dash
 SETS = {"c10": ("second seed", COL["seed"], None), "in32": ("ImageNet 32 × 32", "var(--x-set-in32)", None),
-        "c100": ("CIFAR-100", "var(--x-set-c100)", None), "svhn": ("SVHN", "var(--x-set-svhn)", None),
+        "c100": ("CIFAR-100", "var(--x-set-c100)", None), "svhn": ("SVHN", "var(--c-set-7)", None),
         "rand": ("shuffled labels", COL["null"], "5 3"), "init": ("untrained", COL["null"], "2 3"),
         "anim": ("CIFAR-10, 6 animal classes", "var(--mute)", None), "veh": ("CIFAR-10, 4 vehicle classes", "var(--mute)", None),
         "c100c": ("CIFAR-100, 20 superclasses", "var(--mute)", None)}
@@ -91,10 +91,12 @@ SR = {s["label"]: s for s in JA["story_ref"]["series"] + JA["story_ref"]["extra"
 # pretrained ViT-B/16 checkpoints against DeiT (pre-pipelines)
 VITS = ["dino", "clip", "augreg", "mae", "init"]
 VNAME = {"augreg": "AugReg", "dino": "DINO", "clip": "CLIP", "mae": "MAE", "init": "untrained"}
-VSUB = {"augreg": "labels, other recipe", "dino": "self-distillation", "clip": "image–text pairs", "mae": "masked patches",
+VSUB = {"augreg": "labels, other recipe", "dino": "self-distillation", "clip": "image–text pairs", "mae": "masked autoencoder",
         "init": "random weights"}
-VCOL = {"augreg": "var(--x-set-lab)", "dino": "var(--x-set-ssl)", "clip": "var(--x-set-clip)", "mae": "var(--x-set-mae)",
-        "init": COL["null"]}
+# hues that no ResNet-20 row uses, so that a colour means one thing on the page; MAE is an autoencoder and untrained is untrained,
+# so those two keep the page's colours for those meanings
+VCOL = {"augreg": "var(--c-set-5)", "dino": "var(--c-set-3)", "clip": "var(--c-set-4)", "mae": AEC, "init": COL["null"]}
+VCTRL = ("augreg", "dino", "clip")  # checkpoints whose within-class control was saved
 PM = {p["short"]: p for p in JP["maps"]["panels"]}
 SS = {s["short"]: s for s in JP["story_sets"]["series"]}
 
@@ -194,36 +196,45 @@ def fig_sum_sch():
                         "C is scored on held-out images; 1 = the same embedding up to Q")
 
 
-def sum_rows(card=False):
+
+def sum_rows():
     rows = [("c10", "second seed"), ("in32", "ImageNet 32 × 32"), ("c100", "CIFAR-100"), ("svhn", "SVHN"), ("ae", "autoencoder"),
             ("rand", "shuffled labels"), ("init", "untrained"), ("null", "permutation null")]
     val = {k: cv(k) for k in MAIN}
     val["ae"] = F.v("a.ae_clf.l10")
     val["null"] = V("x1", "null.perm.b9")
     assert two(val["null"]) == F.t("x1.null.perm.b9")
+    wit = {k: F.v(f"w.{k}.l10") for k in MAIN}  # one refitted within-class permutation; not saved for autoencoder × classifier
     col = {k: SETS[k][1] for k in MAIN}
     col.update(ae=AEC, null=COL["null"])
     subs = {"c10": f"reference · {F.t('n.c10')} pairs", "in32": f"data · {F.t('n.in32')} pairs", "c100": f"data · {F.t('n.c100')} pairs",
-            "svhn": f"data · {F.t('n.svhn')} pairs", "ae": f"loss · {F.t('n.ae_clf')} pairs", "rand": f"labels · {F.t('n.rand')} pairs",
-            "init": f"no training · {F.t('n.init')} pairs", "null": "B’s images permuted"}
-    return rows, val, col, subs
+            "svhn": f"data · {F.t('n.svhn')} pairs", "ae": f"loss · {F.t('n.ae_clf')} pairs · control not saved",
+            "rand": f"labels · {F.t('n.rand')} pairs", "init": f"no training · {F.t('n.init')} pairs", "null": "B’s images permuted freely"}
+    return rows, val, col, subs, wit
+
 
 
 def fig_summary():
-    rows, val, col, subs = sum_rows()
-    cols = [{"title": "C at layer 10, the last residual block", "sub": "cosine similarity after one rotation Q",
-             "lo": 0, "hi": 1, "ticks": [0, .25, .5, .75, 1], "get": lambda k: val[k], "fmt": two}]
-    label = ("Dot plot, ranked: cosine similarity C at layer 10 between CIFAR-10 ResNet-20s and a network trained differently. "
-             + "; ".join(f"{lab} {two(val[k])}" for k, lab in rows) + ". Each value is a mean over network pairs.")
-    return rep.rowplot(rows, cols, label=label, W=470, lw=158, rh=31, row_sub=subs, row_colour=lambda k: col[k], breaks=(1, 4, 5, 7))
+    rows, val, col, subs, wit = sum_rows()
+    cols = [{"title": "C at layer 10, the last residual block", "sub": "cosine similarity with A after one rotation Q",
+             "lo": 0, "hi": 1.13, "ticks": [0, .25, .5, .75, 1], "get": lambda k: val[k], "fmt": two,
+             "null": lambda k: wit.get(k), "null_label": "after within-class permutation", "null_values": True}]
+    label = ("Dot plot, ranked: cosine similarity C at layer 10 between CIFAR-10 ResNet-20s and a network trained differently, with "
+             "the value after one refitted within-class permutation of the images where it was saved. "
+             + "; ".join(f"{lab} {two(val[k])}" + (f" ({two(wit[k])} after the permutation)" if k in wit else "") for k, lab in rows)
+             + ". Each value is a mean over pairs of networks. The control was not saved for the autoencoder.")
+    return rep.rowplot(rows, cols, label=label, W=510, lw=206, rh=38, row_sub=subs, row_colour=lambda k: col[k], breaks=(1, 4, 5, 7))
+
 
 
 def fig_card():
-    rows, val, col, _ = sum_rows()
+    rows, val, col, _, wit = sum_rows()
     rows = [r for r in rows if r[0] not in ("rand", "null")]
-    cols = [{"title": "last-layer C with reference", "lo": 0, "hi": 1, "ticks": [0, .5, 1], "get": lambda k: val[k], "fmt": two}]
-    label = "Cosine similarity C at layer 10 with CIFAR-10 ResNet-20s: " + "; ".join(f"{lab} {two(val[k])}" for k, lab in rows) + "."
-    return rep.rowplot(rows, cols, label=label, W=320, lw=124, rh=23, row_colour=lambda k: col[k], maxw=420)
+    cols = [{"title": "last-layer C with reference", "lo": 0, "hi": 1.2, "ticks": [0, .5, 1], "get": lambda k: val[k], "fmt": two,
+             "null": lambda k: wit.get(k), "null_label": "permuted within class"}]
+    label = ("Cosine similarity C at layer 10 with CIFAR-10 ResNet-20s: "
+             + "; ".join(f"{lab} {two(val[k])}" + (f" ({two(wit[k])} after a within-class permutation)" if k in wit else "") for k, lab in rows) + ".")
+    return rep.rowplot(rows, cols, label=label, W=320, lw=124, rh=21, row_colour=lambda k: col[k], maxw=420)
 
 
 # ---------------------------------------------------------------- read first
@@ -313,13 +324,13 @@ def fig_data():
         lab, colr, dash = SETS[k]
         series.append({"pts": [(i, cv(k, i)) for i in range(1, 11)], "colour": colr, "dash": dash, "width": 2.4 if k == "c10" else 2,
                        "label": f"{lab} {F.t(f'c.{k}.l10')}", "title": f"{lab}, mean over {NPAIR[k]} pairs"})
-    yax = {"lo": 0, "hi": 1, "ticks": [0, .25, .5, .75, 1], "label": STAT,
-           "sub": f"held-out images · each line a mean over {F.t('pairs.min')}–{F.t('pairs.max')} network pairs"}
+    yax = {"lo": -.12, "hi": 1, "ticks": [0, .25, .5, .75, 1], "label": STAT,
+           "sub": f"held-out images · each line a mean over {F.t('pairs.min')}–{F.t('pairs.max')} pairs of networks"}
     label = ("Line chart: cosine similarity C with CIFAR-10 ResNet-20s at layers 1 to 10, one line per training set of network B. "
              + "; ".join(f"{SETS[k][0]}: {F.t(f'c.{k}.l1')} at layer 1, {F.t(f'c.{k}.l7')} at layer 7, {F.t(f'c.{k}.l10')} at layer 10" for k in MAIN)
              + f". Permutation null {F.t('x1.null.perm.b9')}.")
     return rep.lineplot(series, rep.ax_layer(n=10, tail=()), yax, label=label, W=490, Ht=318, right=150,
-                        hrefs=[(V("x1", "null.perm.b9"), "permutation null", {"dy": -5})])
+                        hrefs=[(V("x1", "null.perm.b9"), f"permutation null {F.t('x1.null.perm.b9')}", {"dy": 14})])
 
 
 # ---------------------------------------------------------------- 2 · within-class permutation
@@ -362,8 +373,8 @@ def class_vals():
 def fig_class():
     obs, wit = class_vals()
     rows = [(k, lab) for k, lab, _, _ in CLASS_ROWS] + [(k, SETS[k][0]) for k in MAIN[1:]]
-    subs = {"ae_ae": f"layer 10 · {F.t('n.ae_ae')} pair", "clf_clf": f"AEs’ trainer · layer 10 · {F.t('n.clf_clf')} pair",
-            "c10": f"layer 10 · {F.t('n.c10')} pairs", "c10.l1": f"layer 1 · {F.t('n.c10')} pairs"}
+    subs = {"ae_ae": f"layer 10 · {F.t('n.ae_ae')} pair", "clf_clf": f"layer 10 · {F.t('n.clf_clf')} pair",
+            "c10": f"layer 10 · {F.t('n.c10')} other pairs", "c10.l1": f"layer 1 · those {F.t('n.c10')} pairs"}
     subs.update({k: f"× classifier · layer 10 · {F.t(f'n.{k}')} pairs" for k in MAIN[1:]})
     col = {"ae_ae": AEC, "clf_clf": COL["seed"], "c10": COL["seed"], "c10.l1": COL["seed"]}
     col.update({k: SETS[k][1] for k in MAIN[1:]})
@@ -382,8 +393,8 @@ def maps_spec():
     title = {"x1-c10-s0-trunk": ("CIFAR-10 · reference A", "CIFAR-10"), "x1-c10-s1-trunk": ("second seed", "second seed"),
              "x1-c100-s0-trunk": ("CIFAR-100", "CIFAR-100"), "x1-in32-s0-trunk": ("ImageNet 32 × 32", "ImageNet 32 × 32"),
              "x1-svhn-s0-trunk": ("SVHN", "SVHN"), "x1-init-s0-trunk": ("untrained", "untrained")}
-    panels = [{"op": p["op"], "title": title[p["op"]][0], "short": title[p["op"]][1], "set": p["set"], "R": p["R"], "agree": p["agree"]}
-              for p in m["panels"]]
+    panels = [{"op": p["op"], "title": title[p["op"]][0], "short": title[p["op"]][1], "set": p["set"], "R": p["R"], "agree": p["agree"],
+               **({"sub": "one pair of networks"} if p["agree"] else {})} for p in m["panels"]]
     return {"type": "xmaps", "root": m["root"], "k": m["k"], "start": m["start"], "picks": m["picks"], "phoneDefault": m["phoneDefault"],
             "panels": panels, "chipScores": True,
             "layerNotes": ["stem"] + [f"residual block {i}" for i in range(1, 10)],
@@ -398,10 +409,11 @@ def maps_spec():
 def maps_panel():
     cap = (f"The embeddings Φ<sub>ℓ</sub> of the same {tk('x1', 'sample.probe')} CIFAR-10 test images in six ResNet-20s, each rotated onto the "
            f"reference by its Q. C<sub>ℓ</sub> is computed on all {tk('x1', 'sample.modes')} coordinates and is for this one pair of networks "
-           f"(seed 0 of each); the plots above average over pairs.")
+           f"(seed 0 of each), so it differs a little from the means over pairs in the plots: "
+           f"untrained {tk('x1', 'ref.init_s0.b9')} here, {F.tok('c.init.l10')} as the mean over {F.tok('n.init')} pairs.")
     return (f'<div class="rp-panel" id="{PRE}-maps">\n<span class="rp-tag">Compare · look at the embeddings</span>\n'
             "<h3>The same images in each network’s embedding, layer by layer</h3>\n"
-            f'<figure class="x-maps x-wide" data-maps="assets/x/{ENTRY}.json#maps">\n<figcaption>{cap}</figcaption>\n</figure>\n</div>')
+            f'<figure class="x-maps x-wide" style="--x-set-svhn:var(--c-set-7)" data-maps="assets/x/{ENTRY}.json#maps">\n<figcaption>{cap}</figcaption>\n</figure>\n</div>')
 
 
 # ---------------------------------------------------------------- 4 · objective
@@ -427,57 +439,64 @@ def fig_obj_sch():
     s = rep.svg(W, 196, "Schematic: three kinds of ResNet-20 trunk trained on CIFAR-10 images: a classifier, an autoencoder with a 10-number code, "
                 f"and an untrained network. Cosine similarity C at layer 10: autoencoder and classifier {F.t('a.ae_clf.l10')}, autoencoder and untrained "
                 f"{F.t('a.ae_init.l10')}, classifier and untrained {F.t('a.clf_init.l10')}.", 520, b)
-    return s + rep.note(f"numbers on the edges: C at layer 10, means over {F.t('n.ae_clf')} network pairs",
+    return s + rep.note(f"numbers on the edges: C at layer 10, means over {F.t('n.ae_clf')} pairs of this panel’s networks "
+                        f"(classifier × untrained is {F.t('a.clf_init.l10')} for these {F.t('n.clf_init')} pairs and {F.t('c.init.l10')} for the "
+                        f"{F.t('n.init')} pairs of the data panel)",
                         "the three share the ResNet-20 trunk (layers 1–10); the autoencoder adds a 10-number code and a decoder, and is trained on the same images with squared error, without labels")
 
 
 def fig_obj():
-    spec = [("clf_clf", "two classifiers", COL["seed"], None, 1.4), ("ae_ae", "two AEs", AEC, None, 1.4),
+    spec = [("clf_clf", "two classifiers", COL["seed"], None, 1.4), ("ae_ae", "two autoencoders", AEC, None, 1.4),
             ("ae_init", "AE × untrained", COL["null"], "5 3", 2), ("ae_clf", "AE × classifier", AEC, None, 2.8),
             ("clf_init", "classifier × untrained", COL["null"], "2 3", 2)]
     series = [{"pts": [(i, F.v(f"a.{k}.l{i}")) for i in range(1, 11)], "colour": c, "dash": d, "width": w,
                "label": f"{lab} {F.t(f'a.{k}.l10')}", "title": f"{AENAME[k]}, mean over {F.v(f'n.{k}')} pair(s)"} for k, lab, c, d, w in spec]
     yax = {"lo": 0, "hi": 1, "ticks": [0, .25, .5, .75, 1], "label": STAT,
-           "sub": f"held-out images · thick: mean over {F.t('n.ae_clf')} pairs · thin: {F.t('n.ae_ae')} pair"}
+           "sub": f"held-out images · thick: mean over {F.t('n.ae_clf')} pairs of networks · thin: {F.t('n.ae_ae')} pair"}
     label = ("Line chart: cosine similarity C at layers 1 to 10 for pairs among classifiers, autoencoders and untrained networks. "
              + "; ".join(f"{AENAME[k]}: {F.t(f'a.{k}.l1')} at layer 1, {F.t(f'a.{k}.l10')} at layer 10" for k, *_ in spec) + ".")
-    return rep.lineplot(series, rep.ax_layer(n=10, tail=()), yax, label=label, W=510, Ht=318, right=192)
+    return rep.lineplot(series, rep.ax_layer(n=10, tail=()), yax, label=label, W=510, Ht=324, right=192, gap=17)
 
 
 # ---------------------------------------------------------------- 5 · pretrained checkpoints
+
 def fig_vit():
     series = [{"pts": [(i, F.v(f"v.{k}.l{i}")) for i in range(1, 14)], "colour": VCOL[k], "dash": "2 3" if k == "init" else None,
                "width": 2, "label": f"{VNAME[k]} {F.t(f'v.{k}.l13')}", "title": f"DeiT × {VNAME[k]}, one pair"} for k in VITS]
-    yax = {"lo": 0, "hi": 1, "ticks": [0, .25, .5, .75, 1], "label": f"{CL} with DeiT · CIFAR-10 probe, upsampled",
-           "sub": "one pair of checkpoints per line · no second-seed reference exists"}
+    yax = {"lo": 0, "hi": 1, "ticks": [0, .25, .5, .75, 1], "label": f"{CL} with DeiT (reference: trained with labels)",
+           "sub": "CIFAR-10 test images, upsampled · one pair per line · no second-seed reference"}
     xax = rep.ax_lin(1, 13, [1, 3, 5, 7, 9, 11, 13], "layer ℓ: ViT blocks 1–12, then 13 = after the final norm")
     label = ("Line chart: cosine similarity C with DeiT at 13 layers of ViT-B/16, on upsampled CIFAR-10 test images. "
              + "; ".join(f"{VNAME[k]}: {F.t(f'v.{k}.l1')} at layer 1, {F.t(f'v.{k}.l13')} at layer 13" for k in VITS) + ".")
     return rep.lineplot(series, xax, yax, label=label, W=440, Ht=300, right=102)
 
 
+
 def fig_vit_sets():
     c10 = {k: V("pre", f"c10up.{k}.l13") for k in VITS}
     inv = {k: V("pre", f"inval.{k}.l13") for k in VITS}
-    w10 = {k: V("pre", f"c10up.within.{k}.l13") for k in ("augreg", "dino", "clip")}
-    win = {k: V("pre", f"inval.within.{k}.l13") for k in ("augreg", "dino", "clip")}
-    cols = [{"title": ["C at layer 13 with DeiT", "CIFAR-10 test, upsampled"], "lo": 0, "hi": 1.28, "ticks": [0, .5, 1], "get": lambda k: c10[k],
+    w10 = {k: V("pre", f"c10up.within.{k}.l13") for k in VCTRL}
+    win = {k: V("pre", f"inval.within.{k}.l13") for k in VCTRL}
+    subs = {k: VSUB[k] + ("" if k in VCTRL else " · control not saved") for k in VITS}
+    cols = [{"title": ["probe images:", "CIFAR-10, upsampled"], "lo": 0, "hi": 1.22, "ticks": [0, .5, 1], "get": lambda k: c10[k],
              "null": lambda k: w10.get(k), "null_label": "within-class", "fmt": two},
-            {"title": ["", "ImageNet validation"], "lo": 0, "hi": 1.28, "ticks": [0, .5, 1], "get": lambda k: inv[k], "null": lambda k: win.get(k),
-             "fmt": two}]
+            {"title": ["", "ImageNet validation"], "lo": 0, "hi": 1.22, "ticks": [0, .5, 1], "get": lambda k: inv[k], "null": lambda k: win.get(k),
+             "null_label": "tick = dot", "fmt": two}]
     label = ("Dot plot: cosine similarity C with DeiT at layer 13 on two probe sets. "
              + "; ".join(f"{VNAME[k]}: {two(c10[k])} on upsampled CIFAR-10 images, {two(inv[k])} on ImageNet validation images" for k in VITS)
              + ". After one refitted within-class permutation: "
-             + "; ".join(f"{VNAME[k]} {two(w10[k])} and {two(win[k])}" for k in ("dino", "clip", "augreg")) + ".")
-    return rep.rowplot([(k, VNAME[k]) for k in VITS], cols, label=label, W=500, lw=126, rh=34, row_sub=VSUB, row_colour=lambda k: VCOL[k],
-                       gapx=34)
+             + "; ".join(f"{VNAME[k]} {two(w10[k])} and {two(win[k])}" for k in ("dino", "clip", "augreg"))
+             + "; on ImageNet validation these coincide with the observed values. The control was not saved for MAE or the untrained network.")
+    return rep.rowplot([(k, VNAME[k]) for k in VITS], cols, label=label, W=540, lw=222, rh=34, row_sub=subs, row_colour=lambda k: VCOL[k],
+                       gapx=28)
 
 
 # ---------------------------------------------------------------- page
 def summary():
     return (f'<div class="rp-row" id="{PRE}-summary">\n'
             + rep.schematic(fig_sum_sch(), "What is compared")
-            + "\n" + rep.plot(fig_summary(), "one dot = one training choice · mean over network pairs · ranked", "What came back")
+            + "\n" + rep.plot(fig_summary(), "dot = C, a mean over pairs of networks (one A, one B) · dashed tick = C after one refitted "
+                                      "within-class permutation of B’s images", "What came back")
             + "\n</div>\n"
             + f'<p class="x-scope">ResNet-20, {tk("x1", "sample.probe")} CIFAR-10 test images, K = {tk("x1", "sample.modes")}, default settings. '
               "Each plot states whether a value is one pair of networks or a mean over pairs.</p>")
@@ -505,15 +524,16 @@ def panels():
         f"{PRE}-class", None, "Within-class permutation keeps most classifier similarity at layer 10, little autoencoder similarity",
         tag="Compare · within-class permutation control",
         figures=[rep.schematic(fig_class_sch(), "The control"),
-                 rep.plot(fig_class(), "coloured dot = observed C · grey dot = C after one refitted within-class permutation")],
-        verdict_=rep.verdict("mixed", f"Layer 10, one refitted within-class permutation: two classifiers <b>{F.tok('c.c10.l10')} → {F.tok('w.c10.l10')}</b>; "
-                                      f"two autoencoders <b>{tk('ae', 'pair.ae_ae.l10')} → {tk('ae', 'within.ae_ae.l10')}</b>."),
+                 rep.plot(fig_class(), "coloured dot = observed C · grey dot = C after one refitted within-class permutation · pair = pair of networks")],
+        verdict_=rep.verdict("mixed", "Layer 10: most classifier similarity survives swapping each image for another of its class. "
+                                      "Layer 1 and autoencoders: almost none."),
         more=f"<p>Each grey dot is one permutation draw per network pair with Q refitted (not a distribution: the settings report uses 39 draws "
              f"for its threshold). The classifier rows average {F.tok('n.c10')} pairs of CIFAR-10 ResNet-20s; for the single pair of the "
              f"interactive below the values are {tk('x1', 'zoo.raw.b9')} → {tk('x1', 'zoo.within.b9')} at layer 10 and "
-             f"{tk('x1', 'zoo.raw.stem')} → {tk('x1', 'zoo.within.stem')} at layer 1. In the autoencoder experiment, whose two classifiers share "
-             f"the autoencoders’ trainer, the classifier pair gives {tk('ae', 'pair.clf_clf.l10')} → {tk('ae', 'within.clf_clf.l10')} "
-             f"(one pair). For the autoencoders the control was saved at layer 10 only. The unrestricted permutation null is "
+             f"{tk('x1', 'zoo.raw.stem')} → {tk('x1', 'zoo.within.stem')} at layer 1. The one-pair classifier row "
+             f"({tk('ae', 'pair.clf_clf.l10')} → {tk('ae', 'within.clf_clf.l10')}) uses the two classifiers trained with the same code as the "
+             f"autoencoders, so it is the matched comparison for the autoencoder row ({tk('ae', 'pair.ae_ae.l10')} → "
+             f"{tk('ae', 'within.ae_ae.l10')}); the three-pair rows use the CIFAR-10 ResNet-20s of the data panel. For the autoencoders the control was saved at layer 10 only. The unrestricted permutation null is "
              f"{tk('x1', 'null.perm.b9')}.</p>"))
     out.append(maps_panel())
     out.append(rep.panel(
@@ -527,17 +547,19 @@ def panels():
              f"({F.tok('a.clf_init.l1')}), while two classifiers give {F.tok('a.clf_clf.l1')}. The autoencoders reconstruct test images at "
              f"{tk('ae', 'psnr.ae10_s0')} dB PSNR, against {tk('ae', 'psnr.pca10')} dB for rank-10 PCA and {tk('ae', 'psnr.mean_image')} dB for the "
              f"mean image. With a 64-number code the layer-10 values are {tk('ae', 'pair.ae64_clf.l10')} against classifiers and "
-             f"{tk('ae', 'pair.ae64_init.l10')} against untrained networks. Classifiers here are two ResNet-20s trained with the autoencoders’ "
-             f"trainer (top-1 {tk('ae', 'acc.c10x_s0')} and {tk('ae', 'acc.c10x_s1')}), not the reference of the other panels.</p>"))
+             f"{tk('ae', 'pair.ae64_init.l10')} against untrained networks. Classifiers here are two ResNet-20s trained with the same code as the "
+             f"autoencoders (top-1 {tk('ae', 'acc.c10x_s0')} and {tk('ae', 'acc.c10x_s1')}), not the reference of the other panels.</p>"))
     out.append(rep.panel(
         f"{PRE}-pretrained", None, "Pretrained ViT-B checkpoints: the ranking against DeiT depends on the probe images",
         tag="Compare · pretrained checkpoints (data, loss and recipe differ together)",
         figures=[rep.plot(fig_vit(), "one line = one ViT-B/16 checkpoint compared with DeiT", "Per layer, one probe set"),
-                 rep.plot(fig_vit_sets(), "dot = C, one pair, one split · dashed tick = C after one refitted within-class permutation",
+                 rep.plot(fig_vit_sets(), "dot = C at layer 13 with DeiT, one pair of checkpoints · dashed tick = C after one refitted within-class permutation; "
+                                          "on ImageNet validation the ticks coincide with the dots",
                           "Last layer, two probe sets")],
-        verdict_=rep.verdict("mixed", f"DINO <b>{tk('pre', 'c10up.dino.l13')}</b> on CIFAR-10 images, <b>{tk('pre', 'inval.dino.l13')}</b> on ImageNet; "
-                                      f"MAE <b>{tk('pre', 'c10up.mae.l13')}</b>, <b>{tk('pre', 'inval.mae.l13')}</b>. Not a controlled comparison."),
-        more=f"<p>These are public ViT-B/16 checkpoints, each compared with DeiT (supervised, ImageNet labels): AugReg (supervised, another recipe), "
+        verdict_=rep.verdict("mixed", f"DINO <b>{tk('pre', 'c10up.dino.l13')}</b> (CIFAR-10), <b>{tk('pre', 'inval.dino.l13')}</b> (ImageNet); "
+                                      f"MAE <b>{tk('pre', 'c10up.mae.l13')}</b>, <b>{tk('pre', 'inval.mae.l13')}</b>. On ImageNet, within-class "
+                                      "permutation leaves C unchanged to two decimals."),
+        more=f"<p>These are public ViT-B/16 checkpoints, each compared with DeiT, the reference (supervised, ImageNet labels): AugReg (supervised, another recipe), "
              f"DINO (self-distillation, no labels), CLIP (image–text pairs, other data), MAE (masked-patch reconstruction) and a randomly "
              f"initialised ViT-B/16. They differ in data, loss, augmentation and schedule at once, and there is one checkpoint of each, so "
              f"there is no second-seed reference. Per-layer curves were saved for the CIFAR-10 probe only. Over other fit/score splits the "
@@ -589,7 +611,7 @@ def definitions():
 <dt>Relation to s in the settings report</dt><dd>s is the same formula applied once to all layers stacked into one matrix, $s = \\sum_\\ell w_\\ell C_\\ell$ with $w_\\ell = \\lVert\\Phi_{{A,\\ell}}\\rVert \\, \\lVert\\Phi_{{B,\\ell}}\\rVert \\,/\\, (\\lVert\\Phi_A\\rVert \\, \\lVert\\Phi_B\\rVert)$: a norm-weighted combination of the $C_\\ell$, not their plain mean. There it covers 12 layers (with pooled features and logits); here the {tk('x1', 'layers')} trunk layers.</dd>
 <dt>Permutation controls</dt><dd>B’s images are permuted, freely (permutation null) or within each class (within-class permutation), Q is refitted and $C_\\ell$ recomputed. Each is one draw per network pair, so it is a single value and not a null distribution. Classes are the probe images’ own labels.</dd>
 <dt>Layers</dt><dd>ResNet-20: ℓ = 1 is the stem and ℓ = 2–10 are residual blocks 1–9. ViT-B/16: ℓ = 1–12 are the class token after each block and ℓ = {F.tok('vit.layers')} is the class token after the final normalisation.</dd>
-<dt>Networks and pairs</dt><dd>Training data: {tk('x1', 'sample.networks')} ResNet-20s in nine conditions; “second seed” is the mean over the three pairs among three CIFAR-10 networks, every other row the mean over the pairs of one CIFAR-10 network with one network of the condition. Autoencoder: two autoencoders (10-number code), two classifiers and two untrained networks from one trainer. Pretrained: one public checkpoint each, compared with DeiT.</dd>
+<dt>Networks and pairs</dt><dd>Training data: {tk('x1', 'sample.networks')} ResNet-20s in nine conditions; “second seed” is the mean over the three pairs among three CIFAR-10 networks, every other row the mean over the pairs of one CIFAR-10 network with one network of the condition. Autoencoder: two autoencoders (10-number code), two classifiers and two untrained networks, all trained or initialised with the same code. Pretrained: one public checkpoint each, compared with DeiT.</dd>
 <dt>Probes</dt><dd>ResNet-20: {tk('x1', 'sample.probe')} CIFAR-10 test images. ViT-B/16: the same number of CIFAR-10 test images upsampled to the model’s input size, and {tk('pre', 'inval.n')} ImageNet validation images from {tk('pre', 'probe.inval.classes')} classes.</dd>
 </dl>"""
 
@@ -603,10 +625,11 @@ def links():
             '<a href="#experiments/x-pre-pipelines">pretrained checkpoints</a>.')
 
 
+
 def answer():
-    return (f"<strong>Data and loss both do: last-layer C is {F.tok('c.c10.l10')} for a second seed, "
-            f"{F.tok('c.c100.l10')}–{F.tok('c.in32.l10')} for other natural images, {F.tok('c.svhn.l10')} for digits, "
-            f"{F.tok('a.ae_clf.l10')} for an autoencoder.</strong>")
+    return (f"<strong>Data and loss both do. Last-layer C: second seed {F.tok('c.c10.l10')} ({F.tok('w.c10.l10')} after permuting images "
+            f"within class), other natural images {F.tok('c.c100.l10')}–{F.tok('c.in32.l10')}, digits {F.tok('c.svhn.l10')}, "
+            f"autoencoder {F.tok('a.ae_clf.l10')}.</strong>")
 
 
 def card():

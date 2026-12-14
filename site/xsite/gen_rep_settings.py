@@ -19,21 +19,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rep  # noqa: E402
 import round_schem as RS  # noqa: E402
-from rep import COL, KERNEL_COLOUR, NET_COLOUR, NET_DASH, NET_LABEL, T, f1, rnd  # noqa: E402
-
-
-def sub(s):
-    """Subscript inside SVG text. The reset rides on a zero-width space: Chromium does not apply a dy on an empty tspan, so the
-    kit's `sub` (round_schem) lowers everything after it by 3 px per subscript."""
-    return f'<tspan dy="3" style="font-size:.72em">{s}</tspan><tspan dy="-3">\u200b</tspan>'
-
-
-def sup(s):
-    return f'<tspan dy="-5" style="font-size:.72em">{s}</tspan><tspan dy="5">\u200b</tspan>'
+from rep import COL, KERNEL_COLOUR, NET_COLOUR, NET_DASH, NET_LABEL, T, f1, rnd, sub, sup  # noqa: E402
 
 
 def reworded(svg_text, *a, **k):
-    """rep.reword on a kit schematic, with the kit's empty subscript resets made to apply (see `sub`)."""
+    """rep.reword on a round_schem schematic, with its empty subscript resets made to apply (Chromium ignores a dy on an empty
+    tspan, which leaves the text after a subscript 3 px low; `rep.sub` carries the same fix)."""
     out = rep.reword(svg_text, *a, **k)
     return re.sub(r'<tspan dy="(-?\d+)"></tspan>', '<tspan dy="\\1">\u200b</tspan>', out)
 
@@ -88,14 +79,14 @@ TS = [("t0_015625", 1 / 64, "1/64"), ("t0_0625", 1 / 16, "1/16"), ("t0_25", 1 / 
       ("t16", 16, "16"), ("t64", 64, "64")]
 MKEY = {1 / 64: "0.015625", 1 / 16: "0.0625", 1 / 4: "0.25", 1: "1", 4: "4", 16: "16", 64: "64"}
 # The fit maps B onto A (rob/metrics.py compare(): x = B, y = A, fitted = B · map), one map per layer of network B.
-FITS = [f"Φ{sub('A')} ≈ Φ{sub('B')} Q", f"Φ{sub('A,ℓ')} ≈ s{sub('ℓ')} Φ{sub('B,ℓ')} Q", f"Φ{sub('A,ℓ')} ≈ Φ{sub('B,ℓ')} Q{sub('ℓ')}",
+FITS = [f"Φ{sub('A')} ≈ Φ{sub('B')} Q", f"Φ{sub('A,ℓ')} ≈ a{sub('ℓ')} Φ{sub('B,ℓ')} Q", f"Φ{sub('A,ℓ')} ≈ Φ{sub('B,ℓ')} Q{sub('ℓ')}",
         f"Φ{sub('A,ℓ')} ≈ Φ{sub('B,ℓ')} M{sub('ℓ')}"]
-FITS_TEX = [r"$\Phi_A \approx \Phi_B Q$", r"$\Phi_{A,\ell} \approx s_\ell\,\Phi_{B,\ell} Q$", r"$\Phi_{A,\ell} \approx \Phi_{B,\ell} Q_\ell$",
+FITS_TEX = [r"$\Phi_A \approx \Phi_B Q$", r"$\Phi_{A,\ell} \approx a_\ell\,\Phi_{B,\ell} Q$", r"$\Phi_{A,\ell} \approx \Phi_{B,\ell} Q_\ell$",
             r"$\Phi_{A,\ell} \approx \Phi_{B,\ell} M_\ell$"]
-ALIGN = [("rotation", "one rotation Q", "Φ_A ≈ Φ_B Q"), ("scale", "+ scale per layer", "s_ℓ Φ_B,ℓ Q"),
+ALIGN = [("rotation", "one rotation Q", "Φ_A ≈ Φ_B Q"), ("scale", "+ scale per layer", "a_ℓ Φ_B,ℓ Q"),
          ("site_rotation", "rotation per layer", "Φ_B,ℓ Q_ℓ"), ("site_linear", "linear map per layer", "Φ_B,ℓ M_ℓ")]
 ALIGN_NETS = [("v16s0", "VGG-16", "fig.ladder.v16s0."), ("c10_s1", "second seed", "pair.knn15.default.")]
-CONTROLS = [("default", "default graph"), ("sites", "layer order permuted"), ("links", "coupling edges randomised")]
+CONTROLS = [("default", "default graph"), ("sites", "layers in random order"), ("links", "images mismatched")]
 
 
 def aff(arm, field):
@@ -153,32 +144,54 @@ def ref_facts():
     new("method.scale_r", scale_r, None, "spacetime.py / SCALE_R: eigenvalues averaged for the per-layer scale c_ℓ")
 
 
-def fig_ruler():
-    """The two raw overlaps the page quotes most, each beside the chance level of the images it was scored on."""
-    W, x0, x1 = 440, 20, 418
+def fig_stats():
+    """The page's three statistics, one row each: name, formula, chance level or null, and the default method's value on a 0–1 line."""
+    P = "pair.knn15.default."
+    W, x0, x1 = 470, 300, 446
     X = lambda v: x0 + v * (x1 - x0)
-    b = [T(0, 12, "subspace overlap o and its chance level c = K / (n − 1)", "xch-label")]
-    rows = [("pair.knn15.default.fractional_overlap", "chance.seed", f"two seeds, n = {tx('pair.knn15.default.design.n_test')} images", 58),
-            ("smooth.fresh.knn15.split16", "chance.split", f"two halves of the images, n = {tx('smooth.oos_images')} images", 120)]
-    for key, ck, lab, y in rows:
-        v, c = V(key), F.v(ck)
-        b.append(T(x0, y - 20, lab, "xch-end", "start", "fill:var(--fg)"))
-        b.append(f'<line x1="{x0}" y1="{y}" x2="{x1}" y2="{y}" style="stroke:var(--mute);stroke-width:1.6"/>')
-        b.append(T(x0 - 6, y + 4, "0", "xch-tick", "end"))
-        b.append(T(x1 + 6, y + 4, "1", "xch-tick", "start"))
-        b.append(f'<line x1="{f1(X(.5))}" y1="{y}" x2="{f1(X(.5))}" y2="{y + 5}" style="stroke:var(--mute);stroke-width:1.2"/>')
-        b.append(T(X(.5), y + 18, "0.5", "xch-tick", "middle"))
-        b.append(f'<line x1="{f1(X(c))}" y1="{y - 10}" x2="{f1(X(c))}" y2="{y + 6}" style="stroke:var(--fg);stroke-width:1.4;stroke-dasharray:3 2"/>')
-        b.append(T(x0, y + 18, f"chance c = {F.t(ck)}", "xch-end", "start", "fill:var(--ink-2)"))
-        b.append(rep._dot(X(v), y, COL["default"], 4.6))
-        b.append(T(X(v), y - 10, tx(key), "xch-end", "middle", f"fill:{COL['default']};font-weight:650"))
-    b.append(rep.formula(W / 2, 166, f"{OADJ} = (o − c) / (1 − c)", "middle", 14))
-    b.append(T(W / 2, 184, "chance-adjusted overlap, per layer: 0 = chance, 1 = identical", "xch-end", "middle", "fill:var(--ink-2)"))
-    return rep.svg(W, 192, "Two number lines from 0 to 1 for the subspace overlap o at K = 16. Two seeds, scored on "
-                   f"{tx('pair.knn15.default.design.n_test')} held-out images: {tx('pair.knn15.default.fractional_overlap')}, chance "
-                   f"{F.t('chance.seed')}. Two halves of the probe images, scored on {tx('smooth.oos_images')} held-out images: "
-                   f"{tx('smooth.fresh.knn15.split16')}, chance {F.t('chance.split')}. The chance-adjusted overlap is o minus c over 1 minus c.",
-                   620, b) + rep.note("each plot says whether it shows o (as measured) or o_adj (chance-adjusted)")
+    nb, n1, n4 = tx("smooth.neighbors"), tx(P + "design.n_test"), tx("smooth.oos_images")
+    rows = [
+        ("o", "subspace overlap", f"o = tr(P{sub('A')} P{sub('B')}) / K, mean over layers;  {OADJ} = (o − c) / (1 − c)",
+         f"chance c = K / (n − 1): {F.t('chance.seed')} at n = {n1} images, {F.t('chance.split')} at n = {n4}",
+         P + "fractional_overlap", F.v("chance.seed"), f"chance {F.t('chance.seed')}", "two seeds"),
+        ("C", "cosine similarity after one rotation Q", f"C = cos(Φ{sub('A')}, Φ{sub('B')} Q), all layers stacked into one vector",
+         f"null q{sub('95')}: 95th percentile of C over {tx(P + 'design.draws')} within-class permutations",
+         P + "rotation_cosine", V(P + "within_class.rotation_cosine.threshold95"),
+         f"null q₉₅ {tx(P + 'within_class.rotation_cosine.threshold95')}", "two seeds"),
+        (f"recall@{nb}", "", f"share of an image’s {nb} nearest neighbours by activation cosine",
+         f"that are also among its {nb} nearest in {PHI_L};  chance {nb} / (N − 1) = {F.t('recall.chance')}",
+         "smooth.fresh.knn15.recall15", F.v("recall.chance"), f"chance {F.t('recall.chance')}", "15-NN graph"),
+    ]
+    b, rh = [], 92
+    for i, (sym, name, form, ref, key, rv, rlab, who) in enumerate(rows):
+        y = 4 + i * rh
+        if i:
+            b.append(rep.L(0, y - 6, W, y - 6, "stroke:var(--line);stroke-width:1"))
+        b.append(T(2, y + 22, sym, "xch-label", "start", "font-size:15px;font-style:italic" if len(sym) == 1 else "font-size:13.5px"))
+        if name:
+            b.append(T(22, y + 22, name, "xch-label"))
+        for t_ in (form, ref):
+            rep._fits(t_, W - 4, 11.5, False, "fig_stats line")
+        b.append(T(2, y + 58, form, "xch-end", "start", "fill:var(--fg)" + (";font-style:italic" if name else "")))
+        b.append(T(2, y + 74, ref, "xch-end", "start", "fill:var(--ink-2)"))
+        yl, v = y + 20, V(key)
+        b.append(f'<line x1="{x0}" y1="{yl}" x2="{x1}" y2="{yl}" style="stroke:var(--mute);stroke-width:1.6"/>')
+        b.append(T(x0 - 5, yl + 4, "0", "xch-tick", "end"))
+        b.append(T(x1 + 5, yl + 4, "1", "xch-tick", "start"))
+        b.append(f'<line x1="{f1(X(rv))}" y1="{yl - 9}" x2="{f1(X(rv))}" y2="{yl + 6}" style="stroke:var(--fg);stroke-width:1.4;stroke-dasharray:3 2"/>')
+        b.append(T(X(rv) if rv > .2 else x0, yl + 17, rlab, "xch-tick", "middle" if rv > .2 else "start", "fill:var(--ink-2)"))
+        b.append(rep._dot(X(v), yl, COL["default"], 4.6))
+        far = v > .6
+        b.append(T(X(v) + (7 if far else -8), yl - 9, f"{who} {tx(key)}", "xch-end", "end" if far else "start",
+                   f"fill:{COL['default']};font-weight:650"))
+    return rep.svg(W, 4 + 3 * rh - 8, "Three statistics, each with a number line from 0 to 1. Subspace overlap o, the trace of P_A P_B over K "
+                   f"per layer, averaged over layers: {tx(P + 'fractional_overlap')} for two seeds; chance K over n minus 1 is "
+                   f"{F.t('chance.seed')} at {n1} images and {F.t('chance.split')} at {n4}; the chance-adjusted overlap is o minus c over 1 minus c. "
+                   f"Cosine similarity C after one rotation Q, all layers stacked into one vector: {tx(P + 'rotation_cosine')} for two seeds; "
+                   f"null q95, the 95th percentile over within-class permutations, {tx(P + 'within_class.rotation_cosine.threshold95')}. "
+                   f"Recall at {nb}, the share of an image's {nb} nearest neighbours by activation cosine that are among its {nb} nearest in "
+                   f"the embedding: {tx('smooth.fresh.knn15.recall15')} for the 15-NN graph; a random embedding gives {F.t('recall.chance')}.",
+                   640, b) + rep.note("each plot says whether it shows o (as measured) or o_adj (chance-adjusted)")
 
 
 # ---------------------------------------------------------------- 1 · affinity kernel
@@ -189,7 +202,7 @@ def fig_affinity_sch():
            (0.35, 44), (1.1, 52), (2.0, 48), (2.75, 56), (3.5, 46), (4.25, 58), (5.0, 50), (5.8, 54)]
     fam = [("knn", "k-NN graph", f"K{sub('ij')} ∈ {{0, 1}}", ["k = 10, 15, 30", "15 = default"]),
            ("gauss", "Gaussian", f"K{sub('ij')} = e{sup('−d²/ε')}", ["ε set by perplexity", "15, 50, 100, 150"]),
-           ("dense", "all pairs", f"K{sub('ij')} &gt; 0 for every pair", [f"vMF e{sup('κ(cos − 1)')}, κ = 5, 20", "1 − arccos/π;  1 + cos"])]
+           ("dense", "all pairs", f"K{sub('ij')} &gt; 0 for every pair", ["vMF = von Mises–Fisher:", f"e{sup('κ(cos − 1)')}, κ = 5, 20", "1 − arccos/π;  1 + cos"])]
     for p, (f, nm, form, lines) in enumerate(fam):
         col = rep.FAMILY_COLOUR[f]
         cx, cy = 66 + p * 134, 80
@@ -204,14 +217,14 @@ def fig_affinity_sch():
         b.append(T(cx, 152, form, "xch-end", "middle", "font-style:italic;fill:var(--fg)"))
         for j, ln in enumerate(lines):
             b.append(T(cx, 170 + j * 15, ln, "xch-end", "middle"))
-    b.append(rep.L(8, 198, W - 8, 198, "stroke:var(--line);stroke-width:1"))
-    b.append(rep.formula(W / 2, 222, f"{OADJ}(Φ, Φ{sub('15-NN')})  and  {OADJ}({PHI_L}, PCA{sub('ℓ')}),   K = {tx('smooth.k')}", "middle", 14))
-    s = rep.svg(W, 246, "Schematic: one image and its neighbours under three families of affinity kernel. k-NN graph: edges to the k "
+    b.append(rep.L(8, 212, W - 8, 212, "stroke:var(--line);stroke-width:1"))
+    b.append(rep.formula(W / 2, 236, f"{OADJ}(Φ, Φ{sub('15-NN')})  and  {OADJ}({PHI_L}, PCA{sub('ℓ')}),   K = {tx('smooth.k')}", "middle", 14))
+    s = rep.svg(W, 260, "Schematic: one image and its neighbours under three families of affinity kernel. k-NN graph: edges to the k "
                 "nearest, k = 10, 15 (default), 30. Gaussian: weights e to the minus d squared over epsilon, with the bandwidth set by "
                 "perplexity 15, 50, 100 or 150 (entropic and SNEkhorn). All pairs: every pair weighted, by the von Mises–Fisher kernel "
                 "e to the kappa (cos − 1), by 1 − arccos over pi, or by 1 + cos. The 16-dimensional subspace of each joint embedding is "
                 "compared with that of the 15-NN embedding, and each layer's block of the joint embedding with per-layer PCA.", 520, b)
-    return s + rep.note("Φ_ℓ: layer ℓ’s block of the joint (coupled) embedding Φ; PCA_ℓ: the layer’s leading K principal directions",
+    return s + rep.note("Φ_ℓ: the rows of Φ that belong to layer ℓ; PCA_ℓ: the layer’s leading K principal directions, no graph",
                         "every kernel is Sinkhorn-normalised; eigenvectors and coupling as in the default")
 
 
@@ -238,7 +251,7 @@ def fig_affinity():
              f"for all 11. Recall at 15 of activation-cosine neighbours in the joint coordinates: {tx('smooth.fresh.knn15.recall15')} for 15-NN, "
              f"{tx('smooth.fresh.vmf20.recall15')} to {tx('smooth.fresh.linear.recall15')} for all-pairs kernels, "
              f"{tx('smooth.fresh.literal.pca_unit_recall15')} for per-layer PCA.")
-    return rep.rowplot([(a, KLABEL(a)) for a in KROWS], cols, label=label, W=548, lw=174, rh=19, gapx=30,
+    return rep.rowplot([(a, KLABEL(a)) for a in KROWS], cols, label=label, W=584, lw=176, rh=19, gapx=48,
                        row_colour=lambda a: KERNEL_COLOUR[a], default="knn15", breaks=[3, 7])
 
 
@@ -291,7 +304,8 @@ def fig_tradeoff():
     return rep.scatter(pts, xax, yax, label=label, Ht=360, under=under,
                        hrefs=[(ps, f"PCA: {tx('smooth.fresh.literal.pca_unit_split_overlap')}", {"dy": -5, "side": "left"})],
                        vrefs=[(pr, f"PCA: {tx('smooth.fresh.literal.pca_unit_recall15')}")],
-                       notes=[(.104, .684, "arrow: 15 → 30 neighbours", "start", "fill:var(--fg)"),
+                       notes=[(.104, .977, "3 all-pairs kernels: o above PCA, recall below", "start", f"fill:{KERNEL_COLOUR['angular']}"),
+                              (.104, .684, "arrow: 15 → 30 neighbours", "start", "fill:var(--fg)"),
                               (.104, .666, f"o {tx('smooth.fresh.knn15.split16')} → {tx('smooth.fresh.knn30.split16')}", "start", "fill:var(--fg)"),
                               (.104, .648, f"recall {tx('smooth.fresh.knn15.recall15')} → {tx('smooth.fresh.knn30.recall15')}", "start", "fill:var(--fg)")])
 
@@ -352,7 +366,7 @@ def fig_k_pair():
         ser.append({"pts": kcurve(n, "pair"), "colour": NET_COLOUR[n], "width": 2.4 if n == "c10_s1" else 1.5,
                     "dash": NET_DASH.get(n), "label": NET_LABEL[n], "title": NET_LABEL[n]})
     yax = {"lo": 0, "hi": 1, "ticks": [0, .5, 1], "label": f"overlap {OADJ} with the reference ResNet-20",
-           "sub": f"n = {F.t('k.pair.images')} images · {tx('fig.k.pair.excess_nonincreasing')} of {tx('fig.k.pair.n')} curves never increase with K"}
+           "sub": f"n = {F.t('k.pair.images')} images"}
     label = ("Line chart: chance-adjusted subspace overlap between the reference ResNet-20 and seven other networks against K, on "
              f"{F.t('k.pair.images')} images. At K = 16: " + ", ".join(f"{NET_LABEL[n]} {tx(f'k.pair.{n}.k16.excess')}" for n in PAIR_NETS)
              + f". {tx('fig.k.pair.excess_nonincreasing')} of the {tx('fig.k.pair.n')} curves never increase with K.")
@@ -383,7 +397,10 @@ def k_facts():
 def fig_coupling_sch():
     s = reworded(RS.sch_coupling(), [], drop_note=True)
     return s + rep.note("L_ℓ: graph Laplacian of layer ℓ; Δ_path joins each image to itself in the next layer",
-                        "t from t*/64 to 64 t* (t* = default); also t = 0 (each layer embedded alone) and one operator averaged over layers")
+                        "default t*, set per network: the t at which the smoothest eigenvector that varies over images and the smoothest that "
+                        "varies over depth only have the same eigenvalue",
+                        "measured at t*/64 … 64 t*, at t = 0 (each layer embedded alone) and for the average of the layers’ Laplacians "
+                        "(the same eigenvectors at every layer)")
 
 
 COUP_NETS = ["r56s0", "c100-s0", "v16s0", "svhn-s0", "rand-s0", "init-s0"]
@@ -399,18 +416,18 @@ def fig_coupling():
         ser.append({"pts": pts, "colour": NET_COLOUR[key], "width": 1.3, "dash": NET_DASH.get(key), "label": NET_LABEL[key], "title": NET_LABEL[key]})
         bx, by = max(pts, key=lambda q: q[1])
         marks.append({"x": bx, "y": by, "colour": NET_COLOUR[key], "r": 3, "title": f"{NET_LABEL[key]}: highest at {bx:g} t*"})
-    ser.append({"pts": seed, "colour": COL["default"], "width": 2.6, "dots": True, "ring": 1, "label": "second seed"})
+    ser.append({"pts": seed, "colour": COL["seed"], "width": 2.8, "dots": True, "ring": 1, "label": "second seed"})
     best = max(seed, key=lambda q: q[1])
     xax = rep.ax_t([t for _, t, _ in TS], [s for _, _, s in TS], zero="0", tail="averaged", label="inter-layer coupling t / t*  (log; t* = default)")
     yax = {"lo": 0, "hi": 1, "ticks": [0, .5, 1], "label": "subspace overlap o with the reference ResNet-20",
            "sub": f"o as measured on {tx('pair.knn15.default.design.n_test')} held-out images, chance {F.t('chance.seed')} · small dot: a line’s maximum"}
     marks += [
-        {"x": 0, "y": sep, "colour": COL["default"], "hollow": True, "dx": -8, "dy": -50, "anchor": "start",
-         "label": [f"t = 0: {tx('coupling.seed.tseparate.overlap')}", "each layer alone;", "not the t → 0 limit"]},
-        {"x": "tail", "y": avg, "colour": COL["default"], "hollow": True, "dx": 14, "dy": -50, "anchor": "end",
-         "label": ["one operator", "averaged over", f"layers: {tx('coupling.seed.taverage.overlap')}"]},
+        {"x": 0, "y": sep, "colour": COL["seed"], "hollow": True, "dx": -8, "dy": -36, "anchor": "start", "ink": COL["seed"],
+         "label": [f"t = 0: {tx('coupling.seed.tseparate.overlap')}", "each layer alone"]},
+        {"x": "tail", "y": avg, "colour": COL["seed"], "hollow": True, "dx": -30, "dy": -36, "anchor": "start", "ink": COL["seed"],
+         "label": ["Laplacians averaged", f"over layers: {tx('coupling.seed.taverage.overlap')}"]},
     ]
-    ink = f"fill:{COL['default']};font-weight:650"
+    ink = f"fill:{COL['seed']};font-weight:650"
     notes = [
         (1, seed[3][1] + .06, f"t*: {tx('coupling.seed.t1.overlap')}", "middle", ink),
         (best[0], best[1] + .05, f"{tx('coupling.seed.t4.overlap')}", "start", ink),
@@ -420,12 +437,15 @@ def fig_coupling():
     label = ("Line chart: subspace overlap between the reference ResNet-20 and seven other networks against the inter-layer coupling t "
              f"over the default t*, from 1/64 to 64 on a log scale. Second seed: {tx('coupling.seed.t0_015625.overlap')} at 1/64, "
              f"{tx('coupling.seed.t1.overlap')} at the default, {tx('coupling.seed.t4.overlap')} at 4, {tx('coupling.seed.t64.overlap')} at 64. "
-             f"Detached points for the second seed: t = 0, each layer embedded alone, {tx('coupling.seed.tseparate.overlap')}; one operator "
-             f"averaged over layers, {tx('coupling.seed.taverage.overlap')}. The other six networks: "
+             f"Detached points for the second seed: t = 0, each layer embedded alone, {tx('coupling.seed.tseparate.overlap')}; the average of "
+             f"the layers' Laplacians, {tx('coupling.seed.taverage.overlap')}. The other six networks: "
              + ", ".join(f"{NET_LABEL[n.replace('-', '_')]} {F.t(f'coupling.{n}.t1')} at the default and {F.t(f'coupling.{n}.t4')} at 4" for n in COUP_NETS)
              + f". {F.t('coupling.peak_at_4')} of the {F.t('coupling.pairs')} lines are highest at 4 t*, including the untrained and "
              "shuffled-label networks; VGG-16 is highest at 16 t*.")
-    return rep.lineplot(ser, xax, yax, label=label, marks=marks, notes=notes, W=484, Ht=290, right=104, left=30, leaders=True)
+    k, nl = tx("smooth.k"), tx("smooth.sites")
+    return rep.lineplot(ser, xax, yax, label=label, marks=marks, notes=notes, W=484, Ht=290, right=104, left=30, leaders=True) + rep.note(
+        f"t = 0 is not the limit of the curve as t → 0: at t = 0 each layer has its own {k} eigenvectors ({F.t('coupling.separate_total')} "
+        f"in all); for every t > 0 one set of {k} is shared by all {nl} layers")
 
 
 def fig_card():
@@ -434,16 +454,16 @@ def fig_card():
     sep = V("coupling.seed.tseparate.overlap")
     xax = rep.ax_t([t for _, t, _ in TS], ["1/64", "", "", "1", "", "", "64"], zero="0", label="inter-layer coupling t / t*  (log)")
     yax = {"lo": 0, "hi": 1, "ticks": [0, .5, 1], "label": "subspace overlap o of two seeds"}
-    ink = f"fill:{COL['default']};font-weight:650"
-    marks = [{"x": 0, "y": sep, "colour": COL["default"], "hollow": True, "dx": 8, "dy": -10, "anchor": "end",
-              "label": [tx("coupling.seed.tseparate.overlap")], "ink": COL["default"]}]
+    ink = f"fill:{COL['seed']};font-weight:650"
+    marks = [{"x": 0, "y": sep, "colour": COL["seed"], "hollow": True, "dx": 8, "dy": -10, "anchor": "end",
+              "label": [tx("coupling.seed.tseparate.overlap")], "ink": COL["seed"]}]
     notes = [(1, seed[3][1] + .08, f"default t*: {tx('coupling.seed.t1.overlap')}", "middle", ink),
              (1, .30, "t = 0, each layer alone → default t*:", "middle", "fill:var(--ink-2)"),
              (1, .19, f"{tx('coupling.seed.tseparate.overlap')} → {tx('coupling.seed.t1.overlap')}", "middle", "fill:var(--fg);font-weight:650")]
     label = (f"Line chart: subspace overlap between two seeds against the inter-layer coupling. {tx('coupling.seed.tseparate.overlap')} with "
              f"each layer embedded alone, {tx('coupling.seed.t1.overlap')} at the default coupling, {tx('coupling.seed.t4.overlap')} at 4 times "
              f"the default, {tx('coupling.seed.t64.overlap')} at 64 times.")
-    return rep.lineplot([{"pts": seed, "colour": COL["default"], "width": 2.6, "dots": True, "ring": 1}], xax, yax, label=label,
+    return rep.lineplot([{"pts": seed, "colour": COL["seed"], "width": 2.6, "dots": True, "ring": 1}], xax, yax, label=label,
                         marks=marks, notes=notes, W=320, Ht=186, right=12, left=30, maxw=400)
 
 
@@ -466,6 +486,8 @@ def coupling_facts():
     assert abs(F.v("coupling.c10-s1.t1") - seed["t1"]) < 1e-12, "measurements and facts disagree on the seed pair"
     new("coupling.peak_at_4", sum(t == 4 for t in peaks.values()), None, "number of the 7 network pairs whose overlap is highest at t = 4 t*")
     new("coupling.pairs", len(peaks), None, "network pairs with a coupling sweep")
+    new("coupling.separate_total", V("smooth.k") * V("smooth.sites"), None,
+        "smooth.k × smooth.sites: eigenvectors in all when each layer is embedded alone (rob/coupling.py, K per site)")
     new("coupling.best_t", peaks["c10-s1"], None, "t / t* at which the overlap between the two seeds is highest")
     assert [n for n, t in peaks.items() if t != 4] == ["v16s0"] and peaks["v16s0"] == 16, peaks
     new("coupling.v16.best_t", peaks["v16s0"], None, "t / t* at which the overlap of VGG-16 with the reference is highest")
@@ -477,7 +499,7 @@ def coupling_facts():
 # ---------------------------------------------------------------- 5 · nulls and controls
 def fig_null_sch():
     s = reworded(RS.sch_null(), [
-        ("shuffle seed B’s image labels,", "permute seed B’s image indices,"), ("recompute the score, many times", f"recompute s, {tx('smooth.permutations')} times"),
+        ("shuffle seed B’s image labels,", "permute seed B’s image indices,"), ("recompute the score, many times", f"recompute C, {tx('smooth.permutations')} times"),
         (">free<", ">all<"), ("the null scores", "the null values"), ("“beyond class?”", "a stricter null"),
         ("s₉₅ = 95th", "q₉₅ = 95th"),
     ], drop_note=True, aria="Schematic: images 1 to 9 in three classes for seed A and seed B. The within-class null permutes seed B's "
@@ -487,26 +509,27 @@ def fig_null_sch():
     d = f"d = cos(Φ{sub('A,ℓ+1')} − Φ{sub('A,ℓ')}, (Φ{sub('B,ℓ+1')} − Φ{sub('B,ℓ')}) Q)"
     s, n = re.subn(r">calibrated = max\(0, .*?</text>", lambda m: ">" + d + "</text>", s, count=1, flags=re.S)
     assert n == 1, "sch_null: the formula line was not found"
-    return s + rep.note(f"s = cos(Φ_A, Φ_B Q) on {tx('pair.knn15.default.design.n_test')} held-out images; Q: one orthogonal Procrustes rotation "
+    return s + rep.note(f"C = cos(Φ_A, Φ_B Q) on {tx('pair.knn15.default.design.n_test')} held-out images; Q: one orthogonal Procrustes rotation "
                         f"fitted on the other {tx('pair.knn15.default.design.n_train')}",
-                        "d: the same cosine for the change from each layer to the next")
+                        "d: the same cosine for the change from each layer to the next",
+                        "two controls: the layers coupled in a random order; each image coupled to a random image in the next layer")
 
 
 def fig_null():
     P = "pair.knn15."
     col = lambda title, stat: {"title": title, "lo": 0, "hi": 1, "ticks": [0, .5, 1], "get": lambda c: V(f"{P}{c}.{stat}"),
                                "null": lambda c: V(f"{P}{c}.within_class.{stat}.threshold95"), "null_label": "null q₉₅", "null_values": True}
-    cols = [col(["subspace", "overlap o"], "fractional_overlap"), col(["cosine", "similarity s"], "rotation_cosine"),
+    cols = [col(["subspace", "overlap o"], "fractional_overlap"), col(["cosine", "similarity C"], "rotation_cosine"),
             col(["layer-to-layer", "change, cosine d"], "rotation_displacement")]
     label = ("Dot plot, two seeds, three rows, three statistics, each with the 95th percentile of its within-class permutation null. "
              f"Default graph: subspace overlap {tx(P + 'default.fractional_overlap')} (null {tx(P + 'default.within_class.fractional_overlap.threshold95')}), "
              f"cosine similarity after one rotation {tx(P + 'default.rotation_cosine')} (null {tx(P + 'default.within_class.rotation_cosine.threshold95')}), "
              f"cosine of the change between consecutive layers {tx(P + 'default.rotation_displacement')} (null "
-             f"{tx(P + 'default.within_class.rotation_displacement.threshold95')}). Layer order permuted: {tx(P + 'sites.fractional_overlap')}, "
-             f"{tx(P + 'sites.rotation_cosine')} and {tx(P + 'sites.rotation_displacement')}. Coupling edges randomised: "
+             f"{tx(P + 'default.within_class.rotation_displacement.threshold95')}). Layers coupled in a random order: {tx(P + 'sites.fractional_overlap')}, "
+             f"{tx(P + 'sites.rotation_cosine')} and {tx(P + 'sites.rotation_displacement')}. Each image coupled to a random image: "
              f"{tx(P + 'links.fractional_overlap')}, {tx(P + 'links.rotation_cosine')} and {tx(P + 'links.rotation_displacement')}.")
     return rep.rowplot(CONTROLS, cols, label=label, W=556, lw=182, rh=40, gapx=22,
-                       row_sub={"default": "as in the method", "sites": "graph on shuffled layers", "links": "image → random image"})
+                       row_sub={"default": "as in the method", "sites": "coupled along a shuffled chain", "links": "image → random image"})
 
 
 # ---------------------------------------------------------------- 6 · alignment family
@@ -523,26 +546,26 @@ def fig_align_sch():
         b.append(T(14, y + 3, f"{i + 1} · {nm}", "xch-label"))
         b.append(T(170, y + 2, FITS[i], "xch-end", style="font-style:italic;fill:var(--fg)"))
         b.append(T(W - 14, y + 3, pr, "xch-end", "end"))
-    b.append(rep.formula(W / 2, 190, f"s = cos(Φ{sub('A')}, fitted Φ{sub('B')})", "middle", 15))
+    b.append(rep.formula(W / 2, 190, f"C = cos(Φ{sub('A')}, fitted Φ{sub('B')})", "middle", 15))
     s = rep.svg(W, 200, "Schematic: four ways to map embedding B onto embedding A, each fitting more parameters. 1: one orthogonal "
                 "rotation Q for all layers (Procrustes), K(K−1)/2 parameters. 2: plus one scale per layer, L more. 3: one rotation per "
-                "layer. 4: one linear map per layer, L times K squared. s is the Frobenius cosine similarity between embedding A and the "
+                "layer. 4: one linear map per layer, L times K squared. C is the Frobenius cosine similarity between embedding A and the "
                 "fitted embedding B on held-out images.", 520, b)
-    return s + rep.note(f"s: Frobenius cosine on the {tx('pair.knn15.default.design.n_test')} images not used for the fit, after matching the "
-                        "layers of B to those of A by dynamic time warping; row 1 is orthogonal Procrustes",
+    return s + rep.note(f"C: Frobenius cosine on the {tx('pair.knn15.default.design.n_test')} images not used for the fit, after matching the "
+                        "layers of B to those of A by dynamic time warping; row 1 is the C of the other panels; a_ℓ: one scale per layer",
                         f"K = {tx('smooth.k')}, L = layers of network B; the null is refitted with the same map for every permutation")
 
 
 def fig_align():
     def col(net, lab, pre):
-        return {"title": f"{lab}: cosine s", "lo": .4, "hi": 1, "ticks": [.4, .6, .8, 1], "get": lambda a: V(f"{pre}{a}_cosine"),
+        return {"title": f"{lab}: cosine C", "lo": 0, "hi": 1, "ticks": [0, .5, 1], "get": lambda a: V(f"{pre}{a}_cosine"),
                 "null": lambda a: F.v(f"align.{net}.{a}.threshold95"), "null_label": "null q₉₅", "null_values": True}
     cols = [col(*n) for n in ALIGN_NETS]
     label = ("Dot plot: Frobenius cosine similarity with the reference ResNet-20 after four families of fitted map, each with the 95th "
              "percentile of its within-class permutation null. " + " ".join(
                  f"{lab}: " + ", ".join(f"{tx(f'{pre}{a}_cosine')} (null {F.t(f'align.{net}.{a}.threshold95')})" for a, _, _ in ALIGN) + "."
                  for net, lab, pre in ALIGN_NETS) + " Rows: one rotation, plus scale per layer, rotation per layer, linear map per layer.")
-    return rep.rowplot([(a, f"{i + 1} · {lab}") for i, (a, lab, _) in enumerate(ALIGN)], cols, label=label, W=516, lw=174, rh=40, gapx=26)
+    return rep.rowplot([(a, f"{i + 1} · {lab}") for i, (a, lab, _) in enumerate(ALIGN)], cols, label=label, W=560, lw=174, rh=40, gapx=70)
 
 
 def align_facts():
@@ -592,6 +615,13 @@ def kernel_facts():
     new("recall.below_pca", sum(aff(a, "recall15") < pr for a in ARMS), None,
         "kernels (of 11) with smooth.fresh.<arm>.recall15 < smooth.fresh.literal.pca_unit_recall15")
     new("kernel.n", len(ARMS), None, "affinity kernels compared")
+    new("kernel.dense.n", len(DENSE), None, "all-pairs kernels compared")
+    above = [aff(a, "split16") for a in DENSE if aff(a, "split16") > ps]
+    new("split.dense_above.min", min(above), 3, "min of smooth.fresh.<arm>.split16 over the all-pairs kernels above per-layer PCA")
+    new("split.dense_above.max", max(above), 3, "max of smooth.fresh.<arm>.split16 over the all-pairs kernels above per-layer PCA")
+    assert all(aff(a, "recall15") < pr for a in DENSE), "an all-pairs kernel now exceeds per-layer PCA on recall: rewrite the split panel"
+    new("layers.trunk", V("smooth.sites") - 2, None,
+        "smooth.sites − 2: the stem and the residual blocks, without the pooled features and the logits")
     assert aff("knn30", "split16") > aff("knn15", "split16") and aff("knn30", "recall15") < aff("knn15", "recall15")
     split = [aff(a, "split16") for a in ARMS]
     assert abs(spearman(split, [aff(a, "pca_unit_independent") for a in ARMS])
@@ -617,27 +647,32 @@ def summary():
                      f"{PRE}-kernel", f"all-pairs kernels: {F.tok('kernel.dense.min')}–{F.tok('kernel.dense.max')}"),
             rep.card("against", "the same kernels against per-layer PCA", f"{F.tok('split.local_below_pca')} of {F.tok('kernel.local.n')}",
                      "k-NN and Gaussian kernels below PCA on both split-half overlap and recall@15", f"{PRE}-split",
-                     f"15-NN {tk('smooth.fresh.knn15.split16')}, {tk('smooth.fresh.knn15.recall15')} · PCA "
-                     f"{tk('smooth.fresh.literal.pca_unit_split_overlap')}, {tk('smooth.fresh.literal.pca_unit_recall15')}"),
+                     f"{F.tok('split.dense_above_pca')} of {F.tok('kernel.dense.n')} all-pairs kernels are above PCA on split-half overlap, "
+                     f"all {F.tok('recall.below_pca')} kernels below it on recall@15"),
         ]),
-        (rep.EMBED, [rep.card("held", "number of eigenvectors K, 4 to 256", f"{F.tok('k.above_half.k32')} of {F.tok('k.nets')}",
-                              f"networks with split-half o<sub>adj</sub> ≥ 0.5 (a chosen guide) at K = {F.tok('k.largest_half')}",
-                              f"{PRE}-k", f"K = {F.tok('k.first_none')}: {F.tok('k.above_half.k64')} of {F.tok('k.nets')}")]),
+        (rep.EMBED, [rep.card("held", "number of eigenvectors K, 4 to 256", f"{F.tok('k.above_half.k16')} of {F.tok('k.nets')}",
+                              f"networks with split-half o<sub>adj</sub> ≥ 0.5 (a chosen guide) at the default K = {tk('smooth.k')}",
+                              f"{PRE}-k", f"K = {F.tok('k.largest_half')}: {F.tok('k.above_half.k32')} of {F.tok('k.nets')} · "
+                                          f"K = {F.tok('k.first_none')}: {F.tok('k.above_half.k64')} of {F.tok('k.nets')} · the untrained "
+                                          "network scores like the trained ones")]),
         (rep.COUPLE, [rep.card("held", "coupling t, t*/64 to 64 t*", f"{tk('coupling.seed.tseparate.overlap')} → {tk('coupling.seed.t1.overlap')}",
-                               "overlap o of two seeds: each layer alone → default coupling t*",
-                               f"{PRE}-coupling", f"best tried: {tk('coupling.seed.t4.overlap')} at {F.tok('coupling.best_t')} t*")]),
+                               "overlap o of two seeds: each layer alone (t = 0) → default coupling t*",
+                               f"{PRE}-coupling", f"weakest coupling tried, t*/64: {tk('coupling.seed.t0_015625.overlap')} · best tried, "
+                                                  f"{F.tok('coupling.best_t')} t*: {tk('coupling.seed.t4.overlap')}")]),
         (rep.COMPARE, [
             rep.card("held", "permutation null and two controls", tk(P + "rotation_cosine"),
-                     f"cosine s of two seeds; within-class null q<sub>95</sub> = {tk(P + 'within_class.rotation_cosine.threshold95')}",
+                     f"cosine similarity C of two seeds; within-class null q<sub>95</sub> = {tk(P + 'within_class.rotation_cosine.threshold95')}",
                      f"{PRE}-null"),
             rep.card("mixed", "map fitted between networks", f"+{F.tok('align.v16.gain')}",
-                     "s gained by a linear map per layer over one rotation, VGG-16", f"{PRE}-align",
-                     f"its null q<sub>95</sub>: +{F.tok('align.v16.null_gain')}"),
+                     "C gained by a linear map per layer over one rotation, VGG-16", f"{PRE}-align",
+                     f"its null q<sub>95</sub> gains more: +{F.tok('align.v16.null_gain')}"),
         ]),
     ]
     cap = (f"Each card: one step varied, the rest at the default (Sinkhorn-normalised cosine 15-NN graph, K = {tk('smooth.k')}, coupling t*). "
+           "Each card shows the statistic of its own panel, so values are not comparable across cards. "
            f"Kernels, coupling and nulls: two ResNet-20 seeds trained on CIFAR-10. K: {F.tok('k.nets')} networks. Fitted maps: the second seed "
-           f"and VGG-16. N = {tk('smooth.probe_images')} CIFAR-10 test images, {tk('smooth.sites')} layers.")
+           f"and VGG-16. N = {tk('smooth.probe_images')} CIFAR-10 test images, {tk('smooth.sites')} layers ({F.tok('layers.trunk')} + pooled "
+           "features + logits).")
     return rep.summary(cards, cap, f"{PRE}-summary")
 
 
@@ -645,8 +680,9 @@ def panels():
     P = "pair.knn15."
     out = []
     out.append(rep.panel(
-        f"{PRE}-overlap", None, "Most plots show the overlap of two K-dimensional subspaces", tag="Read first",
-        figures=[rep.schematic(fig_overlap(), "Subspace overlap o"), rep.plot(fig_ruler(), "dashed tick = chance for that number of images", "Two values and their chance levels")],
+        f"{PRE}-overlap", None, f"Three statistics: subspace overlap o, cosine similarity C, recall@{tk('smooth.neighbors')}", tag="Read first",
+        figures=[rep.schematic(fig_overlap(), "Subspace overlap o"),
+                 rep.plot(fig_stats(), "dot = the default method · dashed tick = chance or null", "The three statistics and their reference levels")],
         small=True))
     out.append(rep.panel(
         f"{PRE}-kernel", rep.GRAPH,
@@ -654,29 +690,30 @@ def panels():
         f"{F.tok('kernel.dense.min')}–{F.tok('kernel.dense.max')}",
         figures=[rep.schematic(fig_affinity_sch()),
                  rep.plot(fig_affinity(), "one dot = one affinity kernel · o<sub>adj</sub> = chance-adjusted subspace overlap · ringed: default · "
-                                          f"held-out probe, {tk('smooth.probe_images')} images")],
-        verdict_=rep.verdict("mixed", "Neighbour count and bandwidth change the subspace little; weighting all pairs changes it. Joint "
-                                      f"blocks against per-layer PCA: <b>{F.tok('kernel.pca_joint.min')}–{F.tok('kernel.pca_joint.max')}</b>."),
-        more=f"<p>The middle column compares each layer’s block Φ<sub>ℓ</sub> of the joint embedding with per-layer PCA. Without coupling "
-             f"(uncoupled graph eigenvectors against PCA: each layer’s own operator, embedded alone) the overlap is "
+                                          f"{tk('smooth.probe_images')} probe images")],
+        verdict_=rep.verdict("mixed", "Neighbour count and bandwidth change the subspace little; weighting all pairs changes it. "
+                                      f"Φ<sub>ℓ</sub> against per-layer PCA: <b>{F.tok('kernel.pca_joint.min')}–{F.tok('kernel.pca_joint.max')}</b>."),
+        more=f"<p>The middle column compares Φ<sub>ℓ</sub>, the rows of the coupled embedding that belong to layer ℓ, with per-layer PCA. "
+             f"Without coupling (each layer’s own graph, embedded alone) the overlap with PCA is "
              f"{tk('smooth.fresh.angular.pca_unit_independent')} for 1 − arccos/π and {tk('smooth.fresh.linear.pca_unit_independent')} for "
-             f"1 + cos, against {tk('smooth.fresh.angular.pca_unit_joint')} and {tk('smooth.fresh.linear.pca_unit_joint')} for their joint "
-             f"blocks; for 15-NN, {tk('smooth.fresh.knn15.pca_unit_independent')} against {tk('smooth.fresh.knn15.pca_unit_joint')}.</p>"
+             f"1 + cos, against {tk('smooth.fresh.angular.pca_unit_joint')} and {tk('smooth.fresh.linear.pca_unit_joint')} with coupling; "
+             f"for 15-NN, {tk('smooth.fresh.knn15.pca_unit_independent')} against {tk('smooth.fresh.knn15.pca_unit_joint')}.</p>"
              f"<p>Among all-pairs kernels the parameter matters: vMF κ = 5 has overlap {tk('smooth.fresh.vmf5.map_knn15')} with the default, "
              f"κ = 20 has {tk('smooth.fresh.vmf20.map_knn15')}. An earlier selection over {tk('selection.arms')} kernels by "
-             f"(split-half o + calibrated s)/2 picked vMF κ = 5 ({tk('affinity.fresh.vmf5.score')} against {tk('affinity.fresh.knn15.score')} for "
-             f"15-NN on held-out images). All {tk('sne.valid')} of {tk('sne.expected')} SNEkhorn fits passed their convergence checks.</p>"))
+             f"(split-half o + calibrated C)/2 picked vMF κ = 5 ({tk('affinity.fresh.vmf5.score')} against {tk('affinity.fresh.knn15.score')} for "
+             f"15-NN on images not used for the selection). All {tk('sne.valid')} of {tk('sne.expected')} SNEkhorn fits passed their convergence checks.</p>"))
     out.append(rep.panel(
         f"{PRE}-split", rep.GRAPH,
         f"Per-layer PCA exceeds all {F.tok('split.local_below_pca')} k-NN and Gaussian kernels on both scores",
         figures=[rep.schematic(fig_split_sch(), "Two scores for one kernel"),
-                 rep.plot(fig_tradeoff(), "one dot = one affinity kernel · colour = family · ringed: default · open circle: per-layer PCA · "
-                                          "held-out probe")],
-        verdict_=rep.verdict("against", f"15 → 30 neighbours: split-half o {tk('smooth.fresh.knn15.split16')} → {tk('smooth.fresh.knn30.split16')}, "
-                                        f"recall@15 {tk('smooth.fresh.knn15.recall15')} → {tk('smooth.fresh.knn30.recall15')}. Per-layer PCA: "
-                                        f"<b>{tk('smooth.fresh.literal.pca_unit_split_overlap')}</b> and "
-                                        f"<b>{tk('smooth.fresh.literal.pca_unit_recall15')}</b>."),
-        more=f"<p>On split-half overlap alone, {F.tok('split.dense_above_pca')} of the {len(DENSE)} all-pairs kernels exceed per-layer PCA "
+                 rep.plot(fig_tradeoff(), "one dot = one affinity kernel · colour = family · ringed: default · open circle: per-layer PCA")],
+        verdict_=rep.verdict("against", f"<b>{F.tok('split.dense_above_pca')} of {F.tok('kernel.dense.n')}</b> all-pairs kernels exceed PCA on "
+                                        f"split-half o ({tk('smooth.fresh.literal.pca_unit_split_overlap')}); all "
+                                        f"{F.tok('recall.below_pca')} kernels are below it on recall@15 "
+                                        f"({tk('smooth.fresh.literal.pca_unit_recall15')})."),
+        more=f"<p>From 15 to 30 neighbours the split-half o goes {tk('smooth.fresh.knn15.split16')} → {tk('smooth.fresh.knn30.split16')} and "
+             f"recall@15 {tk('smooth.fresh.knn15.recall15')} → {tk('smooth.fresh.knn30.recall15')}. "
+             f"On split-half overlap alone, {F.tok('split.dense_above_pca')} of the {F.tok('kernel.dense.n')} all-pairs kernels exceed per-layer PCA "
              f"(1 + cos {tk('smooth.fresh.linear.split16')}, 1 − arccos/π {tk('smooth.fresh.angular.split16')}, vMF κ = 5 "
              f"{tk('smooth.fresh.vmf5.split16')}); on recall@15 all {F.tok('recall.below_pca')} kernels are below it. Split-half overlap is scored "
              f"on {tk('smooth.oos_images')} held-out images, recall on the {tk('smooth.probe_images')} images of the fit.</p>"
@@ -684,57 +721,65 @@ def panels():
              f"overlap of Φ<sub>ℓ</sub> with per-layer PCA, and ρ = {tk('smooth.fig.fresh.rho_all.split16.pca_unit_independent')} with that of the "
              f"uncoupled graph eigenvectors against PCA. The effective number of neighbours (exponential of the row entropy) has ρ = "
              f"{tk('smooth.fig.fresh.rho_all.width.split16')} with split-half overlap, {tk('smooth.fig.fresh.rho_all.width.recall15')} with "
-             f"recall@15 and {tk('smooth.fig.fresh.rho_all.width.seed_calibrated')} with the calibrated s between seeds. 30-NN has overlap "
+             f"recall@15 and {tk('smooth.fig.fresh.rho_all.width.seed_calibrated')} with the calibrated C between seeds. 30-NN has overlap "
              f"{tk('smooth.fresh.knn30.map_knn15')} with the 15-NN embedding.</p>"))
     out.append(rep.panel(
         f"{PRE}-k", rep.EMBED,
         f"Split-half o<sub>adj</sub> falls below 0.5 between K = {F.tok('k.largest_half')} and {F.tok('k.first_none')}",
         figures=[rep.schematic(fig_k_sch(), "What is varied: K"),
-                 rep.plot(fig_k_split(), "one line = one network · selection probe from here on", "Two halves of the images"),
-                 rep.plot(fig_k_pair(), "one line = one network · selection probe", "Two networks")],
-        verdict_=rep.verdict("held", f"<b>{F.tok('k.above_half.k32')} of {F.tok('k.nets')}</b> networks exceed 0.5 (a chosen guide) at "
-                                     f"K = {F.tok('k.largest_half')}, {F.tok('k.above_half.k64')} at {F.tok('k.first_none')}; the untrained network passes."),
-        more=f"<p>At K = {tk('smooth.k')}, {F.tok('k.above_half.k16')} of {F.tok('k.nets')} networks exceed 0.5. The chance-adjusted split-half "
+                 rep.plot(fig_k_split(), "one line = one network", "Two halves of the images"),
+                 rep.plot(fig_k_pair(), "one line = one network", "Two networks")],
+        verdict_=rep.verdict("held", f"At K = {F.tok('k.largest_half')}: reference <b>{tk('k.split.c10_s0.k32.excess')}</b>, untrained network "
+                                     f"<b>{tk('k.split.init_s0.k32.excess')}</b>. Split-half overlap does not separate trained from untrained."),
+        more=f"<p>Networks with split-half o<sub>adj</sub> ≥ 0.5 (a chosen guide): {F.tok('k.above_half.k16')} of {F.tok('k.nets')} at "
+             f"K = {tk('smooth.k')}, {F.tok('k.above_half.k32')} at {F.tok('k.largest_half')}, {F.tok('k.above_half.k64')} at "
+             f"{F.tok('k.first_none')}; the untrained network has {tk('k.split.init_s0.k16.excess')} at K = {tk('smooth.k')} against the "
+             f"reference’s {tk('k.split.c10_s0.k16.excess')}. The chance-adjusted split-half "
              f"overlap never increases with K for {tk('fig.k.split.excess_nonincreasing')} of {tk('fig.k.split.n')} networks; the adjusted overlap "
              f"with the reference never increases for {tk('fig.k.pair.excess_nonincreasing')} of {tk('fig.k.pair.n')}. The order of the seven "
              f"networks by overlap with the reference equals the order at K = 16 at {F.tok('k.order.same_as_16')} of {F.tok('k.count')} values of "
              f"K (K = {F.tok('k.order.same_list')}). The overlap compares whole subspaces, so it does not identify which eigenvectors agree.</p>"))
     out.append(rep.panel(
         f"{PRE}-coupling", rep.COUPLE,
-        f"Coupling raises seed overlap from {tk('coupling.seed.tseparate.overlap')} to {tk('coupling.seed.t1.overlap')}",
+        f"Seed overlap: {tk('coupling.seed.tseparate.overlap')} uncoupled, {tk('coupling.seed.t0_015625.overlap')} at t*/64, "
+        f"{tk('coupling.seed.t1.overlap')} at the default t*",
         figures=[rep.schematic(fig_coupling_sch()),
-                 rep.plot(fig_coupling(), "one line = the reference against one other network · ringed: default t* · open circles: second seed, off the log axis")],
-        verdict_=rep.verdict("held", f"Best tried <b>{tk('coupling.seed.t4.overlap')}</b> at {F.tok('coupling.best_t')} t*, where "
-                                     f"{F.tok('coupling.peak_at_4')} of {F.tok('coupling.pairs')} pairs peak, untrained and shuffled-label included; "
-                                     "s peaks at t*."),
+                 rep.plot(fig_coupling(), "one line = the reference against one other network · ringed: default t* · open circles: second seed at the two ends, off the log axis")],
+        verdict_=rep.verdict("held", f"Weak coupling (t*/64) scores below no coupling; best tried <b>{tk('coupling.seed.t4.overlap')}</b> at "
+                                     f"{F.tok('coupling.best_t')} t*, where {F.tok('coupling.peak_at_4')} of {F.tok('coupling.pairs')} pairs peak."),
         more=f"<p>The point at t = 0 is not the limit of the curve: there each layer has its own {tk('smooth.k')} eigenvectors, while for any "
              f"t &gt; 0 the {tk('smooth.k')} eigenvectors are shared by all layers, and at t*/64 they agree less between seeds "
-             f"({tk('coupling.seed.t0_015625.overlap')}). VGG-16 peaks at {F.tok('coupling.v16.best_t')} t*. The cosine similarity s between the "
-             f"seeds is {tk('coupling.seed.t1.cosine')} at t*, {tk('coupling.seed.t4.cosine')} at 4 t* and {tk('coupling.seed.t64.cosine')} at "
+             f"({tk('coupling.seed.t0_015625.overlap')}). The {F.tok('coupling.peak_at_4')} pairs that peak at {F.tok('coupling.best_t')} t* "
+             f"include the untrained and shuffled-label networks; VGG-16 peaks at {F.tok('coupling.v16.best_t')} t*. The cosine similarity C "
+             f"between the seeds is highest at t*: {tk('coupling.seed.t1.cosine')} at t*, {tk('coupling.seed.t4.cosine')} at 4 t* and {tk('coupling.seed.t64.cosine')} at "
              f"64 t*.</p>"))
     out.append(rep.panel(
         f"{PRE}-null", rep.COMPARE, "Two seeds agree far above the within-class permutation null",
         figures=[rep.schematic(fig_null_sch()), rep.plot(fig_null(), "dot = two seeds · dashed tick = q₉₅, the 95th percentile of the within-class permutation null, value beneath")],
-        verdict_=rep.verdict("held", f"<b>s = {tk(P + 'default.rotation_cosine')}</b>, null {tk(P + 'default.within_class.rotation_cosine.threshold95')}. "
-                                     f"d: {tk(P + 'default.rotation_displacement')}; layer order permuted {tk(P + 'sites.rotation_displacement')}; "
-                                     f"coupling edges randomised {tk(P + 'links.rotation_displacement')}."),
-        more=f"<p>Calibrated against the within-class null, max(0, (s − q<sub>95</sub>)/(1 − q<sub>95</sub>)), s is "
+        verdict_=rep.verdict("held", f"<b>C = {tk(P + 'default.rotation_cosine')}</b>, null q₉₅ "
+                                     f"{tk(P + 'default.within_class.rotation_cosine.threshold95')}. Layer-to-layer d: "
+                                     f"{tk(P + 'default.rotation_displacement')}; layers in random order {tk(P + 'sites.rotation_displacement')}; "
+                                     f"images mismatched between layers {tk(P + 'links.rotation_displacement')}."),
+        more=f"<p>Calibrated against the within-class null, max(0, (C − q<sub>95</sub>)/(1 − q<sub>95</sub>)), C is "
              f"{tk(P + 'default.within_class.rotation_cosine.calibrated')} ({tk(P + 'default.design.draws')} permutations, so p ≥ "
              f"{tk(P + 'default.within_class.rotation_cosine.p')}). The same calibrated value was measured for {F.tok('within.n')} of the "
-             f"{F.tok('kernel.n')} kernels on the selection probe: {F.tok('within.min')}–{F.tok('within.max')}.</p>"))
+             f"{F.tok('kernel.n')} kernels, on the probe images the kernels were chosen on: {F.tok('within.min')}–{F.tok('within.max')}.</p>"))
     out.append(rep.panel(
         f"{PRE}-align", rep.COMPARE,
-        f"Per-layer linear maps add {F.tok('align.v16.gain')} for VGG‑16 and {F.tok('align.v16.null_gain')} to its null",
+        f"Per-layer linear maps raise VGG‑16’s C by {F.tok('align.v16.gain')}, its null by {F.tok('align.v16.null_gain')}",
         figures=[rep.schematic(fig_align_sch(), "What is varied: the map fitted from B to A"),
                  rep.plot(fig_align(), "dot = one network against the reference ResNet-20 · dashed tick = q₉₅ of the within-class null for that map, value beneath")],
-        verdict_=rep.verdict("mixed", f"VGG-16: s {tk('fig.ladder.v16s0.rotation_cosine')} → <b>{tk('fig.ladder.v16s0.site_linear_cosine')}</b>, null "
-                                      f"{F.tok('align.v16s0.rotation.threshold95')} → {F.tok('align.v16s0.site_linear.threshold95')}. Second seed: s "
-                                      f"{tk('pair.knn15.default.rotation_cosine')} → {tk('pair.knn15.default.site_linear_cosine')}, null "
-                                      f"{F.tok('align.c10_s1.rotation.threshold95')} → {F.tok('align.c10_s1.site_linear.threshold95')}."),
-        more=f"<p>Calibrated against its own null, max(0, (s − q<sub>95</sub>)/(1 − q<sub>95</sub>)), VGG-16 goes from "
+        verdict_=rep.verdict("mixed", f"VGG-16: C gains <b>+{F.tok('align.v16.gain')}</b> from per-layer linear maps, smaller than the null’s "
+                                      f"gain, +{F.tok('align.v16.null_gain')}. Second seed: +{F.tok('align.seed.gain')} against "
+                                      f"+{F.tok('align.seed.null_gain')}."),
+        more=f"<p>VGG-16: C {tk('fig.ladder.v16s0.rotation_cosine')} → {tk('fig.ladder.v16s0.site_linear_cosine')}, null q<sub>95</sub> "
+             f"{F.tok('align.v16s0.rotation.threshold95')} → {F.tok('align.v16s0.site_linear.threshold95')}. Second seed: C "
+             f"{tk('pair.knn15.default.rotation_cosine')} → {tk('pair.knn15.default.site_linear_cosine')}, null "
+             f"{F.tok('align.c10_s1.rotation.threshold95')} → {F.tok('align.c10_s1.site_linear.threshold95')}. "
+             f"Calibrated against its own null, max(0, (C − q<sub>95</sub>)/(1 − q<sub>95</sub>)), VGG-16 goes from "
              f"{F.tok('align.v16s0.rotation.calibrated')} with one rotation to {F.tok('align.v16s0.site_linear.calibrated')} with a linear map per "
-             f"layer; the second seed from {F.tok('align.c10_s1.rotation.calibrated')} to {F.tok('align.c10_s1.site_linear.calibrated')} "
-             f"(s +{F.tok('align.seed.gain')}, null +{F.tok('align.seed.null_gain')}). Depth matching for VGG-16: {F.tok('align.v16.layers_b')} "
+             f"layer; the second seed from {F.tok('align.c10_s1.rotation.calibrated')} to {F.tok('align.c10_s1.site_linear.calibrated')}. "
+             f"Depth matching for VGG-16: {F.tok('align.v16.layers_b')} "
              f"VGG-16 layers matched to the reference’s {F.tok('align.v16.layers_a')}, {F.tok('align.v16.repeated')} of them twice.</p>"))
     return out
 
@@ -743,8 +788,8 @@ def numbers():
     P = "pair.knn15."
     within = [a for a in ARMS if F.has("rob", f"affinity.dev.{a}.seed_within.calibrated")]
     h = ["affinity kernel", "o<sub>adj</sub> of Φ with 15-NN Φ", "o<sub>adj</sub> of Φ<sub>ℓ</sub> (joint embedding) with per-layer PCA",
-         "o<sub>adj</sub>, uncoupled graph eigenvectors against PCA", "recall@15", "split-half o", "effective neighbours", "s, two seeds",
-         "s calibrated, within-class null (selection probe)"]
+         "o<sub>adj</sub>, uncoupled graph eigenvectors against PCA", "recall@15", "split-half o", "effective neighbours", "C, two seeds",
+         "C calibrated, within-class null (first probe set)"]
     rows = [[rep.KERNEL_LABEL[a]] +
             [tk(f"smooth.fresh.{a}.{f}") for f in ("map_knn15", "pca_unit_joint", "pca_unit_independent", "recall15", "split16",
                                                    "effective_neighbors", "seed_observed")]
@@ -752,7 +797,7 @@ def numbers():
     rows.append(["per-layer PCA (no graph)", "–", "–", "–", tk("smooth.fresh.literal.pca_unit_recall15"),
                  tk("smooth.fresh.literal.pca_unit_split_overlap"), "–", "–", "–"])
     rows.append(["chance", "0", "0", "0", F.tok("recall.chance"), F.tok("chance.split"), "–", "–", "–"])
-    t1 = ("<h4>Affinity kernels, held-out probe</h4>" + rep.table(h, rows)
+    t1 = ("<h4>Affinity kernels, second probe set</h4>" + rep.table(h, rows)
           + f"<p>Spearman ρ of split-half o across the {F.tok('kernel.n')} kernels: {F.tok('rho.split16.pca_unit_joint')} with the joint column, "
             f"{tk('smooth.fig.fresh.rho_all.split16.pca_unit_independent')} with the uncoupled column.</p>")
     t2 = (f"<h4>Chance-adjusted split-half overlap o<sub>adj</sub> by K (n = {F.tok('k.split.images')} held-out images)</h4>"
@@ -767,8 +812,8 @@ def numbers():
                       [[lab, F.tok(f"coupling.{n}.separate")] + [F.tok(f"coupling.{n}.{k}") for k, _, _ in TS] + [F.tok(f"coupling.{n}.average")]
                        for n, lab in nets])
           + rep.table(["two seeds", ""] + [s for _, _, s in TS] + ["layer-averaged"],
-                      [["cosine similarity s", "–"] + [tk(f"coupling.seed.{k}.cosine") for k, _, _ in TS] + [tk("coupling.seed.taverage.cosine")]]))
-    st = [("fractional_overlap", "subspace overlap o"), ("rotation_cosine", "cosine similarity s"),
+                      [["cosine similarity C", "–"] + [tk(f"coupling.seed.{k}.cosine") for k, _, _ in TS] + [tk("coupling.seed.taverage.cosine")]]))
+    st = [("fractional_overlap", "subspace overlap o"), ("rotation_cosine", "cosine similarity C"),
           ("rotation_displacement", "cosine d of the change between consecutive layers")]
     t4 = "<h4>Two seeds against the within-class permutation null</h4>" + rep.table(
         ["graph", "statistic", "measured", "null mean", "null q<sub>95</sub>", "calibrated"],
@@ -776,7 +821,7 @@ def numbers():
           tk(f"{P}{c}.within_class.{s}.calibrated")] for c, lab in CONTROLS for s, sl in st])
     head = ["map", "fit"]
     for _, lab, _ in ALIGN_NETS:
-        head += [f"{lab}: s", "null q<sub>95</sub>", "calibrated"]
+        head += [f"{lab}: C", "null q<sub>95</sub>", "calibrated"]
     body = []
     for (a, lab, _), tex in zip(ALIGN, FITS_TEX):
         row = [lab, tex]
@@ -784,22 +829,24 @@ def numbers():
             row += [tk(f"{pre}{a}_cosine"), F.tok(f"align.{net}.{a}.threshold95"), F.tok(f"align.{net}.{a}.calibrated")]
         body.append(row)
     body.append(["none: subspace overlap o", "–", tk("fig.ladder.v16s0.fractional_overlap"), "–", "–", tk("pair.knn15.default.fractional_overlap"), "–", "–"])
-    t5 = "<h4>Cosine similarity s with the reference ResNet-20 by fitted map, with the within-class null of each map</h4>" + rep.table(head, body)
+    t5 = "<h4>Cosine similarity C with the reference ResNet-20 by fitted map, with the within-class null of each map</h4>" + rep.table(head, body)
     return t1 + t2 + t3 + t4 + t5
 
 
 def definitions():
     return f"""<dl class="rp-dl">
-<dt>Embedding Φ</dt><dd>At each of L = {tk('smooth.sites')} layers (1 = stem, 2–10 = residual blocks 1–9, then the pooled features and the logits), an affinity kernel on the activations of the N = {tk('smooth.probe_images')} probe images is Sinkhorn-normalised to a symmetric doubly stochastic matrix; $M_\\ell$ is its lazy random walk and $L_\\ell = (I - M_\\ell)/c_\\ell$, with $c_\\ell$ the mean of the first {F.tok('method.scale_r')} non-zero eigenvalues of $I - M_\\ell$. The layers are joined by $\\mathcal L_t = \\operatorname{{diag}}_\\ell(L_\\ell) + t\\,(\\Delta_{{\\text{{path}}}} \\otimes I_N)$, where $\\Delta_{{\\text{{path}}}}$ is the Laplacian of the path over layers. $\\Phi \\in \\mathbb R^{{LN \\times K}}$ holds the K eigenvectors of $\\mathcal L_t$ with the smallest eigenvalues among functions with zero mean at every layer, and $\\Phi_\\ell$ is the block of layer $\\ell$. Default: cosine 15-NN graph, K = {tk('smooth.k')}, t = t* (the coupling the method fixes per network).</dd>
+<dt>Embedding Φ</dt><dd>At each of L = {tk('smooth.sites')} layers ({F.tok('layers.trunk')} + pooled features + logits: 1 = stem, 2–10 = residual blocks 1–9, then the pooled features and the logits), an affinity kernel on the activations of the N = {tk('smooth.probe_images')} probe images is Sinkhorn-normalised to a symmetric doubly stochastic matrix; $M_\\ell$ is its lazy random walk and $L_\\ell = (I - M_\\ell)/c_\\ell$, with $c_\\ell$ the mean of the first {F.tok('method.scale_r')} non-zero eigenvalues of $I - M_\\ell$. The layers are joined by $\\mathcal L_t = \\operatorname{{diag}}_\\ell(L_\\ell) + t\\,(\\Delta_{{\\text{{path}}}} \\otimes I_N)$, where $\\Delta_{{\\text{{path}}}}$ is the Laplacian of the path over layers. $\\Phi \\in \\mathbb R^{{LN \\times K}}$ holds the K eigenvectors of $\\mathcal L_t$ with the smallest eigenvalues among functions with zero mean at every layer, and $\\Phi_\\ell$ is the block of layer $\\ell$. Default: cosine 15-NN graph, K = {tk('smooth.k')}, t = t*.</dd>
+<dt>Default coupling t*</dt><dd>Set per network: the t at which the smallest eigenvalue of $\\mathcal L_t$ among functions with zero mean at every layer equals $t \\cdot 4\\sin^2(\\pi/2L)$, the smallest non-zero eigenvalue of $t\\,\\Delta_{{\\text{{path}}}}$ (functions of depth only). The coupling panel also shows two cases off the sweep: t = 0, where each layer is embedded alone with its own K eigenvectors, and the average of the layers’ Laplacians $\\tfrac1L\\sum_\\ell L_\\ell$, whose K eigenvectors are used at every layer.</dd>
 <dt>Subspace overlap o</dt><dd>At one layer, $o = 2\\operatorname{{tr}}(P_A P_B)/(r_A + r_B)$, with $P_A$ the orthogonal projector onto the column span of the centred rows of $\\Phi_{{A,\\ell}}$ for the n scored images and $r_A$ its rank; this is $\\operatorname{{tr}}(P_A P_B)/K$ when both ranks are K. Two random subspaces of mean-zero functions on n images give $c = 2 r_A r_B / [(n-1)(r_A + r_B)]$ in expectation, which is $K/(n-1)$ for equal ranks. Chance-adjusted: $o_{{\\text{{adj}}}} = (o - c)/(1 - c)$, computed at each layer and then averaged over layers.</dd>
 <dt>Which plots show o and which o<sub>adj</sub></dt><dd>As measured (o): the overlap between two networks in the coupling and null panels (n = {tk('pair.knn15.default.design.n_test')} held-out images, c = {F.tok('chance.seed')}) and the split-half overlap of the kernel panels (n = {tk('smooth.oos_images')}, c = {F.tok('chance.split')}). Chance-adjusted (o<sub>adj</sub>): both K sweeps (n = {F.tok('k.split.images')} for two halves, {F.tok('k.pair.images')} for two networks), the overlap with the 15-NN embedding and the overlaps with per-layer PCA (n = {tk('smooth.probe_images')}). The overlap with the 15-NN embedding uses the span of Φ stacked over all layers, and its chance level is the expectation under one permutation of the images shared by all layers.</dd>
 <dt>Split-half overlap</dt><dd>Two embeddings of one network from disjoint halves of {tk('smooth.half_images')} images, both extended out of sample to the same {tk('smooth.oos_images')} held-out images; o is computed there per layer and averaged over layers and the {tk('smooth.seeds')} seeds.</dd>
-<dt>Per-layer PCA</dt><dd>The leading K principal directions of one layer’s centred, unit-normalised activations (eigenvectors of the cosine Gram matrix), with no graph. The plots compare it with $\\Phi_\\ell$, the layer’s block of the joint embedding. “Uncoupled graph eigenvectors against PCA” (Details and All numbers only) compares it with the eigenvectors of that layer’s own operator, embedded alone.</dd>
+<dt>Per-layer PCA</dt><dd>The leading K principal directions of one layer’s centred, unit-normalised activations (eigenvectors of the cosine Gram matrix), with no graph. The plots compare it with $\\Phi_\\ell$, the rows of the coupled embedding that belong to the layer. “Uncoupled graph eigenvectors against PCA” (Details and All numbers only) compares it with the eigenvectors of that layer’s own graph, embedded alone.</dd>
 <dt>Recall@15</dt><dd>The fraction of an image’s {tk('smooth.neighbors')} nearest neighbours by activation cosine at a layer that are also among its {tk('smooth.neighbors')} nearest neighbours in $\\Phi_\\ell$ (Euclidean distance), on the {tk('smooth.probe_images')} images of the fit, averaged over images, layers and seeds. A random embedding gives {tk('smooth.neighbors')}/(n − 1) = {F.tok('recall.chance')}.</dd>
-<dt>Cosine similarity s after a fitted map</dt><dd>The layers of network B are matched to those of A by dynamic time warping. A map from B to A is fitted on {tk('pair.knn15.default.design.n_train')} images: one orthogonal Procrustes rotation $Q \\in O(K)$ by default, or a scale, rotation or linear map per layer of B. On the other {tk('pair.knn15.default.design.n_test')} images, $s = \\langle \\Phi_A, \\widehat\\Phi_B\\rangle_F / (\\lVert\\Phi_A\\rVert_F \\lVert\\widehat\\Phi_B\\rVert_F)$ is the Frobenius cosine between A and the fitted B, e.g. $\\widehat\\Phi_B = \\Phi_B Q$. The cosine d of layer-to-layer change is the same with $\\Phi_{{\\ell+1}} - \\Phi_\\ell$ in place of $\\Phi_\\ell$.</dd>
-<dt>Permutation nulls</dt><dd>The images of network B are permuted, within each class (within-class null) or freely, and the depth matching, the fit and the statistic recomputed; {tk('pair.knn15.default.design.draws')} draws. $q_{{95}}$ is the {F.tok('null.order')}th smallest of the {F.tok('null.pool')} values (the draws and the measured one), and the smallest attainable p is {tk('pair.knn15.default.within_class.rotation_cosine.p')}. Calibrated value: $\\max(0, (s - q_{{95}})/(1 - q_{{95}}))$.</dd>
-<dt>Controls</dt><dd>Layer order permuted: the same graph construction with the layers in a random order. Coupling edges randomised: each image is joined to a random image at the next layer instead of to itself.</dd>
-<dt>Probes</dt><dd>Kernel comparisons (step 2) are on a held-out probe of {tk('smooth.probe_images')} CIFAR-10 test images, drawn after the kernels were chosen on a separate selection probe; the K, coupling, null and fitted-map results use the selection probe. No other dataset was used as a probe.</dd>
+<dt>Cosine similarity C after one rotation Q</dt><dd>The layers of network B are matched to those of A by dynamic time warping. One orthogonal Procrustes rotation $Q \\in O(K)$ is fitted on {tk('pair.knn15.default.design.n_train')} images with all layers stacked. On the other {tk('pair.knn15.default.design.n_test')} images, $C = \\langle \\Phi_A, \\Phi_B Q\\rangle_F / (\\lVert\\Phi_A\\rVert_F \\lVert\\Phi_B Q\\rVert_F)$, with all layers stacked into one vector. The cosine d of layer-to-layer change is the same with $\\Phi_{{\\ell+1}} - \\Phi_\\ell$ in place of $\\Phi_\\ell$. In the fitted-maps panel Q is replaced by a larger family of maps from B to A (a scale $a_\\ell$, a rotation or a linear map per layer of B) and C is the same cosine between A and the fitted B.</dd>
+<dt>Relation to C<sub>ℓ</sub> in the training-choices report</dt><dd>That report plots the same cosine at one layer, $C_\\ell = \\langle \\Phi_{{A,\\ell}}, \\Phi_{{B,\\ell}} Q\\rangle_F / (\\lVert\\Phi_{{A,\\ell}}\\rVert_F \\lVert\\Phi_{{B,\\ell}}\\rVert_F)$. With the same Q, $C = \\sum_\\ell w_\\ell C_\\ell$ with $w_\\ell = \\lVert\\Phi_{{A,\\ell}}\\rVert_F \\lVert\\Phi_{{B,\\ell}}\\rVert_F / (\\lVert\\Phi_A\\rVert_F \\lVert\\Phi_B\\rVert_F)$: a norm-weighted combination of the $C_\\ell$, not their plain mean. Here the sum runs over the {tk('smooth.sites')}-layer chain ({F.tok('layers.trunk')} + pooled features + logits).</dd>
+<dt>Permutation nulls</dt><dd>The images of network B are permuted, within each class (within-class null) or freely, and the depth matching, the fit and the statistic recomputed; {tk('pair.knn15.default.design.draws')} draws. $q_{{95}}$ is the {F.tok('null.order')}th smallest of the {F.tok('null.pool')} values (the draws and the measured one), and the smallest attainable p is {tk('pair.knn15.default.within_class.rotation_cosine.p')}. Calibrated value: $\\max(0, (C - q_{{95}})/(1 - q_{{95}}))$.</dd>
+<dt>Controls</dt><dd>Layers in random order: the same construction with the layers placed in a random order along the chain. Images mismatched between layers: each image is coupled to a random image at the next layer instead of to itself.</dd>
+<dt>Probes</dt><dd>Two sets of CIFAR-10 test images. The kernels were first compared and chosen on one set; the kernel panels (step 2) use a second set of {tk('smooth.probe_images')} images drawn afterwards. The K, coupling, null and fitted-map panels use the first set. No other dataset was used as a probe.</dd>
 </dl>"""
 
 
@@ -812,9 +859,9 @@ def links():
 
 
 def answer():
-    return (f"<strong>k-NN and Gaussian kernels overlap the default {F.tok('kernel.local.min')}–{F.tok('kernel.local.max')}; coupling raises seed "
-            f"overlap {tk('coupling.seed.tseparate.overlap')} → {tk('coupling.seed.t1.overlap')}; per-layer PCA beats all "
-            f"{F.tok('split.local_below_pca')} on split-half overlap and recall@15.</strong>")
+    return (f"<strong>Little among k-NN and Gaussian kernels (overlap {F.tok('kernel.local.min')}–{F.tok('kernel.local.max')}) or near the "
+            f"default coupling. But per-layer PCA is more reproducible across image halves: "
+            f"{tk('smooth.fresh.literal.pca_unit_split_overlap')} against {tk('smooth.fresh.knn15.split16')}.</strong>")
 
 
 def card():
@@ -824,12 +871,14 @@ def card():
              f"{F.tok('kernel.local.min')}–{F.tok('kernel.local.max')} chance-adjusted subspace overlap of k-NN and Gaussian kernels with the "
              f"default embedding; all-pairs kernels {F.tok('kernel.dense.min')}–{F.tok('kernel.dense.max')}",
              f"{F.tok('rob.coupling.seed.tseparate.overlap')} → {F.tok('rob.coupling.seed.t1.overlap')} subspace overlap between two seeds, each "
-             f"layer alone → default coupling; best tried {F.tok('rob.coupling.seed.t4.overlap')}",
-             f"{F.tok('k.above_half.k32')} of {F.tok('k.nets')} networks keep chance-adjusted split-half overlap above 0.5 at K = 32; "
-             f"{F.tok('k.above_half.k64')} at K = 64",
+             f"layer alone → default coupling; {F.tok('rob.coupling.seed.t0_015625.overlap')} at the weakest coupling tried, "
+             f"{F.tok('rob.coupling.seed.t4.overlap')} at the best",
+             f"{F.tok('k.above_half.k16')} of {F.tok('k.nets')} networks have chance-adjusted split-half overlap above 0.5 at the default "
+             f"K = 16, {F.tok('k.above_half.k64')} at K = 64; the untrained network scores like the trained ones",
              f"Per-layer PCA: split-half overlap {F.tok('rob.smooth.fresh.literal.pca_unit_split_overlap')} and recall@15 "
-             f"{F.tok('rob.smooth.fresh.literal.pca_unit_recall15')}, above all {F.tok('split.local_below_pca')} k-NN and Gaussian kernels",
-             f"{F.tok('rob.pair.knn15.default.rotation_cosine')} cosine similarity of two seeds; within-class permutation null "
+             f"{F.tok('rob.smooth.fresh.literal.pca_unit_recall15')}, above all {F.tok('split.local_below_pca')} k-NN and Gaussian kernels on both; "
+             f"{F.tok('split.dense_above_pca')} all-pairs kernels are above it on split-half overlap only",
+             f"{F.tok('rob.pair.knn15.default.rotation_cosine')} cosine similarity of two seeds after one rotation; within-class permutation null "
              f"{F.tok('rob.pair.knn15.default.within_class.rotation_cosine.threshold95')}",
          ],
          "figure": fig}
