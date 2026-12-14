@@ -1,0 +1,49 @@
+{
+ "tag": "fcn",
+ "analyse": {
+  "n_full": 1,
+  "probes": false
+ },
+ "train": [
+  {
+   "v": 8,
+   "m": 8,
+   "nc": 8,
+   "L": 3,
+   "s": 2,
+   "width": 256,
+   "arch": "fcn",
+   "depth": 6,
+   "P": 65536,
+   "seed": 0,
+   "role": "time",
+   "per_octave": 1
+  },
+  {
+   "v": 8,
+   "m": 8,
+   "nc": 8,
+   "L": 3,
+   "s": 2,
+   "width": 256,
+   "arch": "fcn",
+   "depth": 6,
+   "P": 65536,
+   "seed": 1,
+   "role": "final"
+  },
+  {
+   "v": 8,
+   "m": 8,
+   "nc": 8,
+   "L": 3,
+   "s": 2,
+   "width": 256,
+   "arch": "fcn",
+   "depth": 6,
+   "P": 65536,
+   "seed": 2,
+   "role": "final"
+  }
+ ]
+}

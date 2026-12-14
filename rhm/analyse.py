@@ -284,6 +284,36 @@ def baselines(acts, pl: Planted):
     return out
 
 
+def averaged(kers, pl: Planted, ks_modes=KS_MODES, ks_pairs=KS_PAIRS):
+    """CoherentModes' 'dynamic' operator on a block of sites: Mbar = mean_l M_l with M_l = (I + P_l) / 2, the same
+    per-site walks SLaTE couples (I - Mbar is the averaged normalised graph Laplacian; Froyland's dynamic Laplacian with
+    one trajectory per input).  Clusters: k-means on the first K nontrivial eigenvectors of Mbar.  One partition per
+    block by construction.  Blocks: all the sites given ('all'), and each pair of adjacent sites ('win2')."""
+    Ms = [0.5 * (np.eye(len(k['P'])) + k['P']) for k in kers]
+    n = len(Ms[0])
+    ks_modes = [K for K in ks_modes if K < n // 4]
+
+    def block(idx):
+        mbar = np.mean([Ms[i] for i in idx], 0)
+        vals, vecs = np.linalg.eigh(0.5 * (mbar + mbar.T))
+        vals, vecs = vals[::-1], vecs[:, ::-1]
+        assert vals[1] < 1 - 1e-9, 'the averaged walk is disconnected'
+        out = dict(sites=list(idx), vals=vals[:max(ks_modes) + 1].tolist(), pairs={}, slice={}, cka={})
+        for K in ks_modes:
+            x = vecs[:, 1:K + 1] * np.sqrt(n)
+            out['slice'][f'K{K}'] = oracle(x, pl)
+            out['cka'][f'K{K}'] = [cka(lin_gram(x), i) for i in pl.ind]
+            for k in ks_pairs:
+                lab = km(x, k)
+                out['pairs'][f'K{K}_k{k}'] = dict(score(lab, pl, hc=True), ncl=int(len(np.unique(lab))))
+        return out
+
+    t0 = time.time()
+    res = dict(all=block(range(len(Ms))), win2=[block((i, i + 1)) for i in range(len(Ms) - 1)])
+    res['seconds'] = time.time() - t0
+    return res
+
+
 def site_subset(n_sites, which):
     """'hidden': every hidden layer and the logits (default); 'all': with the input; 'layers': hidden layers only."""
     return dict(hidden=list(range(1, n_sites)), all=list(range(n_sites)), layers=list(range(1, n_sites - 1)))[which]
@@ -304,12 +334,14 @@ def tag(setting):
     return f"{setting['kernel']}_c{setting['coupling']:g}_{setting['scale']}_{setting['sites']}"
 
 
-def analyse(acts, gids, full=False, keep=None, control=False, log=print):
+def analyse(acts, gids, full=False, keep=None, control=False, log=print, only=None):
     """acts: list over all sites (input, layers, logits).  gids: planted partitions, coarsest (class) first; the
     all-singletons depth is dropped by the caller.  Returns a JSON-able dict.  A setting whose solve fails (a
     disconnected walk, a kernel that cannot reach its perplexity) is recorded as {'error': ...}; the rest run."""
     pl = Planted(gids)
-    res = dict(n=int(len(acts[0])), ngroups=pl.n, base=baselines(acts, pl), slate={})
+    res = dict(n=int(len(acts[0])), ngroups=pl.n, slate={})
+    if only is None:
+        res['base'] = baselines(acts, pl)
     Call = [cos_gram(a)[0] for a in acts]
     kcache = {}
 
@@ -331,6 +363,14 @@ def analyse(acts, gids, full=False, keep=None, control=False, log=print):
         res['slate'][name] = r
         return r
 
+    try:                             # averaged-operator baseline on the default's kernel and sites
+        res['avg'] = averaged(kernels(DEFAULT['kernel'], site_subset(len(acts), DEFAULT['sites'])), pl)
+        log(f"  averaged: {res['avg']['seconds']:.0f}s")
+    except (AssertionError, FloatingPointError, np.linalg.LinAlgError, ValueError, RuntimeError) as e:
+        res['avg'] = dict(error=repr(e))
+        log(f'  averaged: FAILED {e!r}')
+    if only == 'avg':
+        return res
     for s in sweep(full):
         d = s == DEFAULT
         run(tag(s), s, keep=keep if d else None, heat=(1.0, 0.0) if d else (1.0,), own=s['coupling'] == 1.0)

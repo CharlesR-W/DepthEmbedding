@@ -6,6 +6,8 @@ rhm/results/<tag>_page.json   the small tracked extract the site's `planted` rep
 summary.json
   runs[run]      cfg, P, pstar, converged, seconds, curve: step, epoch, train_loss, train_err, test_err, sens[site][depth]
   an[run][probe][step]   the analysis part (analyse.analyse output) minus the long arrays
+rhm/results/<tag>_page.json   time / end / start are keyed by seed; grid holds the replication (test error by grammar,
+  P and seed, the threshold crossing P* per seed); probes (seed 0 only) holds the extra probe sets.
 """
 from __future__ import annotations
 
@@ -65,29 +67,90 @@ def _part(r, full_default=False):
                 slate={k: _setting(v, full_default and k == MAIN) for k, v in r['slate'].items()})
 
 
-def page(runs, parts):
-    """The extract the site report reads: training curves of every run; for the time-axis run the headline readout at
-    every saved step and the whole settings sweep at the last step; the other probe sets and the other networks."""
-    out = dict(head=HEAD, main=MAIN, runs={}, time={}, end={}, probes={}, finals={})
+def gkey(c):
+    return f"v{c['v']}m{c['m']}nc{c['nc']}L{c['L']}"
+
+
+def threshold_crossing(pts, thr):
+    """The paper's P* (Eq. 7) from a grid of (P, test error) of one seed: the first grid P with error below `thr`, and the
+    crossing interpolated linearly in log P between it and the grid point before.  Returns dict(value, lo, hi, status):
+    status 'crossed' (value set), 'below' (already below at the smallest P of the grid), 'above' (never below)."""
+    pts = sorted(pts)
+    i = next((j for j, (_, e) in enumerate(pts) if e < thr), None)
+    if i is None:
+        return dict(value=None, lo=pts[-1][0], hi=None, status='above')
+    if i == 0:
+        return dict(value=None, lo=None, hi=pts[0][0], status='below')
+    (p0, e0), (p1, e1) = pts[i - 1], pts[i]
+    f = (e0 - thr) / (e0 - e1)
+    return dict(value=float(np.exp(np.log(p0) + f * (np.log(p1) - np.log(p0)))), lo=p0, hi=p1, status='crossed')
+
+
+def grid(runs):
+    """Replication of the paper's sample complexity: final test error of every network, by grammar, P and seed; P* per
+    seed; the ratio P*/P0 and a least-squares slope of log P* against log P0 (seed-wise geometric means per grammar)."""
+    g = {}
     for name, r in runs.items():
+        c = r['cfg']
+        if c['s'] != 2 or c.get('role') not in ('curve', 'time', 'final'):
+            continue
+        e = g.setdefault(gkey(c), dict(v=c['v'], m=c['m'], nc=c['nc'], L=c['L'], P0=r['pstar'], pmax=r['pmax'],
+                                       chance=1 - 1 / c['nc'], pts=[]))
+        last = r['curve'][-1]
+        e['pts'].append(dict(run=name, P=r['P'], seed=c['seed'], err=last['test_err'], train_err=last['train_err'],
+                             stop=r['stop'], step=last['step'], sens=last['sens']))
+    g = {k: e for k, e in g.items() if len({p['P'] for p in e['pts']}) >= 3}      # a grid, not single networks (L = 4)
+    fit = []
+    for k, e in g.items():
+        e['pts'].sort(key=lambda p: (p['P'], p['seed']))
+        e['thr'] = 0.1 * e['chance']
+        e['Ps'] = sorted({p['P'] for p in e['pts']})
+        e['seeds'] = sorted({p['seed'] for p in e['pts']})
+        e['pstar'] = {str(s): threshold_crossing([(p['P'], p['err']) for p in e['pts'] if p['seed'] == s], e['thr'])
+                      for s in e['seeds']}
+        vals = [v['value'] for v in e['pstar'].values() if v['status'] == 'crossed']
+        e['pstar_gmean'] = float(np.exp(np.mean(np.log(vals)))) if len(vals) == len(e['seeds']) else None
+        if e['pstar_gmean']:
+            fit.append((e['P0'], e['pstar_gmean']))
+    ratios = [v['value'] / e['P0'] for e in g.values() for v in e['pstar'].values() if v['status'] == 'crossed']
+    x, y = np.log([f[0] for f in fit]), np.log([f[1] for f in fit])
+    slope = float(np.polyfit(x, y, 1)[0]) if len(fit) > 1 else None
+    return dict(grammars=g, fit=dict(const=float(np.exp(np.mean(np.log(ratios)))) if ratios else None,
+                                     ratio_min=min(ratios, default=None), ratio_max=max(ratios, default=None),
+                                     n_crossed=len(ratios), slope=slope, n_grammars=len(fit)))
+
+
+def page(runs, parts):
+    """The extract the site report reads: training curves of the analysed networks (last point only for the grid);
+    the replication grid with P*; per seed of the time-axis network, the headline readout and couplings 0.1 and 10 at
+    every analysed step and the whole settings sweep at the first and last; the other probe sets (seed 0) and the
+    end-of-training networks."""
+    out = dict(head=HEAD, main=MAIN, runs={}, grid=grid(runs), time={}, end={}, start={}, probes={}, finals={})
+    for name, r in runs.items():
+        keep = r['curve'] if r['cfg'].get('role') in ('time', 'final') else r['curve'][-1:]
         out['runs'][name] = dict(cfg=r['cfg'], P=r['P'], P0=r['pstar'], pmax=r['pmax'], stop=r['stop'], sites=r['sites'],
-                                 seconds=r['seconds'], steps_per_epoch=r['steps_per_epoch'],
-                                 curve=[{k: c[k] for k in ('step', 'train_loss', 'train_err', 'test_err', 'sens')} for c in r['curve']])
+                                 seconds=r['seconds'], steps_per_epoch=r['steps_per_epoch'], saved_steps=r.get('saved_steps', []),
+                                 curve=[{k: c[k] for k in ('step', 'train_loss', 'train_err', 'test_err', 'sens')} for c in keep])
     for run, probes in parts.items():
-        role = runs[run]['cfg']['role']
+        role, seed = runs[run]['cfg']['role'], str(runs[run]['cfg']['seed'])
         for probe, steps in probes.items():
             last = max(steps)
             if role == 'time' and probe == 'n4416':
-                out['time'] = dict(run=run, probe=probe, steps=sorted(steps), slate=[], act=[], ncl=[], churn=[], tstar=[])
+                tm = out['time'][seed] = dict(run=run, probe=probe, steps=sorted(steps), slate=[], act=[], ncl=[], churn=[],
+                                              tstar=[], c01=[], c10=[])
                 for st in sorted(steps):
                     sl, pr = steps[st]['slate'][MAIN], steps[st]['slate'][MAIN]['pairs'][HEAD]
-                    out['time']['slate'].append(pr['child']); out['time']['ncl'].append(pr['ncl'])
-                    out['time']['churn'].append(pr['churn']); out['time']['tstar'].append(sl['tstar'])
-                    out['time']['act'].append([steps[st]['base']['act']['child'][i] for i in sl['site_index']])
-                out['end'] = dict(run=run, probe=probe, step=last, **_part(steps[last], full_default=True))
-                out['start'] = dict(run=run, probe=probe, step=min(steps), **_part(steps[min(steps)]))
+                    tm['slate'].append(pr['child']); tm['ncl'].append(pr['ncl'])
+                    tm['churn'].append(pr['churn']); tm['tstar'].append(sl['tstar'])
+                    tm['act'].append([steps[st]['base']['act']['child'][i] for i in sl['site_index']])
+                    for key, tag in (('c01', 'knn15_c0.1_own_hidden'), ('c10', 'knn15_c10_own_hidden')):
+                        s = steps[st]['slate'].get(tag, {})
+                        tm[key].append(s['pairs'][HEAD]['child'] if 'pairs' in s else None)
+                out['end'][seed] = dict(run=run, probe=probe, step=last, **_part(steps[last], full_default=True))
+                out['start'][seed] = dict(run=run, probe=probe, step=min(steps), **_part(steps[min(steps)]))
             elif role == 'time':
                 out['probes'][probe] = {str(st): _part(steps[st]) for st in sorted(steps)}
+                out['probe_seed'] = seed
             else:
                 out['finals'][run] = dict(probe=probe, step=last, **_part(steps[last]))
     return out

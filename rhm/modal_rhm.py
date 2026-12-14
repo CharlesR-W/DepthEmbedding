@@ -43,7 +43,8 @@ MAIN_PROBE = {3: 'n4416', 4: 'n3339', 2: 'n0832'}
 
 
 def run_name(c):
-    return f"v{c['v']}m{c['m']}nc{c['nc']}L{c['L']}s{c['s']}_P{c['P']}_w{c['width']}_seed{c['seed']}"
+    arch = f"_fcn{c['depth']}" if c.get('arch') == 'fcn' else ''
+    return f"v{c['v']}m{c['m']}nc{c['nc']}L{c['L']}s{c['s']}_P{c['P']}_w{c['width']}{arch}_seed{c['seed']}"
 
 
 @app.function(image=image, gpu='T4', cpu=4, memory=16384, timeout=2 * 3600, volumes={R: vol}, max_containers=40)
@@ -106,7 +107,7 @@ def analyse_unit(u: dict, tag: str):
         return str(part)
     t0 = time.time()
     g = rhm.Grammar(cfg['v'], cfg['m'], cfg['L'], cfg['nc'], cfg['s'], seed=cfg['seed'])
-    net = rhm.make_net(g, cfg['width'], cfg['seed'], bias=cfg.get('bias', True))
+    net = rhm.make_net(g, cfg['width'], cfg['seed'], bias=cfg.get('bias', True), arch=cfg.get('arch', 'cnn'), depth=cfg.get('depth'))
     ck = torch.load(Path(R) / tag / 'runs' / f'{name}.pt')
     net.load_state_dict(ck[u['step']])
     net = net.cuda().eval()
@@ -115,8 +116,8 @@ def analyse_unit(u: dict, tag: str):
     overlap = sum(k in train_keys for k in g.keys(p['y'], p['rules']))
     acts = [a.numpy() for a in rhm.activations(net, g.encode(p['z'][-1]).cuda())]
     keep = dict(K=24, dims=8, want=[(24, 16), (64, 32), (192, 128)]) if u.get('keep') else None
-    res = analyse.analyse(acts, gids, full=bool(u.get('full')), keep=keep, control=bool(u.get('control')))
-    res.update(run=name, step=u['step'], probe=u['probe'], seconds=time.time() - t0, sites=rhm.site_names(g.L),
+    res = analyse.analyse(acts, gids, full=bool(u.get('full')), keep=keep, control=bool(u.get('control')), only=u.get('only'))
+    res.update(run=name, step=u['step'], probe=u['probe'], seconds=time.time() - t0, sites=rhm.site_names(rhm.n_layers(cfg)),
                probe_in_train=int(overlap))
     part.write_text(json.dumps(res))
     if keep and 'phi' in keep:
@@ -140,15 +141,17 @@ def analysis_units(cfg: dict, curves: dict):
         if role == 'final':
             units.append(dict(cfg=c, step=steps[-1], probe=main, full=False, control=bool(a.get('final_control'))))
             continue
-        pick = sorted({steps[round(i * (len(steps) - 1) / (n_full - 1))] for i in range(n_full)})
+        pick = sorted({steps[round(i * (len(steps) - 1) / (n_full - 1))] for i in range(n_full)}) if n_full > 1 else steps[-1:]
         for s in steps:
-            units.append(dict(cfg=c, step=s, probe=main, full=s in pick, control=s in (steps[0], steps[-1]),
+            units.append(dict(cfg=c, step=s, probe=main, full=s in pick, control=s in ((steps[0], steps[-1]) if n_full > 1 else steps[-1:]),
                               keep=s in pick))
         for probe in list(NESTED[c['L']]) + ['iid', main + '~1']:
             if probe != main and a.get('probes', True):
                 units += [dict(cfg=c, step=s, probe=probe, full=True) for s in (steps[0], steps[-1])]
     for u in units:
         u['out'] = a.get('out', 'an')
+        if a.get('only'):                   # e.g. 'avg': only the averaged-operator baseline, for runs already analysed
+            u.update(only=a['only'], full=False, control=False, keep=False)
     return units
 
 

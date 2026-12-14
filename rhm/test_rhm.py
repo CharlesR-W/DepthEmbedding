@@ -72,3 +72,34 @@ def test_sampler_matches_with_unused_symbols():
     theirs = {(tuple(a.tolist()), int(b)) for a, b in zip(x, y)}
     d = g.sample(g.pmax, np.random.default_rng(0))
     assert {(tuple(a.tolist()), int(b)) for a, b in zip(d['z'][-1], d['y'])} == theirs
+
+
+def test_fcn_fast_linear_is_the_authors_forward():
+    """The untailored network: the authors' FCN, 6 hidden layers; 6 + 2 sites; the last site is the network output."""
+    g = rhm.Grammar(8, 8, 3, 8, 2, seed=0)
+    x = g.encode(g.sample(40, np.random.default_rng(1))['z'][-1])
+    a, b = (rhm.make_net(g, 32, 5, fast=f, arch='fcn', depth=6) for f in (True, False))
+    assert all(torch.equal(p, q) for p, q in zip(a.parameters(), b.parameters()))
+    assert torch.allclose(a(x), b(x), atol=1e-6)
+    acts = rhm.activations(a, x)
+    assert len(acts) == 8 == len(rhm.site_names(rhm.n_layers(dict(L=3, depth=6))))
+    assert torch.allclose(acts[-1], a(x), atol=1e-6)
+    for u, w in zip(acts, rhm.activations(b, x)):
+        assert torch.allclose(u, w, atol=1e-5)
+
+
+def test_averaged_operator_recovers_a_partition_shared_by_two_sites():
+    """Two sites whose walks have the same four blocks: the averaged operator's clusters are the blocks."""
+    import analyse
+    rng = np.random.default_rng(0)
+    g = np.repeat(np.arange(4), 30)
+    kers = []
+    for _ in range(2):
+        A = np.where(g[:, None] == g[None, :], 1.0, 0.02) * rng.uniform(.5, 1, (120, 120))
+        A = A + A.T
+        for _ in range(200):
+            d = A.sum(1) ** -.5
+            A = d[:, None] * A * d[None, :]
+        kers.append(dict(P=A))
+    r = analyse.averaged(kers, analyse.Planted([g]), ks_modes=(3,), ks_pairs=(4,))
+    assert r['all']['pairs']['K3_k4']['ami'][0] > 0.99 and len(r['win2']) == 1

@@ -23,6 +23,7 @@ if str(UP) not in sys.path:
     sys.path.insert(0, str(UP))
 from datasets.hierarchical import sample_hierarchical_rules  # noqa: E402
 from models.cnn import CNN, NonOverlappingConv1d  # noqa: E402
+from models.fcn import FCN, Linear1d  # noqa: E402
 
 
 # ------------------------------------------------------------------ grammar
@@ -134,13 +135,32 @@ def fast_conv(self, x):
     return y if self.bias is None else y + self.bias * 0.1
 
 
-def make_net(g: Grammar, width: int, seed: int, bias=True, fast=True):
+def fast_linear(self, x):
+    """The authors' Linear1d forward without the (batch, out, in) intermediate."""
+    y = torch.nn.functional.linear(x, self.weight) / self.input_channels ** .5
+    return y if self.bias is None else y + self.bias * 0.1
+
+
+def n_layers(cfg: dict):
+    """Hidden layers: L for the tailored CNN; cfg['depth'] for the fully-connected network (paper Fig. 13: depth 6 > L)."""
+    return cfg.get('depth') or cfg['L']
+
+
+def make_net(g: Grammar, width: int, seed: int, bias=True, fast=True, arch='cnn', depth=None):
+    """arch 'cnn': the authors' CNN tailored to the tree (patch s, stride s, L layers).  arch 'fcn': their
+    fully-connected network on the flattened input, `depth` hidden layers, no locality or weight sharing."""
     torch.manual_seed(seed)
-    net = CNN(input_channels=g.v, h=width, out_dim=g.nc, num_layers=g.L, patch_size=g.s, bias=bias)
+    if arch == 'fcn':
+        net = FCN(input_channels=g.v * g.s ** g.L, h=width, out_dim=g.nc, num_layers=depth or g.L, bias=bias)
+    else:
+        assert arch == 'cnn' and depth in (None, g.L)
+        net = CNN(input_channels=g.v, h=width, out_dim=g.nc, num_layers=g.L, patch_size=g.s, bias=bias)
     if fast:
         for mod in net.modules():
             if isinstance(mod, NonOverlappingConv1d):
                 mod.forward = types.MethodType(fast_conv, mod)
+            elif isinstance(mod, Linear1d):
+                mod.forward = types.MethodType(fast_linear, mod)
     return net
 
 
@@ -151,11 +171,13 @@ def activations(net, x, batch=4096):
     for i in range(0, len(x), batch):
         h = x[i:i + batch]
         cur = [h.flatten(1)]
+        if isinstance(net, FCN):
+            h = h.flatten(1)
         for j, layer in enumerate(net.hier):          # conv, relu, then Sequential(conv, relu) blocks
             h = layer(h)
             if j != 0:                                 # skip the first conv's pre-activation
                 cur.append(h.flatten(1))
-        cur.append(h.mean(-1) @ net.beta / net.beta.size(0))
+        cur.append((h.mean(-1) if h.dim() == 3 else h) @ net.beta / net.beta.size(0))
         outs = [[c.float().cpu()] for c in cur] if outs is None else [o + [c.float().cpu()] for o, c in zip(outs, cur)]
     return [torch.cat(o) for o in outs]
 
@@ -219,7 +241,7 @@ def train(cfg: dict, device='cuda', log=print):
     xte, yte = g.encode(te['z'][-1]).to(device), torch.as_tensor(te['y']).to(device)
 
     width = cfg['width']
-    net = make_net(g, width, seed=cfg['seed'], bias=cfg.get('bias', True)).to(device)
+    net = make_net(g, width, seed=cfg['seed'], bias=cfg.get('bias', True), arch=cfg.get('arch', 'cnn'), depth=cfg.get('depth')).to(device)
     lr0 = cfg.get('lr', 0.1) * width
     bs = min(cfg.get('batch', 128), P)
     spe = math.ceil(P / bs)
@@ -282,4 +304,4 @@ def train(cfg: dict, device='cuda', log=print):
         ckpts[step] = {k: v.detach().cpu().clone() for k, v in net.state_dict().items()}
     log(f"{cfg}: {step} steps, train loss {curve[-1]['train_loss']:.2e}, test err {curve[-1]['test_err']:.3f}")
     return dict(cfg=cfg, P=P, pstar=g.pstar, pmax=g.pmax, steps_per_epoch=spe, curve=curve, ckpts=ckpts,
-                converged=bool(stop), stop=stop or 'cap', sites=site_names(g.L))
+                converged=bool(stop), stop=stop or 'cap', sites=site_names(n_layers(cfg)))

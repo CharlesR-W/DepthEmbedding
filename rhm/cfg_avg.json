@@ -1,0 +1,123 @@
+{
+ "tag": "main",
+ "analyse": {
+  "only": "avg",
+  "out": "an_avg",
+  "n_full": 2,
+  "probes": false
+ },
+ "train": [
+  {
+   "v": 8,
+   "m": 8,
+   "nc": 8,
+   "L": 3,
+   "s": 2,
+   "width": 256,
+   "P": 512,
+   "seed": 0,
+   "role": "final"
+  },
+  {
+   "v": 8,
+   "m": 8,
+   "nc": 8,
+   "L": 3,
+   "s": 2,
+   "width": 256,
+   "P": 512,
+   "seed": 1,
+   "role": "final"
+  },
+  {
+   "v": 8,
+   "m": 8,
+   "nc": 8,
+   "L": 3,
+   "s": 2,
+   "width": 256,
+   "P": 512,
+   "seed": 2,
+   "role": "final"
+  },
+  {
+   "v": 8,
+   "m": 8,
+   "nc": 8,
+   "L": 3,
+   "s": 2,
+   "width": 256,
+   "P": 4096,
+   "seed": 0,
+   "role": "final"
+  },
+  {
+   "v": 8,
+   "m": 8,
+   "nc": 8,
+   "L": 3,
+   "s": 2,
+   "width": 256,
+   "P": 4096,
+   "seed": 1,
+   "role": "final"
+  },
+  {
+   "v": 8,
+   "m": 8,
+   "nc": 8,
+   "L": 3,
+   "s": 2,
+   "width": 256,
+   "P": 4096,
+   "seed": 2,
+   "role": "final"
+  },
+  {
+   "v": 8,
+   "m": 8,
+   "nc": 8,
+   "L": 3,
+   "s": 2,
+   "width": 256,
+   "P": 16384,
+   "seed": 0,
+   "role": "time"
+  },
+  {
+   "v": 8,
+   "m": 8,
+   "nc": 8,
+   "L": 3,
+   "s": 2,
+   "width": 256,
+   "P": 16384,
+   "seed": 1,
+   "role": "time",
+   "per_octave": 1
+  },
+  {
+   "v": 8,
+   "m": 8,
+   "nc": 8,
+   "L": 3,
+   "s": 2,
+   "width": 256,
+   "P": 16384,
+   "seed": 2,
+   "role": "time",
+   "per_octave": 1
+  },
+  {
+   "v": 8,
+   "m": 8,
+   "nc": 8,
+   "L": 4,
+   "s": 2,
+   "width": 256,
+   "P": 65536,
+   "seed": 0,
+   "role": "final"
+  }
+ ]
+}
