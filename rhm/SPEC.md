@@ -34,6 +34,14 @@ depth 1 are testable there; deeper groups are singletons).
   clusters k ∈ {8 … 256}; heat s ∈ {0, 1} at the default.
 - Probe design: nested (4,4,16), (2,2,64), (8,8,4); iid.
 - Second instance: L = 4 (probe 8 × 3 × 3 × 3 × 9 = 1,944).
+- Architecture (added 14 Dec 2026): the CNN is the paper's tailored network (patch = stride = s, L layers, so each
+  layer can merge only one tree level). The untailored control is the paper's deep fully-connected network (their
+  Fig. 13), depth 6 > L, width 256, at P = 65,536 = 16 P₀ (it first reaches zero test error between 2 and 8 times the
+  CNN's P); seed 0 through training, seeds 1 and 2 at the end.
+- Baseline method (added 14 Dec 2026): the averaged operator M̄ = mean_ℓ (I + P_ℓ)/2 on the same 15-NN graphs
+  (I − M̄ is the averaged normalised graph Laplacian; CoherentModes' "dynamic" operator), first K non-trivial
+  eigenvectors, k-means with k clusters (CoherentModes uses SEBA; k-means here so both methods share the clustering
+  step). Blocks: all default sites, and each adjacent pair of sites.
 
 ## Controls with known answers
 Untrained network (step 0). Networks trained with P ≪ P₀ (fit the training set, do not generalise). Inputs relabelled
@@ -75,3 +83,6 @@ checkpoint (default sweep, 3 settings ≈ 164 s; full sweep ≈ 520–860 s). Se
 Analysis, not training, sets the cost. Remaining plan: two more seeds at 16 checkpoints with the full sweep at the end
 only (≈ $0.85 each), replication grid of ~144 training runs (≈ $1.50), L = 4 instance and P-axis end points (≈ $1):
 expected ≈ $4, upper bound $6, ~25 min wall-clock. Not launched until agreed.
+Actual: the remaining plan cost ≈ $2.30 (run `20261214-142927`). The two additions: averaged-operator pass over the saved
+checkpoints ≈ $0.70 (≈ 35 s per unit), fully-connected pilot ≈ $0.15, fully-connected time axis projected ≈ $1.70
+(the default sweep takes ≈ 325 s with 7 coupled sites against 164 s with 4).

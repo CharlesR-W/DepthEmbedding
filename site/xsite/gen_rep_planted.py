@@ -32,9 +32,11 @@ OUT_FACTS = ROOT / f"site/assets/x/{ENTRY}.facts.json"
 OUT_CARD = ROOT / f"site/assets/x/{ENTRY}.json"
 GH = "https://github.com/CharlesR-W/DepthEmbedding/blob/talk-tab/"
 SRC = ROOT / "rhm/results/main_page.json"
-SRCN = "main_page.json"
+SRC2 = ROOT / "rhm/results/fcn_page.json"           # the fully-connected network: `rhm/aggregate.py fcn`
+SRCN = "main_page.json"                             # source label of the facts being registered (fcn_facts switches it)
 
 D = json.loads(SRC.read_text())
+D2 = json.loads(SRC2.read_text())
 F = rep.Facts(ENTRY)
 HEAD, MAIN = D["head"], D["main"]          # 'K24_k32', 'knn15_c1_own_hidden'
 SEEDS = sorted(D["end"], key=int)          # seeds of the time-axis network with an end-of-training analysis
@@ -53,7 +55,8 @@ PSEED = D.get("probe_seed", S0)
 
 # ---------------------------------------------------------------- names, colours
 SK = ["l1", "l2", "l3", "lg"]                                   # the four sites SLaTE is run on
-SN = {"in": "input", "l1": "layer 1", "l2": "layer 2", "l3": "layer 3", "lg": "logits"}
+FSK = ["l1", "l2", "l3", "l4", "l5", "l6", "lg"]               # the fully-connected network's sites
+SN = {"in": "input", "lg": "logits", **{f"l{i}": f"layer {i}" for i in range(1, 7)}}
 LN = ["class", "depth 1", "depth 2"]                            # planted levels, depth 0, 1, 2
 LAYC = {"l1": "var(--x-set-in32)", "l2": "var(--x-set-c100c)", "l3": "var(--x-set-veh)", "lg": "var(--x-set-anim)"}
 LEVC = ["var(--fg)", "var(--accent)", "var(--x-set-c100)"]
@@ -75,6 +78,23 @@ PROBES = {"resh": ("n4416~1", "main probe, reshuffled"), "n2264": ("n2264", "pro
 FINALS = {name: r for name, r in D["runs"].items() if r["cfg"]["role"] == "final" and name in D["finals"]}
 FINAL_P = sorted({r["P"] for r in FINALS.values() if r["cfg"]["L"] == 3})
 KS, KGRID = (8, 24, 64, 192), (8, 16, 32, 64, 128, 256)
+
+
+def _fcn_end():
+    """Fully-connected network, end of training per seed: the analysed step that equals the run's last training step
+    (seed 0's time axis in `end`, seeds 1 and 2 in `finals`).  {seed: (run, part, source path)}"""
+    out = {}
+    for name, r in D2["runs"].items():
+        s, last = str(r["cfg"]["seed"]), r["curve"][-1]["step"]
+        if s in D2["end"] and D2["end"][s]["step"] == last:
+            out[s] = (name, D2["end"][s], f"end.{s}")
+        elif name in D2["finals"] and D2["finals"][name]["step"] == last:
+            out[s] = (name, D2["finals"][name], f"finals.{name}")
+    return dict(sorted(out.items(), key=lambda kv: int(kv[0])))
+
+
+FEND = _fcn_end()
+FSEEDS = list(FEND)
 
 mean = lambda xs: sum(xs) / len(xs)
 
@@ -278,7 +298,100 @@ def data_facts():
         by = {str(r["cfg"]["seed"]): n for n, r in FINALS.items() if r["P"] == P and r["cfg"]["L"] == 3}
         regms(f"fin.P{P}.sl", {s: D["finals"][n]["slate"][MAIN]["pairs"][HEAD]["child"] for s, n in by.items()}, f"finals.<P = {P}, seed {{s}}>.slate.{MAIN}.pairs.{HEAD}.child")
         regms(f"fin.P{P}.act", {s: D["finals"][n]["base"]["act"] for s, n in by.items()}, f"finals.<P = {P}, seed {{s}}>.base.act", ["in"] + SK)
+        for d in range(3):
+            regs(f"fin.P{P}.av.d{d}", {s: D["avg"][n][str(D["finals"][n]["step"])]["all"]["pairs"][HEAD][d] for s, n in by.items()},
+                 f"avg.<P = {P}, seed {{s}}>.<last step>.all.pairs.{HEAD}[{d}]")
     grid_facts()
+    avg_facts()
+    fcn_facts()
+
+
+AVK = {"k32": HEAD, "k128": "K64_k128"}        # readouts of the averaged operator on the page: page key -> 'K<K>_k<k>'
+
+
+def avg_block(A, kk, sites, src, where):
+    """[all, pair 0, pair 1, ...] rows of one averaged-operator part; checks the pairs are the adjacent default sites."""
+    assert A["all"]["sites"] == list(range(len(sites))), (where, A["all"]["sites"])
+    assert [w["sites"] for w in A["win2"]] == [[i, i + 1] for i in range(len(sites) - 1)], where
+    return [A["all"]["pairs"][kk]] + [w["pairs"][kk] for w in A["win2"]]
+
+
+def avg_facts():
+    """The averaged operator (mean over layers of the 15-NN random walks, then its eigenvectors and k-means) on the CNN:
+    all four sites at once ('all') and each adjacent pair ('w<i>' = sites i, i + 1), at the end and through training."""
+    AV = D["avg"]
+    for rk, kk in AVK.items():
+        regms(f"av.{rk}", {s: avg_block(AV[RUN[s]][str(LAST)], kk, SK, "", s) for s in SEEDS},
+              f"avg.<time run of seed {{s}}>.{LAST}.[all, win2[0], win2[1], win2[2]].pairs.{kk}", ["all", "w0", "w1", "w2"])
+    for s in SEEDS:
+        for st in TM[s]["steps"]:
+            for d in range(3):
+                reg(f"t.s{s}.{st}.av.d{d}", AV[RUN[s]][str(st)]["all"]["pairs"][HEAD][d], f"avg.<time run of seed {s}>.{st}.all.pairs.{HEAD}[{d}]")
+    for st in COMMON:
+        for d in range(3):
+            regs(f"t.{st}.av.d{d}", {s: F.v(f"t.s{s}.{st}.av.d{d}") for s in SEEDS}, f"t.s{{s}}.{st}.av.d{d} (this file)")
+    reg("band.thr", .5, "invariance 1 − S above which a layer counts as merging a level's synonyms (a choice of this page, not a result)", 1)
+    pk = {s: max(TM[s]["steps"], key=lambda st: F.v(f"t.s{s}.{st}.av.d2")) for s in SEEDS}
+    regs("avpeak.d2.drop", {s: F.v(f"t.s{s}.{pk[s]}.av.d2") - F.v(f"t.s{s}.{LAST}.av.d2") for s in SEEDS},
+         "highest depth-2 score of the averaged operator (all sites) through training minus its score at the last step, seed {s}")
+
+
+def fcn_facts():
+    """The fully-connected network (the paper's untailored architecture), from fcn_page.json."""
+    global SRCN
+    SRCN = "fcn_page.json"
+    src = lambda what: f"<end of training, seed {{s}}: end.<seed> or finals.<run>>.{what}"
+    run0 = D2["runs"][FEND[FSEEDS[0]][0]]
+    for k in ("depth", "width"):
+        regi(f"f.{k}", run0["cfg"][k], f"runs.<fully connected>.cfg.{k}")
+    regi("f.P", run0["P"], "runs.<fully connected>.P")
+    reg("f.ratio", run0["P"] / run0["P0"], "runs.<fully connected>.P / P0", 0)
+    regi("f.n", len(FSEEDS), "seeds of the fully-connected network analysed at their last training step")
+    regi("f.nruns", len(D2["runs"]), "runs: fully-connected networks trained")
+    regi("f.nsites", len(FEND[FSEEDS[0]][1]["slate"][MAIN]["site_index"]), f"<end>.slate.{MAIN}.site_index: sites SLaTE is run on (hidden layers and logits)")
+    regi("f.L", run0["cfg"]["L"], "runs.<fully connected>.cfg.L")
+    regi("f.m", run0["cfg"]["m"], "runs.<fully connected>.cfg.m")
+    for s, (name, part, _) in FEND.items():
+        assert D2["runs"][name]["cfg"]["depth"] == run0["cfg"]["depth"] and part["step"] == D2["runs"][name]["curve"][-1]["step"]
+    regs("f.err", {s: D2["runs"][n]["curve"][-1]["test_err"] for s, (n, _, _) in FEND.items()}, "runs.<run of seed {s}>.curve[-1].test_err")
+    regs("f.step", {s: D2["runs"][n]["curve"][-1]["step"] for s, (n, _, _) in FEND.items()}, "runs.<run of seed {s}>.curve[-1].step", integer=True)
+    for i, st in enumerate(["in"] + FSK):
+        for d in range(3):
+            regs(f"f.inv.{st}.d{d}", {s: 1 - D2["runs"][n]["curve"][-1]["sens"][i][d] for s, (n, _, _) in FEND.items()},
+                 f"runs.<run of seed {{s}}>.curve[-1].sens[{i}][{d}], as 1 − S")
+    P = {s: p for s, (_, p, _) in FEND.items()}
+    regms("f.act", {s: p["base"]["act"] for s, p in P.items()}, src("base.act"), ["in"] + FSK)
+    regms("f.actk32", {s: p["base"]["act_k"]["k32"] for s, p in P.items()}, src("base.act_k.k32"), ["in"] + FSK)
+    for key in ("def", "c01", "c10"):
+        tag = SETS[key][0]
+        assert all(p["slate"][tag]["site_index"] == list(range(1, len(FSK) + 1)) for p in P.values())
+        regms(f"f.set.{key}", {s: p["slate"][tag]["pairs"][HEAD]["child"] for s, p in P.items()}, src(f"slate.{tag}.pairs.{HEAD}.child"), FSK)
+        regs(f"f.set.{key}.tstar", {s: p["slate"][tag]["tstar"] for s, p in P.items()}, src(f"slate.{tag}.tstar"))
+    for i, st in enumerate(FSK):
+        regs(f"f.set.def.ncl.{st}", {s: p["slate"][MAIN]["pairs"][HEAD]["ncl"][i] for s, p in P.items()}, src(f"slate.{MAIN}.pairs.{HEAD}.ncl[{i}]"), integer=True)
+    regms("f.set.big", {s: p["slate"][MAIN]["pairs"]["K64_k128"]["child"] for s, p in P.items()}, src(f"slate.{MAIN}.pairs.K64_k128.child"), FSK)
+    for key in ("def", "big"):
+        for d in range(3):
+            regs(f"f.set.{key}.m.d{d}", {s: mean([F.v(f"f.set.{key}.{st}.d{d}.s{s}") for st in FSK]) for s in FSEEDS},
+                 f"f.set.{key}.<site>.d{d}.s{{s}} (this file), mean over the seven sites")
+    for rk, kk in AVK.items():
+        regms(f"f.av.{rk}", {s: avg_block(D2["avg"][n][str(p["step"])], kk, FSK, "", s) for s, (n, p, _) in FEND.items()},
+              f"avg.<run of seed {{s}}>.<last step>.[all, win2[0..5]].pairs.{kk}", ["all"] + [f"w{i}" for i in range(len(FSK) - 1)])
+    # pilot: test error against P, one network per P
+    pl = D2["pilot"]
+    reg("fp.chance", pl["chance"], "pilot.chance = 1 − 1/n_c", 3)
+    reg("fp.thr", pl["thr"], "pilot.thr = 0.1 × chance", 4)
+    regi("fp.n", len({r["seed"] for r in pl["rows"]}), "pilot.rows: seeds")
+    regi("fp.P0", pl["rows"][0]["P0"], "pilot.rows[0].P0 = n_c m^L")
+    for r in pl["rows"]:
+        regs(f"fp.P{r['P']}.err", {str(r["seed"]): r["err"]}, f"pilot.rows[P = {r['P']}, seed {{s}}].err")
+        regs(f"fp.P{r['P']}.rel", {str(r["seed"]): r["err"] / pl["chance"]}, f"pilot.rows[P = {r['P']}, seed {{s}}].err / chance")
+        reg(f"fp.P{r['P']}.ratio", r["P"] / r["P0"], f"pilot.rows[P = {r['P']}].P / P0", 0)
+    cr = {s: v["value"] for s, v in pl["pstar"].items() if v["status"] == "crossed"}
+    assert cr, pl["pstar"]
+    regs("fp.pstar", cr, "pilot.pstar.{s}.value (linear in log P between grid points)", integer=True)
+    regs("fp.pratio", {s: v / pl["rows"][0]["P0"] for s, v in cr.items()}, "pilot.pstar.{s}.value / P0", 1)
+    SRCN = "main_page.json"
 
 
 def grid_facts():
@@ -376,32 +489,47 @@ def seedlines(key_of, steps_of, colour, width=1):
     return [{"pts": [(st, F.v(key_of(s, st))) for st in steps_of(s)], "colour": colour, "width": width, "title": f"seed {s}"} for s in SEEDS]
 
 
-def grid(x, y, title, subt, prefix, colour, cw=54, ch=34, rowlab=True, collab=True):
+def lay_cols(sites):
+    """Grid columns, one per layer: (position in cell widths, site key, column label, name)."""
+    return [(i, st, "logits" if st == "lg" else st[1:], SN[st]) for i, st in enumerate(sites)]
+
+
+def pair_cols(sites):
+    """Grid columns of the averaged operator: one per adjacent pair of layers, centred between the two layers' columns,
+    then 'all' (every layer at once) after a gap."""
+    lab = lambda st: "logits" if st == "lg" else st[1:]
+    return ([(i + .5, f"w{i}", f"{lab(a)}–{lab(b)}", f"{SN[a]} with {SN[b]}") for i, (a, b) in enumerate(zip(sites, sites[1:]))]
+            + [(len(sites) - .35, "all", "all", "all layers at once")])
+
+
+def grid(x, y, title, subt, prefix, colour, cw=54, ch=34, rowlab=True, collab=True, cols=None, seeds=None):
     """A layer × planted-level grid of one statistic: the mean over seeds, and under it the range over seeds."""
+    cols, seeds = cols or lay_cols(SK), seeds or SEEDS
     b = [T(x, y, title, "xch-label"), T(x, y + 14, subt, "xch-end")]
     gy = y + 22
     for d in range(3):
         if rowlab:
             b.append(T(x - 7, gy + d * ch + ch / 2 + 3, LN[d], "xch-end", "end", FG + ";font-weight:650"))
-        for i, s in enumerate(SK):
-            key = f"{prefix}.{s}.d{d}"
+        for pos, s, _, name in cols:
+            key, cx = f"{prefix}.{s}.d{d}", x + pos * cw
             op = .05 + .62 * min(max(F.v(key), 0), 1)
-            seeds = ", ".join(F.t(f"{key}.s{q}") for q in SEEDS)
-            b.append(f'<rect x="{f1(x + i * cw)}" y="{f1(gy + d * ch)}" width="{cw - 2}" height="{ch - 2}" rx="3" style="fill:{colour};fill-opacity:{op:.2f}">'
-                     f"<title>{LN[d]}, {SN[s]}: mean {F.t(key)}; seeds {seeds}</title></rect>")
-            b.append(T(x + i * cw + (cw - 2) / 2, gy + d * ch + 15, F.t(key), "xch-end", "middle", FG + ";font-weight:650"))
-            if len(SEEDS) > 1:
-                b.append(T(x + i * cw + (cw - 2) / 2, gy + d * ch + 27, srng(key), "xch-tick", "middle", "font-size:9px;fill:var(--fg);opacity:.8"))
+            per = ", ".join(F.t(f"{key}.s{q}") for q in seeds)
+            b.append(f'<rect x="{f1(cx)}" y="{f1(gy + d * ch)}" width="{cw - 2}" height="{ch - 2}" rx="3" style="fill:{colour};fill-opacity:{op:.2f}">'
+                     f"<title>{LN[d]}, {name}: mean {F.t(key)}; seeds {per}</title></rect>")
+            b.append(T(cx + (cw - 2) / 2, gy + d * ch + 15, F.t(key), "xch-end", "middle", FG + ";font-weight:650"))
+            if len(seeds) > 1:
+                b.append(T(cx + (cw - 2) / 2, gy + d * ch + 27, srng(key), "xch-tick", "middle", "font-size:9px;fill:var(--fg);opacity:.8"))
     if collab:
-        for i, s in enumerate(SK):
-            b.append(T(x + i * cw + (cw - 2) / 2, gy + 3 * ch + 11, ["1", "2", "3", "logits"][i], "xch-tick", "middle"))
+        for pos, _, lab, _ in cols:
+            b.append(T(x + pos * cw + (cw - 2) / 2, gy + 3 * ch + 11, lab, "xch-tick", "middle"))
     return b
 
 
-GRIDS = [("network: invariance 1 − S", "to synonyms inside the group", "end.inv", "var(--fg)"),
-         ("k-means on activations", "within-parent AMI · k = planted", "end.act", "var(--accent)"),
-         ("SLaTE clusters, default", "within-parent AMI · t = t*", "set.def", "var(--accent)"),
-         ("SLaTE, weaker coupling", "within-parent AMI · t = 0.1 t*", "set.c01", "var(--accent)")]
+GRIDS = [("network: invariance 1 − S", "to synonyms inside the group", "end.inv", "var(--fg)", None),
+         ("k-means on activations", "within-parent AMI · k = planted", "end.act", "var(--accent)", None),
+         ("SLaTE clusters, default", "within-parent AMI · t = t*", "set.def", "var(--accent)", None),
+         ("averaged graph Laplacian", "adjacent layer pairs; all · K = 24, k = 32", "av.k32", "var(--x-set-anim)", pair_cols(SK))]
+FGRIDS = [(*g[:2], "f." + g[2].replace("end.", ""), g[3], pair_cols(FSK) if g[4] else None) for g in GRIDS]
 
 
 # ---------------------------------------------------------------- summary
@@ -437,16 +565,41 @@ def fig_tree():
                         f"{F.t('probe.size.d2')} inputs; the CNN has one layer per level of the tree")
 
 
+def grid_label(grids, sites, seeds):
+    out = []
+    for title, _, prefix, _, cols in grids:
+        cols = cols or lay_cols(sites)
+        out.append(f"{title}: " + "; ".join(f"{LN[d]} " + ", ".join(f"{F.t(f'{prefix}.{k}.d{d}')} ({nm})" for _, k, _, nm in cols)
+                                            for d in range(3)) + ".")
+    return f"mean over {len(seeds)} seeds. " + " ".join(out)
+
+
 def fig_grids():
-    W, b = 508, []
+    """The CNN: four grids, two by two."""
+    cw = 54
+    W, b = 290 + int(4.65 * cw) + 6, []
     x = [60, 290]
     gh = 3 * 34 + 52
-    for g, (title, subt, prefix, colour) in enumerate(GRIDS):
-        b += grid(x[g % 2], 12 + (g // 2) * gh, title, subt, prefix, colour, rowlab=g % 2 == 0)
-    b.append(T(W / 2 + 26, 12 + 2 * gh + 6, "layer ℓ: hidden layers 1–3, then the logits", "xch-axis", "middle"))
-    label = (f"Four grids of layer by planted level at the end of training, mean over {len(SEEDS)} seeds. "
-             + " ".join(f"{title}: " + "; ".join(f"{LN[d]} " + ", ".join(F.t(f"{prefix}.{s}.d{d}") for s in SK) for d in range(3)) + "."
-                        for title, _, prefix, _ in GRIDS) + " Values are for layers 1, 2, 3 and the logits.")
+    for g, (title, subt, prefix, colour, cols) in enumerate(GRIDS):
+        b += grid(x[g % 2], 12 + (g // 2) * gh, title, subt, prefix, colour, cw=cw, rowlab=g % 2 == 0, cols=cols)
+    b.append(T(60 + 2 * cw + 2, 12 + 2 * gh + 6, "layer ℓ: hidden layers 1–3, then the logits", "xch-axis", "middle"))
+    label = "CNN, four grids of layer by planted level at the end of training, " + grid_label(GRIDS, SK, SEEDS)
+    return rep.svg(W, 12 + 2 * gh + 12, label, 620, b)
+
+
+def fig_fgrids(half):
+    """The fully-connected network: two grids stacked; half 0 = the network and k-means, half 1 = SLaTE and the averaged operator."""
+    cw, x = 52, 60
+    gs = FGRIDS[2 * half:2 * half + 2]
+    W0 = x + len(FSK) * cw + 6
+    W = W0 if half == 0 else round(1.25 * W0)                             # the row is 1fr : 1.25fr, so text sizes match
+    x += (W - W0 - int(.65 * cw * half)) // 2
+    gh = 3 * 34 + 52
+    b = []
+    for g, (title, subt, prefix, colour, cols) in enumerate(gs):
+        b += grid(x, 12 + g * gh, title, subt, prefix, colour, cw=cw, cols=cols or lay_cols(FSK), seeds=FSEEDS)
+    b.append(T(x + len(FSK) * cw / 2, 12 + 2 * gh + 6, "layer ℓ: hidden layers 1–6, then the logits", "xch-axis", "middle"))
+    label = "Fully connected network, grids of layer by planted level at the end of training, " + grid_label(gs, FSK, FSEEDS)
     return rep.svg(W, 12 + 2 * gh + 12, label, 620, b)
 
 
@@ -512,22 +665,30 @@ def fig_grid_err(W=352, Ht=300):
     ser = [{"pts": [(ratio(g, P), F.v(f"g.{g}.P{P}.rel")) for P in GR[g]["Ps"]], "colour": GCOL.get(g, "var(--fg)"), "width": 2.2,
             "title": glabel(g).replace(sub("c"), "_c")} for g in GORDER]
     dots = [(ratio(g, P), f"g.{g}.P{P}.rel", GCOL.get(g, "var(--fg)")) for g in GORDER for P in GR[g]["Ps"]]
+    FPS = [r["P"] for r in D2["pilot"]["rows"]]
+    ser.append({"pts": [(P / F.v("fp.P0"), F.v(f"fp.P{P}.rel")) for P in FPS], "colour": GCOL["v8m8nc8L3"], "width": 1.8, "dash": "5 3",
+                "dots": True, "title": "fully connected, 6 layers, one seed"})
 
     def under(X, Y):
         out = [dot(X(x), Y(F.v(f"{k}.s{s}")), c, 2.1, .7, f"seed {s}: {F.t(f'{k}.s{s}')}") for x, k, c in dots for s in SEEDS if has(f"{k}.s{s}")]
-        xa, y0, dy = X(1.6), Y(.93), 13.5                               # legend in the empty upper right
+        xa, y0, dy = X(6), Y(.95), 13.5                                 # legend in the empty upper right
         for j, g in enumerate(GORDER):
             y = y0 + j * dy
             out.append(L(xa, y - 4, xa + 14, y - 4, f"stroke:{GCOL.get(g, 'var(--fg)')};stroke-width:2.4"))
             out.append(T(xa + 18, y, glabel(g), "xch-end", "start", f"fill:{GCOL.get(g, 'var(--fg)')};font-weight:650"))
+        y = y0 + len(GORDER) * dy
+        out.append(L(xa, y - 4, xa + 14, y - 4, f"stroke:{GCOL['v8m8nc8L3']};stroke-width:1.8;stroke-dasharray:5 3"))
+        for j, w in enumerate(("fully connected,", "one seed")):          # two lines: one is wider than the plot's margin
+            out.append(T(xa + 18, y + j * dy, w, "xch-end", "start", f"fill:{GCOL['v8m8nc8L3']};font-weight:650"))
         return out
-    lo, hi = 1 / 16, 8
-    xax = ax_log2(lo, hi, [1 / 16, 1 / 4, 1, 4], f"P / P₀, with P₀ = n{sub('c')} m{sup('L')} (log scale)",
-                  lambda v: {1 / 16: "1/16", 1 / 4: "1/4", 1: "1", 4: "4"}[v])
+    lo, hi = 1 / 16, 64
+    xax = ax_log2(lo, hi, [1 / 16, 1 / 4, 1, 4, 16, 64], f"P / P₀, with P₀ = n{sub('c')} m{sup('L')} (log scale)",
+                  lambda v: {1 / 16: "1/16", 1 / 4: "1/4"}.get(v, f"{v:g}"))
     yax = {"lo": 0, "hi": 1.08, "ticks": [0, .25, .5, .75, 1], "label": "test error ε / chance error (1 − 1/n" + sub("c") + ")",
            "sub": f"v = n{sub('c')} in every grammar"}
     label = ("Line chart: test error divided by chance error against P over P zero, one line per grammar, mean of the seeds. "
              + "; ".join(f"{glabel(g).replace(sub('c'), '_c')}: " + ", ".join(f"{F.t(f'g.{g}.P{P}.rel')} at {P / GR[g]['P0']:g}" for P in GR[g]["Ps"]) for g in GORDER)
+             + "; fully connected network, one seed, dashed: " + ", ".join(f"{F.t(f'fp.P{P}.rel')} at {P / F.v('fp.P0'):g}" for P in FPS)
              + ". References: chance at 1, the paper's threshold at 0.1.")
     return rep.lineplot(ser, xax, yax, label=label, W=W, Ht=Ht, right=16, under=under,
                         hrefs=[(1, "chance", {"dy": -5}), (.1, "0.1 × chance: defines P*", {"dy": -5})])
@@ -535,13 +696,14 @@ def fig_grid_err(W=352, Ht=300):
 
 def fig_pstar(W=352, Ht=300):
     lo, hi = 2 ** 7.5, 2 ** 12.5
-    ylo, yhi = 2 ** 9, 2 ** 13.5
+    ylo, yhi = 2 ** 9, 2 ** 15.5
     xax = ax_log2(lo, hi, [256, 512, 1024, 2048, 4096], f"P₀ = n{sub('c')} m{sup('L')} (log scale)")
     yax = {"lo": 0, "hi": 1, "ticks": [], "label": "P*: first P with ε < 0.1 × chance",
            "sub": "small dot = one seed · ring = geometric mean"}
     ly = lambda v: (math.log2(v) - math.log2(ylo)) / (math.log2(yhi) - math.log2(ylo))
-    yt = [1024, 2048, 4096, 8192]
-    pts = []
+    yt = [1024, 4096, 16384]
+    pts = [{"x": F.v("fp.P0"), "y": ly(F.v("fp.pstar")), "colour": GCOL["v8m8nc8L3"], "r": 4.2, "label": f"fully connected: {F.t('fp.pratio')} P₀, one seed",
+            "dx": -8, "dy": 4, "anchor": "end", "title": f"fully connected, 6 layers, seed {', '.join(D2['pilot']['pstar'])}: P* = {F.t('fp.pstar')}"}]
     for g in GORDER:
         if not has(f"g.{g}.pgm"):
             continue
@@ -572,9 +734,10 @@ def fig_pstar(W=352, Ht=300):
     label = ("Scatter on log axes: measured P* against P zero, one ring per grammar (geometric mean over seeds) and a small dot per seed. "
              + "; ".join(f"{glabel(g).replace(sub('c'), '_c')}: P zero {F.t(f'g.{g}.P0')}, P* {F.t(f'g.{g}.pgm')} ({F.t(f'g.{g}.pgmratio')} P zero)"
                          for g in GORDER if has(f"g.{g}.pgm"))
+             + f"; fully connected network, one seed: P* {F.t('fp.pstar')} ({F.t('fp.pratio')} P zero)"
              + f". Dashed reference: P* = {F.t('grid.const')} P zero, the geometric mean ratio; dotted: P* = P zero. "
              f"Least-squares slope of log P* on log P zero: {F.t('grid.slope')}.")
-    return rep.scatter(pts, xax, yax, label=label, W=W, Ht=Ht, left=44, right=14, under=under)
+    return rep.scatter(pts, xax, yax, label=label, W=W, Ht=Ht, left=52, right=14, under=under)
 
 
 def fig_train(W=352, Ht=300):
@@ -597,7 +760,7 @@ def fig_train(W=352, Ht=300):
     label = (f"Line chart against training step, network trained on {F.t('rhm.P')} inputs, {len(SEEDS)} seeds and their mean: test error falls from "
              f"{F.t('c.0.err')} to {F.t(f'c.{LAST}.err')}; invariance 1 minus S ends at "
              + "; ".join(f"{F.t(f'c.{LAST}.inv.d{d}')} for {LN[d]} synonyms at {SN[s]}" for d, s in ((2, "l2"), (1, "l3"), (0, "lg"))) + ".")
-    return rep.lineplot(ser, ax_step(LAST, ticks=(16, 128, 1024)), yax, label=label, W=W, Ht=Ht, right=100, marks=marks,
+    return rep.lineplot(ser, ax_step(LAST, ticks=(16, 128, 1024)), yax, label=label, W=W, Ht=Ht, right=110, marks=marks,
                         hrefs=[(F.v("rhm.chance"), f"chance {F.t('rhm.chance')}", {"dy": -5})])
 
 
@@ -618,28 +781,53 @@ def fig_time(kind, W):
     label = (f"Line chart against training step: within-parent AMI of {name} with the three planted levels, one thin line per seed and "
              f"the mean of {len(SEEDS)} seeds. "
              + "; ".join(f"{LN[d]}: {F.t(f't.0.{kind}.d{d}')} untrained, {F.t(f't.{LAST}.{kind}.d{d}')} at the end (seeds {srng(f't.{LAST}.{kind}.d{d}')})" for d in range(3)) + ".")
-    return rep.lineplot(ser, ax_step(LAST), yax, label=label, W=W, Ht=300, right=92 if kind == "sl" else 132, marks=marks, under=band)
+    return rep.lineplot(ser, ax_step(LAST), yax, label=label, W=W, Ht=300, right=92 if kind == "sl" else 150, marks=marks, under=band)
 
 
 # ---------------------------------------------------------------- 3 · coupling
-def fig_couple(d, W):
-    spec = [("c001", "t = 0.01 t*", "var(--x-set-anim)", None, 2), ("c01", "t = 0.1 t*", "var(--x-set-c100)", None, 2.2),
-            ("c10", "t = 10, 100 t*", "var(--fg)", "2 3", 2), ("def", "t = t*", COL["default"], None, 3)]
-    ser = [{"pts": [(i, F.v(f"end.actk32.{s}.d{d}")) for i, s in enumerate(SK)], "colour": COL["null"], "dash": "5 3", "width": 2,
-            "label": f"activations {F.t(f'end.actk32.lg.d{d}')}"}]
+NETK = {"cnn": dict(sites=SK, set="set", act="end.actk32", av="av.k32", inv="end.inv", seeds=SEEDS, name="CNN"),
+        "fcn": dict(sites=FSK, set="f.set", act="f.actk32", av="f.av.k32", inv="f.inv", seeds=FSEEDS, name="fully connected network")}
+
+
+def formed(net, d):
+    """Indices of the layers where the network's invariance to depth-d synonyms exceeds band.thr while its invariance to
+    depth-(d − 1) synonyms does not (seed means): the layers that merge level d's children but not level d − 1's."""
+    k, thr = NETK[net], F.v("band.thr")
+    return [i for i, st in enumerate(k["sites"]) if F.v(f"{k['inv']}.{st}.d{d}") > thr and (d == 0 or F.v(f"{k['inv']}.{st}.d{d - 1}") <= thr)]
+
+
+def fig_couple(net, d, W):
+    k = NETK[net]
+    sites, n = k["sites"], len(k["sites"])
+    act, set_, av = k["act"], k["set"], k["av"]
+    spec = [("c01", "t = 0.1 t*", "var(--x-set-c100)", None, 2.2), ("def", "t = t*", COL["default"], None, 3)]
+    ser = [{"pts": [(i, F.v(f"{act}.{s}.d{d}")) for i, s in enumerate(sites)], "colour": COL["null"], "dash": "5 3", "width": 2,
+            "label": f"k-means {F.t(f'{act}.lg.d{d}')}"}]
     under = []
     for key, lab, colr, dash, w in spec:
-        ser.append({"pts": [(i, F.v(f"set.{key}.{s}.d{d}")) for i, s in enumerate(SK)], "colour": colr, "dash": dash, "width": w,
-                    "label": f"{lab} {F.t(f'set.{key}.lg.d{d}')}"})
-        if key != "c10":
-            under.append(seed_dots([(i, f"set.{key}.{s}.d{d}") for i, s in enumerate(SK)], colr))
+        ser.append({"pts": [(i, F.v(f"{set_}.{key}.{s}.d{d}")) for i, s in enumerate(sites)], "colour": colr, "dash": dash, "width": w,
+                    "label": f"{lab} {F.t(f'{set_}.{key}.lg.d{d}')}"})
+        under.append(seed_dots([(i, f"{set_}.{key}.{s}.d{d}") for i, s in enumerate(sites)], colr))
+    ser.append({"pts": [(i + .5, F.v(f"{av}.w{i}.d{d}")) for i in range(n - 1)], "colour": "var(--x-set-anim)", "width": 2.4, "dots": True,
+                "label": f"averaged pairs {F.t(f'{av}.w{n - 2}.d{d}')}"})
+    under.append(seed_dots([(i + .5, f"{av}.w{i}.d{d}") for i in range(n - 1)], "var(--x-set-anim)"))
+    band_ = formed(net, d)
+
+    def shade(X, Y):
+        return [f'<rect x="{f1(X(max(i - .5, 0)))}" y="{f1(Y(1))}" width="{f1(X(min(i + .5, n - 1)) - X(max(i - .5, 0)))}" '
+                f'height="{f1(Y(0) - Y(1))}" style="fill:var(--fg);opacity:.08"/>' for i in band_]
     yax = {"lo": 0, "hi": 1, "ticks": [0, .25, .5, .75, 1], "label": f"within-parent AMI with {LN[d]}",
            "sub": "K = 24 · k = 32 · line = seed mean · dot = one seed"}
-    label = (f"Line chart: within-parent AMI with the planted {LN[d]} level at layers 1, 2, 3 and the logits, one line per coupling strength, "
-             f"mean of {len(SEEDS)} seeds. "
-             + "; ".join(f"{lab}: " + ", ".join(F.t(f"set.{key}.{s}.d{d}") for s in SK) for key, lab, *_ in spec)
-             + "; k-means on activations with 32 clusters: " + ", ".join(F.t(f"end.actk32.{s}.d{d}") for s in SK) + ".")
-    return rep.lineplot(ser, ax_sites(SK), yax, label=label, W=W, Ht=300, right=128, leaders=True, under=under_all(*under))
+    label = (f"Line chart, {k['name']}: within-parent AMI with the planted {LN[d]} level at each layer, mean of {len(k['seeds'])} seeds. "
+             + "; ".join(f"SLaTE {lab}: " + ", ".join(F.t(f"{set_}.{key}.{s}.d{d}") for s in sites) for key, lab, *_ in spec)
+             + "; averaged graph Laplacian on adjacent pairs of layers, drawn between them: " + ", ".join(F.t(f"{av}.w{i}.d{d}") for i in range(n - 1))
+             + "; k-means on activations with 32 clusters: " + ", ".join(F.t(f"{act}.{s}.d{d}") for s in sites)
+             + ". Shaded: " + (", ".join(SN[sites[i]] for i in band_) or "no layer")
+             + f", where the network's invariance 1 − S exceeds {F.t('band.thr')} for {LN[d]}" + (f" but not for {LN[d - 1]}." if d else "."))
+    xax = ax_sites(sites, "layer ℓ" if n <= 4 else "hidden layer ℓ, then the logits")
+    if n > 4:                                                            # seven sites: bare numbers fit, "layer 1" does not
+        xax["ticks"] = [(i, SN[s].replace("layer ", ""), False) for i, s in enumerate(sites)]
+    return rep.lineplot(ser, xax, yax, label=label, W=W, Ht=300, right=136, leaders=True, under=under_all(shade, *under))
 
 
 # ---------------------------------------------------------------- 4 · number of clusters
@@ -766,19 +954,80 @@ def fig_cka(kind, W):
                         right=92 if kind == "act" else 140, under=under_all(*dots_))
 
 
+AVC = "var(--x-set-anim)"                                       # the averaged operator's colour
+AVROWS = [("cnn", "k32", "kk.K24.k32", "av.k32.all", "K = 24, k = 32"), ("cnn", "k128", "kk.K64.k128", "av.k128.all", "K = 64, k = 128"),
+          ("fcn", "k32", "f.set.def.m", "f.av.k32.all", "K = 24, k = 32"), ("fcn", "k128", "f.set.big.m", "f.av.k128.all", "K = 64, k = 128")]
+
+
+def fig_avdots(W=370):
+    """SLaTE (mean over layers) against the averaged operator (all layers at once), per network and readout: rows × planted levels."""
+    lw, rh, gapx, top = 104, 40, 12, 24
+    cw = (W - lw - 8 - gapx * 2) / 3
+    ky = lambda r: top + r * rh + (10 if r >= 2 else 0) + rh / 2
+    bot = ky(len(AVROWS) - 1) + rh / 2
+    b = []
+    for d in range(3):
+        x0 = lw + d * (cw + gapx)
+        Xc = lambda v, x0=x0: x0 + (v + .04) / 1.08 * cw
+        b.append(T(x0 + cw / 2, 14, LN[d], "xch-label", "middle"))
+        for t in (0, .5, 1):
+            b.append(f'<line x1="{f1(Xc(t))}" y1="{top - 2}" x2="{f1(Xc(t))}" y2="{f1(bot)}" class="xch-grid"/>')
+            b.append(T(Xc(t), bot + 13, f"{t:g}", "xch-tick", "middle"))
+        for r, (net, _, ks, ka, _) in enumerate(AVROWS):
+            for off, key, colr, nm in ((-6, ks, COL["default"], "SLaTE, mean over layers"), (6, ka, AVC, "averaged, all layers")):
+                kk, y = f"{key}.d{d}", ky(r) + off
+                for q in NETK[net]["seeds"]:
+                    b.append(dot(Xc(F.v(f"{kk}.s{q}")), y, colr, 2, .8, f"{nm}, seed {q}: {F.t(f'{kk}.s{q}')}"))
+                b.append(f'<circle cx="{f1(Xc(F.v(kk)))}" cy="{f1(y)}" r="3.8" style="fill:{colr};stroke:var(--bg);stroke-width:.8">'
+                         f"<title>{nm}, {LN[d]}: mean {F.t(kk)}</title></circle>")
+    for r, (net, _, _, _, lab) in enumerate(AVROWS):
+        y = ky(r)
+        if r % 2 == 0:
+            b.append(T(lw - 10, y - 1, "CNN" if net == "cnn" else "fully connected", "xch-end", "end", FG + ";font-weight:650"))
+        b.append(T(lw - 10, y + (12 if r % 2 == 0 else 4), lab, "xch-tick", "end", "font-size:11px"))
+        if r == 2:
+            b.append(L(0, y - rh / 2 - 5, W, y - rh / 2 - 5, f"stroke:{COL['null']};stroke-width:1;stroke-dasharray:2 3"))
+    b.append(T(lw + 1.5 * cw + gapx, bot + 28, "within-parent AMI with each planted level", "xch-axis", "middle"))
+    label = ("Dot plot: within-parent AMI of SLaTE's clusters (mean over layers) and of the averaged graph Laplacian's clusters (one clustering "
+             "of all layers), with class, depth 1 and depth 2, at two readouts, for the CNN and the fully connected network. "
+             + "; ".join(f"{NETK[net]['name']}, {lab}: SLaTE " + ", ".join(F.t(f"{ks}.d{d}") for d in range(3)) + "; averaged "
+                         + ", ".join(F.t(f"{ka}.d{d}") for d in range(3)) for net, _, ks, ka, lab in AVROWS) + ".")
+    return rep.svg(W, bot + 36, label, 520, b)
+
+
+def fig_avtime(W=370):
+    """Depth 2 through training: SLaTE (mean over layers) and the averaged operator (all layers), CNN."""
+    ser, marks = [], []
+    cm = [st for st in COMMON if st >= 16]
+    for kind, colr, nm in (("sl", COL["default"], "SLaTE"), ("av", AVC, "averaged")):
+        ser += seedlines(lambda s, st, kind=kind: f"t.s{s}.{st}.{kind}.d2", lambda s: [st for st in TM[s]["steps"] if st >= 16], colr, .9)
+        ser.append({"pts": [(st, F.v(f"t.{st}.{kind}.d2")) for st in cm], "colour": colr, "width": 2.6, "label": f"{nm} {F.t(f't.{LAST}.{kind}.d2')}"})
+        marks.append({"x": 0, "y": F.v(f"t.0.{kind}.d2"), "colour": colr, "r": 2.6})
+    yax = {"lo": 0, "hi": 1.06, "ticks": [0, .25, .5, .75, 1], "label": "within-parent AMI with depth 2",
+           "sub": "CNN · K = 24, k = 32 · all layers"}
+    label = (f"Line chart against training step, CNN: within-parent AMI with depth 2 of SLaTE's clusters (mean over layers) and of the averaged "
+             f"graph Laplacian's clusters (all layers at once), one thin line per seed and the mean of {len(SEEDS)} seeds. SLaTE: "
+             f"{F.t('t.0.sl.d2')} untrained, {F.t(f't.{LAST}.sl.d2')} at the end; averaged: {F.t('t.0.av.d2')} untrained, {F.t(f't.{LAST}.av.d2')} at the end.")
+    return rep.lineplot(ser, ax_step(LAST, ticks=(16, 128, 1024)), yax, label=label, W=W, Ht=300, right=96, marks=marks, under=band)
+
+
 # ---------------------------------------------------------------- page
 W2L, W2R = 400, 500        # two plots side by side: the kit's row is 1fr / 1.25fr, so equal text size needs W in that ratio
 W3 = (340, 370, 370)       # three figures: .92fr / 1fr / 1fr
 
 
 def summary():
-    legend = (f"one cell = one layer × one planted level, end of training · large: mean of {len(SEEDS)} seeds, small: lowest–highest seed · "
+    legend = ("one cell = one layer × one planted level, end of training · large: seed mean, small: lowest–highest seed · "
               "1 − S: 1 = invariant · AMI: 1 = the planted groups exactly, 0 = chance")
     return (f'<div class="rp-row" id="{PRE}-summary">\n'
             + rep.schematic(fig_tree(), "What is planted")
-            + "\n" + rep.plot(fig_grids(), legend, "What came back")
+            + "\n" + rep.plot(fig_grids(), legend, f"CNN: one layer per tree level · {F.t('rhm.nseeds')} seeds")
             + "\n</div>\n"
-            + f'<p class="x-scope">{tok("rhm.nseeds")} seeds (grammar, initialisation and data each), {tok("probe.n")} probe inputs.</p>')
+            + f'<div class="rp-row" id="{PRE}-summary-fcn">\n'
+            + rep.plot(fig_fgrids(0), "same cells", f"Fully connected: {F.t('f.depth')} layers, untied to the tree · {F.t('f.n')} seeds")
+            + "\n" + rep.plot(fig_fgrids(1), "pair: between its two layers · all: every layer at once", "Fully connected: clusterings")
+            + "\n</div>\n"
+            + f'<p class="x-scope">Seeds set grammar, initialisation and data; {tok("probe.n")} probe inputs.</p>')
 
 
 def panels():
@@ -798,10 +1047,12 @@ def panels():
         figures=[rep.plot(fig_time("sl", W2L), "thin = one seed · thick = mean · shaded: error falls", "SLaTE clusters"),
                  rep.plot(fig_time("act", W2R), "same lines and shading", "k-means on activations")],
         verdict_=rep.verdict(*VERD["time"]), more=VERD["time_more"]))
+    shaded = lambda d: f"shaded: the network merges {LN[d]} synonyms, not {LN[d - 1]}"
     out.append(rep.panel(
         f"{PRE}-coupling", rep.COUPLE, VERD["couple_h"],
-        figures=[rep.plot(fig_couple(1, W2L), "line = one coupling t · grey = k-means, k = 32", "Depth 1, per layer"),
-                 rep.plot(fig_couple(0, W2R), "same lines", "Class, per layer")],
+        figures=[rep.plot(fig_couple("cnn", 2, W3[0]), "line = one method · " + shaded(2), "CNN, depth 2"),
+                 rep.plot(fig_couple("fcn", 2, W3[1]), "same lines and shading", "Fully connected, depth 2"),
+                 rep.plot(fig_couple("fcn", 1, W3[2]), shaded(1), "Fully connected, depth 1")],
         verdict_=rep.verdict(*VERD["couple"]), more=VERD["couple_more"]))
     out.append(rep.panel(
         f"{PRE}-k", rep.CLUSTER, VERD["k_h"],
@@ -816,8 +1067,10 @@ def panels():
         verdict_=rep.verdict(*VERD["choices"]), more=VERD["choices_more"]))
     out.append(rep.panel(
         f"{PRE}-cka", rep.COMPARE, VERD["cka_h"],
-        figures=[rep.plot(fig_cka("act", W2L), "line = one planted level", "Activations"),
-                 rep.plot(fig_cka("sl", W2R), "solid: K = 24 · dotted: K = 192 · dashed: rank ceiling", "SLaTE coordinates")],
+        figures=[rep.plot(fig_cka("act", W3[0]), "line = one planted level", "Linear CKA of activations"),
+                 rep.plot(fig_avdots(W3[1]), f"{chip(COL['default'], 'SLaTE, mean over layers')} {chip(AVC, 'averaged, all layers')} · "
+                          "large = seed mean · small = one seed", "SLaTE against the averaged Laplacian"),
+                 rep.plot(fig_avtime(W3[2]), "thin = one seed · thick = mean · shaded: error falls", "Depth 2 through training")],
         verdict_=rep.verdict(*VERD["cka"]), more=VERD["cka_more"]))
     return out
 
@@ -825,11 +1078,12 @@ def panels():
 HEAD12 = [f"{LN[d]} · {['1', '2', '3', 'logits'][i]}" for d in range(3) for i in range(4)]
 
 
-def seedrows(label, prefix, sites=SK):
+def seedrows(label, prefix, sites=SK, seeds=None):
     """Table rows: the mean over seeds, then one row per seed."""
+    seeds = seeds or SEEDS
     rows = [[f"{label}, mean"] + cells(prefix, sites)]
-    if len(SEEDS) > 1:
-        rows += [[f"&nbsp;&nbsp;seed {s}"] + cells(prefix, sites, suffix=f".s{s}") for s in SEEDS]
+    if len(seeds) > 1:
+        rows += [[f"&nbsp;&nbsp;seed {s}"] + cells(prefix, sites, suffix=f".s{s}") for s in seeds]
     return rows
 
 
@@ -879,6 +1133,23 @@ def numbers():
     t9 = rep.table(["grammar · P / P₀"] + [f"test error, seed {s}" for s in SEEDS],
                    [[f"{glabel(g)} · {P / GR[g]['P0']:g}"] + [tok(f"g.{g}.P{P}.err.s{s}") if has(f"g.{g}.P{P}.err.s{s}") else "–" for s in SEEDS]
                     for g in GORDER for P in GR[g]["Ps"]])
+    hav = [f"{LN[d]} · {n}" for d in range(3) for n in ("all", "1–2", "2–3", "3–logits")]
+    tav = rep.table(["averaged graph Laplacian, CNN, end of training"] + hav, [
+        *seedrows("K = 24, k = 32", "av.k32", ["all", "w0", "w1", "w2"]), *seedrows("K = 64, k = 128", "av.k128", ["all", "w0", "w1", "w2"]),
+        *[[f"P = {F.t(f'net.L3.P{P}.P')}, all layers, K = 24, k = 32, mean"] + [rng(f"fin.P{P}.av.d{d}") for d in range(3)] + [""] * 9 for P in FINAL_P]])
+    fl = ["in"] + FSK
+    hf = [f"{LN[d]} · {SN[st].replace('layer ', '')}" for d in range(3) for st in fl]
+    fw = ["all"] + [f"w{i}" for i in range(len(FSK) - 1)]
+    hw = [f"{LN[d]} · {'all' if w == 'all' else (lambda i: f'{i + 1}–' + ('logits' if i + 1 == len(FSK) - 1 else str(i + 2)))(int(w[1:]))}" for d in range(3) for w in fw]
+    tf = rep.table([f"fully connected network, end of training, seeds {', '.join(FSEEDS)}"] + hf, [
+        *seedrows("network: invariance 1 − S", "f.inv", fl, FSEEDS), *seedrows("k-means on activations, k = planted", "f.act", fl, FSEEDS),
+        *seedrows("k-means on activations, k = 32", "f.actk32", fl, FSEEDS), *seedrows("SLaTE, t = t* (K = 24, k = 32)", "f.set.def", fl, FSEEDS),
+        *seedrows("SLaTE, t = 0.1 t*", "f.set.c01", fl, FSEEDS), *seedrows("SLaTE, t = 10 t*", "f.set.c10", fl, FSEEDS),
+        *seedrows("SLaTE, t = t*, K = 64, k = 128", "f.set.big", fl, FSEEDS)])
+    tfa = rep.table(["fully connected network: averaged graph Laplacian"] + hw, [
+        *seedrows("K = 24, k = 32", "f.av.k32", fw, FSEEDS), *seedrows("K = 64, k = 128", "f.av.k128", fw, FSEEDS)])
+    tfp = rep.table(["fully connected network, one seed: P / P₀", "test error", "test error / chance"],
+                    [[tok(f"fp.P{r['P']}.ratio"), tok(f"fp.P{r['P']}.err"), tok(f"fp.P{r['P']}.rel")] for r in D2["pilot"]["rows"]])
     return "\n".join([
         f"<p>Scores are within-parent AMI unless stated. Columns: planted level · layer. “Mean” is over the {tok('rhm.nseeds')} seeds; "
         f"the other probe sets and the extra checkpoints of seed {tok('probe.seed')} are one seed.</p>",
@@ -894,18 +1165,22 @@ def numbers():
         "<h4>Linear CKA</h4>", t6,
         "<h4>Through training, at the checkpoints every seed has (SLaTE: mean over the four layers; k-means: at the layer named)</h4>", t7,
         "<h4>Replication grid: final test error of every network</h4>", t9,
+        "<h4>Averaged graph Laplacian, CNN (all layers; adjacent pairs)</h4>", tav,
+        "<h4>Fully connected network (“–” where a statistic is not defined at the input)</h4>", tf, tfa, tfp,
     ])
 
 
 def definitions():
     return f"""<dl class="rp-dl">
-<dt>Random Hierarchy Model</dt><dd>A class label expands into s = {tok('rhm.s')} symbols, each of which expands again, L = {tok('rhm.L')} times, down to $s^L$ input symbols. Every symbol has m = {tok('rhm.m')} productions chosen at random and without ambiguity; two productions of one symbol are synonyms. Here $n_c = v = m = {tok('rhm.nc')}$ and $P_0 = n_c m^L$ = {tok('rhm.P0')}. Sampler and CNN are the authors’ code.</dd>
+<dt>Random Hierarchy Model</dt><dd>A class label expands into s = {tok('rhm.s')} symbols, each of which expands again, L = {tok('rhm.L')} times, down to $s^L$ input symbols. Every symbol has m = {tok('rhm.m')} productions chosen at random and without ambiguity; two productions of one symbol are synonyms. Here $n_c = v = m = {tok('rhm.nc')}$ and $P_0 = n_c m^L$ = {tok('rhm.P0')}. Sampler and both networks are the authors’ code.</dd>
+<dt>CNN and fully connected network</dt><dd>The CNN is tailored to the tree: patch = stride = s, L = {tok('rhm.L')} layers, so layer ℓ can merge level ℓ of the tree; it is the paper’s main architecture. The fully connected network has {tok('f.depth')} hidden layers of width {tok('f.width')} and no patches, so nothing ties a layer to a level; the paper uses it as the untailored alternative.</dd>
 <dt>Seed</dt><dd>One integer sets the grammar’s production rules, the network’s initialisation, the training and test sample, the order of SGD batches and the probe set; three seeds are three different grammars of the same size, each with its own network.</dd>
 <dt>P*</dt><dd>The paper’s sample complexity (Eq. 7): the training-set size at which test error first falls below a tenth of chance error, 0.1 (1 − 1/n<sub>c</sub>). Measured per seed on a grid of P doubling from P₀/16, as the crossing interpolated linearly in log P between the last grid point above and the first below.</dd>
 <dt>Probe set and planted groups</dt><dd>A balanced subtree of derivations: {tok('probe.b.d0')} classes × {tok('probe.b.d1')} depth-1 strings × {tok('probe.b.d2')} depth-2 strings × {tok('probe.size.d2')} inputs = {tok('probe.n')} inputs. The planted group at depth d is the set of probe inputs that share their depth-d string ({tok('probe.g.d0')}, {tok('probe.g.d1')} and {tok('probe.g.d2')} groups).</dd>
 <dt>Invariance 1 − S</dt><dd>$S_{{\\ell,d}} = \\langle \\lVert f_\\ell(x) - f_\\ell(x')\\rVert^2\\rangle \\,/\\, \\langle \\lVert f_\\ell(x) - f_\\ell(y)\\rVert^2\\rangle$ (the paper’s Eq. 8), where $x'$ is $x$ with every depth-d symbol expanded by another of its productions and $y$ ranges over all inputs. It is a property of the network and does not involve SLaTE.</dd>
 <dt>Within-parent AMI</dt><dd>For a partition C of the probe inputs and depth d: $\\frac{{1}}{{|\\mathcal P|}}\\sum_{{p \\in \\mathcal P}} \\mathrm{{AMI}}(C|_p,\\, \\mathrm{{children}}(p))$, with $\\mathcal P$ the planted groups at depth d − 1 and $C|_p$ the partition restricted to the inputs of p. For d = 0 it is the ordinary AMI with the classes. Ordinary AMI at one depth credits a partition for the levels above it; this score does not.</dd>
-<dt>SLaTE clusters, default</dt><dd>At each of the four sites (layers 1–3 and the logits) a union 15-NN graph on the activations, Sinkhorn-normalised; sites coupled with strength t = t* into one supra-Laplacian; K = 24 lowest non-constant eigenvectors, heat weight s = 1; k-means with k = 32 on all (input, site) pairs together. The clusters at a site are the labels of that site’s pairs. K and k were fixed before the run.</dd>
+<dt>SLaTE clusters, default</dt><dd>At each site (the hidden layers and the logits) a union 15-NN graph on the activations, Sinkhorn-normalised; sites coupled with strength t = t* into one supra-Laplacian; K = 24 lowest non-constant eigenvectors, heat weight s = 1; k-means with k = 32 on all (input, site) pairs together. The clusters at a site are the labels of that site’s pairs. K and k were fixed before the run.</dd>
+<dt>Averaged graph Laplacian</dt><dd>With $P_\\ell$ the random walk on layer ℓ’s 15-NN graph and $M_\\ell = (I + P_\\ell)/2$, the averaged operator is $\\bar M = \\frac{{1}}{{|B|}}\\sum_{{\\ell \\in B}} M_\\ell$ over a block B of layers; $I - \\bar M$ is the averaged normalised graph Laplacian (Froyland’s dynamic Laplacian; Banisch and Koltai for the diffusion-map form). Its K lowest non-trivial eigenvectors are clustered with k-means into k clusters: one clustering of the inputs for the block. Blocks: all sites at once, or each adjacent pair. CoherentModes uses SEBA instead of k-means.</dd>
 <dt>k-means on activations</dt><dd>k-means on one layer’s centred, normalised activations, with k equal to the planted number of groups of the level scored (or k = 32 where stated). It knows the planted count; the SLaTE clusters do not.</dd>
 <dt>Linear CKA with planted indicators</dt><dd>$\\mathrm{{CKA}}(X, Y) = \\lVert Y^\\top X\\rVert_F^2 / (\\lVert X^\\top X\\rVert_F \\lVert Y^\\top Y\\rVert_F)$ with centred columns, X the activations (or one site’s SLaTE coordinates) and Y the one-hot matrix of a level’s groups. With K coordinates and G balanced groups it is at most $\\sqrt{{K/(G-1)}}$.</dd>
 </dl>"""
@@ -951,7 +1226,8 @@ def texts():
     assert all(F.v(f"g.{g}.rmax") == F.v("g.v8m8nc8L3.rmax") for g in others if GR[g]["L"] == 3)
     VERD["net_h"] = f"Error drops below a tenth of chance at P* ≈ {tok('grid.rmin')}–{tok('grid.rmax')} P₀"
     VERD["net"] = ("mixed", f"P*/P₀ <b>{tok('grid.rmin')}–{tok('grid.rmax')}</b> over {tok('grid.ng')} grammars × {tok('rhm.nseeds')} seeds; "
-                            f"log–log slope <b>{tok('grid.slope')}</b>, not 1.")
+                            f"slope <b>{tok('grid.slope')}</b>, not 1. Fully connected, one seed: <b>{tok('fp.pratio')}</b>&nbsp;P₀.")
+    fpr = ", ".join(tok(f"fp.P{r['P']}.ratio") for r in D2["pilot"]["rows"])
     VERD["net_more"] = (
         f"<p>{tok('grid.ng')} grammars (v = n<sub>c</sub>; m and L as labelled), each trained at P from P₀/16 doubling up to "
         f"{tok('g.v8m8nc8L3.rmax')} P₀, {tok('rhm.nseeds')} seeds each: {tok('grid.n')} networks. The L = 2 grammar stops at "
@@ -965,7 +1241,8 @@ def texts():
         f"(L = 3, m = n<sub>c</sub> = 8) crosses at {tok('g.v8m8nc8L3.pgmratio')} P₀, the others at {tok(f'g.{olo}.pgmratio')}–{tok(f'g.{ohi}.pgmratio')} P₀. "
         f"Per-seed values are in All numbers.</p>"
         f"<p>The network analysed in the rest of this page is the L = 3, m = n<sub>c</sub> = 8 grammar at P = {tok('rhm.P')} = {tok('rhm.ratio')} P₀, "
-        f"the authors’ CNN at width {tok('rhm.width')}, one layer per level of the tree. Its test error at the end is "
+        f"the authors’ CNN at width {tok('rhm.width')}. It is tailored to the tree, as in the paper: patch = stride = s = {tok('rhm.s')}, one layer per "
+        f"level, so each layer can merge one level. Its test error at the end is "
         f"{rng('net.L3.P16384.err')} (seeds {', '.join(SEEDS)}), train error {rng('net.L3.P16384.trainerr')}; all seeds stop at step {tok('end.step')}. "
         f"Two smaller training sets, P = {tok('net.L3.P4096.P')} (P₀) and {tok('net.L3.P512.P')} (P₀/8), fit their training inputs "
         f"(train error {rng('net.L3.P4096.trainerr')} and {rng('net.L3.P512.trainerr')}) with test error {rng('net.L3.P4096.err')} and "
@@ -974,7 +1251,13 @@ def texts():
         f"<p>Seed: one integer sets the grammar’s production rules, the network’s initialisation, the training and test sample, the order of "
         f"SGD batches and the probe set, so the {tok('rhm.nseeds')} seeds are {tok('rhm.nseeds')} different grammars of the same size.</p>"
         + l4
-        + "<p>Not run: sensitivity against P (the paper’s Fig. 6).</p>")
+        + f"<p><b>Fully connected network.</b> The paper’s untailored alternative (its appendix): {tok('f.depth')} hidden layers of width "
+        f"{tok('f.width')}, more layers than the tree has levels and no patches, on the same grammar size (L = {tok('f.L')}, m = n<sub>c</sub> = {tok('f.m')}). It needs more "
+        f"data: one seed trained at P = {fpr} P₀ (dashed line) crosses 0.1 × chance at P* = {tok('fp.pstar')} = {tok('fp.pratio')} P₀, "
+        f"against {tok('g.v8m8nc8L3.pgmratio')} P₀ for the CNN. The analysed networks are trained at P = {tok('f.P')} = {tok('f.ratio')} P₀ and reach "
+        f"test error {rng('f.err')} at step {rng('f.step')} (seeds {', '.join(FSEEDS)})."
+        + ("" if "0" in FSEEDS else " Seed 0’s analysis at its last step is not in the extract, so it is left out.")
+        + "</p><p>Not run: sensitivity against P (the paper’s Fig. 6).</p>")
     # ---------------- through training
     for d in range(3):
         span(f"tend.sl.d{d}", [f"t.s{s}.{LAST}.sl.d{d}" for s in SEEDS], f"the default clusters' score at depth {d}, last step, over seeds")
@@ -995,26 +1278,51 @@ def texts():
         f"{', '.join(tok(f'peak.d2.s{s}') for s in SEEDS)}, and falls by {rng('peak.d2.drop')} by the end. With k = 32 clusters and "
         f"{tok('probe.g.d1')} depth-1 groups, as many as there are depth-1 groups, depth 1 rises while depth 2 falls; the Cluster panel below varies k. "
         f"Untrained network: {rng('t.0.sl.d0')}, {rng('t.0.sl.d1')}, {rng('t.0.sl.d2')} for the three levels.</p>")
-    # ---------------- coupling
+    # ---------------- coupling: does a method's layer pattern follow the network's invariance?
     for d in range(3):
         span(f"def.all.d{d}", allk("set.def", d), f"the default clusters' score at depth {d} over layers and seeds")
-    span("c01.l1.d1", [f"set.c01.l1.d1.s{s}" for s in SEEDS], "depth 1 at layer 1, t = 0.1 t*, over seeds")
-    span("c01.lg.d1", [f"set.c01.lg.d1.s{s}" for s in SEEDS], "depth 1 at the logits, t = 0.1 t*, over seeds")
-    span("c10.all.d1", allk("set.c10", 1), "depth 1 at t = 10 t*, over layers and seeds")
-    # within each seed the four layers agree (spread over layers, not over seeds)
-    flat = max(F.v(f"end.slspread.d{d}.hi") for d in range(3)) < .05
-    VERD["couple_h"] = ("With 15-NN at t ≥ t*, all layers share one clustering" if flat else
-                        "Weaker coupling separates the layers; at t* they differ less")
-    VERD["couple"] = ("mixed", f"Depth 1 at t*: <b>{lohi('def.all.d1')}</b> at every layer and seed. At 0.1&nbsp;t*: <b>{lohi('c01.l1.d1')}</b> "
-                               f"at layer 1, <b>{lohi('c01.lg.d1')}</b> at the logits.")
+    flat = max(F.v(f"end.slspread.d{d}.hi") for d in range(3)) < .05            # CNN: within each seed the four layers agree
+    fs, fw = FSK, [f"w{i}" for i in range(len(FSK) - 1)]
+    fb2, fb1 = [FSK[i] for i in formed("fcn", 2)], [FSK[i] for i in formed("fcn", 1)]
+    cb2 = [SK[i] for i in formed("cnn", 2)]
+    # fully connected, depth 2: every method peaks at a layer (pair) touching the shaded layers and falls by > 0.3 to the logits
+    def peaks(keys, seeds):
+        return {s: max(keys, key=lambda k: F.v(f"{k}.s{s}")) for s in seeds}
+    fpk = {"sl": peaks([f"f.set.def.{st}.d2" for st in fs], FSEEDS), "av": peaks([f"f.av.k32.{w}.d2" for w in fw], FSEEDS),
+           "km": peaks([f"f.actk32.{st}.d2" for st in fs], FSEEDS)}
+    nb = [j for i in formed("fcn", 2) for j in (i - 1, i, i + 1) if 0 <= j < len(FSK)]          # shaded layers and their neighbours
+    okk = {f".{FSK[j]}." for j in nb} | {f".w{j}." for j in nb if j < len(FSK) - 1 and j + 1 in nb}
+    near = lambda k: any(t in k for t in okk)
+    fcn_follows = (all(near(k) for p_ in fpk.values() for k in p_.values())
+                   and all(F.v(f"f.set.def.l2.d2.s{s}") - F.v(f"f.set.def.lg.d2.s{s}") > .3 and F.v(f"f.av.k32.w0.d2.s{s}") - F.v(f"f.av.k32.{fw[-1]}.d2.s{s}") > .3
+                           and F.v(f"f.actk32.l2.d2.s{s}") - F.v(f"f.actk32.lg.d2.s{s}") > .3 for s in FSEEDS)
+                   and all(F.v(f"f.set.def.{st}.d1.s{s}") > F.v(f"f.set.def.l1.d1.s{s}") + .2 for st in fb1 for s in FSEEDS))
+    assert all(fpk["sl"][s] == "f.set.def.l2.d2" and fpk["av"][s] == "f.av.k32.w0.d2" for s in FSEEDS), fpk
+    cnn_pairs = all(F.v(f"av.k32.w0.d2.s{s}") - F.v(f"av.k32.w2.d2.s{s}") > .3 and F.v(f"end.actk32.l2.d2.s{s}") - F.v(f"end.actk32.lg.d2.s{s}") > .3 for s in SEEDS)
+    assert cb2 == ["l2"] and fb2 == ["l2", "l3"], (cb2, fb2)
+    VERD["couple_h"] = ("Fully connected: SLaTE’s layers track invariance; CNN at t*: all layers alike" if fcn_follows and flat else
+                        "SLaTE’s layer pattern and the network’s invariance, two architectures")
+    VERD["couple"] = ("mixed", f"Depth 2, peak→logits, fully connected: SLaTE <b>{tok('f.set.def.l2.d2')}→{tok('f.set.def.lg.d2')}</b>, averaged pairs "
+                               f"<b>{tok('f.av.k32.w0.d2')}→{tok(f'f.av.k32.{fw[-1]}.d2')}</b>. CNN SLaTE: <b>{lohi('def.all.d2')}</b>, every layer.")
     churn = lambda k: ", ".join(rng(f"set.{k}.churn.{st}") for st in SK[:3])
+    fl = lambda pre: ", ".join(tok(f"{pre}.{st}.d2") for st in fs)
     VERD["couple_more"] = (
-        f"<p>t* is the default coupling ({rng('set.def.tstar')} over seeds). Fraction of probe inputs whose cluster differs between adjacent "
-        f"layers (layer 1→2, 2→3, 3→logits): {churn('def')} at t*; {churn('c01')} at 0.1 t*; {churn('c10')} at 10 t*. At weak coupling fewer of "
-        f"the 32 clusters fall on each layer ({', '.join(rng(f'set.c01.ncl.{st}') for st in SK)} at 0.1 t*, layer 1 to logits; "
-        f"{', '.join(rng(f'set.def.ncl.{st}') for st in SK)} at t*), so the comparison with k-means at k = 32 is not at an equal number of clusters "
-        f"per layer. “Every layer the same” holds for the main probe set with the 15-NN graph; with other graphs and probe sets it does not "
-        f"(Graph panel below). Ranges are over seeds; depth 2 and every coupling are in All numbers.</p>")
+        f"<p><b>Shading.</b> A layer is shaded for depth d where the network’s invariance 1 − S to depth-d synonyms exceeds {tok('band.thr')} "
+        f"(a choice of this page) and its invariance to depth-(d − 1) synonyms does not: there, inputs that differ only below a depth-d symbol "
+        f"look alike, while their parents are still told apart. CNN, depth 2: {', '.join(SN[x] for x in cb2)} (1 − S = {rng('end.inv.l2.d2')} for depth 2, "
+        f"{rng('end.inv.l2.d1')} for depth 1). Fully connected, depth 2: {', '.join(SN[x] for x in fb2)}; depth 1: {', '.join(SN[x] for x in fb1)}; "
+        f"class reaches 1 − S = {rng('f.inv.lg.d0')} only at the logits. Lines are means; ranges and the other levels are in All numbers.</p>"
+        f"<p><b>Fully connected network</b> (seeds {', '.join(FSEEDS)}, t* = {', '.join(tok(f'f.set.def.tstar.s{s}') for s in FSEEDS)}). Depth 2 from layer 1 "
+        f"to the logits: SLaTE at t* {fl('f.set.def')}; at 0.1 t* {fl('f.set.c01')}; at 10 t* {fl('f.set.c10')}; k-means, k = 32, {fl('f.actk32')}. "
+        f"SLaTE’s 32 clusters fall {', '.join(rng(f'f.set.def.ncl.{st}') for st in fs)} on the {tok('f.nsites')} sites. Its depth-2 peak ({rng('f.set.def.l2.d2')}) is below "
+        f"k-means at the same k ({rng('f.actk32.l2.d2')}) and the averaged pair of layers 1–2 ({rng('f.av.k32.w0.d2')}). Depth 1 at t* rises from "
+        f"{rng('f.set.def.l1.d1')} at layer 1 to {rng('f.set.def.l5.d1')} at layer 5.</p>"
+        f"<p><b>CNN</b> (seeds {', '.join(SEEDS)}). t* = {rng('set.def.tstar')}. Fraction of probe inputs whose cluster differs between adjacent "
+        f"layers (1→2, 2→3, 3→logits): {churn('def')} at t*; {churn('c01')} at 0.1 t*; {churn('c10')} at 10 t*. At 0.1 t* fewer of the 32 clusters "
+        f"fall on each layer ({', '.join(rng(f'set.c01.ncl.{st}') for st in SK)}, layer 1 to logits; {', '.join(rng(f'set.def.ncl.{st}') for st in SK)} at t*). "
+        f"“Every layer the same” holds for the main probe set with the 15-NN graph at K = 24, k = 32; with more eigenvectors and clusters "
+        f"(Cluster panel), other graphs or other probe sets (Graph panel) the layers differ.</p>"
+        f"<p><b>Averaged pairs</b>: the averaged graph Laplacian of two adjacent layers, one clustering of both, drawn between them (Definitions).</p>")
     # ---------------- K and k
     best = max(((K, k) for K in KS for k in KGRID), key=lambda c: F.v(f"kk.K{c[0]}.k{c[1]}.d2"))
     regi("kk.best.K", best[0], "K of the highest depth-2 score (mean over layers and seeds) in the K × k grid")
@@ -1060,26 +1368,43 @@ def texts():
     pa = {d: peak("cka.act", d, ["in"] + SK) for d in range(3)}
     p192 = peak("cka.sl192", 2, SK)
     place = all(pa[2][s] == "l2" and pa[1][s] == "l3" and pa[0][s] == "lg" for s in SEEDS)
-    VERD["cka_h"] = ("Activation CKA places each level at a layer; default SLaTE coordinates don’t" if place else
-                     "Activation CKA and SLaTE coordinates place the levels differently")
-    VERD["cka"] = ("mixed", f"Depth-2 CKA peaks at layer 2: activations <b>{rng('cka.act.l2.d2')}</b>, K&nbsp;=&nbsp;192 "
-                            f"<b>{rng('cka.sl192.l2.d2')}</b>; K&nbsp;=&nbsp;24 is at its ceiling from layer 2.")
+    # the two baselines: activations (CKA) and the averaged operator against SLaTE at equal K, k
+    rows_ = [(ks, ka) for _, _, ks, ka, _ in AVROWS]
+    av_d2 = all(F.v(f"{ka}.d2") >= F.v(f"{ks}.d2") for ks, ka in rows_)                 # depth 2: averaged at least as high, every row
+    av_cnn = all(F.v(f"{ka}.d2.lo") > F.v(f"{ks}.d2.hi") + .2 for ks, ka in rows_[:2])  # CNN: higher in every seed, by > 0.2
+    av_cls = all(F.v(f"{ka}.d0") < F.v(f"{ks}.d0") for ks, ka in rows_[:2])              # CNN: class lower
+    VERD["cka_h"] = ("On the CNN the averaged Laplacian scores depth 2 higher, SLaTE class" if av_cnn and av_cls else
+                     "The averaged Laplacian against SLaTE at equal eigenvectors and clusters")
+    VERD["cka"] = ("mixed", f"CNN, depth 2: averaged <b>{rng('av.k32.all.d2')}</b>, SLaTE <b>{rng('kk.K24.k32.d2')}</b> at K&nbsp;=&nbsp;24,&nbsp;k&nbsp;=&nbsp;32; "
+                            f"<b>{rng('av.k128.all.d2')}</b> and <b>{rng('kk.K64.k128.d2')}</b> at K&nbsp;=&nbsp;64,&nbsp;k&nbsp;=&nbsp;128.")
+    rowtxt = lambda ks, ka: "; ".join(f"{LN[d]} {rng(f'{ka}.d{d}')} against {rng(f'{ks}.d{d}')}" for d in range(3))
     VERD["cka_more"] = (
-        f"<p>Peak layer per seed (seeds {', '.join(SEEDS)}), activations: depth 2 at {', '.join(SN[pa[2][s]] for s in SEEDS)}; depth 1 at "
-        f"{', '.join(SN[pa[1][s]] for s in SEEDS)}; class at {', '.join(SN[pa[0][s]] for s in SEEDS)}. SLaTE coordinates at K = 192, depth 2: "
-        f"{', '.join(SN[p192[s]] for s in SEEDS)}.</p>"
-        f"<p>The planted indicator matrix of a level has one column per group. Linear CKA of K coordinates with G balanced groups cannot exceed "
+        f"<p><b>Averaged graph Laplacian.</b> The mean of the layers’ 15-NN random walks, its lowest eigenvectors and k-means: one clustering of the "
+        f"probe inputs for the whole block of layers (Definitions). CoherentModes clusters these eigenvectors with SEBA; k-means is used here so that "
+        f"the comparison with SLaTE has the same K and k. SLaTE’s score is its mean over layers. Averaged against SLaTE, ranges over seeds: "
+        + " ".join(f"{NETK[net]['name'][0].upper() + NETK[net]['name'][1:]}, {lab}: {rowtxt(ks, ka)}." for net, _, ks, ka, lab in AVROWS)
+        + f" The fully-connected rows are seeds {', '.join(FSEEDS)}; there one clustering of all {tok('f.nsites')} sites mixes layers where depth 2 is "
+        f"separated with layers where it is merged, and adjacent pairs do better (Coupling panel).</p>"
+        f"<p>Through training (CNN, all layers, K = 24, k = 32) the averaged score of depth 2 reaches "
+        f"{rng(f't.{LAST}.av.d2')} at the end and ends within {rng('avpeak.d2.drop')} of its highest, where SLaTE’s falls by {rng('peak.d2.drop')} "
+        f"after its peak. Networks trained on fewer inputs: depth 2 {rng('fin.P4096.av.d2')} at P = {tok('net.L3.P4096.P')}, {rng('fin.P512.av.d2')} "
+        f"at P = {tok('net.L3.P512.P')}.</p>"
+        f"<p><b>Activation CKA.</b> Peak layer per seed (seeds {', '.join(SEEDS)}): depth 2 at {', '.join(SN[pa[2][s]] for s in SEEDS)}; depth 1 at "
+        f"{', '.join(SN[pa[1][s]] for s in SEEDS)}; class at {', '.join(SN[pa[0][s]] for s in SEEDS)}. CKA of one layer’s SLaTE coordinates (below): "
+        f"at K = 192 depth 2 peaks at {', '.join(SN[p192[s]] for s in SEEDS)}. Linear CKA of K coordinates with G balanced groups cannot exceed "
         f"√(K / (G − 1)): {tok('cka.ceil.d1')} for depth 1 and {tok('cka.ceil.d2')} for depth 2 at K = 24, so the depth-2 line "
         f"({', '.join(rng(f'cka.sl24.{st}.d2') for st in SK)} from layer 1 to the logits) is at its ceiling from layer 2 on and cannot show a peak there. "
-        f"With K = 192 it is {', '.join(rng(f'cka.sl192.{st}.d2') for st in SK)}. k-means on activations places the levels the same way as "
-        f"activation CKA (summary figure). Values with the parent’s mean removed are in All numbers.</p>")
+        f"With K = 192 it is {', '.join(rng(f'cka.sl192.{st}.d2') for st in SK)}. Values with the parent’s mean removed are in All numbers.</p>"
+        + rep.plot(fig_cka("sl", W2R), "solid: K = 24 · dotted: K = 192 · dashed: rank ceiling", "Linear CKA of SLaTE coordinates, CNN"))
     # ---------------- claims the text makes
     assert flat and needs and drop_all and place, (flat, needs, drop_all, place)
     for s in SEEDS:   # K = 24 depth-2 CKA at its ceiling from layer 2 on, below it at layer 1
         assert all(F.v(f"cka.sl24.{st}.d2.s{s}") >= F.v("cka.ceil.d2") - .01 for st in SK[1:]), s
         assert pa[2][s] == "l2" and p192[s] == "l2", s
     assert F.v("set.knn30.l3.d2.hi") < F.v("set.def.l3.d2.lo") and F.v("set.nologits.l3.d2.lo") > F.v("set.def.l3.d2.hi")
-    assert F.v("c01.l1.d1.hi") < F.v("c01.lg.d1.lo")
+    assert F.v("set.c01.l1.d1.hi") < F.v("set.c01.lg.d1.lo")
+    assert flat and fcn_follows and cnn_pairs and av_d2 and av_cnn and av_cls, (flat, fcn_follows, cnn_pairs, av_d2, av_cnn, av_cls)
+    assert F.v("avpeak.d2.drop.hi") < .05 < F.v("peak.d2.drop.lo")
     for s in SEEDS:   # depth 1 rises while depth 2 falls after its peak
         pk = round(F.v(f"peak.d2.step.s{s}"))
         assert F.v(f"t.s{s}.{pk}.sl.d1") + .1 < F.v(f"t.s{s}.{LAST}.sl.d1"), s
@@ -1089,20 +1414,21 @@ def texts():
         f"default SLaTE clusters at the end of training, within-parent AMI, mean of {tok('rhm.nseeds')} seeds: class {tok('end.slm.d0')}, depth 1 {tok('end.slm.d1')}, depth 2 {tok('end.slm.d2')}",
         f"k-means on activations: depth 2 {tok('end.act.l2.d2')} at layer 2, depth 1 {tok('end.act.l3.d1')} at layer 3, class {tok('end.act.lg.d0')} at the logits",
         f"at a tenth of the default coupling, depth 1 goes from {tok('set.c01.l1.d1')} at layer 1 to {tok('set.c01.lg.d1')} at the logits",
-        f"P* = {tok('grid.rmin')}–{tok('grid.rmax')} P₀ over {tok('grid.ng')} grammars and {tok('rhm.nseeds')} seeds; test error {tok('net.L3.P16384.err')} at P = 4 P₀",
+        f"P* = {tok('grid.rmin')}–{tok('grid.rmax')} P₀ over {tok('grid.ng')} grammars and {tok('rhm.nseeds')} seeds; test error {tok('net.L3.P16384.err')} at P = {tok('rhm.ratio')} P₀",
+        f"fully connected network: SLaTE's depth 2 is {tok('f.set.def.l2.d2')} at layer 2 and {tok('f.set.def.lg.d2')} at the logits; averaged graph Laplacian on the CNN, depth 2: {tok('av.k32.all.d2')} against SLaTE's {tok('kk.K24.k32.d2')}",
     ]
 
 
 def ANSWER():
-    return (f"<strong>All {tok('rhm.nseeds')} seeds: SLaTE recovers planted groups once learned (depth 2 only with more clusters), "
-            f"but at default coupling not which layer forms them.</strong>")
+    return ("<strong>SLaTE recovers planted groups once learned; its layers follow invariance in a fully connected network, not the "
+            "tree-shaped CNN. Averaged Laplacians recover depth 2 better.</strong>")
 
 
 def card():
     c = {"answer": re.sub(r"<[^>]+>", "", VERD["answer"]),
          "numbers": VERD["card_numbers"],
          "figure": fig_card()}
-    return {"card": c, "pins": {str(SRC.relative_to(ROOT)): hashlib.sha256(SRC.read_bytes()).hexdigest()}}
+    return {"card": c, "pins": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in (SRC, SRC2)}}
 
 
 def main():

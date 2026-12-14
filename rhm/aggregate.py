@@ -8,6 +8,11 @@ summary.json
   an[run][probe][step]   the analysis part (analyse.analyse output) minus the long arrays
 rhm/results/<tag>_page.json   time / end / start are keyed by seed; grid holds the replication (test error by grammar,
   P and seed, the threshold crossing P* per seed); probes (seed 0 only) holds the extra probe sets.
+  avg[run][step]   the averaged-operator baseline (analyse.averaged): within-parent AMI [class, depth 1, depth 2] of the
+                   block over all sites ('all') and of each adjacent pair ('win2'), read from the `avg` key of the parts or
+                   from rhm/out/<tag>/an_avg/.
+  pilot            if rhm/out/<tag>_pilot/runs exists: rows = last point of each pilot network (test error against P);
+                   chance, thr = 0.1 × chance, pstar[seed] = threshold_crossing of that seed's rows.
 """
 from __future__ import annotations
 
@@ -34,6 +39,53 @@ def load(tag, an='an'):
     return runs, parts
 
 
+AVG_KEEP = (HEAD, 'K64_k128')      # readouts of the averaged operator kept at every step; the end keeps every (K, k)
+
+
+def _avg_block(b, full):
+    keys = list(b['pairs']) if full else [k for k in AVG_KEEP if k in b['pairs']]
+    return dict(sites=b['sites'], pairs={k: b['pairs'][k]['child'] for k in keys}, ncl={k: b['pairs'][k].get('ncl') for k in keys})
+
+
+def load_avg(tag, parts):
+    """run -> step -> raw `avg` dict, from the parts themselves or from rhm/out/<tag>/an_avg/ (probe n4416 only)."""
+    out = {}
+    for run, probes in parts.items():
+        for st, r in probes.get('n4416', {}).items():
+            if 'avg' in r:
+                out.setdefault(run, {})[st] = r.pop('avg')
+    for f in sorted((HERE / 'out' / tag / 'an_avg').glob('*/n4416_*.json')):
+        r = json.loads(f.read_text())
+        out.setdefault(r['run'], {})[int(r['step'])] = r['avg']
+    return out
+
+
+def avg_page(avg):
+    res = {}
+    for run, steps in avg.items():
+        last = max(steps)
+        res[run] = {str(st): dict(all=_avg_block(a['all'], st == last), win2=[_avg_block(w, st == last) for w in a['win2']])
+                    for st, a in sorted(steps.items())}
+    return res
+
+
+def pilot(tag):
+    d = HERE / 'out' / f'{tag}_pilot' / 'runs'
+    rows = []
+    for f in sorted(d.glob('*.json')):
+        r = json.loads(f.read_text())
+        c = r['curve'][-1]
+        rows.append(dict(run=f.stem, P=r['P'], P0=r['pstar'], seed=r['cfg']['seed'], arch=r['cfg'].get('arch', 'cnn'),
+                         depth=r['cfg'].get('depth'), err=c['test_err'], train_err=c['train_err'], step=c['step'], stop=r['stop'],
+                         nc=r['cfg']['nc']))
+    rows.sort(key=lambda x: (x['P'], x['seed']))
+    if not rows:
+        return {}
+    chance = 1 - 1 / rows[0]['nc']
+    pstar = {str(s): threshold_crossing([(x['P'], x['err']) for x in rows if x['seed'] == s], .1 * chance) for s in sorted({x['seed'] for x in rows})}
+    return dict(rows=rows, chance=chance, thr=.1 * chance, pstar=pstar)
+
+
 def fmt(m):
     return '  '.join('[' + ' '.join(f'{x:5.2f}' for x in row) + ']' for row in m)
 
@@ -46,7 +98,7 @@ def _setting(sl, full=False):
     """One setting of one analysis part, cut down to what the page plots.  full: every (K, k) readout, not only HEAD."""
     if 'error' in sl:
         return dict(setting=sl.get('setting'), error=sl['error'])
-    keys = [k for k in sl['pairs'] if '_s0_' not in k] + [HEAD.replace('_k', '_s0_k')] if full else [HEAD]
+    keys = [k for k in sl['pairs'] if '_s0_' not in k] + [HEAD.replace('_k', '_s0_k')] if full else [HEAD, 'K64_k128']
     out = dict(setting=sl['setting'], tstar=sl['tstar'], t=sl['t'], resid=sl['resid'], site_index=sl['site_index'],
                pairs=_pairs(sl, keys))
     if full:
@@ -160,6 +212,7 @@ def main():
     tag = sys.argv[1]
     an = sys.argv[2] if len(sys.argv) > 2 else 'an'
     runs, parts = load(tag, an)
+    avg = load_avg(tag, parts)
     for name, r in runs.items():
         c = r['curve'][-1]
         print(f"{name}: P/P0={r['P'] / r['pstar']:.3g} steps={c['step']} converged={r['converged']} train={c['train_loss']:.1e} "
@@ -186,7 +239,10 @@ def main():
     print('\nwrote', out, f'{out.stat().st_size / 1e6:.1f} MB')
     res = HERE / 'results' / f'{tag}_page.json'
     res.parent.mkdir(exist_ok=True)
-    res.write_text(json.dumps(page(runs, parts), indent=None, separators=(',', ':')) + '\n')
+    pg = page(runs, parts)
+    pg['avg'] = avg_page(avg)
+    pg['pilot'] = pilot(tag)
+    res.write_text(json.dumps(pg, indent=None, separators=(',', ':')) + '\n')
     print('wrote', res, f'{res.stat().st_size / 1e3:.0f} kB')
 
 
