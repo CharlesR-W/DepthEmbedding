@@ -76,7 +76,7 @@ def supra(fi, name, tfac, src='depth_64000.npz', ks=range(2, 17), kind='depth'):
                 r0 = parts(phi, l_, cls)[0]
                 best = (r0, l_) if best is None or r0 > best[0] else best
         add('kmeans', k, [best[1]])
-        add('random', k, [rng.permutation(a) for _ in range(5)])
+        add('random', k, [rng.permutation(best[1]) for _ in range(5)])      # the k-means block sizes, in random order
         print(op, k, {kk: (rows[kk]['frac_bound'][-1], rows[kk]['class_frac'][-1], rows[kk]['unassigned'][-1]) for kk in rows}, flush=True)
     curves = list(rows.values())
     for pname, a in (('class', cls), ('layer' if kind == 'depth' else 'checkpoint', np.repeat(np.arange(nl), n)), ('class_x_half', cls + 10 * (np.repeat(np.arange(nl), n) >= nl // 2))):

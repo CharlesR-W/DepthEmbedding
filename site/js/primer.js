@@ -5,6 +5,8 @@
 // (assets/primer/toys.json), computed with the project's own kernel and through-depth operator.
 
 // ------------------------------------------------------------------ words drawn by the figures (captions live in primer.html)
+import { labKinds } from "./primer_lab.js";
+
 const T = {
   play: "Play", pause: "Pause", reset: "Reset",
   open: "Open this in the viewer →",
@@ -657,6 +659,7 @@ class Guide extends Fig {
 
 // ------------------------------------------------------------------ mount
 const KINDS = { player: Player, setup: Setup, "strip-nbrs": StripNbrs, "strip-smooth": StripSmooth, "net-own": ToyNet, "net-joint": ToyNet, stack: Stack, "viewer-guide": Guide };
+Object.assign(KINDS, labKinds({ el, clamp, rgba, mix, theme, Cv, dot, text, button, segmented, keyRow, nearest, fit, getJson, once, Fig }));   // the technical notes' toys (primer_lab.js)
 export async function mount(root) {
   const figs = new Map();
   const start = async fig => {

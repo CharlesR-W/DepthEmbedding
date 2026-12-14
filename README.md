@@ -68,6 +68,8 @@ The Primer tab is `site/content/primer.html` (text), `site/css/primer.css` (layo
 
 ```bash
 uv run --with numpy --with scipy python site/primer/make_toys.py       # toy strip and toy network -> toys.json
+uv run --with numpy --with scipy --with torch --with threadpoolctl python site/primer/make_lab.py   # kernel and t* toys of the Primer's notes -> lab.json
+node site/primer/lab_check.mjs                                            # checks the notes' browser-side toy numerics
 uv run --with pillow python site/primer/export_views.py --base http://127.0.0.1:8765/   # viewer frames and screenshots, read from a served build
 ```
 

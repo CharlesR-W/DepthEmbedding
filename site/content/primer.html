@@ -95,7 +95,9 @@
   </div>
   <p class="p-figcap">A cartoon, not data. Points at layer ℓ ($X$, left) and where they land at layer ℓ+1 ($Y$,
   right). Top: blocks that cut across the flow, so the orange block lands in two places. Bottom: blocks that follow the
-  flow, so it lands in one. The second lumping loses less about where inputs go.</p>
+  flow, so it lands in one. Read $Y$ here as the region an input lands in, not its exact position: the second
+  lumping loses less about that. (With exact positions and no noise, every lumping would score the same:
+  <a href="#primer/m-walk">note</a>.)</p>
 
   <p class="p-talk"><b>Theorem.</b> Let $X$ and $Y$ be random variables on finite sets, $X \sim \pi$, and let $B$ be
   a partition of the values of $X$. Then</p>
@@ -122,9 +124,10 @@
       $\pi$-weighted mean of its members', so $I_{\chi^2}(B(X);Y) = \mathbb{E}\lVert\bar\Phi_{B(X)}\rVert^2$. Subtract:
       total variance less between-block variance is within-block variance.</p>
       <p><b>Why χ² and not Shannon information.</b> With $\chi^2$, information is a squared length, so lumping is an
-      orthogonal projection and the loss is a variance, exactly and for every partition. For Shannon information the
-      data processing inequality $I(B(X);Y) \le I(X;Y)$ says only that information is lost, not how much, and the
-      best lumping is an information-bottleneck problem with no closed form. The two agree to second order:
+      orthogonal projection and the loss is a variance in a Euclidean space: the best lumping is k-means. Shannon
+      information also has an exact loss, $\mathbb{E}_X\,\mathrm{KL}\bigl(p_{Y\mid X}\,\Vert\,p_{Y\mid B(X)}\bigr)$, but
+      it is not a squared distance between points, and the best lumping is an information-bottleneck problem with no
+      such geometry. The two agree to second order:
       $\mathrm{KL}(p\,\Vert\,q) \approx \tfrac12\chi^2(p\,\Vert\,q)$ when $p$ is close to $q$.</p>
       <p><b>Corollary.</b> Among partitions into $k$ blocks, the loss is smallest for the optimal $\pi$-weighted
       $k$-means partition of the points $\Phi(x)$.</p>
@@ -137,10 +140,20 @@
   <details class="p-note" id="m-walk">
     <summary><span>Where the randomness comes from</span></summary>
     <div class="p-note-body">
-      <p><b>A network is deterministic, and then the theorem says nothing.</b> For a deterministic injective map
-      $Y = f(X)$, $I_{\chi^2}(B(X);Y) = k-1$ for every partition into $k$ blocks: all coarse-grainings lose the same
-      amount, and none is preferred. Some noise is needed before “inputs that go to nearly the same place” means
-      anything.</p>
+      <p><b>A network is deterministic, and then the theorem prefers no lumping.</b> For a deterministic map
+      $Y = f(X)$ that sends distinct inputs to distinct outputs, $I_{\chi^2}(B(X);Y) = k-1$ for every partition into
+      $k$ blocks: all coarse-grainings lose the same amount. The theorem still holds; it just has nothing to choose
+      between. Some noise is needed before “inputs that go to nearly the same place” means anything.</p>
+      <figure class="pfig p-wide" data-fig="lab-coarse">
+        <div class="pfig-body"></div>
+        <figcaption>A toy, not network data. The walk is a Gaussian kernel of the chosen width on the 60 points
+        (self-weight kept), scaled to a symmetric matrix with unit row sums. Top: the points, coloured by block.
+        Below: each point at the first two coordinates of the theorem's $\Phi$, joined to its block's mean (the
+        other 57 coordinates are not drawn; $\Phi$ is turned to lie like the points above). Bar: the $\chi^2$
+        information the three blocks keep about the next step, from 0 to $k - 1 = 2$; tick: the most any three
+        blocks can keep, $\sigma_1^2 + \sigma_2^2$. With no noise every lumping keeps exactly 2. With
+        noise, blocks along the groups stay near the ceiling and the others fall.</figcaption>
+      </figure>
       <p><b>The neighbour graph supplies it.</b> Take $X$ to be a uniformly drawn image and $Y$ one step of a random
       walk on the similarity graph between the images (step 1 below). The walk blurs each image over its neighbours:
       a discrete diffusion on the point cloud, whose scale is set by the graph and by nothing else. This is the same
@@ -148,9 +161,10 @@
       <a class="p-cite" href="#primer/p-refs">(Froyland 2013, 2015)</a>.</p>
       <p><b>With this choice the theorem's $\Phi$ is the spectral embedding.</b> If the walk's transition matrix $W$
       is symmetric and doubly stochastic, the uniform law is its stationary law, $T = W$, and
-      $\Phi(i) = (\lambda_r u_r(i))_{r \ge 1}$ with $W u_r = \lambda_r u_r$: the coordinates of step 2. So the
-      embedding is “where an image goes in one step of the walk”, and $k$-means on it is the best coarse-graining of
-      that walk. For the coupled problem of step 3 the walk is on (image, layer) pairs
+      $\Phi(i) = (\lambda_r u_r(i))_{r \ge 1}$ with $W u_r = \lambda_r u_r$ and each $u_r$ of mean square one over
+      the images. These are the coordinates of step 2, each weighted by its eigenvalue. So the weighted embedding is
+      “where an image goes in one step of the walk”, and $k$-means on it is the best coarse-graining of that walk.
+      (The maps on this site draw the eigenvectors unweighted; the weights enter at step 4.) For the coupled problem of step 3 the walk is on (image, layer) pairs
       (<a href="#primer/m-kmeans">step 4</a>).</p>
       <p><a href="#talk/b-chi2">The same proof and scope, as a backup slide of the talk.</a></p>
     </div>
@@ -240,6 +254,17 @@
       elsewhere, $K_{ii} = 0$. Symmetric Sinkhorn scaling then gives $P$, and the walk is the lazy one,
       $W = (I + P)/2$.</p>
       <p>A kernel has two jobs, and there is a good argument for each.</p>
+      <figure class="pfig p-wide" data-fig="lab-kernel">
+        <div class="pfig-body"></div>
+        <figcaption>A toy, not network data: 96 points in the plane, 56 in a tight group and 40 in a loose
+        one. Left: the weights of one step of the walk from A. Right: every point; top, the share of the walk's
+        long-run time spent at it, times 96 (job 2 below: 1 for every point is equal weight); bottom, the effective
+        number of neighbours of its row, the exponential of the row's entropy (job 1 below; dashed: the target, 10).
+        Gaussian: one width, the median distance to the 10th neighbour. Self-tuning: each point's distance to its 7th
+        neighbour. Nearest neighbours: 10, linked if either nominates the other. The Sinkhorn versions are the same
+        kernels scaled to equal row sums. SNEkhorn: perplexity 10; its rows sit at or just above 10 because the
+        constraint is a lower bound. Only SNEkhorn is flat in both strips.</figcaption>
+      </figure>
       <p><b>Job 1: a neighbourhood size that follows the data. The argument for self-tuning.</b> A Gaussian kernel
       $\exp(-d_{ij}^2/\varepsilon)$ with one width $\varepsilon$ cannot suit a dense region and a sparse one at once:
       in the dense region every point has hundreds of neighbours, in the sparse one none. The self-tuning kernel
@@ -265,11 +290,14 @@
       <p><b>Both jobs from one problem: SNEkhorn.</b> Symmetric entropic affinities are the cheapest symmetric
       weights $P$ with unit row sums (cost $\langle P, C\rangle$ for pairwise distances $C$) such that every row's
       neighbour distribution is at least as spread out as a chosen perplexity $\xi$
-      <a class="p-cite" href="#primer/p-refs">(Van Assel et al. 2023)</a>. The solution has the form</p>
+      <a class="p-cite" href="#primer/p-refs">(Van Assel et al. 2023)</a>. Where every row's perplexity constraint
+      is active, the solution has the form</p>
       <div class="p-eq p-eq-sm">$$P_{ij} \;=\; \exp\!\Bigl(\frac{\lambda_i + \lambda_j - 2\,C_{ij}}{\gamma_i + \gamma_j}\Bigr),$$</div>
       <p>with $\gamma$ the dual variables of the perplexity constraints and $\lambda$ those of the row sums. Read
       against the two jobs: $\gamma_i + \gamma_j$ is a width for each pair made from one number per point, as in the
-      self-tuning kernel (a sum where that has a product), and $\lambda_i + \lambda_j$ is Sinkhorn's scaling. Plain
+      self-tuning kernel (a sum where that has a product), and $\lambda_i + \lambda_j$ plays the part of Sinkhorn's
+      scaling: one potential per point that fixes the row sums, though with widths that vary by pair it can no longer
+      be found by Sinkhorn's alternating rescaling. Plain
       Sinkhorn scaling of $\exp(-C/\varepsilon)$ solves the same problem with one bound on the total spread in place
       of a bound per row; and t-SNE's usual fix, averaging an entropic affinity with its transpose, loses both the
       perplexity and the unit row sums. This is the kernel I favour. The results on this site still use the
@@ -287,8 +315,8 @@
       <p><b>Global measures.</b> Linear CKA compares two layers' whole clouds of activations. For centred
       activation matrices $X$ and $Y$ (images in rows), with Gram matrices $K_X = XX^{\top}$ and $K_Y = YY^{\top}$,</p>
       <div class="p-eq p-eq-sm">$$\mathrm{CKA}(X, Y) \;=\; \frac{\langle K_X, K_Y\rangle}{\lVert K_X\rVert_F\,\lVert K_Y\rVert_F} \;=\; \frac{\sum_{i,j} \lambda^X_i \lambda^Y_j\,\langle u^X_i, u^Y_j\rangle^2}{\sqrt{\sum_i (\lambda^X_i)^2}\,\sqrt{\sum_j (\lambda^Y_j)^2}},$$</div>
-      <p>with $\lambda_i, u_i$ the eigenvalues and eigenvectors of each Gram matrix: the variances and scores of the
-      principal components. Each pair of components counts in proportion to the product of their variances, so a few
+      <p>with $\lambda_i, u_i$ the eigenvalues and eigenvectors of each Gram matrix: up to scale, the variances and
+      scores of the principal components ($\lambda_i/(N-1)$ and $\sqrt{\lambda_i}\,u_i$). Each pair of components counts in proportion to the product of their variances, so a few
       high-variance directions can dominate: in one study, removing the first principal component nearly erased the
       block patterns seen in CKA plots <a class="p-cite" href="#primer/p-refs">(Kornblith et al. 2019; Nguyen et al.
       2021)</a>. A Gram matrix holds every pair of images, far apart or near, so the score is mostly about the
@@ -297,6 +325,14 @@
       neighbours that two networks share. This is the main measure of the Platonic Representation Hypothesis paper;
       its appendix notes that CKA showed only a very weak trend
       <a class="p-cite" href="#primer/p-refs">(Huh et al. 2024)</a>.</p>
+      <figure class="pfig p-wide" data-fig="lab-bend">
+        <div class="pfig-body"></div>
+        <figcaption>A toy, not network data: 150 points on a strip, bent into an arc without stretching its
+        midline. Linear CKA is between the two sets of plane coordinates. A gentle bend moves neither score. As the
+        strip closes towards a ring, CKA falls well below 1 while nearly all of each point's 15 nearest neighbours
+        stay the same. The toy shows only that the two kinds of measure can part; it says nothing about which
+        networks do.</figcaption>
+      </figure>
       <p><b>The calibration critique.</b> On the model panels it studied, a follow-up found that calibrating the
       scores largely removed the apparent convergence in global measures, while agreement about neighbours persisted;
       its authors propose that models converge to shared local neighbourhood relations, refining rather than refuting
@@ -306,7 +342,7 @@
       $\tilde s = \max\bigl(0, (s - q_{95})/(1 - q_{95})\bigr)$. The paper's point is that a raw
       score's no-relationship level is not zero and is not the same for every model: for measures built on Gram or
       cross-covariance spectra, CKA among them, it grows with the width of the layers relative to the number of
-      samples, while for mutual $k$-nearest-neighbour overlap it is $k/(n-1)$ whatever the width.</p>
+      samples, while for mutual $k$-nearest-neighbour overlap its mean is $k/(n-1)$ whatever the width.</p>
       <p>The <a href="#experiments/x-robustness">robustness page</a> applies the same calibration to two trainings of
       one ResNet-20. There, linear CKA of the raw activations stays high after calibration: two seeds of one recipe
       agree globally as well as locally.</p>
@@ -344,8 +380,10 @@
       $$\sum_{r\ge1}\mu_r^{2s}\bigl(\phi^{(r)}_i-\phi^{(r)}_j\bigr)^2=\lVert W^s e_i-W^s e_j\rVert^2,$$
       the distance between the walks started at $i$ and at $j$ after $s$ steps. Keeping the first $K$ coordinates
       approximates it <a class="p-cite" href="#primer/p-refs">(Belkin &amp; Niyogi 2003; Coifman &amp; Lafon 2006)</a>.
-      With $s = 1$ this is the $\Phi$ of the theorem in Part 1, so, up to a constant scale, the spectral embedding is
-      “where an image goes” in one step of the walk (<a href="#primer/m-walk">note</a>).</p>
+      With $s = 1$ the weighted coordinates $\mu_r\phi^{(r)}_i$ are the $\Phi$ of the theorem in Part 1 up to the
+      constant $\sqrt N$: “where an image goes” in one step of the walk (<a href="#primer/m-walk">note</a>). Three
+      conventions are in play, and they differ only by these scales: the maps draw $\phi^{(r)}$ unweighted, the walk
+      distance uses $\mu_r\phi^{(r)}$, and the theorem uses $\sqrt N\mu_r\phi^{(r)}$.</p>
       <p><b>Why lazy.</b> $W = (I+P)/2$ has the eigenvectors of $P$, with eigenvalues mapped from $\lambda$ to
       $(1+\lambda)/2 \in [0, 1]$. Patterns that flip sign at every step ($\lambda$ near $-1$) now fade fastest, so
       “slowest to fade” and “smoothest” pick the same functions; the stay-put weight adds nothing to roughness.</p>
@@ -419,20 +457,30 @@
       same way.</p>
       <p><b>The default, $t^*$.</b> The cheapest depth-only function that is not constant costs
       $4t\sin^2(\pi/2L)$, which grows in proportion to $t$. The cheapest image-varying function costs
-      $\lambda_1(t)$, which also rises with $t$ but is concave and levels off, so the two cross once. $t^*$ is the
+      $\lambda_1(t)$. That is positive at $t = 0$, never falls as $t$ grows, and is concave and bounded: it is a
+      minimum over functions of costs that are each a straight line in $t$, and a function that is the same at every
+      layer pays nothing for coupling. So the two cross exactly once. $t^*$ is the
       $t$ at that crossing: the point where changing through depth starts to cost as much as varying across images.
       This is the balance rule of <a class="p-cite" href="#primer/p-refs">Froyland, Kalia &amp; Koltai (2024)</a>.
       It is a ruler, not an optimum: it fixes a unit for $t$ that means the same thing in networks of different
       depth and width, and the viewer offers multiples of it.</p>
+      <figure class="pfig p-wide" data-fig="lab-cross">
+        <div class="pfig-body"></div>
+        <figcaption>A toy, not network data: the ten-layer toy network above. The two costs against the
+        coupling strength, both axes logarithmic. The depth-only cost is a straight line; the image-varying cost
+        bends over and levels off. They meet at $t^*$, by definition. Point at the chart to read off values.</figcaption>
+      </figure>
       <p><b>The scale $c_\ell$.</b> $c_\ell$ is the mean of the eight smallest non-zero eigenvalues of
-      $I - W_\ell$: the least average roughness of eight orthonormal functions at that layer. Dividing by it makes
-      the cheapest eight functions cost the same at every layer. Without it ($c_\ell = 1$), smooth functions are far
+      $I - W_\ell$: the least average roughness of eight orthonormal mean-zero functions at that layer. Dividing by
+      it makes that average equal to one at every layer. Without it ($c_\ell = 1$), smooth functions are far
       cheaper at the last layers than in the middle of a network, and the coordinates pile onto the last few layers.
       It does not equalise spectral gaps or best cuts, and the number eight is a convention.
       <a href="#method/through-depth-why-relative">The comparison with $c_\ell = 1$ is on the Method page.</a></p>
       <p><b>Has it been tuned?</b> Not to any result. The <a href="#experiments/x-robustness">robustness page</a>
-      sweeps $t$ from $t^*/64$ to $64\,t^*$, with the two limits, and scores agreement between two trainings of the
-      same network; the default sits near the peak.</p>
+      sweeps $t$ from $t^*/64$ to $64\,t^*$, with layers embedded separately and the $t \to \infty$ limit as the two
+      ends, and scores agreement between two trainings of the same network; the default sits near the peak.
+      (Separate layers keep $K$ coordinates at each layer, which is not the same as the joint problem's $t \to 0$
+      limit.)</p>
       <p><b>How many coordinates.</b> The architecture and training-objective maps use each network's 8 lowest
       coordinates; the training-data map and the distance curves on this page use 16. The clusters of step 4 use the
       24 lowest, plus the depth-only functions whose eigenvalue falls below the 24th.</p>
@@ -462,17 +510,21 @@
       symmetric with unit row sums, so the uniform law over pairs is stationary.</p>
       <p><b>The coordinates.</b> $\Phi(x, \ell) = \bigl(e^{-\lambda_r}\,v_r(x,\ell)\bigr)_r$, over the eigenvectors
       $v_r$ of $\mathcal{L}_t$ below a cutoff: the 24 lowest image-varying eigenvectors, and the depth-only ones below
-      the 24th. This is the $\Phi$ of the theorem in Part 1, truncated.</p>
+      the 24th. With unit-length $v_r$ this is the $\Phi$ of the theorem in Part 1, truncated, and divided by
+      $\sqrt{LN}$; the factor cancels in the score below. The depth-only functions are left out of the maps because
+      they say nothing about the images, but they belong to the walk: a cluster can keep to a range of layers only if
+      the coordinates tell layers apart.</p>
       <p><b>Why k-means.</b> By the theorem, the $\pi$-weighted spread of $\Phi$ within the clusters is the $\chi^2$
       information lost by lumping each cluster into one state, so the best $k$ clusters are the $\pi$-weighted k-means
       of $\Phi$. Here $\pi$ is uniform, so plain k-means. In practice the coordinates are truncated and k-means finds only a local optimum; the results
       take the best of 6 k-means++ starts.</p>
       <p><b>The score: χ² information kept.</b> For a partition $B$ into clusters $b$,</p>
       <div class="p-eq p-eq-sm">$$\text{kept}(B) \;=\; \frac{\sum_b \frac{1}{|b|}\bigl\lVert \sum_{i \in b} \Phi(i) \bigr\rVert^2}{\sum_{r=1}^{k-1} e^{-2\lambda_r}},$$</div>
-      <p>with $\Phi$ built from unit-norm eigenvectors. The numerator is $I_{\chi^2}(B;Y)$ computed from the truncated
-      coordinates, so a lower bound; the denominator is a spectral upper bound on what any partition into $k$ clusters can keep. So 1 means the
-      bound is attained. Two baselines: random groups (mean of 5 draws), and each pair put in its
-      image's class.</p>
+      <p>The numerator is $I_{\chi^2}(B;Y)$ computed from the truncated coordinates, so a lower bound. The
+      denominator is the most that $k-1$ orthonormal directions can carry (Ky Fan's principle), so no partition into
+      $k$ clusters exceeds it; a partition need not reach it. So 1 is a ceiling, and k-means on truncated coordinates
+      maximises a lower bound on what is kept. Two baselines: random groups (the k-means cluster sizes with the
+      (image, layer) pairs assigned at random, mean of 5 draws), and each pair put in its image's class.</p>
     </div>
   </details>
 </section>
@@ -559,13 +611,19 @@
       does not depend on the choice of axes, so no rotation is fitted. Networks of the same architecture are compared
       layer for layer; across architectures the depth matching of the maps is used
       (<a href="#primer/m-fit">note</a>).</p>
+      <figure class="pfig p-wide" data-fig="lab-proj">
+        <div class="pfig-body"></div>
+        <figcaption>A toy, not network data: 120 points, $K = 2$. Turning B's axes leaves all three scores at 0.
+        Stretching one coordinate keeps the space spanned (third bar stays 0) but changes the similarities between
+        images, so $D$ and $1 - \mathrm{CKA}$ rise, $D$ the more. Shuffling images sends $D$ towards 1.</figcaption>
+      </figure>
       <p><b>The two ends of the scale.</b> Expanding the square,</p>
       <div class="p-eq p-eq-sm">$$D_\ell \;=\; 1 - \frac{2\,\langle P^A_\ell, P^B_\ell\rangle}{\lVert P^A_\ell\rVert_F^2 + \lVert P^B_\ell\rVert_F^2}.$$</div>
       <p>$D_\ell = 0$ only if the two tables are equal. If the images of one network are put in random order, the
       expected inner product is $\operatorname{tr}P^A_\ell\,\operatorname{tr}P^B_\ell/(N-1)$, small when $K \ll N$,
       so $D_\ell$ is close to 1. That shuffle is the reference drawn on the charts.</p>
-      <p><b>Relation to CKA.</b> Each coordinate has mean zero over the images at every layer, so $P_\ell$ is a
-      centred Gram matrix, and $\langle P^A, P^B\rangle / (\lVert P^A\rVert_F \lVert P^B\rVert_F)$ is exactly the
+      <p><b>Relation to CKA.</b> Each coordinate has mean zero over the images at every layer (in the stored
+      coordinates, up to rounding), so $P_\ell$ is a centred Gram matrix, and $\langle P^A, P^B\rangle / (\lVert P^A\rVert_F \lVert P^B\rVert_F)$ is exactly the
       linear CKA of $\Phi^A_\ell$ and $\Phi^B_\ell$ (<a href="#primer/m-local">note</a>). Because
       $2ab \le a^2 + b^2$,</p>
       <div class="p-eq p-eq-sm">$$D_\ell \;\ge\; 1 - \mathrm{CKA}\bigl(\Phi^A_\ell, \Phi^B_\ell\bigr),$$</div>
@@ -599,7 +657,7 @@
     <li><b>A band is one cluster,</b> drawn over the layers where it has points.</li>
     <li><b>Thickness</b> is its number of images at that layer; <b>colours</b> are their classes, read off afterwards. Labels play no part in finding the clusters.</li>
     <li><b>An image can change cluster</b> through depth: one band thins where another thickens.</li>
-    <li><b>χ² information kept:</b> 1 is the most any partition into $k$ clusters could keep. Compare random groups and class labels.</li>
+    <li><b>χ² information kept:</b> 1 is a ceiling that no partition into $k$ clusters can exceed, and need not be reachable. Compare random groups and class labels.</li>
   </ul>
   <p class="p-talk">The same construction runs through training, with checkpoints in place of layers.
   <a href="#talk/t-seba-supra">What the clusters show, in the talk.</a></p>
