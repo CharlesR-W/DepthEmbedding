@@ -22,6 +22,6 @@ uv run --with numpy --with matplotlib python rhm/draft_check.py          # rhm/o
 | `20261214-142927` | `cfg_main.json`: replication grid (six grammars × P × three seeds), two more time-axis seeds, P-axis end points, L = 4 network (trained, not analysed) | ≈ $2.30 (2.6 container-hours) | finished, 142 networks, 0 failed |
 | `20261214-143633` | `cfg_fcn_pilot.json`: fully-connected network, depth 6, at five P (app `crw-depth-rhm-b`) | ≈ $0.15 | finished, 0 failed |
 | `20261214-143634` | `cfg_avg.json`: averaged-operator baseline on the saved checkpoints of the CNN runs, 83 units, written to `an_avg/` (app `crw-depth-rhm-b`) | ≈ $0.70 (0.8 container-hours) | finished, 0 failed |
-| `20261214-145915` | `cfg_fcn.json`: fully-connected network, depth 6, P = 65,536: time axis for seed 0, end of training for seeds 1 and 2 (app `crw-depth-rhm-b`) | projected ≈ $1.70 | launched 14:59, 14 Dec 2026 |
+| `20261214-145915` | `cfg_fcn.json`: fully-connected network, depth 6, P = 65,536: time axis for seed 0, end of training for seeds 1 and 2 (app `crw-depth-rhm-b`) | ≈ $2.00 (2.3 container-hours; the seed-0 settings sweep alone took 54 min) | finished, 17 analysis units, 0 failed |
 
 Modal app and Volume: `crw-depth-rhm`.
