@@ -1,0 +1,42 @@
+{
+ "tag": "pilot",
+ "analyse": {
+  "n_full": 2,
+  "probes": false
+ },
+ "train": [
+  {
+   "v": 8,
+   "m": 8,
+   "nc": 8,
+   "L": 3,
+   "s": 2,
+   "width": 256,
+   "P": 16384,
+   "seed": 0,
+   "role": "time"
+  },
+  {
+   "v": 8,
+   "m": 8,
+   "nc": 8,
+   "L": 3,
+   "s": 2,
+   "width": 256,
+   "P": 512,
+   "seed": 0,
+   "role": "final"
+  },
+  {
+   "v": 8,
+   "m": 8,
+   "nc": 8,
+   "L": 3,
+   "s": 2,
+   "width": 256,
+   "P": 4096,
+   "seed": 0,
+   "role": "curve"
+  }
+ ]
+}
