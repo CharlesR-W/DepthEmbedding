@@ -1,10 +1,70 @@
 # Writing an Experiments page
 
-This guide is for whoever adds or rewrites an entry on the site's Experiments tab, most likely an LLM agent. It
-describes the "story pages" (`x1-data`, `ae-objective`, `pre-pipelines`, `x3-adversarial`, `x4-paths`) that replaced
-the original long entries. Those five are the best reference; read one before writing, and copy
-`site/content/experiments/_template.html` to start. Most of what follows is preference with its reason, so that you
-can judge cases it does not cover.
+This guide is for whoever adds or rewrites an entry on the site's Experiments tab, most likely an LLM agent. Since
+14 December 2026 the tab is a small number of **reports** (`settings`, `training-choices`, `clusters`, `inversion`),
+each answering one question, followed by a collapsed archive of the earlier pages. Read the rendered `settings` report
+and its generator `gen_rep_settings.py` before writing. Most of what follows is preference with its reason, so that
+you can judge cases it does not cover.
+
+## Reports (the current shape)
+
+The owner on the pages the reports replaced (11 pages, 600 to 2,000 words each): "practically unreadable"; several
+were "three or four separate items … which all belong to one idea"; plots labelled their axes "with some unknown
+operational term rather than a standard mathematical term". What he asked for: "a report or executive summary" he can
+"skim and understand very quickly", "high order bits first especially through high quality visuals and interactives",
+a small amount of technical text "as a drop-down", and no vagueness "in the service of removing complexity".
+
+**Before a new report or a new experiment: ask whether it belongs in an existing report.** A new measurement of an
+existing question is a new panel (or a replaced panel), not a new page. A new page needs a question none of the
+reports asks.
+
+**Before running an experiment, agree its plots.** Send the owner a mock-up of each planned plot, with made-up data
+marked as such: the axes named by the standard mathematical quantity, the reference values that will be drawn (chance,
+permutation null, second seed, baseline), and what each possible outcome would look like. The operationalisation and
+the baselines are his to approve before compute is spent, and a plot that cannot be mocked up is a sign the question
+is not yet sharp.
+
+Anatomy (the kit `rep.py` writes all of it; `rep.check_limits` enforces the word limits):
+
+- **Step strip**: the method's six steps, the ones this report varies lit.
+- **Question** (`h2`, at most 10 words) and a **one-sentence answer** (at most 25) at the strength the plots support.
+  A mixed or negative result is stated as such.
+- **Summary figure**: the whole result at a glance (verdict cards under the pipeline, or one ranked plot).
+- **Three to six panels**, each one row: *what is varied and how it is scored* (a framed schematic carrying the formula
+  of the statistic) then *what came back* (the plot), then a **verdict line** (at most 20 words, tone held / mixed /
+  against) and an optional closed Details.
+- **Closed at the bottom**: All numbers, Definitions, links to code and to the archived long pages.
+- Under about 150 visible words outside figures. No "what this does not show" section and no footnotes: a limit that
+  changes the reading goes on the plot or in the verdict; the rest goes in Details.
+
+Figure rules:
+
+- **Axes carry the standard name and symbol** of what is plotted ("subspace overlap o = tr(P_A P_B)/K", "cosine
+  similarity after one rotation Q", "KL divergence", "adjusted Rand index"), never a term coined in the project.
+  If a statistic has no standard name, write its formula on the axis.
+- **Reference values are drawn and labelled on the plot**, with the n they were computed on: chance, the permutation
+  null (say which permutation and how many draws), the second seed (a reference, not a ceiling), the baseline method.
+- **Compare like with like in one plot.** A column or series computed on a different object (uncoupled eigenvectors
+  against the joint embedding, another probe set, another reference-set size) is labelled as such or moved to its own
+  plot. An outside review of the first report caught exactly this.
+- **Say what one mark is** in the plot's sub-title; label series directly; at most six emphasised series.
+- **One visual language**: depth left to right; `rep.ax_layer`, `ax_K`, `ax_t` for the shared axes; `COL`,
+  `NET_COLOUR` for anything that already has a colour; tokens only, both themes.
+- Schematics carry the "schematic" chip and never look like data. Nothing typed by hand: every number, in text or in
+  SVG, comes through `rep.Facts`.
+
+Machinery: `site/xsite/gen_rep_<id>.py` writes the fragment, `assets/x/<id>.json` (`card.answer`, `card.figure`: a
+small inline SVG for the overview card) and `assets/x/<id>.facts.json` (copied from the audited facts of older
+entries, with drift checks, or computed from saved outputs and registered). The manifest entry has `"tier": "report"`;
+archived entries have `"tier": "archive"` and stay reachable from the collapsed list. Run `--check`, `check_fragment.py`,
+a build into your own `--out` directory, and look at screenshots at 1200 px (both themes) and 390 px.
+
+Review, in this order of value: an outside critic who checks each plotted quantity against its source and asks what
+each comparison is confounded with; a fresh reader who is shown only the rendered page and says what it shows and
+where they had to guess.
+
+The sections below were written for the earlier "story pages" (now in the archive). Their notes on the reader, on
+words, on numbers and on the commands still apply; "The shape of a page" does not.
 
 ## The reader
 
@@ -26,7 +86,7 @@ jargon". The footnotes can be fully technical: "if someone gives a shit about my
 that they'll know enough to care." Credit prior work briefly, as inspiration ("we take X mathematical technique as
 used in Y"), rather than under a heading asking whether it has been done before.
 
-## The shape of a page, and why
+## The shape of an archived story page, and why
 
 - **Title: a plain question** a reader might ask, with no invented terms. The same words are the manifest `title`
   (the build fails if the fragment's `h2` differs) and the card's `title` (the number audit compares it).

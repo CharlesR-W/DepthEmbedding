@@ -43,8 +43,8 @@ def check(entry):
             warnings.append(f"missing .{name}")
     if card is None:
         warnings.append("missing at-a-glance card")
-    elif not card.get("thumb"):
-        warnings.append("missing card thumbnail (capture after building)")
+    elif not (card.get("thumb") or card.get("figure")):
+        warnings.append("missing card figure (card.figure, an inline SVG) or thumbnail")
     return errors, warnings
 
 

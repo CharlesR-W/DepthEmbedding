@@ -21,6 +21,7 @@ GROUPS = {
     "probing": "Probing networks with the embedding (X1, X3, X4)",
     "engineering": "Engineering note",
 }
+TIERS = ("report", "archive")     # report: one of the short reports that lead the overview; archive: an earlier long page
 ID = re.compile(r"[a-z][a-z0-9-]*")
 SET_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
 FACT = re.compile(r"\{\{\s*fact:([^{}]+)\}\}")
@@ -75,6 +76,7 @@ def manifest():
         require(e.get("group") in GROUPS, path, f"{xid}: unknown group {e.get('group')!r}")
         require(isinstance(e.get("pending", False), bool), path, f"{xid}: pending must be a boolean")
         require(isinstance(e.get("story", False), bool), path, f"{xid}: story must be a boolean")
+        require(e.get("tier", "archive") in TIERS, path, f"{xid}: tier must be one of {TIERS}")
         seen.add(xid)
     return entries
 
@@ -256,6 +258,10 @@ def read_entry(entry):
         if thumb is not None:
             require(thumb == f"assets/fig/x_{xid}_thumb.webp", where, f"unexpected card thumbnail {thumb!r}")
             require(asset_path(thumb, where).is_file(), where, f"missing card thumbnail {thumb}")
+        figure = card.get("figure")     # one small inline SVG drawn on the report's overview card (tokens only, both themes)
+        if figure is not None:
+            require(isinstance(figure, str) and figure.lstrip().startswith("<svg") and "<script" not in figure.lower()
+                    and "{{" not in figure, where, "card.figure must be one inline <svg> with its numbers already written in")
     return text, parsed, list(specs(payload)), card
 
 
@@ -522,7 +528,8 @@ def build_experiments(builder):
         require(src.is_file(), src, "experiment fragment missing")
         text, _, specs, card = read_entry(e)
         if builder.strict:
-            require(card is not None and card.get("thumb"), src, "missing at-a-glance card or thumbnail")
+            require(card is not None and (card.get("thumb") or card.get("figure")), src,
+                    "missing at-a-glance card, or a card without figure or thumbnail")
         entries.append((e, text, specs, card))
     xout = builder.out / "x"
     for folder in ("ops", "sprites"):
@@ -547,33 +554,37 @@ def experiments_html(builder):
         path = HERE / "assets" / "x" / f"{e['id']}.facts.json"
         facts.update({f"x.{e['id']}.{k}": v for k, v in (read_json(path) if path.exists() else {}).items()})
     parts = [fact_sub(lede.read_text(encoding="utf-8"), None, facts, lede) if lede.is_file() else ""]
-    cards = {group: [] for group in GROUPS}
-    stories = []                    # entries rewritten as short story pages lead the overview; the rest sit in a closed block
-    for e, _, _, c in entries:
+    # Overview: the reports as large cards in manifest order (one not built yet is a placeholder without a link), then
+    # every earlier long page in one closed block. js/main.js reads `.x-card h4 a`, the group's h3 and `.x-glance`.
+    built = {e["id"]: c for e, _, _, c in entries}
+    reports, archive = [], []
+    for e in manifest():
+        xid, report = e["id"], e.get("tier", "archive") == "report"
+        c = built.get(xid)
         if c is None:
+            if report and xid not in built:
+                reports.append(f'<div class="x-card x-card-pending"><h4>{html.escape(e["title"])}</h4>'
+                               '<p class="x-card-answer">Not built yet.</p></div>')
             continue
-        link = f"#experiments/x-{e['id']}"
-        thumb = c.get("thumb")
+        thumb, figure = c.get("thumb"), c.get("figure") if report else None
         img = f'<img src="{thumb}" alt="" loading="lazy" decoding="async">' if thumb else ""
-        nums = "".join(f"<li>{n}</li>" for n in c["numbers"])
-        (stories if e.get("story") else cards[e["group"]]).append(f'<article class="x-card">{img}<h4><a href="{link}">{html.escape(e["title"])}</a></h4>'
-                                 f'<p class="x-card-answer"><strong>{c["answer"]}</strong></p>'
-                                 f'<ul class="x-card-numbers">{nums}</ul></article>')
-    if stories or any(cards.values()):
+        if figure:              # a report card draws its one inline SVG (card.figure); the raster thumbnail is the fallback
+            img = f'<div class="x-card-fig">{figure}</div>'
+        nums = '<ul class="x-card-numbers">' + "".join(f"<li>{n}</li>" for n in c["numbers"]) + "</ul>"
+        if report and (figure or thumb):    # a report card is one figure, the question and the answer; the figure carries the numbers
+            nums = ""
+        (reports if report else archive).append(
+            f'<article class="x-card">{img}<h4><a href="#experiments/x-{xid}">{html.escape(e["title"])}</a></h4>'
+            f'<p class="x-card-answer"><strong>{c["answer"]}</strong></p>{nums}</article>')
+    if reports or archive:
         parts.append('<section class="x-glance" aria-labelledby="x-glance-title"><h2 id="x-glance-title">Experiments</h2>')
-        if stories:
-            parts.append('<section class="x-card-group x-stories"><h3>Short pages</h3><div class="x-cards">'
-                         + "\n".join(stories) + "</div></section>")
-        older = sum(len(v) for v in cards.values())
-        if stories and older:
-            parts.append(f'<details class="x-older"><summary>{older} older write-ups, not yet rewritten</summary>'
-                         '<p class="x-older-note">These are dense and full of jargon. Each will be replaced by a short page.</p>')
-        for group, title in GROUPS.items():
-            if cards[group]:
-                parts.append(f'<section class="x-card-group"><h3>{title}</h3><div class="x-cards">'
-                             + "\n".join(cards[group]) + "</div></section>")
-        if stories and older:
-            parts.append("</details>")
+        if reports:
+            parts.append('<section class="x-card-group x-reports"><h3>Reports</h3><div class="x-cards">'
+                         + "\n".join(reports) + "</div></section>")
+        if archive:
+            parts.append(f'<details class="x-older x-archive"><summary>Archive: earlier long pages ({len(archive)})</summary>'
+                         '<section class="x-card-group x-stories"><h3>Archive</h3><div class="x-cards">'
+                         + "\n".join(archive) + "</div></section></details>")
         parts.append("</section>")
     parts.extend(text for _, text, _, _ in entries)
     # Old addresses of entries merged into another: a payload's "aliases" maps an old id (and x-<old id>) to an id inside
