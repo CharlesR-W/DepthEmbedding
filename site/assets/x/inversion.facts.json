@@ -341,47 +341,1103 @@
   "tier": "P",
   "source": "inv-back.json:agree.series[g].y; mean ablation, minimum over 11 sites"
  },
- "cos.a.four.max": {
-  "value": 0.5952177822446053,
-  "text": "0.60",
+ "ctl.gap.max": {
+  "value": 38.15,
+  "text": "38",
   "tier": "P",
-  "source": "inv-back.json:ways.rows[a].cells[*].cos; maximum over layers 1, 5, 7, 10"
+  "source": "invert/pages_ddm/ddm.html: nb-data.fin: joint|16 − site|16, nn1.agree, in points; maximum over layers 1–5"
  },
- "cos.a.four.min": {
-  "value": 0.3051289597054112,
-  "text": "0.31",
+ "ctl.gap.min": {
+  "value": 31.45,
+  "text": "31",
   "tier": "P",
-  "source": "inv-back.json:ways.rows[a].cells[*].cos; minimum over layers 1, 5, 7, 10"
+  "source": "invert/pages_ddm/ddm.html: nb-data.fin: joint|16 − site|16, nn1.agree, in points; minimum over layers 1–5"
  },
- "cos.f.four.max": {
-  "value": 0.42693280357661695,
-  "text": "0.43",
+ "ctl.joint.krr.cos.l1": {
+  "value": 0.55897,
+  "text": "0.56",
   "tier": "P",
-  "source": "inv-back.json:ways.rows[f].cells[*].cos; maximum over layers 1, 5, 7, 10"
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.krr.cos, site stem, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
  },
- "cos.f.four.min": {
-  "value": 0.16728221830443235,
-  "text": "0.17",
+ "ctl.joint.krr.cos.l10": {
+  "value": 0.65047,
+  "text": "0.65",
   "tier": "P",
-  "source": "inv-back.json:ways.rows[f].cells[*].cos; minimum over layers 1, 5, 7, 10"
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.krr.cos, site b9, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
  },
- "cos.layers": {
-  "value": 4,
-  "text": "4",
+ "ctl.joint.krr.cos.l2": {
+  "value": 0.3579,
+  "text": "0.36",
   "tier": "P",
-  "source": "inv-back.json:ways.sites; number of layers with cosine saved"
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.krr.cos, site b1, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
  },
- "cos.pca.four.max": {
-  "value": 0.6925150364935398,
-  "text": "0.69",
+ "ctl.joint.krr.cos.l3": {
+  "value": 0.36392,
+  "text": "0.36",
   "tier": "P",
-  "source": "inv-back.json:ways.rows[pca].cells[*].cos; maximum over layers 1, 5, 7, 10"
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.krr.cos, site b2, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
  },
- "cos.pca.four.min": {
-  "value": 0.4232857819572091,
+ "ctl.joint.krr.cos.l4": {
+  "value": 0.42344,
   "text": "0.42",
   "tier": "P",
-  "source": "inv-back.json:ways.rows[pca].cells[*].cos; minimum over layers 1, 5, 7, 10"
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.krr.cos, site b3, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.krr.cos.l5": {
+  "value": 0.41756,
+  "text": "0.42",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.krr.cos, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.krr.cos.l6": {
+  "value": 0.38936,
+  "text": "0.39",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.krr.cos, site b5, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.krr.cos.l7": {
+  "value": 0.38611,
+  "text": "0.39",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.krr.cos, site b6, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.krr.cos.l8": {
+  "value": 0.38974,
+  "text": "0.39",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.krr.cos, site b7, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.krr.cos.l9": {
+  "value": 0.37495,
+  "text": "0.37",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.krr.cos, site b8, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.krr.cos.pooled": {
+  "value": 0.92729,
+  "text": "0.93",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.krr.cos, site pool, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.nn1.agree.l1": {
+  "value": 0.6905,
+  "text": "69%",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.nn1.agree, site stem, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.nn1.agree.l10": {
+  "value": 0.946,
+  "text": "95%",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.nn1.agree, site b9, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.nn1.agree.l2": {
+  "value": 0.7195,
+  "text": "72%",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.nn1.agree, site b1, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.nn1.agree.l3": {
+  "value": 0.746,
+  "text": "75%",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.nn1.agree, site b2, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.nn1.agree.l4": {
+  "value": 0.786,
+  "text": "79%",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.nn1.agree, site b3, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.nn1.agree.l5": {
+  "value": 0.829,
+  "text": "83%",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.nn1.agree, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.nn1.agree.l6": {
+  "value": 0.8635,
+  "text": "86%",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.nn1.agree, site b5, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.nn1.agree.l7": {
+  "value": 0.897,
+  "text": "90%",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.nn1.agree, site b6, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.nn1.agree.l8": {
+  "value": 0.909,
+  "text": "91%",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.nn1.agree, site b7, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.nn1.agree.l9": {
+  "value": 0.9275,
+  "text": "93%",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.nn1.agree, site b8, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.nn1.agree.pooled": {
+  "value": 0.959,
+  "text": "96%",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.nn1.agree, site pool, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.nn1.cos.l1": {
+  "value": 0.3212,
+  "text": "0.32",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.nn1.cos, site stem, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.nn1.cos.l10": {
+  "value": 0.42904,
+  "text": "0.43",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.nn1.cos, site b9, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.nn1.cos.l2": {
+  "value": 0.14549,
+  "text": "0.15",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.nn1.cos, site b1, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.nn1.cos.l3": {
+  "value": 0.14818,
+  "text": "0.15",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.nn1.cos, site b2, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.nn1.cos.l4": {
+  "value": 0.18918,
+  "text": "0.19",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.nn1.cos, site b3, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.nn1.cos.l5": {
+  "value": 0.18808,
+  "text": "0.19",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.nn1.cos, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.nn1.cos.l6": {
+  "value": 0.16948,
+  "text": "0.17",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.nn1.cos, site b5, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.nn1.cos.l7": {
+  "value": 0.17098,
+  "text": "0.17",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.nn1.cos, site b6, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.nn1.cos.l8": {
+  "value": 0.17204,
+  "text": "0.17",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.nn1.cos, site b7, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.nn1.cos.l9": {
+  "value": 0.16291,
+  "text": "0.16",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.nn1.cos, site b8, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.joint.nn1.cos.pooled": {
+  "value": 0.81997,
+  "text": "0.82",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.joint|16.nn1.cos, site pool, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.mean.agree.l1": {
+  "value": 0.1015,
+  "text": "10%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P8__pr400__L12.0.mean.agree, site stem, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.mean.agree.l10": {
+  "value": 0.0905,
+  "text": "9%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P8__pr400__L12.0.mean.agree, site b9, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.mean.agree.l2": {
+  "value": 0.0905,
+  "text": "9%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P8__pr400__L12.0.mean.agree, site b1, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.mean.agree.l3": {
+  "value": 0.101,
+  "text": "10%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P8__pr400__L12.0.mean.agree, site b2, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.mean.agree.l4": {
+  "value": 0.0905,
+  "text": "9%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P8__pr400__L12.0.mean.agree, site b3, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.mean.agree.l5": {
+  "value": 0.0925,
+  "text": "9%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P8__pr400__L12.0.mean.agree, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.mean.agree.l6": {
+  "value": 0.101,
+  "text": "10%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P8__pr400__L12.0.mean.agree, site b5, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.mean.agree.l7": {
+  "value": 0.101,
+  "text": "10%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P8__pr400__L12.0.mean.agree, site b6, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.mean.agree.l8": {
+  "value": 0.0905,
+  "text": "9%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P8__pr400__L12.0.mean.agree, site b7, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.mean.agree.l9": {
+  "value": 0.106,
+  "text": "11%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P8__pr400__L12.0.mean.agree, site b8, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.mean.agree.pooled": {
+  "value": 0.0905,
+  "text": "9%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P8__pr400__L12.0.mean.agree, site pool, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.krr.cos.l1": {
+  "value": 0.58861,
+  "text": "0.59",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.krr.cos, site stem, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.krr.cos.l10": {
+  "value": 0.70973,
+  "text": "0.71",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.krr.cos, site b9, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.krr.cos.l2": {
+  "value": 0.37743,
+  "text": "0.38",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.krr.cos, site b1, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.krr.cos.l3": {
+  "value": 0.3801,
+  "text": "0.38",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.krr.cos, site b2, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.krr.cos.l4": {
+  "value": 0.45287,
+  "text": "0.45",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.krr.cos, site b3, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.krr.cos.l5": {
+  "value": 0.45652,
+  "text": "0.46",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.krr.cos, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.krr.cos.l6": {
+  "value": 0.43816,
+  "text": "0.44",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.krr.cos, site b5, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.krr.cos.l7": {
+  "value": 0.44411,
+  "text": "0.44",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.krr.cos, site b6, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.krr.cos.l8": {
+  "value": 0.47548,
+  "text": "0.48",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.krr.cos, site b7, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.krr.cos.l9": {
+  "value": 0.47982,
+  "text": "0.48",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.krr.cos, site b8, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.krr.cos.pooled": {
+  "value": 0.94182,
+  "text": "0.94",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.krr.cos, site pool, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.nn1.agree.l1": {
+  "value": 0.309,
+  "text": "31%",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.nn1.agree, site stem, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.nn1.agree.l10": {
+  "value": 0.939,
+  "text": "94%",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.nn1.agree, site b9, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.nn1.agree.l2": {
+  "value": 0.351,
+  "text": "35%",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.nn1.agree, site b1, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.nn1.agree.l3": {
+  "value": 0.423,
+  "text": "42%",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.nn1.agree, site b2, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.nn1.agree.l4": {
+  "value": 0.4515,
+  "text": "45%",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.nn1.agree, site b3, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.nn1.agree.l5": {
+  "value": 0.5145,
+  "text": "51%",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.nn1.agree, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.nn1.agree.l6": {
+  "value": 0.5495,
+  "text": "55%",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.nn1.agree, site b5, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.nn1.agree.l7": {
+  "value": 0.584,
+  "text": "58%",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.nn1.agree, site b6, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.nn1.agree.l8": {
+  "value": 0.6745,
+  "text": "67%",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.nn1.agree, site b7, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.nn1.agree.l9": {
+  "value": 0.7375,
+  "text": "74%",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.nn1.agree, site b8, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.nn1.agree.pooled": {
+  "value": 0.9705,
+  "text": "97%",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.nn1.agree, site pool, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.nn1.cos.l1": {
+  "value": 0.34007,
+  "text": "0.34",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.nn1.cos, site stem, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.nn1.cos.l10": {
+  "value": 0.47673,
+  "text": "0.48",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.nn1.cos, site b9, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.nn1.cos.l2": {
+  "value": 0.15115,
+  "text": "0.15",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.nn1.cos, site b1, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.nn1.cos.l3": {
+  "value": 0.15724,
+  "text": "0.16",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.nn1.cos, site b2, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.nn1.cos.l4": {
+  "value": 0.21118,
+  "text": "0.21",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.nn1.cos, site b3, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.nn1.cos.l5": {
+  "value": 0.21319,
+  "text": "0.21",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.nn1.cos, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.nn1.cos.l6": {
+  "value": 0.19809,
+  "text": "0.20",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.nn1.cos, site b5, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.nn1.cos.l7": {
+  "value": 0.20241,
+  "text": "0.20",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.nn1.cos, site b6, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.nn1.cos.l8": {
+  "value": 0.23236,
+  "text": "0.23",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.nn1.cos, site b7, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.nn1.cos.l9": {
+  "value": 0.23819,
+  "text": "0.24",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.nn1.cos, site b8, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "ctl.own.nn1.cos.pooled": {
+  "value": 0.83191,
+  "text": "0.83",
+  "tier": "P",
+  "source": "invert/pages_ddm/ddm.html (archived notebook, not tracked by git; sha256 229d113d38de): nb-data.fin.site|16.nn1.cos, site pool, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec.n": {
+  "value": 8,
+  "text": "8",
+  "tier": "P",
+  "source": "decoders from the coordinates compared at layer 5: the 1-NN copy, the 15-NN mean and 6 fitted ones (invert/pages/invert.html: nb-data.dec.P2__pr300__L12.16)"
+ },
+ "dec16.gh.agree.l5": {
+  "value": 0.185,
+  "text": "18%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.gh.agree, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.gh.cos.l1": {
+  "value": 0.52558,
+  "text": "0.53",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.gh.cos_raw, site stem, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.gh.cos.l10": {
+  "value": 0.62557,
+  "text": "0.63",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.gh.cos_raw, site b9, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.gh.cos.l2": {
+  "value": 0.33537,
+  "text": "0.34",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.gh.cos_raw, site b1, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.gh.cos.l3": {
+  "value": 0.34556,
+  "text": "0.35",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.gh.cos_raw, site b2, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.gh.cos.l4": {
+  "value": 0.39868,
+  "text": "0.40",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.gh.cos_raw, site b3, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.gh.cos.l5": {
+  "value": 0.39106,
+  "text": "0.39",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.gh.cos_raw, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.gh.cos.l6": {
+  "value": 0.36629,
+  "text": "0.37",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.gh.cos_raw, site b5, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.gh.cos.l7": {
+  "value": 0.36396,
+  "text": "0.36",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.gh.cos_raw, site b6, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.gh.cos.l8": {
+  "value": 0.36089,
+  "text": "0.36",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.gh.cos_raw, site b7, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.gh.cos.l9": {
+  "value": 0.33856,
+  "text": "0.34",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.gh.cos_raw, site b8, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.gh.on.l5": {
+  "value": 0.647,
+  "text": "65%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.gh.agree_on, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.krr.agree.l5": {
+  "value": 0.1945,
+  "text": "19%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.krr.agree, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.krr.cos.l1": {
+  "value": 0.54086,
+  "text": "0.54",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.krr.cos_raw, site stem, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.krr.cos.l10": {
+  "value": 0.64207,
+  "text": "0.64",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.krr.cos_raw, site b9, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.krr.cos.l2": {
+  "value": 0.34363,
+  "text": "0.34",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.krr.cos_raw, site b1, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.krr.cos.l3": {
+  "value": 0.35421,
+  "text": "0.35",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.krr.cos_raw, site b2, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.krr.cos.l4": {
+  "value": 0.4127,
+  "text": "0.41",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.krr.cos_raw, site b3, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.krr.cos.l5": {
+  "value": 0.40768,
+  "text": "0.41",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.krr.cos_raw, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.krr.cos.l6": {
+  "value": 0.38361,
+  "text": "0.38",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.krr.cos_raw, site b5, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.krr.cos.l7": {
+  "value": 0.38186,
+  "text": "0.38",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.krr.cos_raw, site b6, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.krr.cos.l8": {
+  "value": 0.38045,
+  "text": "0.38",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.krr.cos_raw, site b7, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.krr.cos.l9": {
+  "value": 0.36158,
+  "text": "0.36",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.krr.cos_raw, site b8, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.krr.on.l5": {
+  "value": 0.6815,
+  "text": "68%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.krr.agree_on, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.linear.agree.l5": {
+  "value": 0.1715,
+  "text": "17%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.linear.agree, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.linear.cos.l1": {
+  "value": 0.52055,
+  "text": "0.52",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.linear.cos_raw, site stem, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.linear.cos.l10": {
+  "value": 0.60279,
+  "text": "0.60",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.linear.cos_raw, site b9, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.linear.cos.l2": {
+  "value": 0.33457,
+  "text": "0.33",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.linear.cos_raw, site b1, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.linear.cos.l3": {
+  "value": 0.34459,
+  "text": "0.34",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.linear.cos_raw, site b2, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.linear.cos.l4": {
+  "value": 0.39687,
+  "text": "0.40",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.linear.cos_raw, site b3, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.linear.cos.l5": {
+  "value": 0.38689,
+  "text": "0.39",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.linear.cos_raw, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.linear.cos.l6": {
+  "value": 0.36215,
+  "text": "0.36",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.linear.cos_raw, site b5, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.linear.cos.l7": {
+  "value": 0.35739,
+  "text": "0.36",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.linear.cos_raw, site b6, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.linear.cos.l8": {
+  "value": 0.34663,
+  "text": "0.35",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.linear.cos_raw, site b7, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.linear.cos.l9": {
+  "value": 0.32647,
+  "text": "0.33",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.linear.cos_raw, site b8, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.linear.on.l5": {
+  "value": 0.6065,
+  "text": "61%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.linear.agree_on, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lp.agree.l5": {
+  "value": 0.135,
+  "text": "14%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lp.agree, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lp.cos.l1": {
+  "value": 0.5165,
+  "text": "0.52",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lp.cos_raw, site stem, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lp.cos.l10": {
+  "value": 0.60463,
+  "text": "0.60",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lp.cos_raw, site b9, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lp.cos.l2": {
+  "value": 0.32748,
+  "text": "0.33",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lp.cos_raw, site b1, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lp.cos.l3": {
+  "value": 0.33439,
+  "text": "0.33",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lp.cos_raw, site b2, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lp.cos.l4": {
+  "value": 0.3874,
+  "text": "0.39",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lp.cos_raw, site b3, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lp.cos.l5": {
+  "value": 0.38087,
+  "text": "0.38",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lp.cos_raw, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lp.cos.l6": {
+  "value": 0.35573,
+  "text": "0.36",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lp.cos_raw, site b5, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lp.cos.l7": {
+  "value": 0.34893,
+  "text": "0.35",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lp.cos_raw, site b6, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lp.cos.l8": {
+  "value": 0.34379,
+  "text": "0.34",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lp.cos_raw, site b7, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lp.cos.l9": {
+  "value": 0.32596,
+  "text": "0.33",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lp.cos_raw, site b8, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lp.on.l5": {
+  "value": 0.64,
+  "text": "64%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lp.agree_on, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lpz.agree.l5": {
+  "value": 0.136,
+  "text": "14%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lpz.agree, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lpz.cos.l1": {
+  "value": 0.5165,
+  "text": "0.52",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lpz.cos_raw, site stem, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lpz.cos.l10": {
+  "value": 0.60468,
+  "text": "0.60",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lpz.cos_raw, site b9, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lpz.cos.l2": {
+  "value": 0.32748,
+  "text": "0.33",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lpz.cos_raw, site b1, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lpz.cos.l3": {
+  "value": 0.33438,
+  "text": "0.33",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lpz.cos_raw, site b2, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lpz.cos.l4": {
+  "value": 0.38739,
+  "text": "0.39",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lpz.cos_raw, site b3, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lpz.cos.l5": {
+  "value": 0.38086,
+  "text": "0.38",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lpz.cos_raw, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lpz.cos.l6": {
+  "value": 0.35571,
+  "text": "0.36",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lpz.cos_raw, site b5, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lpz.cos.l7": {
+  "value": 0.34891,
+  "text": "0.35",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lpz.cos_raw, site b6, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lpz.cos.l8": {
+  "value": 0.34379,
+  "text": "0.34",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lpz.cos_raw, site b7, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lpz.cos.l9": {
+  "value": 0.32599,
+  "text": "0.33",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lpz.cos_raw, site b8, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.lpz.on.l5": {
+  "value": 0.64,
+  "text": "64%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.lpz.agree_on, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.mlp.agree.l5": {
+  "value": 0.3,
+  "text": "30%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.mlp.agree, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.mlp.cos.l1": {
+  "value": 0.52273,
+  "text": "0.52",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.mlp.cos_raw, site stem, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.mlp.cos.l10": {
+  "value": 0.63392,
+  "text": "0.63",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.mlp.cos_raw, site b9, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.mlp.cos.l2": {
+  "value": 0.30691,
+  "text": "0.31",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.mlp.cos_raw, site b1, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.mlp.cos.l3": {
+  "value": 0.31786,
+  "text": "0.32",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.mlp.cos_raw, site b2, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.mlp.cos.l4": {
+  "value": 0.38562,
+  "text": "0.39",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.mlp.cos_raw, site b3, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.mlp.cos.l5": {
+  "value": 0.38636,
+  "text": "0.39",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.mlp.cos_raw, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.mlp.cos.l6": {
+  "value": 0.35998,
+  "text": "0.36",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.mlp.cos_raw, site b5, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.mlp.cos.l7": {
+  "value": 0.35815,
+  "text": "0.36",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.mlp.cos_raw, site b6, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.mlp.cos.l8": {
+  "value": 0.3615,
+  "text": "0.36",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.mlp.cos_raw, site b7, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.mlp.cos.l9": {
+  "value": 0.34025,
+  "text": "0.34",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.mlp.cos_raw, site b8, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.mlp.on.l5": {
+  "value": 0.739,
+  "text": "74%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.mlp.agree_on, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.nn.agree.l5": {
+  "value": 0.1805,
+  "text": "18%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.nn.agree, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.nn.cos.l1": {
+  "value": 0.47959,
+  "text": "0.48",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.nn.cos_raw, site stem, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.nn.cos.l10": {
+  "value": 0.59522,
+  "text": "0.60",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.nn.cos_raw, site b9, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.nn.cos.l2": {
+  "value": 0.27462,
+  "text": "0.27",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.nn.cos_raw, site b1, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.nn.cos.l3": {
+  "value": 0.28187,
+  "text": "0.28",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.nn.cos_raw, site b2, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.nn.cos.l4": {
+  "value": 0.33848,
+  "text": "0.34",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.nn.cos_raw, site b3, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.nn.cos.l5": {
+  "value": 0.33233,
+  "text": "0.33",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.nn.cos_raw, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.nn.cos.l6": {
+  "value": 0.30815,
+  "text": "0.31",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.nn.cos_raw, site b5, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.nn.cos.l7": {
+  "value": 0.30513,
+  "text": "0.31",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.nn.cos_raw, site b6, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.nn.cos.l8": {
+  "value": 0.30581,
+  "text": "0.31",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.nn.cos_raw, site b7, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.nn.cos.l9": {
+  "value": 0.29287,
+  "text": "0.29",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.nn.cos_raw, site b8, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.nn.on.l5": {
+  "value": 0.747,
+  "text": "75%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.nn.agree_on, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.pca.agree.l5": {
+  "value": 0.1485,
+  "text": "15%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.pca.agree, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.pca.cos.l1": {
+  "value": 0.6202,
+  "text": "0.62",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.pca.cos_raw, site stem, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.pca.cos.l10": {
+  "value": 0.69252,
+  "text": "0.69",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.pca.cos_raw, site b9, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.pca.cos.l2": {
+  "value": 0.39242,
+  "text": "0.39",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.pca.cos_raw, site b1, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.pca.cos.l3": {
+  "value": 0.39084,
+  "text": "0.39",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.pca.cos_raw, site b2, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.pca.cos.l4": {
+  "value": 0.45648,
+  "text": "0.46",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.pca.cos_raw, site b3, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.pca.cos.l5": {
+  "value": 0.44722,
+  "text": "0.45",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.pca.cos_raw, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.pca.cos.l6": {
+  "value": 0.42296,
+  "text": "0.42",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.pca.cos_raw, site b5, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.pca.cos.l7": {
+  "value": 0.42329,
+  "text": "0.42",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.pca.cos_raw, site b6, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.pca.cos.l8": {
+  "value": 0.43142,
+  "text": "0.43",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.pca.cos_raw, site b7, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.pca.cos.l9": {
+  "value": 0.41409,
+  "text": "0.41",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.pca.cos_raw, site b8, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec16.pca.on.l5": {
+  "value": 0.428,
+  "text": "43%",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.16.pca.agree_on, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec256.krr.cos.l5": {
+  "value": 0.55262,
+  "text": "0.55",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.256.krr.cos_raw, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec256.pca.cos.l5": {
+  "value": 0.7226,
+  "text": "0.72",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.256.pca.cos_raw, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec64.krr.cos.l5": {
+  "value": 0.49917,
+  "text": "0.50",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.64.krr.cos_raw, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "dec64.pca.cos.l5": {
+  "value": 0.57771,
+  "text": "0.58",
+  "tier": "P",
+  "source": "invert/pages/invert.html (archived notebook, not tracked by git; sha256 3e75f95af136): nb-data.dec.P2__pr300__L12.64.pca.cos_raw, site b4, mean over the held-out images; value kept in site/assets/x/inversion.json:archive"
+ },
+ "fit.n": {
+  "value": 6,
+  "text": "6",
+  "tier": "P",
+  "source": "invert/pages/invert.html: nb-data.dec.P2__pr300__L12.16; fitted decoders: krr, linear, gh, lp, lpz, mlp"
+ },
+ "gap.max": {
+  "value": 0.07933999999999997,
+  "text": "0.08",
+  "tier": "P",
+  "source": "invert/pages/invert.html: nb-data.dec.P2__pr300__L12.16: pca.cos_raw − krr.cos_raw, maximum over layers 1–10 (layer 1)"
+ },
+ "gap.min": {
+  "value": 0.036629999999999996,
+  "text": "0.04",
+  "tier": "P",
+  "source": "invert/pages/invert.html: nb-data.dec.P2__pr300__L12.16: pca.cos_raw − krr.cos_raw, minimum over layers 1–10 (layer 3)"
  },
  "inv.agree.share15.early.max": {
   "value": 0.7345666666666666,
@@ -394,12 +1450,6 @@
   "text": "57%",
   "tier": "P",
   "source": "inv-back.facts.json:agree.share15.early.min ← invert/runs/length/{stem,b1,b2,b3,b4}.npz:mean fraction of neighbours (nbr_pos) with map_orig equal to h_orig; minimum"
- },
- "inv.agree.tuned16.early.max": {
-  "value": 0.1945,
-  "text": "19%",
-  "tier": "P",
-  "source": "inv-back.facts.json:agree.tuned16.early.max ← data/fetch/crw-depth-invert-results/decode/P2__pr300__L12/<s>__<s>.npz:H|16|krr|agree; maximum layer mean over stem–b4"
  },
  "inv.c.gain.l5": {
   "value": 1204,
@@ -604,6 +1654,60 @@
   "text": "9–11%",
   "tier": "P",
   "source": "the range chance.min to chance.max, written once"
+ },
+ "range.chance8": {
+  "value": "9–11%",
+  "text": "9–11%",
+  "tier": "P",
+  "source": "the range ctl.mean.agree.l2 to ctl.mean.agree.l9, written once"
+ },
+ "range.cos.f": {
+  "value": "0.17–0.43",
+  "text": "0.17–0.43",
+  "tier": "P",
+  "source": "the range way.f.l7.cos to way.f.l10.cos, written once"
+ },
+ "range.cos.krr": {
+  "value": "0.34–0.64",
+  "text": "0.34–0.64",
+  "tier": "P",
+  "source": "the range dec16.krr.cos.l2 to dec16.krr.cos.l10, written once"
+ },
+ "range.cos.nn": {
+  "value": "0.27–0.60",
+  "text": "0.27–0.60",
+  "tier": "P",
+  "source": "the range dec16.nn.cos.l2 to dec16.nn.cos.l10, written once"
+ },
+ "range.cos.pca": {
+  "value": "0.39–0.69",
+  "text": "0.39–0.69",
+  "tier": "P",
+  "source": "the range dec16.pca.cos.l3 to dec16.pca.cos.l10, written once"
+ },
+ "range.ctl.gap": {
+  "value": "31–38",
+  "text": "31–38",
+  "tier": "P",
+  "source": "the range ctl.gap.min to ctl.gap.max, written once"
+ },
+ "range.fit.agree": {
+  "value": "14–30%",
+  "text": "14–30%",
+  "tier": "P",
+  "source": "the range dec16.lp.agree.l5 to dec16.mlp.agree.l5, written once"
+ },
+ "range.fit.cos": {
+  "value": "0.38–0.41",
+  "text": "0.38–0.41",
+  "tier": "P",
+  "source": "the range dec16.lpz.cos.l5 to dec16.krr.cos.l5, written once"
+ },
+ "range.gap": {
+  "value": "0.04–0.08",
+  "text": "0.04–0.08",
+  "tier": "P",
+  "source": "the range gap.min to gap.max, written once"
  },
  "range.joint2": {
   "value": "73–83%",

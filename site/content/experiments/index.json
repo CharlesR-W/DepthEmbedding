@@ -1,7 +1,7 @@
 [
   {"id":"training-choices", "group":"probing", "tier":"report", "title":"Which training choices change the embedding?"},
   {"id":"settings", "group":"probing", "tier":"report", "title":"Does the embedding depend on the method's settings?"},
-  {"id":"clusters", "group":"probing", "tier":"report", "pending":true, "title":"Are the clusters units the network treats alike?"},
+  {"id":"clusters", "group":"probing", "tier":"report", "title":"Are the clusters units the network treats alike?"},
   {"id":"inversion", "group":"inverting", "tier":"report", "title":"Can embedding coordinates be mapped back to activations?"},
   {"id":"planted", "group":"probing", "tier":"report", "title":"Does SLaTE recover a planted hierarchy?"},
   {"id":"round-2026-12-10", "group":"probing", "tier":"archive", "story":true, "title":"What held up in the 10 December robustness round?"},

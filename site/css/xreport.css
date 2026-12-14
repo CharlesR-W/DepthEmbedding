@@ -155,3 +155,23 @@
 .xp .rp-row.rc-wide { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
 .xp .rp-row.rc-even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 @media (max-width: 760px) { .xp .rp-row.rc-wide, .xp .rp-row.rc-even { grid-template-columns: minmax(0, 1fr); } }
+.xp .ri-keyfig dl.ri-key { display: grid; grid-template-columns: max-content 1fr; gap: 5px 14px; margin: 4px 0 0; font: 13px/1.4 var(--sans); }
+.xp .ri-keyfig dl.ri-key dt { font-weight: 650; color: var(--fg); white-space: nowrap; }
+.xp .ri-keyfig dl.ri-key dd { margin: 0; color: var(--ink-2); }
+.xp p.ri-legend { color: var(--ink-2); }
+.xp p.ri-legend span { display: inline-block; margin: 0 14px 2px 0; }
+.xp .rp-row p.ri-legend svg.ri-sw { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; margin-right: 5px; }
+.xp p.ri-legend + p.rp-note { color: var(--ink-2); }
+/* ---------- clusters report (rc-*), round 2: lead plot beside the clusterings compared, verdict cards in a row beneath */
+.xp .rp-sumgrid.rc-sum2 { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); column-gap: 22px; row-gap: 16px; }
+.xp .rc-sum2 .rc-arms { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px 11px; }
+.xp .rc-kind { margin-left: auto; font: 600 10px/1 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--mute); border: 1px solid var(--line); border-radius: 999px; padding: 3px 7px; }
+.xp .rc-cardrow { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.xp .rc-cards { display: grid; gap: 10px; grid-template-columns: repeat(var(--m, 1), minmax(0, 1fr)); align-items: stretch; }
+.xp .rc-cards.rc-c3 { --m: 3; }
+@media (max-width: 900px) {
+  .xp .rp-sumgrid.rc-sum2 { grid-template-columns: minmax(0, 1fr); }
+  .xp .rc-sum2 .rc-lead { max-width: 620px; }
+  .xp .rc-cardrow { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
+}
+@media (max-width: 560px) { .xp .rc-cards.rc-c3 { --m: 1; } }
