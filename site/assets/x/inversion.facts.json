@@ -1,0 +1,1346 @@
+{
+ "agree.a.1": {
+  "value": 0.193,
+  "text": "19%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[a].y[0] (site 1); share of the held-out images"
+ },
+ "agree.a.10": {
+  "value": 0.9534999999999999,
+  "text": "95%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[a].y[9] (site 10); share of the held-out images"
+ },
+ "agree.a.2": {
+  "value": 0.122,
+  "text": "12%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[a].y[1] (site 2); share of the held-out images"
+ },
+ "agree.a.3": {
+  "value": 0.1325,
+  "text": "13%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[a].y[2] (site 3); share of the held-out images"
+ },
+ "agree.a.4": {
+  "value": 0.0885,
+  "text": "9%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[a].y[3] (site 4); share of the held-out images"
+ },
+ "agree.a.5": {
+  "value": 0.1805,
+  "text": "18%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[a].y[4] (site 5); share of the held-out images"
+ },
+ "agree.a.6": {
+  "value": 0.644,
+  "text": "64%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[a].y[5] (site 6); share of the held-out images"
+ },
+ "agree.a.7": {
+  "value": 0.6919999999999998,
+  "text": "69%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[a].y[6] (site 7); share of the held-out images"
+ },
+ "agree.a.8": {
+  "value": 0.8595,
+  "text": "86%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[a].y[7] (site 8); share of the held-out images"
+ },
+ "agree.a.9": {
+  "value": 0.922,
+  "text": "92%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[a].y[8] (site 9); share of the held-out images"
+ },
+ "agree.a.pooled": {
+  "value": 0.9565,
+  "text": "96%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[a].y[10] (site pooled); share of the held-out images"
+ },
+ "agree.c.1": {
+  "value": 0.39,
+  "text": "39%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[c].y[0] (site 1); share of the held-out images"
+ },
+ "agree.c.10": {
+  "value": 0.9525,
+  "text": "95%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[c].y[9] (site 10); share of the held-out images"
+ },
+ "agree.c.2": {
+  "value": 0.482,
+  "text": "48%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[c].y[1] (site 2); share of the held-out images"
+ },
+ "agree.c.3": {
+  "value": 0.568,
+  "text": "57%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[c].y[2] (site 3); share of the held-out images"
+ },
+ "agree.c.4": {
+  "value": 0.687,
+  "text": "69%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[c].y[3] (site 4); share of the held-out images"
+ },
+ "agree.c.5": {
+  "value": 0.7509999999999999,
+  "text": "75%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[c].y[4] (site 5); share of the held-out images"
+ },
+ "agree.c.6": {
+  "value": 0.829,
+  "text": "83%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[c].y[5] (site 6); share of the held-out images"
+ },
+ "agree.c.7": {
+  "value": 0.877,
+  "text": "88%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[c].y[6] (site 7); share of the held-out images"
+ },
+ "agree.c.8": {
+  "value": 0.914,
+  "text": "91%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[c].y[7] (site 8); share of the held-out images"
+ },
+ "agree.c.9": {
+  "value": 0.9384999999999999,
+  "text": "94%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[c].y[8] (site 9); share of the held-out images"
+ },
+ "agree.c.pooled": {
+  "value": 0.9570000000000001,
+  "text": "96%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[c].y[10] (site pooled); share of the held-out images"
+ },
+ "agree.d.1": {
+  "value": 0.397,
+  "text": "40%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[d].y[0] (site 1); share of the held-out images"
+ },
+ "agree.d.10": {
+  "value": 0.9519999999999998,
+  "text": "95%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[d].y[9] (site 10); share of the held-out images"
+ },
+ "agree.d.2": {
+  "value": 0.4875,
+  "text": "49%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[d].y[1] (site 2); share of the held-out images"
+ },
+ "agree.d.3": {
+  "value": 0.58,
+  "text": "58%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[d].y[2] (site 3); share of the held-out images"
+ },
+ "agree.d.4": {
+  "value": 0.687,
+  "text": "69%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[d].y[3] (site 4); share of the held-out images"
+ },
+ "agree.d.5": {
+  "value": 0.755,
+  "text": "76%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[d].y[4] (site 5); share of the held-out images"
+ },
+ "agree.d.6": {
+  "value": 0.8275,
+  "text": "83%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[d].y[5] (site 6); share of the held-out images"
+ },
+ "agree.d.7": {
+  "value": 0.8755,
+  "text": "88%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[d].y[6] (site 7); share of the held-out images"
+ },
+ "agree.d.8": {
+  "value": 0.9155,
+  "text": "92%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[d].y[7] (site 8); share of the held-out images"
+ },
+ "agree.d.9": {
+  "value": 0.939,
+  "text": "94%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[d].y[8] (site 9); share of the held-out images"
+ },
+ "agree.d.pooled": {
+  "value": 0.9570000000000001,
+  "text": "96%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[d].y[10] (site pooled); share of the held-out images"
+ },
+ "agree.f.1": {
+  "value": 0.7335,
+  "text": "73%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[f].y[0] (site 1); share of the held-out images"
+ },
+ "agree.f.10": {
+  "value": 0.9255,
+  "text": "93%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[f].y[9] (site 10); share of the held-out images"
+ },
+ "agree.f.2": {
+  "value": 0.7425,
+  "text": "74%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[f].y[1] (site 2); share of the held-out images"
+ },
+ "agree.f.3": {
+  "value": 0.7655,
+  "text": "77%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[f].y[2] (site 3); share of the held-out images"
+ },
+ "agree.f.4": {
+  "value": 0.7955,
+  "text": "80%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[f].y[3] (site 4); share of the held-out images"
+ },
+ "agree.f.5": {
+  "value": 0.834,
+  "text": "83%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[f].y[4] (site 5); share of the held-out images"
+ },
+ "agree.f.6": {
+  "value": 0.858,
+  "text": "86%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[f].y[5] (site 6); share of the held-out images"
+ },
+ "agree.f.7": {
+  "value": 0.883,
+  "text": "88%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[f].y[6] (site 7); share of the held-out images"
+ },
+ "agree.f.8": {
+  "value": 0.8985,
+  "text": "90%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[f].y[7] (site 8); share of the held-out images"
+ },
+ "agree.f.9": {
+  "value": 0.9145,
+  "text": "91%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[f].y[8] (site 9); share of the held-out images"
+ },
+ "agree.f.pooled": {
+  "value": 0.9415,
+  "text": "94%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[f].y[10] (site pooled); share of the held-out images"
+ },
+ "agree.g.1": {
+  "value": 0.09049999999999998,
+  "text": "9%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[g].y[0] (site 1); share of the held-out images"
+ },
+ "agree.g.10": {
+  "value": 0.09049999999999998,
+  "text": "9%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[g].y[9] (site 10); share of the held-out images"
+ },
+ "agree.g.2": {
+  "value": 0.09049999999999998,
+  "text": "9%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[g].y[1] (site 2); share of the held-out images"
+ },
+ "agree.g.3": {
+  "value": 0.10100000000000002,
+  "text": "10%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[g].y[2] (site 3); share of the held-out images"
+ },
+ "agree.g.4": {
+  "value": 0.09049999999999998,
+  "text": "9%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[g].y[3] (site 4); share of the held-out images"
+ },
+ "agree.g.5": {
+  "value": 0.0925,
+  "text": "9%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[g].y[4] (site 5); share of the held-out images"
+ },
+ "agree.g.6": {
+  "value": 0.10100000000000002,
+  "text": "10%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[g].y[5] (site 6); share of the held-out images"
+ },
+ "agree.g.7": {
+  "value": 0.10100000000000002,
+  "text": "10%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[g].y[6] (site 7); share of the held-out images"
+ },
+ "agree.g.8": {
+  "value": 0.09049999999999998,
+  "text": "9%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[g].y[7] (site 8); share of the held-out images"
+ },
+ "agree.g.9": {
+  "value": 0.106,
+  "text": "11%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[g].y[8] (site 9); share of the held-out images"
+ },
+ "agree.g.pooled": {
+  "value": 0.09049999999999998,
+  "text": "9%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[g].y[10] (site pooled); share of the held-out images"
+ },
+ "chance.max": {
+  "value": 0.106,
+  "text": "11%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[g].y; mean ablation, maximum over 11 sites"
+ },
+ "chance.min": {
+  "value": 0.09049999999999998,
+  "text": "9%",
+  "tier": "P",
+  "source": "inv-back.json:agree.series[g].y; mean ablation, minimum over 11 sites"
+ },
+ "cos.a.four.max": {
+  "value": 0.5952177822446053,
+  "text": "0.60",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[a].cells[*].cos; maximum over layers 1, 5, 7, 10"
+ },
+ "cos.a.four.min": {
+  "value": 0.3051289597054112,
+  "text": "0.31",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[a].cells[*].cos; minimum over layers 1, 5, 7, 10"
+ },
+ "cos.f.four.max": {
+  "value": 0.42693280357661695,
+  "text": "0.43",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[f].cells[*].cos; maximum over layers 1, 5, 7, 10"
+ },
+ "cos.f.four.min": {
+  "value": 0.16728221830443235,
+  "text": "0.17",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[f].cells[*].cos; minimum over layers 1, 5, 7, 10"
+ },
+ "cos.layers": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "inv-back.json:ways.sites; number of layers with cosine saved"
+ },
+ "cos.pca.four.max": {
+  "value": 0.6925150364935398,
+  "text": "0.69",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca].cells[*].cos; maximum over layers 1, 5, 7, 10"
+ },
+ "cos.pca.four.min": {
+  "value": 0.4232857819572091,
+  "text": "0.42",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca].cells[*].cos; minimum over layers 1, 5, 7, 10"
+ },
+ "inv.agree.share15.early.max": {
+  "value": 0.7345666666666666,
+  "text": "73%",
+  "tier": "P",
+  "source": "inv-back.facts.json:agree.share15.early.max ← invert/runs/length/{stem,b1,b2,b3,b4}.npz:mean fraction of neighbours (nbr_pos) with map_orig equal to h_orig; maximum"
+ },
+ "inv.agree.share15.early.min": {
+  "value": 0.5711666666666667,
+  "text": "57%",
+  "tier": "P",
+  "source": "inv-back.facts.json:agree.share15.early.min ← invert/runs/length/{stem,b1,b2,b3,b4}.npz:mean fraction of neighbours (nbr_pos) with map_orig equal to h_orig; minimum"
+ },
+ "inv.agree.tuned16.early.max": {
+  "value": 0.1945,
+  "text": "19%",
+  "tier": "P",
+  "source": "inv-back.facts.json:agree.tuned16.early.max ← data/fetch/crw-depth-invert-results/decode/P2__pr300__L12/<s>__<s>.npz:H|16|krr|agree; maximum layer mean over stem–b4"
+ },
+ "inv.c.gain.l5": {
+  "value": 1204,
+  "text": "1,204",
+  "tier": "P",
+  "source": "inv-back.facts.json:c.gain.l5 ← invert/runs/length/b4.npz:count(c|agree and not a|agree)"
+ },
+ "inv.c.loss.l5": {
+  "value": 63,
+  "text": "63",
+  "tier": "P",
+  "source": "inv-back.facts.json:c.loss.l5 ← invert/runs/length/b4.npz:count(a|agree and not c|agree)"
+ },
+ "inv.cos.a.l5": {
+  "value": 0.33232683869436963,
+  "text": "0.33",
+  "tier": "P",
+  "source": "inv-back.facts.json:cos.a.l5 ← invert/runs/length/b4.npz:a|cos; mean over H"
+ },
+ "inv.cos.f.l5": {
+  "value": 0.18344119721302068,
+  "text": "0.18",
+  "tier": "P",
+  "source": "inv-back.facts.json:cos.f.l5 ← invert/runs/length/b4.npz:f|cos; mean over H"
+ },
+ "inv.emb.k": {
+  "value": 16,
+  "text": "16",
+  "tier": "R",
+  "source": "inv-back.facts.json:emb.k ← inv-back map coordinate count"
+ },
+ "inv.held.n": {
+  "value": 2000,
+  "text": "2,000",
+  "tier": "R",
+  "source": "inv-back.facts.json:held.n ← data/fetch/crw-depth-invert-results/splits.npz:H length"
+ },
+ "inv.kept.a.early.max": {
+  "value": 0.193,
+  "text": "19%",
+  "tier": "P",
+  "source": "inv-back.facts.json:kept.a.early.max ← invert/runs/length/{stem,b1,b2,b3,b4}.npz:a|agree; mean over H; maximum"
+ },
+ "inv.kept.a.early.min": {
+  "value": 0.0885,
+  "text": "9%",
+  "tier": "P",
+  "source": "inv-back.facts.json:kept.a.early.min ← invert/runs/length/{stem,b1,b2,b3,b4}.npz:a|agree; mean over H; minimum"
+ },
+ "inv.kept.a.l10": {
+  "value": 0.9535,
+  "text": "95%",
+  "tier": "P",
+  "source": "inv-back.facts.json:kept.a.l10 ← invert/runs/length/b9.npz:a|agree; mean over H"
+ },
+ "inv.kept.a.l5": {
+  "value": 0.1805,
+  "text": "18%",
+  "tier": "P",
+  "source": "inv-back.facts.json:kept.a.l5 ← invert/runs/length/b4.npz:a|agree; mean over H"
+ },
+ "inv.kept.b.l5": {
+  "value": 0.7515,
+  "text": "75%",
+  "tier": "P",
+  "source": "inv-back.facts.json:kept.b.l5 ← invert/runs/length/b4.npz:b|agree; mean over H"
+ },
+ "inv.kept.c.l5": {
+  "value": 0.751,
+  "text": "75%",
+  "tier": "P",
+  "source": "inv-back.facts.json:kept.c.l5 ← invert/runs/length/b4.npz:c|agree; mean over H"
+ },
+ "inv.kept.f.early.max": {
+  "value": 0.834,
+  "text": "83%",
+  "tier": "P",
+  "source": "inv-back.facts.json:kept.f.early.max ← invert/runs/length/{stem,b1,b2,b3,b4}.npz:f|agree; mean over H; maximum"
+ },
+ "inv.kept.f.early.min": {
+  "value": 0.7335,
+  "text": "73%",
+  "tier": "P",
+  "source": "inv-back.facts.json:kept.f.early.min ← invert/runs/length/{stem,b1,b2,b3,b4}.npz:f|agree; mean over H; minimum"
+ },
+ "inv.kept.f.l5": {
+  "value": 0.834,
+  "text": "83%",
+  "tier": "P",
+  "source": "inv-back.facts.json:kept.f.l5 ← invert/runs/length/b4.npz:f|agree; mean over H"
+ },
+ "inv.kept.h.l5": {
+  "value": 0.7535,
+  "text": "75%",
+  "tier": "P",
+  "source": "inv-back.facts.json:kept.h.l5 ← invert/runs/length/b4.npz:h|agree; mean over H"
+ },
+ "inv.kern.pr.p2": {
+  "value": 300,
+  "text": "300",
+  "tier": "R",
+  "source": "inv-back.facts.json:kern.pr.p2 ← P2__pr300__L12: participation-ratio tag"
+ },
+ "inv.kern.pr.p8": {
+  "value": 400,
+  "text": "400",
+  "tier": "R",
+  "source": "inv-back.facts.json:kern.pr.p8 ← P8__pr400__L12: participation-ratio tag"
+ },
+ "inv.len.a.early.max": {
+  "value": 0.5379329168484166,
+  "text": "0.54",
+  "tier": "P",
+  "source": "inv-back.facts.json:len.a.early.max ← invert/runs/length/{stem,b1,b2,b3,b4}.npz:a|ratio; mean over H; maximum"
+ },
+ "inv.len.a.early.min": {
+  "value": 0.39874733434820286,
+  "text": "0.40",
+  "tier": "P",
+  "source": "inv-back.facts.json:len.a.early.min ← invert/runs/length/{stem,b1,b2,b3,b4}.npz:a|ratio; mean over H; minimum"
+ },
+ "inv.nbrs.k": {
+  "value": 15,
+  "text": "15",
+  "tier": "R",
+  "source": "inv-back.facts.json:nbrs.k ← length run neighbour count"
+ },
+ "inv.net.acc.held": {
+  "value": 0.9175,
+  "text": "92%",
+  "tier": "P",
+  "source": "inv-back.facts.json:net.acc.held ← invert/runs/length/stem.npz:h_orig == h_label; mean over H"
+ },
+ "inv.p8.n": {
+  "value": 8000,
+  "text": "8,000",
+  "tier": "R",
+  "source": "inv-back.facts.json:p8.n ← data/fetch/crw-depth-invert-results/splits.npz:P8 length"
+ },
+ "inv.p8.near.early.max": {
+  "value": 0.8290000000000001,
+  "text": "83%",
+  "tier": "S",
+  "source": "inv-back.facts.json:p8.near.early.max ← data/invert/ddm_results.json:finals[joint|16].<s>.nn1.agree[0]; stem–b4; maximum"
+ },
+ "inv.p8.near.early.min": {
+  "value": 0.6905,
+  "text": "69%",
+  "tier": "S",
+  "source": "inv-back.facts.json:p8.near.early.min ← data/invert/ddm_results.json:finals[joint|16].<s>.nn1.agree[0]; stem–b4; minimum"
+ },
+ "inv.p8.vs.p2.max": {
+  "value": 4.300000000000004,
+  "text": "4.3",
+  "tier": "P",
+  "source": "inv-back.facts.json:p8.vs.p2.max ← data/invert/decode/P8__pr400__L12/summary.json:H|16|nn|agree(_on), data/invert/ddm_results.json:finals[joint|16].<s>.nn1.agree[0] vs invert/runs/length/<s>.npz:layer means for a/e/f, stem–pool; max absolute difference in points"
+ },
+ "inv.probe.n": {
+  "value": 2000,
+  "text": "2,000",
+  "tier": "R",
+  "source": "inv-back.facts.json:probe.n ← data/fetch/crw-depth-invert-results/splits.npz:P2 length"
+ },
+ "inv.proj.k": {
+  "value": 17,
+  "text": "17",
+  "tier": "R",
+  "source": "inv-back.facts.json:proj.k ← invert/stage_decode.py:w_pca(..., K + 1)"
+ },
+ "inv.proj.l5.off": {
+  "value": 0.1485,
+  "text": "15%",
+  "tier": "P",
+  "source": "inv-back.facts.json:proj.l5.off ← data/fetch/crw-depth-invert-results/decode/P2__pr300__L12/b4__b4.npz:H|16|pca|agree; mean over H"
+ },
+ "inv.site.blend.early.max": {
+  "value": 0.2005,
+  "text": "20%",
+  "tier": "S",
+  "source": "inv-back.facts.json:site.blend.early.max ← data/invert/ddm_results.json:finals[site|16].<s>.nn15.agree[0]; stem–b4; maximum"
+ },
+ "inv.site.blend.early.min": {
+  "value": 0.113,
+  "text": "11%",
+  "tier": "S",
+  "source": "inv-back.facts.json:site.blend.early.min ← data/invert/ddm_results.json:finals[site|16].<s>.nn15.agree[0]; stem–b4; minimum"
+ },
+ "inv.site.near.early.max": {
+  "value": 0.5145,
+  "text": "51%",
+  "tier": "S",
+  "source": "inv-back.facts.json:site.near.early.max ← data/invert/ddm_results.json:finals[site|16].<s>.nn1.agree[0]; stem–b4; maximum"
+ },
+ "inv.site.near.early.min": {
+  "value": 0.309,
+  "text": "31%",
+  "tier": "S",
+  "source": "inv-back.facts.json:site.near.early.min ← data/invert/ddm_results.json:finals[site|16].<s>.nn1.agree[0]; stem–b4; minimum"
+ },
+ "range.chance": {
+  "value": "9–11%",
+  "text": "9–11%",
+  "tier": "P",
+  "source": "the range chance.min to chance.max, written once"
+ },
+ "range.joint2": {
+  "value": "73–83%",
+  "text": "73–83%",
+  "tier": "P",
+  "source": "the range kept.f.early.min to kept.f.early.max, written once"
+ },
+ "range.joint8": {
+  "value": "69–83%",
+  "text": "69–83%",
+  "tier": "P",
+  "source": "the range p8.near.early.min to p8.near.early.max, written once"
+ },
+ "range.mean": {
+  "value": "9–19%",
+  "text": "9–19%",
+  "tier": "P",
+  "source": "the range kept.a.early.min to kept.a.early.max, written once"
+ },
+ "range.own": {
+  "value": "31–51%",
+  "text": "31–51%",
+  "tier": "P",
+  "source": "the range site.near.early.min to site.near.early.max, written once"
+ },
+ "range.ownmean": {
+  "value": "11–20%",
+  "text": "11–20%",
+  "tier": "P",
+  "source": "the range site.blend.early.min to site.blend.early.max, written once"
+ },
+ "range.share": {
+  "value": "57–73%",
+  "text": "57–73%",
+  "tier": "P",
+  "source": "the range agree.share15.early.min to agree.share15.early.max, written once"
+ },
+ "sites.n": {
+  "value": 11,
+  "text": "11",
+  "tier": "P",
+  "source": "inv-back.json:agree.x; sites with top-1 agreement saved (layers 1–10, pooled)"
+ },
+ "way.a.l1.agree": {
+  "value": 0.193,
+  "text": "19%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[a].cells[stem].agree; mean over the held-out images"
+ },
+ "way.a.l1.cos": {
+  "value": 0.479590030035264,
+  "text": "0.48",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[a].cells[stem].cos; mean over the held-out images"
+ },
+ "way.a.l1.ratio": {
+  "value": 0.5379329168484166,
+  "text": "0.54",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[a].cells[stem].ratio; mean over the held-out images"
+ },
+ "way.a.l10.agree": {
+  "value": 0.9534999999999999,
+  "text": "95%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[a].cells[b9].agree; mean over the held-out images"
+ },
+ "way.a.l10.cos": {
+  "value": 0.5952177822446053,
+  "text": "0.60",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[a].cells[b9].cos; mean over the held-out images"
+ },
+ "way.a.l10.ratio": {
+  "value": 0.6725156085837056,
+  "text": "0.67",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[a].cells[b9].ratio; mean over the held-out images"
+ },
+ "way.a.l5.agree": {
+  "value": 0.1805,
+  "text": "18%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[a].cells[b4].agree; mean over the held-out images"
+ },
+ "way.a.l5.cos": {
+  "value": 0.33232683869436963,
+  "text": "0.33",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[a].cells[b4].cos; mean over the held-out images"
+ },
+ "way.a.l5.ratio": {
+  "value": 0.4250273550336289,
+  "text": "0.43",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[a].cells[b4].ratio; mean over the held-out images"
+ },
+ "way.a.l7.agree": {
+  "value": 0.6919999999999998,
+  "text": "69%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[a].cells[b6].agree; mean over the held-out images"
+ },
+ "way.a.l7.cos": {
+  "value": 0.3051289597054112,
+  "text": "0.31",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[a].cells[b6].cos; mean over the held-out images"
+ },
+ "way.a.l7.ratio": {
+  "value": 0.40905509993469175,
+  "text": "0.41",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[a].cells[b6].ratio; mean over the held-out images"
+ },
+ "way.b.l1.agree": {
+  "value": 0.366,
+  "text": "37%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[b].cells[stem].agree; mean over the held-out images"
+ },
+ "way.b.l1.cos": {
+  "value": 0.47959003003983014,
+  "text": "0.48",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[b].cells[stem].cos; mean over the held-out images"
+ },
+ "way.b.l1.ratio": {
+  "value": 1.0149203121607306,
+  "text": "1.01",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[b].cells[stem].ratio; mean over the held-out images"
+ },
+ "way.b.l10.agree": {
+  "value": 0.9519999999999998,
+  "text": "95%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[b].cells[b9].agree; mean over the held-out images"
+ },
+ "way.b.l10.cos": {
+  "value": 0.5952177822376139,
+  "text": "0.60",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[b].cells[b9].cos; mean over the held-out images"
+ },
+ "way.b.l10.ratio": {
+  "value": 1.0143220550290712,
+  "text": "1.01",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[b].cells[b9].ratio; mean over the held-out images"
+ },
+ "way.b.l5.agree": {
+  "value": 0.7515,
+  "text": "75%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[b].cells[b4].agree; mean over the held-out images"
+ },
+ "way.b.l5.cos": {
+  "value": 0.3323268386918925,
+  "text": "0.33",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[b].cells[b4].cos; mean over the held-out images"
+ },
+ "way.b.l5.ratio": {
+  "value": 1.003213438084922,
+  "text": "1.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[b].cells[b4].ratio; mean over the held-out images"
+ },
+ "way.b.l7.agree": {
+  "value": 0.8755,
+  "text": "88%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[b].cells[b6].agree; mean over the held-out images"
+ },
+ "way.b.l7.cos": {
+  "value": 0.3051289597035975,
+  "text": "0.31",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[b].cells[b6].cos; mean over the held-out images"
+ },
+ "way.b.l7.ratio": {
+  "value": 1.004834069656257,
+  "text": "1.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[b].cells[b6].ratio; mean over the held-out images"
+ },
+ "way.c.l1.agree": {
+  "value": 0.39,
+  "text": "39%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[c].cells[stem].agree; mean over the held-out images"
+ },
+ "way.c.l1.cos": {
+  "value": 0.4795900300377084,
+  "text": "0.48",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[c].cells[stem].cos; mean over the held-out images"
+ },
+ "way.c.l1.ratio": {
+  "value": 1.0000000012765244,
+  "text": "1.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[c].cells[stem].ratio; mean over the held-out images"
+ },
+ "way.c.l10.agree": {
+  "value": 0.9525,
+  "text": "95%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[c].cells[b9].agree; mean over the held-out images"
+ },
+ "way.c.l10.cos": {
+  "value": 0.595217782274299,
+  "text": "0.60",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[c].cells[b9].cos; mean over the held-out images"
+ },
+ "way.c.l10.ratio": {
+  "value": 0.999999998595896,
+  "text": "1.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[c].cells[b9].ratio; mean over the held-out images"
+ },
+ "way.c.l5.agree": {
+  "value": 0.7509999999999999,
+  "text": "75%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[c].cells[b4].agree; mean over the held-out images"
+ },
+ "way.c.l5.cos": {
+  "value": 0.33232683870064295,
+  "text": "0.33",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[c].cells[b4].cos; mean over the held-out images"
+ },
+ "way.c.l5.ratio": {
+  "value": 0.9999999997628805,
+  "text": "1.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[c].cells[b4].ratio; mean over the held-out images"
+ },
+ "way.c.l7.agree": {
+  "value": 0.877,
+  "text": "88%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[c].cells[b6].agree; mean over the held-out images"
+ },
+ "way.c.l7.cos": {
+  "value": 0.30512895969173975,
+  "text": "0.31",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[c].cells[b6].cos; mean over the held-out images"
+ },
+ "way.c.l7.ratio": {
+  "value": 1.0000000010052073,
+  "text": "1.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[c].cells[b6].ratio; mean over the held-out images"
+ },
+ "way.d.l1.agree": {
+  "value": 0.397,
+  "text": "40%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[d].cells[stem].agree; mean over the held-out images"
+ },
+ "way.d.l1.cos": {
+  "value": 0.4795900300386037,
+  "text": "0.48",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[d].cells[stem].cos; mean over the held-out images"
+ },
+ "way.d.l1.ratio": {
+  "value": 1.0139561806521487,
+  "text": "1.01",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[d].cells[stem].ratio; mean over the held-out images"
+ },
+ "way.d.l10.agree": {
+  "value": 0.9519999999999998,
+  "text": "95%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[d].cells[b9].agree; mean over the held-out images"
+ },
+ "way.d.l10.cos": {
+  "value": 0.5952177822579691,
+  "text": "0.60",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[d].cells[b9].cos; mean over the held-out images"
+ },
+ "way.d.l10.ratio": {
+  "value": 1.04071415815951,
+  "text": "1.04",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[d].cells[b9].ratio; mean over the held-out images"
+ },
+ "way.d.l5.agree": {
+  "value": 0.755,
+  "text": "76%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[d].cells[b4].agree; mean over the held-out images"
+ },
+ "way.d.l5.cos": {
+  "value": 0.33232683870164087,
+  "text": "0.33",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[d].cells[b4].cos; mean over the held-out images"
+ },
+ "way.d.l5.ratio": {
+  "value": 1.0033410272457146,
+  "text": "1.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[d].cells[b4].ratio; mean over the held-out images"
+ },
+ "way.d.l7.agree": {
+  "value": 0.8755,
+  "text": "88%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[d].cells[b6].agree; mean over the held-out images"
+ },
+ "way.d.l7.cos": {
+  "value": 0.3051289597161965,
+  "text": "0.31",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[d].cells[b6].cos; mean over the held-out images"
+ },
+ "way.d.l7.ratio": {
+  "value": 1.0031732609309634,
+  "text": "1.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[d].cells[b6].ratio; mean over the held-out images"
+ },
+ "way.e.l1.agree": {
+  "value": 0.3925,
+  "text": "39%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[e].cells[stem].agree; mean over the held-out images"
+ },
+ "way.e.l1.cos": {
+  "value": 0.4799830039549946,
+  "text": "0.48",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[e].cells[stem].cos; mean over the held-out images"
+ },
+ "way.e.l1.ratio": {
+  "value": 1.0000000002455212,
+  "text": "1.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[e].cells[stem].ratio; mean over the held-out images"
+ },
+ "way.e.l10.agree": {
+  "value": 0.9519999999999998,
+  "text": "95%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[e].cells[b9].agree; mean over the held-out images"
+ },
+ "way.e.l10.cos": {
+  "value": 0.5950246827409864,
+  "text": "0.60",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[e].cells[b9].cos; mean over the held-out images"
+ },
+ "way.e.l10.ratio": {
+  "value": 1.0000000004953182,
+  "text": "1.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[e].cells[b9].ratio; mean over the held-out images"
+ },
+ "way.e.l5.agree": {
+  "value": 0.747,
+  "text": "75%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[e].cells[b4].agree; mean over the held-out images"
+ },
+ "way.e.l5.cos": {
+  "value": 0.3327930668901338,
+  "text": "0.33",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[e].cells[b4].cos; mean over the held-out images"
+ },
+ "way.e.l5.ratio": {
+  "value": 0.9999999993345682,
+  "text": "1.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[e].cells[b4].ratio; mean over the held-out images"
+ },
+ "way.e.l7.agree": {
+  "value": 0.8755,
+  "text": "88%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[e].cells[b6].agree; mean over the held-out images"
+ },
+ "way.e.l7.cos": {
+  "value": 0.3055647611341173,
+  "text": "0.31",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[e].cells[b6].cos; mean over the held-out images"
+ },
+ "way.e.l7.ratio": {
+  "value": 1.0000000000565217,
+  "text": "1.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[e].cells[b6].ratio; mean over the held-out images"
+ },
+ "way.f.l1.agree": {
+  "value": 0.7335,
+  "text": "73%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[f].cells[stem].agree; mean over the held-out images"
+ },
+ "way.f.l1.cos": {
+  "value": 0.30489014461930514,
+  "text": "0.30",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[f].cells[stem].cos; mean over the held-out images"
+ },
+ "way.f.l1.ratio": {
+  "value": 1.0137924962235116,
+  "text": "1.01",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[f].cells[stem].ratio; mean over the held-out images"
+ },
+ "way.f.l10.agree": {
+  "value": 0.9255,
+  "text": "93%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[f].cells[b9].agree; mean over the held-out images"
+ },
+ "way.f.l10.cos": {
+  "value": 0.42693280357661695,
+  "text": "0.43",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[f].cells[b9].cos; mean over the held-out images"
+ },
+ "way.f.l10.ratio": {
+  "value": 1.0410278110543416,
+  "text": "1.04",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[f].cells[b9].ratio; mean over the held-out images"
+ },
+ "way.f.l5.agree": {
+  "value": 0.834,
+  "text": "83%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[f].cells[b4].agree; mean over the held-out images"
+ },
+ "way.f.l5.cos": {
+  "value": 0.18344119721302068,
+  "text": "0.18",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[f].cells[b4].cos; mean over the held-out images"
+ },
+ "way.f.l5.ratio": {
+  "value": 1.0038495260572877,
+  "text": "1.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[f].cells[b4].ratio; mean over the held-out images"
+ },
+ "way.f.l7.agree": {
+  "value": 0.883,
+  "text": "88%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[f].cells[b6].agree; mean over the held-out images"
+ },
+ "way.f.l7.cos": {
+  "value": 0.16728221830443235,
+  "text": "0.17",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[f].cells[b6].cos; mean over the held-out images"
+ },
+ "way.f.l7.ratio": {
+  "value": 1.004868109356119,
+  "text": "1.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[f].cells[b6].ratio; mean over the held-out images"
+ },
+ "way.g.l1.agree": {
+  "value": 0.09049999999999998,
+  "text": "9%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[g].cells[stem].agree; mean over the held-out images"
+ },
+ "way.g.l1.ratio": {
+  "value": 0.0,
+  "text": "0.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[g].cells[stem].ratio; mean over the held-out images"
+ },
+ "way.g.l10.agree": {
+  "value": 0.09049999999999998,
+  "text": "9%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[g].cells[b9].agree; mean over the held-out images"
+ },
+ "way.g.l10.ratio": {
+  "value": 0.0,
+  "text": "0.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[g].cells[b9].ratio; mean over the held-out images"
+ },
+ "way.g.l5.agree": {
+  "value": 0.0925,
+  "text": "9%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[g].cells[b4].agree; mean over the held-out images"
+ },
+ "way.g.l5.ratio": {
+  "value": 0.0,
+  "text": "0.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[g].cells[b4].ratio; mean over the held-out images"
+ },
+ "way.g.l7.agree": {
+  "value": 0.10100000000000002,
+  "text": "10%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[g].cells[b6].agree; mean over the held-out images"
+ },
+ "way.g.l7.ratio": {
+  "value": 0.0,
+  "text": "0.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[g].cells[b6].ratio; mean over the held-out images"
+ },
+ "way.h.l1.agree": {
+  "value": 0.3945,
+  "text": "39%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[h].cells[stem].agree; mean over the held-out images"
+ },
+ "way.h.l1.cos": {
+  "value": 0.4795900300343221,
+  "text": "0.48",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[h].cells[stem].cos; mean over the held-out images"
+ },
+ "way.h.l1.ratio": {
+  "value": 1.0043103920594414,
+  "text": "1.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[h].cells[stem].ratio; mean over the held-out images"
+ },
+ "way.h.l10.agree": {
+  "value": 0.9519999999999998,
+  "text": "95%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[h].cells[b9].agree; mean over the held-out images"
+ },
+ "way.h.l10.cos": {
+  "value": 0.5952177822376529,
+  "text": "0.60",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[h].cells[b9].cos; mean over the held-out images"
+ },
+ "way.h.l10.ratio": {
+  "value": 1.0311768469490696,
+  "text": "1.03",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[h].cells[b9].ratio; mean over the held-out images"
+ },
+ "way.h.l5.agree": {
+  "value": 0.7535,
+  "text": "75%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[h].cells[b4].agree; mean over the held-out images"
+ },
+ "way.h.l5.cos": {
+  "value": 0.3323268387015352,
+  "text": "0.33",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[h].cells[b4].cos; mean over the held-out images"
+ },
+ "way.h.l5.ratio": {
+  "value": 1.0004217591645415,
+  "text": "1.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[h].cells[b4].ratio; mean over the held-out images"
+ },
+ "way.h.l7.agree": {
+  "value": 0.8745,
+  "text": "87%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[h].cells[b6].agree; mean over the held-out images"
+ },
+ "way.h.l7.cos": {
+  "value": 0.305128959703339,
+  "text": "0.31",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[h].cells[b6].cos; mean over the held-out images"
+ },
+ "way.h.l7.ratio": {
+  "value": 1.0010488434620177,
+  "text": "1.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[h].cells[b6].ratio; mean over the held-out images"
+ },
+ "way.pca.l1.agree": {
+  "value": 0.0965,
+  "text": "10%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca].cells[stem].agree; mean over the held-out images"
+ },
+ "way.pca.l1.cos": {
+  "value": 0.6201960673630238,
+  "text": "0.62",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca].cells[stem].cos; mean over the held-out images"
+ },
+ "way.pca.l1.ratio": {
+  "value": 0.6201960673630238,
+  "text": "0.62",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca].cells[stem].ratio; mean over the held-out images"
+ },
+ "way.pca.l10.agree": {
+  "value": 0.9565,
+  "text": "96%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca].cells[b9].agree; mean over the held-out images"
+ },
+ "way.pca.l10.cos": {
+  "value": 0.6925150364935398,
+  "text": "0.69",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca].cells[b9].cos; mean over the held-out images"
+ },
+ "way.pca.l10.ratio": {
+  "value": 0.6925150364935398,
+  "text": "0.69",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca].cells[b9].ratio; mean over the held-out images"
+ },
+ "way.pca.l5.agree": {
+  "value": 0.1485,
+  "text": "15%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca].cells[b4].agree; mean over the held-out images"
+ },
+ "way.pca.l5.cos": {
+  "value": 0.44722053114324806,
+  "text": "0.45",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca].cells[b4].cos; mean over the held-out images"
+ },
+ "way.pca.l5.ratio": {
+  "value": 0.44722053114324806,
+  "text": "0.45",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca].cells[b4].ratio; mean over the held-out images"
+ },
+ "way.pca.l7.agree": {
+  "value": 0.4325,
+  "text": "43%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca].cells[b6].agree; mean over the held-out images"
+ },
+ "way.pca.l7.cos": {
+  "value": 0.4232857819572091,
+  "text": "0.42",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca].cells[b6].cos; mean over the held-out images"
+ },
+ "way.pca.l7.ratio": {
+  "value": 0.4232857819572091,
+  "text": "0.42",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca].cells[b6].ratio; mean over the held-out images"
+ },
+ "way.pca_on.l1.agree": {
+  "value": 0.124,
+  "text": "12%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca_on].cells[stem].agree; mean over the held-out images"
+ },
+ "way.pca_on.l1.cos": {
+  "value": 0.6201960673630238,
+  "text": "0.62",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca_on].cells[stem].cos; mean over the held-out images"
+ },
+ "way.pca_on.l1.ratio": {
+  "value": 1.0,
+  "text": "1.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca_on].cells[stem].ratio; mean over the held-out images"
+ },
+ "way.pca_on.l10.agree": {
+  "value": 0.958,
+  "text": "96%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca_on].cells[b9].agree; mean over the held-out images"
+ },
+ "way.pca_on.l10.cos": {
+  "value": 0.6925150364935398,
+  "text": "0.69",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca_on].cells[b9].cos; mean over the held-out images"
+ },
+ "way.pca_on.l10.ratio": {
+  "value": 1.0,
+  "text": "1.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca_on].cells[b9].ratio; mean over the held-out images"
+ },
+ "way.pca_on.l5.agree": {
+  "value": 0.428,
+  "text": "43%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca_on].cells[b4].agree; mean over the held-out images"
+ },
+ "way.pca_on.l5.cos": {
+  "value": 0.44722053114324806,
+  "text": "0.45",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca_on].cells[b4].cos; mean over the held-out images"
+ },
+ "way.pca_on.l5.ratio": {
+  "value": 1.0,
+  "text": "1.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca_on].cells[b4].ratio; mean over the held-out images"
+ },
+ "way.pca_on.l7.agree": {
+  "value": 0.537,
+  "text": "54%",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca_on].cells[b6].agree; mean over the held-out images"
+ },
+ "way.pca_on.l7.cos": {
+  "value": 0.4232857819572091,
+  "text": "0.42",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca_on].cells[b6].cos; mean over the held-out images"
+ },
+ "way.pca_on.l7.ratio": {
+  "value": 1.0,
+  "text": "1.00",
+  "tier": "P",
+  "source": "inv-back.json:ways.rows[pca_on].cells[b6].ratio; mean over the held-out images"
+ }
+}
