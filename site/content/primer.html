@@ -1,13 +1,18 @@
-<!-- Primer tab (rewritten 10 Dec 2026 to follow the talk's argument). A scrolling page of "slides" in five parts:
-     the problem, activation cells, building SLaTE (two ideas, then four steps), results, and what is provisional.
-     Each slide: a kicker (its part, and n / N), a headline that states a claim or a step, a line or two of comment, one
-     figure, and optionally a collapsed "In detail" box with exact definitions. Figures come from two places:
+<!-- Primer tab (restructured 14 Dec 2026). A mainline that follows the talk's argument, and one folded technical note
+     per design choice, placed under the step where the choice is made.
+     Mainline: a scrolling page of "slides" in five parts (the problem, activation cells, two ideas, building SLaTE in
+     four steps, reading the plots). Each slide: a kicker (its part, and n / N), a headline that states a claim or a
+     step, a line or two of comment, one figure. Results are on the Talk tab; Part 5 shows one example of each kind of
+     plot and says how to read it.
+     Technical notes: <details class="p-note" id="m-..."> blocks, linkable as #primer/m-... (the router opens them).
+     Figures come from two places:
        figure.pfig[data-fig]  drawn by js/primer.js (players, toys, the viewer guide);
        figure.tfig[data-tfig] the talk's own figure modules, drawn by js/primer.js through the talk's registries. Each sits
                               inside <div class="talk p-tk"> so that the talk's scoped CSS applies to it.
      Slides with data-mstep get the talk's four-step orientation strip under their headline (js/primer.js).
      The first slide of a part carries .p-stepstart (a heavier divider); later slides of the same part carry .p-stepcont.
-     Every number here comes from assets/talk/results_curves.json, assets/talk/sets/*, or content/method.html. -->
+     Every number here comes from assets/talk/results_curves.json, assets/talk/sets/*, assets/primer/toys.json,
+     assets/x/*.facts.json or content/method.html. -->
 
 <nav class="p-rail" aria-label="Primer slides">
   <ol>
@@ -16,28 +21,26 @@
     <li><a href="#primer/p-coarse" data-p="coarse" title="Coarse-graining"><span>Coarse-graining</span></a></li>
     <li class="p-rail-step"><a href="#primer/p-plateaus" data-p="plateaus" title="2 · Activation cells"><span>2 · Activation cells</span></a></li>
     <li><a href="#primer/p-meso" data-p="meso" title="Mesoscale structure"><span>Mesoscale structure</span></a></li>
-    <li class="p-rail-step"><a href="#primer/p-idea1" data-p="idea1" title="3 · Building SLaTE"><span>3 · Building SLaTE</span></a></li>
-    <li><a href="#primer/p-graph" data-p="graph" title="Step 1 · Graph"><span>Step 1 · Graph</span></a></li>
+    <li class="p-rail-step"><a href="#primer/p-idea1" data-p="idea1" title="3 · Two ideas"><span>3 · Two ideas</span></a></li>
+    <li class="p-rail-step"><a href="#primer/p-graph" data-p="graph" title="4 · Building SLaTE: graph"><span>4 · Step 1 · Graph</span></a></li>
     <li><a href="#primer/p-embed" data-p="embed" title="Step 2 · Embed"><span>Step 2 · Embed</span></a></li>
     <li><a href="#primer/p-couple" data-p="couple" title="Step 3 · Couple"><span>Step 3 · Couple</span></a></li>
     <li><a href="#primer/p-cluster" data-p="cluster" title="Step 4 · Cluster"><span>Step 4 · Cluster</span></a></li>
-    <li class="p-rail-step"><a href="#primer/p-run" data-p="run" title="4 · Results"><span>4 · Results</span></a></li>
-    <li><a href="#primer/p-lineup" data-p="lineup" title="Architectures"><span>Architectures</span></a></li>
-    <li><a href="#primer/p-data" data-p="data" title="Training data"><span>Training data</span></a></li>
-    <li><a href="#primer/p-objective" data-p="objective" title="Objectives"><span>Objectives</span></a></li>
-    <li><a href="#primer/p-clusters-depth" data-p="clusters-depth" title="Clusters"><span>Clusters</span></a></li>
-    <li class="p-rail-step"><a href="#primer/p-caveats" data-p="caveats" title="5 · Provisional"><span>5 · Provisional</span></a></li>
-    <li><a href="#primer/p-viewer" data-p="viewer" title="The viewer"><span>The viewer</span></a></li>
+    <li class="p-rail-step"><a href="#primer/p-read-map" data-p="read-map" title="5 · Reading the plots: maps"><span>5 · Reading: maps</span></a></li>
+    <li><a href="#primer/p-read-curve" data-p="read-curve" title="Reading: comparison curves"><span>Comparison curves</span></a></li>
+    <li><a href="#primer/p-read-clusters" data-p="read-clusters" title="Reading: clusters"><span>Clusters</span></a></li>
+    <li class="p-rail-step"><a href="#primer/p-viewer" data-p="viewer" title="Where next"><span>Where next</span></a></li>
   </ol>
 </nav>
 
 <!-- ============================================================ hero -->
 <section class="pslide p-hero" id="p-hero">
   <p class="p-kicker">Primer</p>
-  <h1>SLaTE: one map of what a network does to a set of images, at every layer at once, built from its activations alone.</h1>
-  <p class="p-lede">Supra-Laplacian Trajectory Embedding. Below, the same 2,000 images at one layer of two networks of
-  different depth, mapped three ways. Only the right-hand maps were built to follow each image through all of a
-  network's layers. As the lit layer moves through depth, see which maps you can follow.</p>
+  <h1>SLaTE: one map of what a network does to a set of inputs, at every layer at once, built from its activations alone.</h1>
+  <p class="p-lede">Supra-Laplacian Trajectory Embedding. This page gives the argument and the mathematics; the
+  results are in <a href="#talk">the talk</a>. Below, the same 2,000 images at one layer of two networks of different
+  depth, mapped three ways. Only the right-hand maps were built to follow each image through all of a network's
+  layers.</p>
 
   <div class="talk p-tk">
     <figure class="tfig" data-tfig="method-four"><div class="tfig-body"></div></figure>
@@ -47,13 +50,29 @@
   CIFAR-10 test image (colour = class). PCA and UMAP are computed at that layer alone; SLaTE uses all of the network's
   layers. Each map is made from its own network's activations alone.</p>
 
-  <p class="p-next"><a href="#primer/p-motivation">The argument, in five parts <span aria-hidden="true">↓</span></a>
+  <div class="p-mods">
+    <p class="p-mods-h">The mainline is thirteen short steps. Each design choice has a folded note under the step where it is made:</p>
+    <ul>
+      <li><a href="#primer/m-chi2">The coarse-graining theorem, and why χ²</a></li>
+      <li><a href="#primer/m-walk">Where the randomness comes from</a></li>
+      <li><a href="#primer/m-kernel">Forming the graph: nearest neighbours, self-tuning, Sinkhorn, SNEkhorn</a></li>
+      <li><a href="#primer/m-local">Global versus local geometry, and CKA</a></li>
+      <li><a href="#primer/m-rw">What the coordinates measure</a></li>
+      <li><a href="#primer/m-supra">The supra-Laplacian</a></li>
+      <li><a href="#primer/m-coupling">Choosing the coupling strength</a></li>
+      <li><a href="#primer/m-kmeans">k-means, and the χ² information kept</a></li>
+      <li><a href="#primer/m-fit">What is fitted to draw networks together</a></li>
+      <li><a href="#primer/m-proj">The spectral projector distance, and its relation to CKA</a></li>
+    </ul>
+  </div>
+
+  <p class="p-next"><a href="#primer/p-motivation">The argument <span aria-hidden="true">↓</span></a>
   <span class="p-or">or</span> <a href="#embedding">go straight to the viewer</a></p>
 </section>
 
 <!-- ============================================================ part 1: the problem -->
 <section class="pslide p-stepstart" id="p-motivation">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 1</span> The problem</span><span class="p-num">1 / 18</span></p>
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 1</span> The problem</span><span class="p-num">1 / 13</span></p>
   <h2>Interpretability needs a coarser description of a network than its activations, and a way to compare networks.</h2>
   <p class="p-talk">A network's activations are far too detailed to read directly. Two questions follow: which inputs
   does a network treat as the same, so that they can be lumped together; and do two networks lump the same inputs
@@ -65,7 +84,7 @@
 </section>
 
 <section class="pslide p-stepcont" id="p-coarse">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 1</span> The problem</span><span class="p-num">2 / 18</span></p>
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 1</span> The problem</span><span class="p-num">2 / 13</span></p>
   <h2>Lumping inputs together loses information, and there is a best way to do it.</h2>
   <p class="p-talk">Coarse-graining replaces each input by the group it belongs to. Whatever the grouping, the groups
   can only carry less information about what happens next than the inputs did. For one measure of information the loss
@@ -81,42 +100,69 @@
   <p class="p-talk"><b>Theorem.</b> Let $X$ and $Y$ be random variables on finite sets, $X \sim \pi$, and let $B$ be
   a partition of the values of $X$. Then</p>
   <div class="p-eq">$$\underbrace{I_{\chi^2}(X;Y) - I_{\chi^2}\big(B(X);Y\big)}_{\text{information lost by lumping}} \;=\; \underbrace{\sum_x \pi(x)\,\big\lVert \Phi(x) - \bar\Phi_{B(x)} \big\rVert^2}_{\text{spread of } \Phi \text{ within the blocks}}$$</div>
-  <p class="p-eqkey">$\Phi(x)$: where $x$ goes, as a vector (defined below). &nbsp; $\bar\Phi_b$: the
-  $\pi$-weighted mean of $\Phi$ over block $b$. &nbsp; <b>Corollary:</b> the best partition into $k$ blocks is the
-  $\pi$-weighted $k$-means partition of the points $\Phi(x)$.</p>
+  <p class="p-eqkey">$\Phi(x)$: where $x$ goes, as a vector. &nbsp; $\bar\Phi_b$: the $\pi$-weighted mean of $\Phi$
+  over block $b$. &nbsp; <b>Corollary:</b> the best partition into $k$ blocks is the $\pi$-weighted $k$-means
+  partition of the points $\Phi(x)$.</p>
 
-  <details class="p-note">
-    <summary><span>The precise statement</span></summary>
+  <details class="p-note" id="m-chi2">
+    <summary><span>The coarse-graining theorem, and why χ²</span></summary>
     <div class="p-note-body">
-      <p>$X, Y$ random variables on finite sets with joint law $p$ and marginals $\pi, p_Y &gt; 0$; $B$ a partition of
-      the values of $X$. $I_{\chi^2}(X;Y) = \sum_{x,y} \frac{p(x,y)^2}{\pi(x)\,p_Y(y)} - 1$ is the $\chi^2$ mutual
-      information. $\Phi(x) = \big(\sigma_r\,u_r(x)\big)_{r\ge 1}$, with $\sigma_r, u_r$ the singular values and left
-      singular functions of $T: L^2(p_Y) \to L^2(\pi)$, $Tg(x) = \mathbb{E}[g(Y)\mid X=x]$, omitting the constant pair
-      $\sigma_0 = 1,\ u_0 = 1$. $\bar\Phi_b = \mathbb{E}[\Phi(X) \mid B(X) = b]$. “Where $x$ goes”:
+      <p><b>Statement.</b> $X, Y$ random variables on finite sets with joint law $p$ and marginals $\pi, p_Y &gt; 0$;
+      $B$ a partition of the values of $X$. The $\chi^2$ mutual information is the $\chi^2$ divergence of the joint
+      law from the product of its marginals,</p>
+      <div class="p-eq p-eq-sm">$$I_{\chi^2}(X;Y) \;=\; \sum_{x,y} \frac{p(x,y)^2}{\pi(x)\,p_Y(y)} - 1 .$$</div>
+      <p>$\Phi(x) = \big(\sigma_r\,u_r(x)\big)_{r\ge 1}$, with $\sigma_r, u_r$ the singular values and left singular
+      functions of the conditional-expectation operator $T: L^2(p_Y) \to L^2(\pi)$, $Tg(x) = \mathbb{E}[g(Y)\mid X=x]$,
+      omitting the constant pair $\sigma_0 = 1,\ u_0 = 1$. $\bar\Phi_b = \mathbb{E}[\Phi(X) \mid B(X) = b]$. Distances
+      between the points say how differently two inputs go on:
       $\lVert \Phi(x) - \Phi(x') \rVert^2 = \sum_y \big(p(y\mid x) - p(y\mid x')\big)^2 / p_Y(y)$.</p>
+      <p><b>Proof, in three lines.</b> $I_{\chi^2}(X;Y) = \mathbb{E}\,\lVert p(\cdot\mid X)/p_Y - 1\rVert^2_{L^2(p_Y)}$,
+      and $\Phi(x)$ is the coordinate vector of $p(\cdot\mid x)/p_Y - 1$ in the right singular basis, so
+      $I_{\chi^2}(X;Y) = \mathbb{E}\lVert\Phi(X)\rVert^2 = \sum_{r\ge1}\sigma_r^2$. A block's density ratio is the
+      $\pi$-weighted mean of its members', so $I_{\chi^2}(B(X);Y) = \mathbb{E}\lVert\bar\Phi_{B(X)}\rVert^2$. Subtract:
+      total variance less between-block variance is within-block variance.</p>
+      <p><b>Why χ² and not Shannon information.</b> With $\chi^2$, information is a squared length, so lumping is an
+      orthogonal projection and the loss is a variance, exactly and for every partition. For Shannon information the
+      data processing inequality $I(B(X);Y) \le I(X;Y)$ says only that information is lost, not how much, and the
+      best lumping is an information-bottleneck problem with no closed form. The two agree to second order:
+      $\mathrm{KL}(p\,\Vert\,q) \approx \tfrac12\chi^2(p\,\Vert\,q)$ when $p$ is close to $q$.</p>
       <p><b>Corollary.</b> Among partitions into $k$ blocks, the loss is smallest for the optimal $\pi$-weighted
-      $k$-means partition of the points $\Phi(x)$. The data processing inequality,
-      $I(B(X);Y) \le I(X;Y)$, says only that information can be lost and never gained; the theorem says how much is lost, for each partition.</p>
-      <p><b>The example used on this page.</b> $X$ a uniformly drawn image, $Y$ one step of a random walk on a
-      similarity graph between the images whose transition matrix $W$ is symmetric and doubly stochastic, so the
-      uniform law is its stationary law. Then $\Phi(i) = (\lambda_r u_r(i))_{r \ge 1}$ with $W u_r = \lambda_r u_r$:
-      the spectral embedding of step 2 below.</p>
-      <p><b>Why a random walk.</b> For a deterministic injective map $Y = f(X)$ the statement is vacuous:
-      $I_{\chi^2}(B(X);Y) = k-1$ for every partition into $k$ blocks, so all coarse-grainings lose the same amount. The
-      walk supplies the noise, in the same way that a small diffusion is added to a deterministic flow to define
-      coherent sets <a class="p-cite" href="#primer/p-refs">(Froyland 2013, 2015)</a>.
-      <a href="#talk/b-chi2">The proof and its scope are in the talk's backup slides.</a></p>
+      $k$-means partition of the points $\Phi(x)$.</p>
+      <p><b>Scope.</b> The identity is for one fixed joint law of $X$ and $Y$ and the full, untruncated $\Phi$. On
+      this site the coordinates are truncated to the leading singular functions, so a computed “information kept” is
+      a lower bound (<a href="#primer/m-kmeans">step 4</a>).</p>
+    </div>
+  </details>
+
+  <details class="p-note" id="m-walk">
+    <summary><span>Where the randomness comes from</span></summary>
+    <div class="p-note-body">
+      <p><b>A network is deterministic, and then the theorem says nothing.</b> For a deterministic injective map
+      $Y = f(X)$, $I_{\chi^2}(B(X);Y) = k-1$ for every partition into $k$ blocks: all coarse-grainings lose the same
+      amount, and none is preferred. Some noise is needed before “inputs that go to nearly the same place” means
+      anything.</p>
+      <p><b>The neighbour graph supplies it.</b> Take $X$ to be a uniformly drawn image and $Y$ one step of a random
+      walk on the similarity graph between the images (step 1 below). The walk blurs each image over its neighbours:
+      a discrete diffusion on the point cloud, whose scale is set by the graph and by nothing else. This is the same
+      move as adding a small diffusion to a deterministic flow in order to define coherent sets
+      <a class="p-cite" href="#primer/p-refs">(Froyland 2013, 2015)</a>.</p>
+      <p><b>With this choice the theorem's $\Phi$ is the spectral embedding.</b> If the walk's transition matrix $W$
+      is symmetric and doubly stochastic, the uniform law is its stationary law, $T = W$, and
+      $\Phi(i) = (\lambda_r u_r(i))_{r \ge 1}$ with $W u_r = \lambda_r u_r$: the coordinates of step 2. So the
+      embedding is “where an image goes in one step of the walk”, and $k$-means on it is the best coarse-graining of
+      that walk. For the coupled problem of step 3 the walk is on (image, layer) pairs
+      (<a href="#primer/m-kmeans">step 4</a>).</p>
+      <p><a href="#talk/b-chi2">The same proof and scope, as a backup slide of the talk.</a></p>
     </div>
   </details>
 </section>
 
 <!-- ============================================================ part 2: activation cells -->
 <section class="pslide p-stepstart" id="p-plateaus">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 2</span> Activation cells</span><span class="p-num">3 / 18</span></p>
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 2</span> Activation cells</span><span class="p-num">3 / 13</span></p>
   <h2>In large models, activation space is cut into cells: inside a cell, later layers barely respond.</h2>
   <p class="p-talk">Move an activation at one layer in a straight line and read off a later layer. The later
-  activation stays put for a while (a plateau), then jumps. The regions between the jumps are cells: along much
-  of the path, the later activation barely changes.</p>
+  activation stays put for a while (a plateau), then jumps. The regions between the jumps are cells.</p>
 
   <div class="talk p-tk">
     <figure class="tfig" data-tfig="cells-measure"><div class="tfig-body"></div></figure>
@@ -132,7 +178,7 @@
 </section>
 
 <section class="pslide p-stepcont" id="p-meso">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 2</span> Activation cells</span><span class="p-num">4 / 18</span></p>
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 2</span> Activation cells</span><span class="p-num">4 / 13</span></p>
   <h2>The open question is how the cells are organised: which of them a network goes on to treat alike.</h2>
   <p class="p-talk">A simplified picture: through depth, the inputs in a cell collapse to one point, and groups of
   cells collapse in turn, down to the coarse distinctions at the output. The scale in between, coarser than a cell
@@ -146,9 +192,9 @@
   per cell; groups of cells (mesoscale); the coarse output.</p>
 </section>
 
-<!-- ============================================================ part 3: building SLaTE -->
+<!-- ============================================================ part 3: two ideas -->
 <section class="pslide p-stepstart" id="p-idea1">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 3</span> Building SLaTE</span><span class="p-num">5 / 18</span></p>
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 3</span> Two ideas</span><span class="p-num">5 / 13</span></p>
   <h2>Idea 1. A network sees two inputs as similar to the extent that it processes them similarly.</h2>
   <p class="p-talk">So compare inputs by their whole path through the network, not by their position at one layer.
   Two images that are neighbours at every layer are treated alike; two that are neighbours early and part later are
@@ -160,7 +206,7 @@
 </section>
 
 <section class="pslide p-stepcont" id="p-idea2">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 3</span> Building SLaTE</span><span class="p-num">6 / 18</span></p>
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 3</span> Two ideas</span><span class="p-num">6 / 13</span></p>
   <h2>Idea 2. Two networks compute similarly to the extent that they process the same groups of inputs similarly.</h2>
   <p class="p-talk">Then two networks can be compared without matching their neurons, widths or depths: show both the
   same inputs, and ask whether they group and separate them in the same way.</p>
@@ -170,8 +216,9 @@
   </div>
 </section>
 
-<section class="pslide p-stepcont" id="p-graph" data-mstep="1">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 1</span> Graph</span><span class="p-num">7 / 18</span></p>
+<!-- ============================================================ part 4: building SLaTE -->
+<section class="pslide p-stepstart" id="p-graph" data-mstep="1">
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 4 · Step 1</span> Graph</span><span class="p-num">7 / 13</span></p>
   <h2>At each layer, link every image to its nearest neighbours: who is near whom is more trustworthy than how far.</h2>
   <p class="p-talk">Suppose two networks lay out the same images as these two shapes. They disagree about long
   distances, such as A to B, while agreeing almost entirely about who is next to whom. So keep the neighbours and let
@@ -184,43 +231,103 @@
     plane; for networks it is cosine distance between centred activations.</figcaption>
   </figure>
 
-  <details class="p-note">
-    <summary><span>The neighbour graph</span></summary>
+  <details class="p-note" id="m-kernel">
+    <summary><span>Forming the graph: nearest neighbours, self-tuning, Sinkhorn, SNEkhorn</span></summary>
     <div class="p-note-body">
-      <p><b>The rule used throughout this site.</b> At each layer (a “site”), flatten the activations (for the vision
-      transformers, the class token alone), centre them over the $N = 2{,}000$ images and scale each row to unit norm.
-      Each image nominates its 15 nearest neighbours by cosine distance. $K_{ij} = 1$ if either nominates the other, a
-      floor of $10^{-6}$ elsewhere, and $K_{ii} = 0$. Symmetric Sinkhorn scaling finds $v &gt; 0$ with
-      $P = \operatorname{diag}(v)\,K\,\operatorname{diag}(v)$ doubly stochastic. The walk used below is the lazy walk
-      $W = (I + P)/2$, and $L = I - W$ is the layer's graph Laplacian. This is one choice of neighbour graph; the rest
-      of the construction takes any symmetric, doubly stochastic walk on the images.</p>
-      <p><b>Why balance, and why no self-links.</b> Independent, mean-zero noise spread over many directions, with a
-      size $\sigma_i$ that varies from point to point, inflates $\lVert x_i - x_j\rVert^2$ by about
-      $\sigma_i^2 + \sigma_j^2$. In a Gaussian kernel that is one extra factor per point, which doubly stochastic
-      scaling cancels exactly, provided the diagonal is zero, since a point's distance to itself is not inflated
-      <a class="p-cite" href="#primer/p-refs">(Landa et al. 2021)</a>. For the 15-neighbour graph this is a
-      motivation, not a property: balancing gives every image equal total weight, but it does not restore neighbours
-      that noise changed. Balancing also makes the uniform law over images the walk's stationary law, which the
-      theorem in Part 1 uses.</p>
-      <p><b>Why neighbours.</b> Local agreement between networks has held up better than global agreement: the
-      Platonic Representation Hypothesis paper's main measure is mutual nearest-neighbour overlap
-      <a class="p-cite" href="#primer/p-refs">(Huh et al. 2024)</a>, and a follow-up found that calibrating the scores
-      largely removed the apparent convergence in global measures while agreement about neighbours persisted
-      <a class="p-cite" href="#primer/p-refs">(Gröger et al. 2026)</a>. t-SNE and UMAP also start from a neighbour
-      graph <a class="p-cite" href="#primer/p-refs">(van der Maaten &amp; Hinton 2008; McInnes et al. 2018)</a>.</p>
+      <p><b>What the results on this site use.</b> Flatten the layer's activations (for the vision transformers, the
+      class token alone), centre them over the 2,000 images and normalise each row. Each image nominates its 15
+      nearest neighbours by cosine distance. $K_{ij} = 1$ if either nominates the other, a floor of $10^{-6}$
+      elsewhere, $K_{ii} = 0$. Symmetric Sinkhorn scaling then gives $P$, and the walk is the lazy one,
+      $W = (I + P)/2$.</p>
+      <p>A kernel has two jobs, and there is a good argument for each.</p>
+      <p><b>Job 1: a neighbourhood size that follows the data. The argument for self-tuning.</b> A Gaussian kernel
+      $\exp(-d_{ij}^2/\varepsilon)$ with one width $\varepsilon$ cannot suit a dense region and a sparse one at once:
+      in the dense region every point has hundreds of neighbours, in the sparse one none. The self-tuning kernel
+      gives each point its own width,</p>
+      <div class="p-eq p-eq-sm">$$K_{ij} \;=\; \exp\!\Bigl(-\frac{d_{ij}^2}{\sigma_i\,\sigma_j}\Bigr), \qquad \sigma_i = \text{distance from } i \text{ to its } k\text{-th nearest neighbour}$$</div>
+      <p><a class="p-cite" href="#primer/p-refs">(Zelnik-Manor &amp; Perona 2004)</a>. A $k$-nearest-neighbour graph is
+      the blunt version of the same idea, and the entropic affinities of t-SNE the smooth one: each row's width is
+      chosen so that the row has a set perplexity, an effective number of neighbours
+      <a class="p-cite" href="#primer/p-refs">(van der Maaten &amp; Hinton 2008)</a>.</p>
+      <p><b>Job 2: equal weight for every point. The argument for Sinkhorn.</b> Symmetric Sinkhorn scaling finds
+      $v &gt; 0$ with $P = \operatorname{diag}(v)\,K\,\operatorname{diag}(v)$ doubly stochastic: symmetric, every row
+      summing to one. Two reasons to want it. First, the walk's stationary law is then uniform over the images, so no
+      image counts more than another; this is the $\pi$ of the <a href="#primer/m-walk">coarse-graining theorem</a>,
+      and it is what makes $I - W$ a symmetric graph Laplacian with orthogonal eigenvectors. Second, noise.
+      Independent, mean-zero noise spread over many directions, with a size $\sigma_i$ that varies from point to
+      point, inflates $\lVert x_i - x_j\rVert^2$ by about $\sigma_i^2 + \sigma_j^2$. In a Gaussian kernel that is one
+      extra factor per point, which the scaling $v$ absorbs, provided the diagonal is zero, since a point's distance
+      to itself is not inflated <a class="p-cite" href="#primer/p-refs">(Landa et al. 2021)</a>.</p>
+      <p><b>Neither does the other's job.</b> Self-tuning weights do not have equal row sums. Sinkhorn on a
+      fixed-width Gaussian balances the rows but leaves the neighbourhood size uneven. For the 15-neighbour graph
+      used here, the noise argument is a motivation, not a property: balancing gives every image equal total weight,
+      but it does not restore neighbours that noise changed.</p>
+      <p><b>Both jobs from one problem: SNEkhorn.</b> Symmetric entropic affinities are the cheapest symmetric
+      weights $P$ with unit row sums (cost $\langle P, C\rangle$ for pairwise distances $C$) such that every row's
+      neighbour distribution is at least as spread out as a chosen perplexity $\xi$
+      <a class="p-cite" href="#primer/p-refs">(Van Assel et al. 2023)</a>. The solution has the form</p>
+      <div class="p-eq p-eq-sm">$$P_{ij} \;=\; \exp\!\Bigl(\frac{\lambda_i + \lambda_j - 2\,C_{ij}}{\gamma_i + \gamma_j}\Bigr),$$</div>
+      <p>with $\gamma$ the dual variables of the perplexity constraints and $\lambda$ those of the row sums. Read
+      against the two jobs: $\gamma_i + \gamma_j$ is a width for each pair made from one number per point, as in the
+      self-tuning kernel (a sum where that has a product), and $\lambda_i + \lambda_j$ is Sinkhorn's scaling. Plain
+      Sinkhorn scaling of $\exp(-C/\varepsilon)$ solves the same problem with one bound on the total spread in place
+      of a bound per row; and t-SNE's usual fix, averaging an entropic affinity with its transpose, loses both the
+      perplexity and the unit row sums. This is the kernel I favour. The results on this site still use the
+      15-neighbour graph; SNEkhorn is run as a check on the robustness page.</p>
+      <p><b>How much the choice matters.</b> The <a href="#experiments/x-robustness">robustness page</a> rebuilds the
+      embedding with 10, 15 and 30 neighbours, entropic affinities, SNEkhorn at three perplexities, and dense
+      kernels, and compares them on agreement between seeds, agreement between halves of the data, and information
+      kept. No affinity wins every measure. The self-tuning kernel itself has not been run.</p>
+    </div>
+  </details>
+
+  <details class="p-note" id="m-local">
+    <summary><span>Global versus local geometry, and CKA</span></summary>
+    <div class="p-note-body">
+      <p><b>Global measures.</b> Linear CKA compares two layers' whole clouds of activations. For centred
+      activation matrices $X$ and $Y$ (images in rows), with Gram matrices $K_X = XX^{\top}$ and $K_Y = YY^{\top}$,</p>
+      <div class="p-eq p-eq-sm">$$\mathrm{CKA}(X, Y) \;=\; \frac{\langle K_X, K_Y\rangle}{\lVert K_X\rVert_F\,\lVert K_Y\rVert_F} \;=\; \frac{\sum_{i,j} \lambda^X_i \lambda^Y_j\,\langle u^X_i, u^Y_j\rangle^2}{\sqrt{\sum_i (\lambda^X_i)^2}\,\sqrt{\sum_j (\lambda^Y_j)^2}},$$</div>
+      <p>with $\lambda_i, u_i$ the eigenvalues and eigenvectors of each Gram matrix: the variances and scores of the
+      principal components. Each pair of components counts in proportion to the product of their variances, so a few
+      high-variance directions can dominate: in one study, removing the first principal component nearly erased the
+      block patterns seen in CKA plots <a class="p-cite" href="#primer/p-refs">(Kornblith et al. 2019; Nguyen et al.
+      2021)</a>. A Gram matrix holds every pair of images, far apart or near, so the score is mostly about the
+      large-scale arrangement.</p>
+      <p><b>Local measures.</b> Ask only who is near whom: for each image, the fraction of its $k$ nearest
+      neighbours that two networks share. This is the main measure of the Platonic Representation Hypothesis paper;
+      its appendix notes that CKA showed only a very weak trend
+      <a class="p-cite" href="#primer/p-refs">(Huh et al. 2024)</a>.</p>
+      <p><b>The calibration critique.</b> On the model panels it studied, a follow-up found that calibrating the
+      scores largely removed the apparent convergence in global measures, while agreement about neighbours persisted;
+      its authors propose that models converge to shared local neighbourhood relations, refining rather than refuting
+      the Platonic view <a class="p-cite" href="#primer/p-refs">(Gröger et al. 2026)</a>. Calibrating means asking
+      what a score would be with no relationship at all: recompute it with one network's images relabelled at
+      random, and keep only the part of the score above the 95th percentile of those values,
+      $\tilde s = \max\bigl(0, (s - q_{95})/(1 - q_{95})\bigr)$. The paper's point is that a raw
+      score's no-relationship level is not zero and is not the same for every model: for measures built on Gram or
+      cross-covariance spectra, CKA among them, it grows with the width of the layers relative to the number of
+      samples, while for mutual $k$-nearest-neighbour overlap it is $k/(n-1)$ whatever the width.</p>
+      <p>The <a href="#experiments/x-robustness">robustness page</a> applies the same calibration to two trainings of
+      one ResNet-20. There, linear CKA of the raw activations stays high after calibration: two seeds of one recipe
+      agree globally as well as locally.</p>
+      <p><b>Where SLaTE sits.</b> It trusts only local links, but its output is global: the lowest eigenvectors are
+      the large-scale arrangement that the local links imply. Two networks can then be compared on that arrangement
+      (<a href="#primer/m-proj">the spectral projector distance</a>) without their raw long-range distances ever
+      entering.</p>
+      <p>None of this shows that global structure is unimportant. It is why I chose to build on neighbourhoods.</p>
     </div>
   </details>
 </section>
 
 <section class="pslide p-stepcont" id="p-embed" data-mstep="2">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 2</span> Embed</span><span class="p-num">8 / 18</span></p>
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 4 · Step 2</span> Embed</span><span class="p-num">8 / 13</span></p>
   <h2>The smoothest functions on the graph become coordinates that respect only the local links.</h2>
   <p class="p-talk">Give every image a number, a function $f$ on the graph. It is smooth if linked images get similar
   numbers:</p>
   <div class="p-eq p-eq-rough">$$\text{roughness}(f) \;=\; \tfrac12 \sum_{i,j} w_{ij}\,\bigl(f_i - f_j\bigr)^2 \;=\; f^{\top}(I - W)\,f$$</div>
-  <p class="p-eqkey">$w_{ij}$: the weight of the link between images $i$ and $j$. The lowest eigenvectors of
-  $I - W$ after the constant one, $\phi_1, \phi_2, \dots$, are the smoothest functions orthogonal to each other.
-  An image's values in them are its coordinates: the spectral embedding.</p>
+  <p class="p-eqkey">$w_{ij}$: the weight of the link between images $i$ and $j$. The lowest eigenvectors of the graph
+  Laplacian $I - W$ after the constant one, $\phi_1, \phi_2, \dots$, are the smoothest functions orthogonal to each
+  other. An image's values in them are its coordinates: the spectral embedding.</p>
 
   <div class="talk p-tk">
     <figure class="tfig" data-tfig="step-embed"><div class="tfig-body"></div></figure>
@@ -229,7 +336,7 @@
   each linked to its 10 nearest neighbours so the drawing stays legible. Right: each point placed at its values of
   $\phi_1$ and $\phi_2$.</p>
 
-  <details class="p-note">
+  <details class="p-note" id="m-rw">
     <summary><span>What the coordinates measure</span></summary>
     <div class="p-note-body">
       <p><b>Random-walk distance.</b> Let $W$ have orthonormal eigenvectors $\phi^{(r)}$ with eigenvalues
@@ -237,8 +344,8 @@
       $$\sum_{r\ge1}\mu_r^{2s}\bigl(\phi^{(r)}_i-\phi^{(r)}_j\bigr)^2=\lVert W^s e_i-W^s e_j\rVert^2,$$
       the distance between the walks started at $i$ and at $j$ after $s$ steps. Keeping the first $K$ coordinates
       approximates it <a class="p-cite" href="#primer/p-refs">(Belkin &amp; Niyogi 2003; Coifman &amp; Lafon 2006)</a>.
-      With $s = 1$ this is the $\Phi$ of the theorem in Part 1, so, up to a constant scale, the spectral embedding is “where an image
-      goes” in one step of the walk.</p>
+      With $s = 1$ this is the $\Phi$ of the theorem in Part 1, so, up to a constant scale, the spectral embedding is
+      “where an image goes” in one step of the walk (<a href="#primer/m-walk">note</a>).</p>
       <p><b>Why lazy.</b> $W = (I+P)/2$ has the eigenvectors of $P$, with eigenvalues mapped from $\lambda$ to
       $(1+\lambda)/2 \in [0, 1]$. Patterns that flip sign at every step ($\lambda$ near $-1$) now fade fastest, so
       “slowest to fade” and “smoothest” pick the same functions; the stay-put weight adds nothing to roughness.</p>
@@ -252,24 +359,24 @@
 </section>
 
 <section class="pslide p-stepcont" id="p-couple" data-mstep="3">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 3</span> Couple</span><span class="p-num">9 / 18</span></p>
-  <h2>Tie each image to itself at the next layer, and solve one eigenproblem for all layers: one coordinate system.</h2>
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 4 · Step 3</span> Couple</span><span class="p-num">9 / 13</span></p>
+  <h2>Couple each image to itself at the next layer, and solve one eigenproblem for all layers: one coordinate system.</h2>
   <p class="p-talk">A function now gives a number to every image at every layer. It pays for roughness within each
   layer and for change from one layer to the next:</p>
   <div class="p-eq p-eq-energy">$$E_t(f) \;=\; \sum_{\ell} \frac{1}{c_\ell}\underbrace{f_\ell^{\top}(I - W_\ell)\,f_\ell}_{\text{roughness inside layer } \ell} \;+\; t\, \sum_{\ell} \underbrace{\bigl\lVert f_{\ell+1} - f_\ell \bigr\rVert^2}_{\text{change of each image between layers}}$$</div>
-  <p class="p-eqkey">$f_\ell$: the function at layer $\ell$. &nbsp; $t$: the strength of the tie. &nbsp; $c_\ell$:
-  puts every layer's roughness on one scale. The modes are the lowest eigenvectors of the matrix behind $E_t$, among
-  functions with mean zero over the images at every layer.</p>
+  <p class="p-eqkey">$f_\ell$: the function at layer $\ell$. &nbsp; $t$: the coupling strength. &nbsp; $c_\ell$:
+  puts every layer's roughness on one scale. The coordinates are the lowest eigenvectors of the matrix behind $E_t$,
+  the supra-Laplacian, among functions with mean zero over the images at every layer.</p>
 
   <div class="talk p-tk">
     <figure class="tfig" data-tfig="step-couple"><div class="tfig-body"></div></figure>
   </div>
   <p class="p-figcap">The same toy (240 points, 10 layers); sheets at layers 2, 4, 6, 8 and 10, 25 of the points.
   “Each layer separately”: every layer's own two lowest eigenvectors, so their signs and order change from layer to
-  layer and the paths flip and cross. “All layers jointly”: the two lowest modes of the coupled problem at $t = t^*$.
-  One point from each group is followed.</p>
+  layer and the paths flip and cross. “All layers jointly”: the two lowest eigenvectors of the coupled problem at
+  $t = t^*$. One point from each group is followed.</p>
 
-  <details class="p-note">
+  <details class="p-note" id="m-supra">
     <summary><span>The supra-Laplacian</span></summary>
     <div class="p-note-body">
       <div class="talk p-tk">
@@ -287,57 +394,54 @@
       et al. 2013)</a>.</p>
       <p><b>The depth-only modes are removed.</b> Functions that are constant on each layer change only with depth and
       say nothing about the images. They form an exactly invariant subspace with eigenvalues
-      $4t\sin^2(j\pi/2L)$, $j = 0, \dots, L-1$. The modes of the map are the lowest eigenvectors on its complement:
+      $4t\sin^2(j\pi/2L)$, $j = 0, \dots, L-1$. The coordinates are the lowest eigenvectors on its complement:
       functions with mean zero over the images at every layer, orthonormal over the whole stack.</p>
-      <p><b>The two limits.</b> As $t \to 0$ the problem falls apart into the separate layers, each with its own
-      eigenvectors. As $t \to \infty$ the low modes become the same function at every layer: an eigenvector of the
-      average $\frac1L\sum_\ell (I - W_\ell)/c_\ell$. Between the two, a tighter tie buys less change through depth at
-      the price of more roughness within layers.</p>
       <p>The full construction, and the paper's own matrix as a comparison, are on the
       <a href="#method/through-depth">Method page</a>.</p>
     </div>
   </details>
-</section>
 
-<section class="pslide p-stepcont" id="p-tie" data-mstep="3">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 3</span> Couple</span><span class="p-num">10 / 18</span></p>
-  <h2>The tie sets how much an image may move through depth; the default is a ruler, not an optimum.</h2>
-  <p class="p-talk">Weak, and each pattern settles at the layers where it is cheapest; strong, and every image moves
-  less through depth. Smooth motion is therefore something the method asks for, not something it discovers. What
-  it does not force is that two separately built networks move in the same way.</p>
-
-  <figure class="pfig p-wide" data-fig="net-joint">
-    <div class="pfig-body"></div>
-    <figcaption>The toy network again (240 points, 10 layers), one map for the whole stack. Mode 1 separates the two
-    pairs of groups early; mode 2 separates the groups within each pair later. The four groups were planted in the
-    toy's input; the method was not told about them. Try the tie slider.</figcaption>
-  </figure>
-
-  <details class="p-note">
-    <summary><span>The default tie $t^*$, the scale $c_\ell$, and how many modes</span></summary>
+  <details class="p-note" id="m-coupling">
+    <summary><span>Choosing the coupling strength</span></summary>
     <div class="p-note-body">
-      <p><b>The default tie $t^*$.</b> The cheapest depth-only function that is not constant costs
-      $4t\sin^2(\pi/2L)$, which grows with $t$; the cheapest image-varying mode costs $\lambda_1(t)$, which also rises,
-      but is concave in $t$ and levels off, so it crosses the depth-only line once. $t^*$ is the $t$ at that crossing: the point
-      where changing through depth starts to cost as much as varying across images. This is the balance rule of
-      <a class="p-cite" href="#primer/p-refs">Froyland, Kalia &amp; Koltai (2024)</a>. The viewer also offers
-      multiples of $t^*$.</p>
-      <p><b>The scale $c_\ell$ (relative site units).</b> $c_\ell$ is the mean of the eight smallest nonzero
-      eigenvalues of $I - W_\ell$: the least average roughness of eight orthonormal functions at that layer. Dividing
-      by it makes the cheapest eight functions cost the same at every layer. Without it ($c_\ell = 1$), late layers
-      dominate: in ResNet-20, smooth functions are about 8 times cheaper at the logits than in the middle blocks, and
-      the cheapest modes pile onto the last few layers. It does not equalise spectral gaps or best cuts, and the
-      number eight is a convention. <a href="#method/through-depth-why-relative">The comparison with native units is on
-      the Method page.</a></p>
-      <p><b>How many modes.</b> The architecture and training-objective maps use each network's 8 lowest modes; the
-      training-data map and the training-objective distance curve use 16. The clusters of step 4 use the 24 lowest modes plus the
-      depth-only modes whose eigenvalue falls below the 24th.</p>
+      <figure class="pfig p-wide" data-fig="net-joint">
+        <div class="pfig-body"></div>
+        <figcaption>A toy, not network data: the ten-layer toy network (240 points), one map for all layers.
+        Coordinate 1 separates the two pairs of groups early; coordinate 2 separates the groups within each pair
+        later. The four groups were planted in the toy's input; the method was not told about them. The control sets
+        the coupling to $t^*/16$, $t^*$ or $16\,t^*$.</figcaption>
+      </figure>
+      <p><b>The two limits.</b> As $t \to 0$ the layers come apart: a function can be non-zero on one layer and
+      zero on the rest, so each coordinate settles on the layers where smoothness is cheapest. As $t \to \infty$
+      every image is held still through depth, and the coordinates are the eigenvectors of the average of the
+      layers' scaled Laplacians: one map, no motion. Smooth motion through depth is therefore something the method
+      asks for, not something it discovers. What it does not force is that two separately built networks move in the
+      same way.</p>
+      <p><b>The default, $t^*$.</b> The cheapest depth-only function that is not constant costs
+      $4t\sin^2(\pi/2L)$, which grows in proportion to $t$. The cheapest image-varying function costs
+      $\lambda_1(t)$, which also rises with $t$ but is concave and levels off, so the two cross once. $t^*$ is the
+      $t$ at that crossing: the point where changing through depth starts to cost as much as varying across images.
+      This is the balance rule of <a class="p-cite" href="#primer/p-refs">Froyland, Kalia &amp; Koltai (2024)</a>.
+      It is a ruler, not an optimum: it fixes a unit for $t$ that means the same thing in networks of different
+      depth and width, and the viewer offers multiples of it.</p>
+      <p><b>The scale $c_\ell$.</b> $c_\ell$ is the mean of the eight smallest non-zero eigenvalues of
+      $I - W_\ell$: the least average roughness of eight orthonormal functions at that layer. Dividing by it makes
+      the cheapest eight functions cost the same at every layer. Without it ($c_\ell = 1$), smooth functions are far
+      cheaper at the last layers than in the middle of a network, and the coordinates pile onto the last few layers.
+      It does not equalise spectral gaps or best cuts, and the number eight is a convention.
+      <a href="#method/through-depth-why-relative">The comparison with $c_\ell = 1$ is on the Method page.</a></p>
+      <p><b>Has it been tuned?</b> Not to any result. The <a href="#experiments/x-robustness">robustness page</a>
+      sweeps $t$ from $t^*/64$ to $64\,t^*$, with the two limits, and scores agreement between two trainings of the
+      same network; the default sits near the peak.</p>
+      <p><b>How many coordinates.</b> The architecture and training-objective maps use each network's 8 lowest
+      coordinates; the training-data map and the distance curves on this page use 16. The clusters of step 4 use the
+      24 lowest, plus the depth-only functions whose eigenvalue falls below the 24th.</p>
     </div>
   </details>
 </section>
 
 <section class="pslide p-stepcont" id="p-cluster" data-mstep="4">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 4</span> Cluster</span><span class="p-num">11 / 18</span></p>
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 4 · Step 4</span> Cluster</span><span class="p-num">10 / 13</span></p>
   <h2>k-means on the coordinates cuts (image, layer) pairs into clusters: the coarse-graining the theorem asks for.</h2>
   <p class="p-talk">Every image at every layer is one point. k-means cuts all of them at once, so a cluster holds a
   stretch of layers of each of its images' paths, and an image can pass from one cluster to another through
@@ -350,15 +454,15 @@
   layer order. Middle: the same paths, ringed by cluster. Right: one band per cluster over the layers where
   it has points; thickness = its number of points there, split by class.</p>
 
-  <details class="p-note">
-    <summary><span>The coordinates, why k-means, and the score</span></summary>
+  <details class="p-note" id="m-kmeans">
+    <summary><span>k-means, and the χ² information kept</span></summary>
     <div class="p-note-body">
       <p><b>The walk.</b> Take $Y$ to be one step of the walk $e^{-\mathcal{L}_t}$ on (image, layer) pairs, at
       $t = t^*$. Its eigenvectors are those of $\mathcal{L}_t$ and its singular values are $e^{-\lambda_r}$. It is
       symmetric with unit row sums, so the uniform law over pairs is stationary.</p>
       <p><b>The coordinates.</b> $\Phi(x, \ell) = \bigl(e^{-\lambda_r}\,v_r(x,\ell)\bigr)_r$, over the eigenvectors
-      $v_r$ of $\mathcal{L}_t$ below a cutoff: the 24 lowest modes, and the depth-only modes below the 24th. This is
-      the $\Phi$ of the theorem in Part 1, truncated.</p>
+      $v_r$ of $\mathcal{L}_t$ below a cutoff: the 24 lowest image-varying eigenvectors, and the depth-only ones below
+      the 24th. This is the $\Phi$ of the theorem in Part 1, truncated.</p>
       <p><b>Why k-means.</b> By the theorem, the $\pi$-weighted spread of $\Phi$ within the clusters is the $\chi^2$
       information lost by lumping each cluster into one state, so the best $k$ clusters are the $\pi$-weighted k-means
       of $\Phi$. Here $\pi$ is uniform, so plain k-means. In practice the coordinates are truncated and k-means finds only a local optimum; the results
@@ -368,23 +472,23 @@
       <p>with $\Phi$ built from unit-norm eigenvectors. The numerator is $I_{\chi^2}(B;Y)$ computed from the truncated
       coordinates, so a lower bound; the denominator is a spectral upper bound on what any partition into $k$ clusters can keep. So 1 means the
       bound is attained. Two baselines: random groups (mean of 5 draws), and each pair put in its
-      image's class. <a href="#talk/b-chi2">Proof: talk backup.</a></p>
+      image's class.</p>
     </div>
   </details>
 </section>
 
-<!-- ============================================================ part 4: results -->
-<section class="pslide p-stepstart" id="p-run">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 4</span> Results</span><span class="p-num">12 / 18</span></p>
-  <h2>Maps built separately for four networks line up through depth: the ResNets closely, VGG-16 less so.</h2>
-  <p class="p-talk">Each map comes from its own network alone. To draw them together, I fit which layer goes with
-  which layer of ResNet-20, and one rotation or reflection per network, the same at every layer. Nothing moves dots
-  one by one. Per-layer PCA and UMAP, given the same fits, do not give paths you can follow through depth.</p>
+<!-- ============================================================ part 5: reading the plots -->
+<section class="pslide p-stepstart" id="p-read-map">
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 5</span> Reading the plots</span><span class="p-num">11 / 13</span></p>
+  <h2>A map: one dot per image at the lit layer. Its path through depth is the network's own; only the alignment between networks is fitted.</h2>
+  <p class="p-talk">Each map comes from its own network alone. To draw several together, I fit which layer goes with
+  which layer of the reference, and one rotation or reflection per network, the same at every layer. Nothing moves
+  dots one by one. Per-layer PCA and UMAP, given the same fits, do not give paths you can follow through depth.</p>
 
   <figure class="pfig p-wide" data-fig="player" data-view="depth-modes"
           data-views="depth-modes,depth-pca,depth-umap" data-view-labels="SLaTE · 8-D|Per-layer PCA · 8-D|Per-layer UMAP · 2-D" data-size="wide">
     <div class="pfig-body"></div>
-    <figcaption>ResNet-20 (reference), ResNet-32, ResNet-56 and VGG-16, trained on CIFAR-10. A dot is one of the same
+    <figcaption>An example: ResNet-20 (reference), ResNet-32, ResNet-56 and VGG-16, trained on CIFAR-10. A dot is one of the same
     2,000 CIFAR-10 test images in every panel (colour = class); labels never enter the map. The ticks are ResNet-20's
     layers; at a tick, another network can sit between two of its own layers. The toggle swaps in per-layer PCA or
     UMAP, chained from layer to layer and given the same fits. Beside each name: its residual against ResNet-20
@@ -398,8 +502,8 @@
     <li><b>It is a map of these 2,000 images.</b> Other images would give a different map.</li>
   </ul>
 
-  <details class="p-note">
-    <summary><span>What is fitted after the fact</span></summary>
+  <details class="p-note" id="m-fit">
+    <summary><span>What is fitted to draw networks together</span></summary>
     <div class="p-note-body">
       <p>Two things are fitted, both after each map is built, and both for display and for the residual only:</p>
       <p><b>Depth matching.</b> Which layer of one network goes with which layer of the reference: dynamic time
@@ -408,7 +512,7 @@
       layer, fitted jointly across all the networks (generalised Procrustes, using the fact that the images are the same), then
       the whole set turned onto the reference's axes. It cannot move dots
       one by one or turn layers separately, so each network's own path through the eight dimensions is unchanged. All
-      eight modes rotate together because when two modes are about equally smooth, neither is well defined alone, but
+      eight coordinates rotate together because when two eigenvectors are about equally smooth, neither is well defined alone, but
       the space they span is.</p>
       <p><b>The residual</b> beside each name, with depth pairs $(\ell, m)$ from the matching:</p>
       <div class="p-eq p-eq-sm">$$R \;=\; \frac{\sum_\ell \bigl\lVert \Phi^{\text{ref}}_\ell - \Phi^{\text{net}}_m Q \bigr\rVert_F^2}{\sum_\ell \bigl\lVert \Phi^{\text{ref}}_\ell \bigr\rVert_F^2}.$$</div>
@@ -420,31 +524,14 @@
   </details>
 </section>
 
-<section class="pslide p-stepcont" id="p-lineup">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 4</span> Results</span><span class="p-num">13 / 18</span></p>
-  <h2>Across architectures, the ResNets are about as close to ResNet-20 as a second ResNet-20 is; VGG-16 is further, most of all early.</h2>
-  <p class="p-talk">A score that needs no rotation compares, at each pair of matched layers, which images each map puts close together:</p>
+<section class="pslide p-stepcont" id="p-read-curve">
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 5</span> Reading the plots</span><span class="p-num">12 / 13</span></p>
+  <h2>A comparison curve: at each layer, do two networks put the same images close together? Nothing is fitted.</h2>
+  <p class="p-talk">The spectral projector distance compares, layer by layer, the two embeddings' tables of
+  image-to-image similarity:</p>
   <div class="p-eq p-eq-sm">$$D_\ell \;=\; \frac{\lVert P^A_\ell - P^B_\ell \rVert_F^2}{\lVert P^A_\ell \rVert_F^2 + \lVert P^B_\ell \rVert_F^2}, \qquad P_\ell = \Phi_\ell \Phi_\ell^{\top}$$</div>
-  <p class="p-eqkey">$\Phi_\ell$: the $K$ coordinates of the 2,000 images at layer $\ell$, scaled to unit norm. No rotation
-  is needed, since $P_\ell$ does not change when $\Phi_\ell$ is rotated. 0 = the same; about 1 when one network's images
-  are put in random order.</p>
-
-  <figure class="pfig p-wide" data-fig="player" data-view="depth-modes" data-size="wide" data-emit-depth data-minimal data-minimal-note="none">
-    <div class="pfig-body"></div>
-  </figure>
-  <div class="talk p-tk">
-    <figure class="tfig rs-fig" data-tfig="res-lineup"><div class="tfig-body"></div></figure>
-  </div>
-  <p class="p-figcap">$D_\ell$ against ResNet-20, $K = 8$, layers paired by the depth matching. A second ResNet-20
-  (another seed): 0.04 to 0.08. ResNet-32: 0.04 to 0.10. ResNet-56: 0.05 to 0.12. VGG-16: 0.17 to 0.46, highest in
-  the early layers. Images shuffled: 1.00. The players show coordinates 1 and 2 (colour = class).</p>
-</section>
-
-<section class="pslide p-stepcont" id="p-data">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 4</span> Results</span><span class="p-num">14 / 18</span></p>
-  <h2>Across training data, natural images stay close to CIFAR-10 until the last blocks; street-view digits do not.</h2>
-  <p class="p-talk">ResNet-20s trained on CIFAR-10 (two seeds), CIFAR-100, ImageNet at 32 pixels, street-view digits
-  (SVHN), and one left untrained, all shown the same 2,000 CIFAR-10 images.</p>
+  <p class="p-eqkey">$\Phi_\ell$: the $K$ coordinates of the 2,000 images at layer $\ell$, scaled to unit norm.
+  $P_\ell$ does not change when $\Phi_\ell$ is rotated, so no alignment is needed.</p>
 
   <figure class="pfig p-wide" data-fig="player" data-view="x1-data" data-size="wide" data-autoplay data-emit-depth data-minimal data-minimal-note="none" data-nets="c10-s0,c10-s1,in32-s0,c100-s0,svhn-s0,init-s0">
     <div class="pfig-body"></div>
@@ -452,88 +539,100 @@
   <div class="talk p-tk">
     <figure class="tfig rs-fig" data-tfig="res-data"><div class="tfig-body"></div></figure>
   </div>
-  <p class="p-figcap">$D_\ell$ against the CIFAR-10 network (seed 0), $K = 16$, stem to block 9. Another seed: 0.06 to
-  0.14. ImageNet-32: 0.12 to 0.28 and CIFAR-100: 0.10 to 0.37, both furthest at block 9. SVHN: 0.52 to 0.79.
-  Untrained: 0.62 to 0.94. Shuffled: about 1. The training pipelines differ in more than the images (labels,
-  augmentation, normalisation), so this does not isolate the data alone.</p>
+  <p class="p-figcap">An example: ResNet-20s trained on different data, all shown the same 2,000 CIFAR-10 images;
+  $D_\ell$ against the CIFAR-10 network (seed 0), $K = 16$, stem to block 9. The maps above show coordinates 1 and 2
+  (colour = class). The training pipelines differ in more than the images (labels, augmentation, normalisation).</p>
+
+  <ul class="p-reads" aria-label="How to read a comparison curve">
+    <li><b>0 means the same</b> similarities between images, whatever the axes.</li>
+    <li><b>About 1 means unrelated:</b> the value when one network's images are put in random order.</li>
+    <li><b>Another seed is the floor:</b> a second training of the same recipe sits at 0.06 to 0.14 here.</li>
+    <li><b>Read along depth:</b> where a curve rises is where the two networks part.</li>
+  </ul>
+
+  <details class="p-note" id="m-proj">
+    <summary><span>The spectral projector distance, and its relation to CKA</span></summary>
+    <div class="p-note-body">
+      <p><b>Definition.</b> $\Phi_\ell$ is the $N \times K$ matrix of the images' coordinates at layer $\ell$,
+      divided by its Frobenius norm, and $P_\ell = \Phi_\ell\Phi_\ell^{\top}$ is the $N \times N$ table of inner
+      products between images. Since $(\Phi Q)(\Phi Q)^{\top} = \Phi\Phi^{\top}$ for any orthogonal $Q$, the table
+      does not depend on the choice of axes, so no rotation is fitted. Networks of the same architecture are compared
+      layer for layer; across architectures the depth matching of the maps is used
+      (<a href="#primer/m-fit">note</a>).</p>
+      <p><b>The two ends of the scale.</b> Expanding the square,</p>
+      <div class="p-eq p-eq-sm">$$D_\ell \;=\; 1 - \frac{2\,\langle P^A_\ell, P^B_\ell\rangle}{\lVert P^A_\ell\rVert_F^2 + \lVert P^B_\ell\rVert_F^2}.$$</div>
+      <p>$D_\ell = 0$ only if the two tables are equal. If the images of one network are put in random order, the
+      expected inner product is $\operatorname{tr}P^A_\ell\,\operatorname{tr}P^B_\ell/(N-1)$, small when $K \ll N$,
+      so $D_\ell$ is close to 1. That shuffle is the reference drawn on the charts.</p>
+      <p><b>Relation to CKA.</b> Each coordinate has mean zero over the images at every layer, so $P_\ell$ is a
+      centred Gram matrix, and $\langle P^A, P^B\rangle / (\lVert P^A\rVert_F \lVert P^B\rVert_F)$ is exactly the
+      linear CKA of $\Phi^A_\ell$ and $\Phi^B_\ell$ (<a href="#primer/m-local">note</a>). Because
+      $2ab \le a^2 + b^2$,</p>
+      <div class="p-eq p-eq-sm">$$D_\ell \;\ge\; 1 - \mathrm{CKA}\bigl(\Phi^A_\ell, \Phi^B_\ell\bigr),$$</div>
+      <p>with equality when the two tables have the same norm. So $D_\ell$ is, in form, one minus a linear CKA. What
+      differs is what goes in: not the raw activations, whose Gram matrix is dominated by their high-variance
+      directions, but $K$ coordinates built from who is near whom, with all layers coupled. The talk's charts can show
+      $1 -$ linear CKA of the raw activations beside $D_\ell$.</p>
+      <p><b>The name overstates it.</b> $P_\ell$ is a Gram matrix, not an orthogonal projector: a coordinate with
+      more of its size at layer $\ell$ counts for more. Two layers whose coordinates span the same space can
+      therefore still be at a non-zero distance. The <a href="#experiments/x-robustness">robustness page</a> also
+      reports the overlap of the true projectors, $\operatorname{tr}(\Pi_A\Pi_B)$ over the mean rank, with its chance
+      level.</p>
+    </div>
+  </details>
 </section>
 
-<section class="pslide p-stepcont" id="p-objective">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 4</span> Results</span><span class="p-num">15 / 18</span></p>
-  <h2>Across training objectives, DINO ends close to the label-trained ViT; MAE drifts away with depth.</h2>
-  <p class="p-talk">Four ViT-B networks, three published checkpoints and one untrained: trained with labels (DeiT), by
-  self-distillation (DINO), as a masked autoencoder (MAE), and at random initialisation, all shown the CIFAR-10 images upsampled to
-  224 pixels. The maps follow each network's class token.</p>
-
-  <figure class="pfig p-wide" data-fig="player" data-view="vitb-modes" data-size="wide" data-autoplay data-emit-depth data-minimal data-minimal-note="none">
-    <div class="pfig-body"></div>
-  </figure>
-  <div class="talk p-tk">
-    <figure class="tfig rs-fig" data-tfig="res-objective"><div class="tfig-body"></div></figure>
-  </div>
-  <p class="p-figcap">$D_\ell$ against DeiT, $K = 16$, blocks 1 to 12 and the output. DINO: 0.12 to 0.39, furthest
-  in the middle blocks and 0.12 to 0.14 from block 10 on. MAE: 0.17 at block 1, rising to 0.86 at the output.
-  Untrained: 0.38 to 0.91. Shuffled: 1.00. MAE is trained to reconstruct hidden image patches, so its class token is
-  only indirectly trained.</p>
-</section>
-
-<section class="pslide p-stepcont" id="p-clusters-depth">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 4</span> Results</span><span class="p-num">16 / 18</span></p>
-  <h2>Clusters through depth: in ResNet-20, mixed early clusters hand over to mostly single-class late ones.</h2>
-  <p class="p-talk">Step 4 on ResNet-20, $k = 12$. Every cluster is early or late: the early ones are almost gone by block 6,
-  and the late ones begin between blocks 4 and 6. Horse, truck, frog and automobile each get a late cluster that is at
-  least 90% one class; dog, deer and cat share one.</p>
+<section class="pslide p-stepcont" id="p-read-clusters">
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 5</span> Reading the plots</span><span class="p-num">13 / 13</span></p>
+  <h2>Cluster bands: which (image, layer) pairs are lumped together, and how much of the information that lumping keeps.</h2>
+  <p class="p-talk">Step 4 on one network. Bands run through depth; the chart scores the partition by the theorem's
+  own measure.</p>
 
   <div class="talk p-tk">
     <figure class="tfig" data-tfig="seba-supra"><div class="tfig-body"></div></figure>
   </div>
-  <p class="p-figcap">ResNet-20 on CIFAR-10, 2,000 test images, 12 layers (stem, 9 residual blocks, pooling,
-  logits). Bands: one per cluster, thickness = its number of images at each layer, colour = class (read off
-  afterwards; labels play no part in finding the clusters). Images: examples near each cluster's centre. Scatter: the
-  images at the layer under the cursor, ringed by cluster. Chart: χ² information kept against the number of clusters,
-  with random groups and class labels for comparison.</p>
-</section>
+  <p class="p-figcap">An example: ResNet-20 on CIFAR-10, 2,000 test images, 12 layers (stem, 9 residual blocks,
+  pooling, logits), $k = 12$. Images: examples near each cluster's centre. Scatter: the images at the layer under the
+  cursor, ringed by cluster.</p>
 
-<section class="pslide p-stepcont" id="p-clusters-train">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 4</span> Results</span><span class="p-num">17 / 18</span></p>
-  <h2>The same construction runs through training: put checkpoints in place of layers.</h2>
-  <p class="p-talk">One fixed layer, one graph per saved checkpoint, each image tied to itself at the next
-  checkpoint. At the last block, the clusters become mostly single classes soon after step 32,000; at the middle
-  block they stay mixed and turn over.</p>
-
-  <div class="talk p-tk">
-    <figure class="tfig" data-tfig="seba-train"><div class="tfig-body"></div></figure>
-  </div>
-  <p class="p-figcap">ResNet-20 on CIFAR-10, block 5 (middle) and block 9 (last); 51 checkpoints, step 0 and then
-  every 1,280 steps to 64,000 (learning-rate drops at 32,000 and 48,000). Bands as on the previous slide, with
-  training running down the page.</p>
-
-  <div class="p-interp">
-    <p><b>How I read it.</b> At the last block, the share of images in their cluster's main class is 32% at step
-    30,720, 45% at 32,000 and 81% at 39,680, then about 75%. Of the 9 clusters at 39,680, 7 take at least 98% of their
-    images from a single cluster of step 30,720. This describes when the clusters change, not what the learning-rate drop does:
-    step 32,000 is also the midpoint of the run, where a split in time tends to fall anyway.</p>
-  </div>
-</section>
-
-<!-- ============================================================ part 5: provisional, and the viewer -->
-<section class="pslide p-short p-stepstart" id="p-caveats">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Part 5</span> What is provisional</span><span class="p-num">18 / 18</span></p>
-  <h2>This is exploratory, and several choices are conventions.</h2>
-
-  <ul class="p-caveat-list">
-    <li><b>One probe set.</b> Every real-network map here is of the same 2,000 CIFAR-10 test images, 200 per class.
-    Other images would give other maps.</li>
-    <li><b>One neighbour graph.</b> 15 nearest neighbours by cosine distance, Sinkhorn-balanced. The rest of the
-    construction would take another symmetric, balanced graph.</li>
-    <li><b>Conventions.</b> The default tie $t^*$ and the scale $c_\ell$ are rulers, not optima; the viewer offers
-    other values of the tie.</li>
-    <li><b>Fits after the fact.</b> The depth matching and the rotation are fitted for display and for the residual;
-    the projector distance $D_\ell$ needs no rotation, but the architecture curve uses the depth matching.</li>
-    <li><b>A handful of networks.</b> I make no claims beyond the networks shown.</li>
-    <li><b>Cells.</b> They have been measured mostly in large models; the small networks here are not known to have
-    them, and the method does not need them.</li>
+  <ul class="p-reads" aria-label="How to read the cluster figure">
+    <li><b>A band is one cluster,</b> drawn over the layers where it has points.</li>
+    <li><b>Thickness</b> is its number of images at that layer; <b>colours</b> are their classes, read off afterwards. Labels play no part in finding the clusters.</li>
+    <li><b>An image can change cluster</b> through depth: one band thins where another thickens.</li>
+    <li><b>χ² information kept:</b> 1 is the most any partition into $k$ clusters could keep. Compare random groups and class labels.</li>
   </ul>
+  <p class="p-talk">The same construction runs through training, with checkpoints in place of layers.
+  <a href="#talk/t-seba-supra">What the clusters show, in the talk.</a></p>
+</section>
+
+<!-- ============================================================ where next -->
+<section class="pslide p-short p-stepstart" id="p-next">
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Where next</span></span></p>
+  <h2>The results are in the talk; every map can be explored in the viewer.</h2>
+  <p class="p-cta-row p-cta-top">
+    <a class="p-cta" href="#talk/t-lineup">The results, in the talk <span aria-hidden="true">→</span></a>
+    <a class="p-cta-2" href="#experiments">Experiments and robustness checks</a>
+    <a class="p-cta-2" href="#method/through-depth">The full construction, on the Method page</a>
+  </p>
+
+  <details class="p-note" id="m-provisional">
+    <summary><span>What is provisional</span></summary>
+    <div class="p-note-body">
+      <ul class="p-caveat-list">
+        <li><b>One probe set.</b> Every real-network map here is of the same 2,000 CIFAR-10 test images, 200 per class.
+        Other images would give other maps.</li>
+        <li><b>One neighbour graph.</b> 15 nearest neighbours by cosine distance, Sinkhorn-balanced. The rest of the
+        construction would take another symmetric, balanced graph (<a href="#primer/m-kernel">note</a>).</li>
+        <li><b>Conventions.</b> The default coupling $t^*$ and the scale $c_\ell$ are rulers, not optima; the viewer
+        offers other values of the coupling.</li>
+        <li><b>Fits after the fact.</b> The depth matching and the rotation are fitted for display and for the residual;
+        the projector distance $D_\ell$ needs no rotation, but across architectures it uses the depth matching.</li>
+        <li><b>A handful of networks.</b> I make no claims beyond the networks shown.</li>
+        <li><b>Cells.</b> They have been measured mostly in large models; the small networks here are not known to have
+        them, and the method does not need them.</li>
+      </ul>
+    </div>
+  </details>
 </section>
 
 <section class="pslide p-end p-stepcont" id="p-viewer">
@@ -561,7 +660,7 @@
       matching.</li>
       <li><b>Choosing networks.</b> Ready-made comparisons, or pick networks one by one.</li>
       <li><b>Below the plots.</b> How well the networks agree, layer by layer (lower is closer to the reference), and
-      <i>More options</i>: the PCA and UMAP baselines, the number of modes, the depth matching, the tie
+      <i>More options</i>: the PCA and UMAP baselines, the number of modes, the depth matching, the coupling
       strength. Hovering over a dot, or tapping it, shows its image.</li>
     </ol>
   </div>
@@ -572,6 +671,7 @@
     <a class="p-cta-2" href="#talk">The talk</a>
   </p>
 </section>
+
 
 <!-- ============================================================ references -->
 <section class="p-refs" id="p-refs">
@@ -599,13 +699,21 @@
     <a href="https://arxiv.org/abs/2405.07987" target="_blank" rel="noopener">arXiv:2405.07987</a></li>
     <li>Janiak et al. Characterizing stable regions in the residual stream of LLMs. NeurIPS 2024 Workshop on Scientific Methods for Understanding Deep Learning.
     <a href="https://arxiv.org/abs/2409.17113" target="_blank" rel="noopener">arXiv:2409.17113</a></li>
+    <li>Kornblith, Norouzi, Lee, Hinton. Similarity of neural network representations revisited. ICML 2019.
+    <a href="https://arxiv.org/abs/1905.00414" target="_blank" rel="noopener">arXiv:1905.00414</a></li>
     <li>Landa, Coifman, Kluger. Doubly stochastic normalization of the Gaussian kernel is robust to heteroskedastic
     noise. SIAM Journal on Mathematics of Data Science 3, 2021. <a href="https://arxiv.org/abs/2006.00402" target="_blank" rel="noopener">arXiv:2006.00402</a></li>
     <li>van der Maaten, Hinton. Visualizing data using t-SNE. Journal of Machine Learning Research 9, 2008.
     <a href="https://www.jmlr.org/papers/v9/vandermaaten08a.html" target="_blank" rel="noopener">jmlr.org</a></li>
     <li>McInnes, Healy, Melville. UMAP: uniform manifold approximation and projection for dimension reduction.
     Preprint, 2018. <a href="https://arxiv.org/abs/1802.03426" target="_blank" rel="noopener">arXiv:1802.03426</a></li>
+    <li>Nguyen, Raghu, Kornblith. Do wide and deep networks learn the same things? ICLR 2021.
+    <a href="https://arxiv.org/abs/2010.15327" target="_blank" rel="noopener">arXiv:2010.15327</a></li>
     <li>Shinkle, Heimersheim. Activation plateaus: where and how they emerge. LessWrong, 2025.
     <a href="https://www.lesswrong.com/posts/WMfSbt7AAcJdHzysB" target="_blank" rel="noopener">lesswrong.com</a></li>
+    <li>Van Assel, Vayer, Flamary, Courty. SNEkhorn: dimension reduction with symmetric entropic affinities. NeurIPS
+    2023. <a href="https://arxiv.org/abs/2305.13797" target="_blank" rel="noopener">arXiv:2305.13797</a></li>
+    <li>Zelnik-Manor, Perona. Self-tuning spectral clustering. NeurIPS 2004.
+    <a href="https://papers.nips.cc/paper/2004/hash/40173ea48d9567f1f393b20c855bb40b-Abstract.html" target="_blank" rel="noopener">NeurIPS proceedings</a></li>
   </ol>
 </section>

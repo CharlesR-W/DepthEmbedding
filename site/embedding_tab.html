@@ -1,11 +1,13 @@
 <div class="emb" id="emb">
   <header class="emb-head">
-    <h1>Many networks, one space</h1>
-    <p>Each dot is one of 2,000 CIFAR-10 probe images, placed by its coordinates in the first K through-depth modes of a
-    network (one operator over all its sites, so every site shares one space). Choose networks in the
-    panel (a ready-made comparison, or one by one); they are matched layer to layer and rotated into one shared space.
+    <h1>The same images, through many networks</h1>
+    <p>Each dot is one of 2,000 CIFAR-10 probe images, placed by its SLaTE coordinates in one network: a neighbour
+    graph of the images at each layer, the layers coupled into one supra-Laplacian, and its K lowest eigenvectors as
+    coordinates, so every layer of a network shares one coordinate system. Each network is embedded from its own
+    activations alone; to draw several together they are matched layer to layer and each is given one rotation.
     Press <b>Play</b> or drag the slider to move from the input (stem) through the blocks (b1, b2, …) to the output.
-    <a href="#method/through-depth">How it is built</a> · New here? <a href="#primer">Start with the primer</a>.</p>
+    New here? <a href="#primer">The primer</a> builds the method step by step and
+    <a href="#talk">the talk</a> shows the results · <a href="#method/through-depth">full construction</a>.</p>
   </header>
 
   <div class="emb-grid">
@@ -76,27 +78,29 @@
       </div>
 
       <details class="emb-card emb-notes emb-fold"><summary>How to read this</summary>
-        <p><b>One space within a network.</b> Mode k is one vector over all (image, site) pairs, so image i's coordinates
-        at site l are (f<sub>1</sub>(i,l), …, f<sub>K</sub>(i,l)). Within one network, coordinates at different sites are
-        directly comparable.</p>
-        <p><b>One space across networks</b> is a post-hoc fit, since each network's operator is built on its own. First,
-        depths are matched: <i>DTW</i> (default) warps each network's layers onto the reference's so that matched layers
-        put the images in the same places after the rotation (cost: the relative residual between the two layers'
-        aligned coordinates; matching and rotation are refitted in turn, twice). The warp is then smoothed so the
-        animation moves evenly. An older DTW on subspace distance, which ignores where points sit inside the space and
-        can misplace a whole network (VGG-16 against ResNets, for example), is still under More options. <i>Fractional</i> puts site l of L at l/(L−1). Second,
-        every network gets one orthogonal K×K rotation, the same at every depth, so its own motion is untouched. By
-        default all networks are rotated jointly onto their common mean (generalised Procrustes), and the result is
-        expressed in the reference network's own modes. All K modes are rotated together before the first two or three
-        are plotted: without a clear gap in the spectrum, single modes are not well defined, but the K-dimensional space
-        is. The relative residual after the rotation, per network and per depth, is under <i>How well the networks agree</i>.</p>
-        <p><b>The reference</b> (★ in the network list) sets the depth clock, the axes and the site names in the header.</p>
-        <p><b>Baselines</b> (under More options). PCA and UMAP are computed at each site separately and chained along
-        depth by Procrustes, the usual way to animate independent embeddings. The through-depth modes need no chaining.</p>
-        <p><b>SEBA sets</b> (a colouring under More options) are a sparse rotation of the stacked low modes (Froyland, Rock
-        &amp; Sakellariou 2019); each sparse vector is a set of (site, image) pairs, so a set can grow, persist or
-        shrink along depth. Other networks run their own SEBA; their colours are matched to the reference by overlap.</p>
-        <p><b>In-between frames</b> are smooth (cubic) interpolations between neighbouring sites, for the eye only.</p>
+        <p><b>One coordinate system within a network.</b> Coordinate k is one eigenvector of the supra-Laplacian, a
+        function on all (image, layer) pairs, so image i at layer l sits at (f<sub>1</sub>(i,l), …, f<sub>K</sub>(i,l)).
+        Positions at different layers of one network are directly comparable, and a dot's path through depth is the
+        network's own. The viewer's controls call a layer a “site” and a coordinate a “mode”.</p>
+        <p><b>Across networks, two things are fitted afterwards</b>, since each network's embedding is built on its
+        own. Depths are matched: <i>DTW</i> (default) warps each network's layers onto the reference's so that matched
+        layers put the images in the same places after the rotation (cost: the relative residual between the two
+        layers' aligned coordinates; matching and rotation are refitted in turn, twice), and the warp is smoothed so
+        the animation moves evenly. <i>Fractional</i> puts layer l of L at l/(L−1); an older DTW on subspace distance
+        is under More options. Then every network gets one orthogonal K×K rotation, the same at every depth, so its
+        own motion is untouched. By default all networks are rotated jointly onto their common mean (generalised
+        Procrustes) and the result is expressed in the reference network's coordinates. All K coordinates are rotated
+        together before the first two or three are plotted: without a clear gap in the spectrum single eigenvectors
+        are not well defined, but the K-dimensional space is. The residual after the rotation, per network and per
+        depth, is under <i>How well the networks agree</i>.</p>
+        <p><b>The reference</b> (★ in the network list) sets the depth clock, the axes and the layer names in the header.</p>
+        <p><b>Baselines</b> (under More options). PCA and UMAP are computed at each layer separately and chained along
+        depth by Procrustes, the usual way to animate independent embeddings. SLaTE needs no chaining.</p>
+        <p><b>Clusters.</b> The talk and the primer cluster the (image, layer) pairs by k-means on the coordinates.
+        The colourings under More options are older readouts of the same coordinates: per-layer k-means sets, and SEBA
+        sets, a sparse rotation of the stacked eigenvectors (Froyland, Rock &amp; Sakellariou 2019) in which each
+        sparse vector is a set of (image, layer) pairs that can grow, persist or shrink along depth.</p>
+        <p><b>In-between frames</b> are smooth (cubic) interpolations between neighbouring layers, for the eye only.</p>
       </details>
       <div id="emb-tip" class="emb-tip" role="status"></div>
     </section>

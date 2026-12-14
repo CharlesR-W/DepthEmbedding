@@ -299,3 +299,13 @@ body[data-tab="primer"] .foot { max-width: 1100px; }
 #primer-root .st-stage > .st-rbar .st-where { white-space: nowrap; font-size: 15px; color: var(--ink-2); }
 /* Phone: keep the results-chart play button on the slider's line so the chart's x axis lines up with the ticks. */
 @media (max-width: 720px) { #primer-root .rs-player .pf-bar { flex-wrap: nowrap; } }
+
+/* the hero's index of technical notes */
+.primer .p-mods { margin-top: 22px; padding: 14px 18px 16px; border: 1px solid var(--line); border-radius: 10px; max-width: 860px; }
+.primer .p-mods-h { margin: 0 0 8px !important; font-size: 15px; color: var(--mute); }
+.primer .p-mods ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 22px; }
+.primer .p-mods li { font-size: 15px; line-height: 1.35; }
+.primer .p-mods a { display: inline-block; padding: 3px 0; color: var(--fg); }
+.primer .p-mods a:hover { color: var(--accent); }
+.primer .p-note .p-caveat-list li { font-size: 15.5px; }
+@media (max-width: 720px) { .primer .p-mods ul { grid-template-columns: minmax(0, 1fr); } }
