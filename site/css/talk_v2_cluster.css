@@ -23,6 +23,10 @@
 .talk .cl-svg .cl-cl { font: 600 19px var(--sans); fill: var(--fg); }
 .talk .cl-svg .cl-netlab { font: 500 19px var(--sans); fill: var(--ink-2); }
 .talk .cl-svg .cl-lay { font: 600 19px var(--sans); fill: var(--accent); }
+.talk .cl-svg { --cl-x: color-mix(in srgb, var(--c-set-6) 85%, var(--fg)); --cl-y: color-mix(in srgb, var(--c-set-2) 85%, var(--fg)); }
+.talk .cl-svg .cl-sym { font: italic 600 20px var(--serif, Georgia, serif); }
+.talk .cl-svg .cl-x { fill: var(--cl-x); } .talk .cl-svg .cl-y { fill: var(--cl-y); } .talk .cl-svg .cl-b { fill: var(--accent); }
+.talk .cl-svg .cl-xd { fill: var(--cl-x); stroke: var(--bg); stroke-width: 1; } .talk .cl-svg .cl-yd { fill: var(--cl-y); stroke: var(--bg); stroke-width: 1; }
 .talk .cl-svg .cl-kept { fill: color-mix(in srgb, var(--fg) 62%, var(--bg)); }
 .talk .cl-svg .cl-chibox { fill: none; stroke: var(--t-box); stroke-width: var(--t-box-w); }
 .talk .cl-svg .cl-kept-t { font: 600 18px var(--sans); fill: var(--bg); }

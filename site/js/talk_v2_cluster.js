@@ -5,8 +5,9 @@
 //   cluster-intro (t-seba)        cartoon, one cycle (Play/Pause): a network across the top, its layer lit as the
 //                                 joint embedding's paths are drawn layer by layer (colour = class) → k-means → the same
 //                                 paths recoloured by cluster, layer by layer → one band per cluster ("cluster 1" … "cluster
-//                                 5"), layers left to right, strata = class; a bar under the clusters: the χ² information
-//                                 they keep | lose, computed from the cartoon's own coordinates.
+//                                 5"), layers left to right, strata = class; under the clusters, what the χ² information
+//                                 is between (a point X, one random-walk step, Y) and two bars: the information about Y
+//                                 in the point X, and in its cluster B(X) (kept | lost, from the cartoon's coordinates).
 //   cluster-build (t-seba-build)  through depth (layers →) and through training (one layer, checkpoints ↓) → the same 𝓛
 //                                 → k-means → clusters as bands over a range of layers / of checkpoints. Aside, boxed,
 //                                 left to right on the divider: ResNet, a bracket of layers and their graphs → L̄ → one
@@ -104,7 +105,7 @@ function player(body, host, frame, opts) {
 }
 
 function clusterIntro(body) {
-  const W = 1500, H = 560;
+  const W = 1500, H = 584;
   const svg = svgRoot(W, H, "Cartoon, not data. A network across the top. Left, the joint embedding: every input at every layer is one point; each input's points, joined in layer order, trace its path, drawn layer by layer, coloured by class. Middle: k-means cuts all the points into five clusters; the same paths are recoloured by cluster, so one path can pass from one cluster to another. Under it, one bar: the chi-squared information this clustering keeps and loses. Right: one band per cluster, cluster 1 to cluster 5, layers left to right, thickness = its number of points at each layer, coloured by class.");
   const Z = 320, TOP = 150, X1 = 10, X2 = 470, mid = TOP + Z / 2;
   // fit the embedding into a panel (same scale on both axes)
@@ -150,17 +151,30 @@ function clusterIntro(body) {
   const p2b = drawPaths(X2, (i, l) => KC(i, l) === KC(i, l + 1) ? KCOL[KC(i, l)] : "var(--mute)", (i, l) => KCOL[KC(i, l)]);
   p2b.segs.forEach(({ e, i, l }) => { if (KC(i, l) !== KC(i, l + 1)) e.classList.add("cl-seg-x"); });
 
-  // χ² information kept | lost by these clusters: one bar under the clusters panel
-  const cy0 = TOP + Z + 30, bw = Z, bh = 30, kw = bw * KEPT, gchi = s("g", { class: "cl-chi" });
-  gchi.append(tx(X2, cy0 + 4, "cl-key", "χ^{2} information kept"));
-  gchi.append(s("rect", { x: X2, y: cy0 + 16, width: kw, height: bh, class: "cl-kept" }),
-              s("rect", { x: X2, y: cy0 + 16, width: bw, height: bh, class: "cl-chibox" }),
-              tx(X2 + 10, cy0 + 16 + bh / 2 + 6, "cl-kept-t", "kept"),
-              tx(X2 + bw + 10, cy0 + 16 + bh / 2 + 6, "cl-key", "lost"));
-  svg.append(gchi);
+  // χ² information, in two small pieces under the clusters (drawn here, placed once BOXX is known):
+  //   under the middle panel: a point X, one random-walk step, where it lands Y  (what the information is between)
+  //   under the bands: the χ² information about Y in the point X (the whole bar) and in its cluster B(X) (kept | lost;
+  //   the kept share is computed from the cartoon's own coordinates). X, Y, B(X) coloured as on Coarse-Graining.
+  const cy0 = TOP + Z + 30, gchi = s("g", { class: "cl-chi" });
+  const sym = (x, y, str, c, anchor) => tx(x, y, "cl-sym " + c, str, anchor);
+  { const y = cy0 + 34, xa = X2 + 60, xb = X2 + Z - 60;
+    gchi.append(s("circle", { cx: X2 + 12, cy: y, r: 7, class: "cl-xd" }), sym(X2 + 28, y + 7, "X", "cl-x"),
+                arrow(xa, y, xb, y), tx((xa + xb) / 2, y - 12, "cl-key", "one random-walk step", "middle"),
+                s("circle", { cx: X2 + Z - 40, cy: y, r: 7, class: "cl-yd" }), sym(X2 + Z - 24, y + 7, "Y", "cl-y")); }
+  const chiBars = x0 => {
+    const lw = 196, bw = 290, bh = 24, bx = x0 + lw, y1 = cy0 + 18, y2 = y1 + bh + 10, kw = bw * KEPT;
+    const head = tx(x0, cy0 + 4, "cl-key", "χ^{2} information about "); head.append(s("tspan", { class: "cl-sym cl-y" }, "Y"));
+    const l1 = tx(x0, y1 + bh / 2 + 6, "cl-key", "in the point "); l1.append(s("tspan", { class: "cl-sym cl-x" }, "X"));
+    const l2 = tx(x0, y2 + bh / 2 + 6, "cl-key", "in its cluster "); l2.append(s("tspan", { class: "cl-sym cl-b" }, "B(X)"));
+    gchi.append(head, l1, l2,
+      s("rect", { x: bx, y: y1, width: bw, height: bh, class: "cl-kept" }), s("rect", { x: bx, y: y1, width: bw, height: bh, class: "cl-chibox" }),
+      s("rect", { x: bx, y: y2, width: kw, height: bh, class: "cl-kept" }), s("rect", { x: bx, y: y2, width: bw, height: bh, class: "cl-chibox" }),
+      tx(bx + 10, y2 + bh / 2 + 6, "cl-kept-t", "kept"), tx(bx + bw + 10, y2 + bh / 2 + 6, "cl-key", "lost"));
+  };
 
   // ---- panel 3: one band per cluster (rows), layers left to right, thickness = its points at each layer, strata = class
   const BOXX = 930, BOXW = W - 6 - BOXX, BX0 = BOXX + 36, P4 = 50, bX = l => BX0 + l * P4, SC = 5.6, ROWS = [E, V, A, B, C];
+  chiBars(BOXX); svg.append(gchi);
   const mem = (k, l) => { const m = []; for (let i = 0; i < NI; i++) if (KC(i, l) === k) m.push(i); return m; };
   const thick = k => l => mem(k, l).length * SC;
   const maxT = k => Math.max(...Array.from({ length: NL }, (_, l) => thick(k)(l)));

@@ -9,6 +9,9 @@
 .talk .st-svg .st-m { font: italic 400 20px var(--serif); fill: var(--ink-2); }
 .talk .st-svg .st-sm { font-size: 15px; }
 .talk .st-svg .st-acc { fill: var(--accent); }
+.talk .st-svg .st-pct { font-weight: 650; }
+.talk .st-svg .st-sub { fill: var(--ink-2); }
+.talk .st-svg .st-sub .st-acc, .talk .st-svg text.st-leg.st-acc { fill: var(--accent); }
 .talk .st-svg .st-word { font: 600 18px var(--sans); }
 .talk .st-svg text.st-word:not(.st-acc) { fill: var(--ink-2); }
 .talk .st-svg .st-col { font: 500 15px var(--sans); fill: var(--mute); }
