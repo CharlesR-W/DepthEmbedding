@@ -71,7 +71,7 @@ cut('  <div class="row1">', '  <div id="err">', """  <div class="row1">
     </div>
     <div class="panel">
       <h3>How much detail?</h3>
-      <p class="cap">Clusters that are merged first cost the least information. Slide the cut to choose how coarse the description is.</p>
+      <p class="cap">Clusters that are merged first cost the least information. Slide the cut to choose how coarse the description is. Early / late in a name: the half of the network where the cluster has its images.</p>
       <svg id="dendro" width="372" height="340"></svg>
     </div>
   </div>
@@ -135,7 +135,7 @@ function drawScatter() {
   for (let g = 0; g < 12; g++) if (cn[g]) { const n = { g, n: cn[g], x0: sx[g] / cn[g], y0: sy[g] / cn[g], r: 15 + 36 * Math.sqrt(cn[g] / N), rep: [], rd: [] }; n.x = n.x0; n.y = n.y0; nodes.push(n); nodeOf[g] = n; }
   // nodes pushed apart until they do not overlap (used at the coarse end of the slider)
   for (let it = 0; it < 80; it++) for (let p = 0; p < nodes.length; p++) for (let q = p + 1; q < nodes.length; q++) {
-    const P = nodes[p], Q = nodes[q]; let dx = Q.x - P.x, dy = Q.y - P.y, d = Math.hypot(dx, dy) || .01; const need = P.r + Q.r + 26;
+    const P = nodes[p], Q = nodes[q]; let dx = Q.x - P.x, dy = Q.y - P.y, d = Math.hypot(dx, dy) || .01; const need = P.r + Q.r + 34;
     if (d < need) { const s = (need - d) / 2 / d; P.x -= dx * s; P.y -= dy * s; Q.x += dx * s; Q.y += dy * s; }
     [P, Q].forEach(n => { n.x = cl(n.x, n.r + 5, SW - n.r - 5); n.y = cl(n.y, n.r + 5, SW - n.r - 18); });
   }
@@ -172,7 +172,7 @@ function drawScatter() {
   // the selected cluster: share of its random-walk steps that go to each other cluster
   if (F != null && nodeOf[F] && g_ > .6) { const lp = lev().lump[S.src][l], k = lp.ids.indexOf(F), P = nodeOf[F]; c.font = '600 11.5px system-ui,sans-serif'; c.textAlign = 'center';
     if (k >= 0) nodes.forEach(Q => { const kb = lp.ids.indexOf(Q.g); if (kb < 0) return; const p = lp.p[k][kb]; if (Q !== P && p < 0.05) return;
-      const tx = Q === P ? P.cx : (P.cx + Q.cx) / 2, ty = Q === P ? P.cy - P.r - 7 : (P.cy + Q.cy) / 2, s = (Q === P ? 'stays ' : '') + Math.round(100 * p) + '%', w = c.measureText(s).width + 8;
+      const tx = Q === P ? P.cx : P.cx + (Q.cx - P.cx) * .62, ty = Q === P ? P.cy + P.r + 28 : P.cy + (Q.cy - P.cy) * .62, s = (Q === P ? 'stays ' : '') + Math.round(100 * p) + '%', w = c.measureText(s).width + 8;
       c.globalAlpha = .9; c.fillStyle = C.surface; c.fillRect(tx - w / 2, ty - 11, w, 15); c.globalAlpha = 1; c.fillStyle = C.accent; c.fillText(s, tx, ty); }); }
   c.globalAlpha = 1;
 }
@@ -278,15 +278,15 @@ function drawCG() {
     txt(s, x1 + 19, l.ly + 8, l.name, { style: `fill:${l.col === C.faint ? C.mute : l.col};font-weight:600` });
     if (l.name2) txt(s, x1 + 19, l.ly + 21, l.name2, { style: `fill:${l.col};font-weight:600` }); });
   const pc = key => Math.round(100 * G.methods[key][k].kept.mean) + '%';
-  txt(s, x0 - 30, y1 + 40, k >= 0 ? `Patched at ${D.sites[S.layer]}: SLaTE clusters keep ${pc('td_pairs')}, random groups ${pc('rand')}.` : `Layer ${D.sites[S.layer]} was not run.`, { style: `fill:${C.fg};font-size:12.5px` });
+  txt(s, x0 - 30, y1 + 40, k >= 0 ? `Patched at ${D.sites[S.layer]}: SLaTE clusters keep ${pc('td_pairs')}, random groups ${pc('rand')} (chance).` : `Layer ${D.sites[S.layer]} was not run.`, { style: `fill:${C.fg};font-size:12.5px` });
 }
 
 """)
 
 # ---- js: update
 rep("  $('info').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.info));\n", "")
-rep("`${S.m} clusters over all layers · ${layerClusters(S.layer).size} at ${D.sites[S.layer]}`", "`${S.m} clusters over all layers · ${layerClusters(S.layer).size} at ${D.sites[S.layer]}`; gDisp = S.cg; $('cgr').value = S.cg; $('cgplay').textContent = S.cg > .5 ? '◀ back to images' : '▶ coarse-grain'")
+rep("`${S.m} clusters over all layers · ${layerClusters(S.layer).size} at ${D.sites[S.layer]}`", "`${S.m} clusters in all · ${layerClusters(S.layer).size} at ${D.sites[S.layer]}`; gDisp = S.cg; $('cgr').value = S.cg; $('cgplay').textContent = S.cg > .5 ? '◀ back to images' : '▶ coarse-grain'")
 rep("$('capSc').textContent = `The SLaTE embedding at layer ${D.sites[S.layer]}: the same picture as in the talk. Colour = ${S.colour === 'class' ? 'the class of each image' : S.src === 'slate' ? 'the cluster each image is in' : 'the raw-activation cluster each image is in'}.`;",
-    "$('capSc').textContent = `The SLaTE embedding at layer ${D.sites[S.layer]}, as in the talk: one dot per image, a ring at the middle of each ${S.src === 'slate' ? '' : 'raw-activation '}cluster. Slide to replace every image by its cluster. A line between two clusters: how often one random-walk step crosses between them.`;")
+    "$('capSc').textContent = `The SLaTE embedding at layer ${D.sites[S.layer]}, as in the talk: one dot per image, a ring at the middle of each ${S.src === 'slate' ? '' : 'raw-activation '}cluster. Slide to replace every image by its cluster. A line between two clusters: how often one random-walk step crosses between them.${focus() != null ? ' Orange numbers: where one step from the selected cluster lands.' : ''}`;")
 rep("drawDendro(); drawKept(); drawInfo(); drawCG();", "drawDendro(); drawCG();")
 open('cx/mock/e.html', 'w').write(s)
