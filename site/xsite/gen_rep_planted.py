@@ -1072,7 +1072,7 @@ def summary():
             + rep.plot(fig_fgrids(0), f"same cells as the CNN · {F.t('f.n')} seeds", "Fully connected: network and SLaTE")
             + "\n" + rep.plot(fig_fgrids(1), "same cells", "Fully connected: k-means, averaged Laplacian")
             + "\n</div>\n"
-            + f'<p class="x-scope">Seeds set grammar, initialisation and data; {tok("probe.n")} probe inputs. t*: the coupling at which variation from layer to layer costs as much as variation across inputs.</p>')
+            + f'<p class="x-scope">Seeds set grammar, initialisation and data; {tok("probe.n")} probe inputs. t*: the coupling where layer-to-layer variation costs as much as variation across inputs.</p>')
 
 
 def panels():
