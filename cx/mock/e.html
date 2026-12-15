@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cluster explorer</title>
+<style>
+:root,[data-theme=dark]{
+  --bg:#0e1117;--surface:#161a22;--fg:#e6e9ef;--mute:#8b93a5;--faint:#4a5160;--line:#2a303c;--accent:#f59e5b;--alt:#2fb3a3;
+  --k0:#8da2f5;--k1:#3cc6c8;--k2:#c08ae0;--k3:#f06a9a;--k4:#66bb6a;--k5:#c09a88;--k6:#64b5f6;--k7:#4fd1a5;--k8:#d59be6;--k9:#ff8fab;--k10:#c0ca33;--k11:#90a4ae;
+  --c0:#5b9cf0;--c1:#2fb3a3;--c2:#f2c14e;--c3:#ef5b8c;--c4:#8fb339;--c5:#f0883e;--c6:#3d9e5f;--c7:#d68ac6;--c8:#8c7cf2;--c9:#b98d6a;
+}
+[data-theme=light]{
+  --bg:#f6f5f1;--surface:#ffffff;--fg:#1d2330;--mute:#6a7284;--faint:#b9bec8;--line:#dfe2e8;--accent:#d2691e;--alt:#0f8b8d;
+  --k0:#3451b2;--k1:#0f8b8d;--k2:#8e44ad;--k3:#c2185b;--k4:#2e7d32;--k5:#6d4c41;--k6:#1e88e5;--k7:#13a37a;--k8:#b05cc8;--k9:#e0567a;--k10:#8a9a12;--k11:#546e7a;
+  --c0:#2f6fd6;--c1:#13887a;--c2:#c99712;--c3:#d6336c;--c4:#5f8a17;--c5:#d9661c;--c6:#24784a;--c7:#b25ea4;--c8:#6553d6;--c9:#8f6340;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{width:1520px;margin:0 auto;padding:12px 10px 30px}
+header{display:flex;align-items:baseline;gap:18px;margin-bottom:8px}
+h1{font-size:19px;font-weight:600;margin:0}
+.sub{color:var(--mute);font-size:14px}
+.ctl{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:22px;padding:8px 12px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin-bottom:12px}
+.ctl .lab{color:var(--mute);margin-right:6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{background:var(--bg);color:var(--fg);border:0;padding:4px 10px;font:inherit;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent);color:#fff}
+.small{font-size:11.5px;color:var(--mute)}
+.small .seg button{padding:2px 7px;font-size:11.5px}
+.small .seg button.on{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.layerctl{display:flex;align-items:center;gap:8px}
+.dial{position:relative;width:430px;height:38px}
+.dial input{position:absolute;left:0;right:0;bottom:0;width:100%;margin:0;accent-color:var(--accent)}
+.dial .stop{position:absolute;top:0;transform:translateX(-50%);font-size:11.5px;color:var(--mute);cursor:pointer;user-select:none}
+.dial .stop.on{color:var(--accent);font-weight:600}
+#play{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;width:30px;height:28px;cursor:pointer;font-size:13px}
+#play.on{border-color:var(--accent);color:var(--accent)}
+.detail{display:flex;align-items:center;gap:8px}
+.detail input{width:150px;accent-color:var(--accent)}
+.detail b{color:var(--accent);min-width:78px;display:inline-block}
+.right{margin-left:auto;display:flex;gap:14px;align-items:center}
+#theme{white-space:nowrap;background:none;border:1px solid var(--line);color:var(--mute);border-radius:6px;cursor:pointer;padding:2px 7px}
+.row1>*,.row2>*{box-sizing:border-box;min-width:0}
+.row1{display:grid;grid-template-columns:642px 1fr;gap:14px;align-items:start}
+.row2{display:grid;grid-template-columns:626px 456px 1fr;gap:14px;margin-top:14px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 10px 8px}
+.panel h3{margin:0 0 2px;font-size:14px;font-weight:600}
+.cap{color:var(--mute);font-size:12.5px;margin:0 0 6px;min-height:34px}
+.cap2{color:var(--mute);font-size:12px;margin:4px 0 0}
+#sc{display:block;width:620px;height:620px;cursor:crosshair}
+svg{display:block;overflow:visible}
+svg text{fill:var(--mute);font-size:11px;font-family:inherit}
+svg .ax{stroke:var(--line)}
+svg .tk{stroke:var(--faint)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+#list{padding-right:2px}
+.crow{border-top:1px solid var(--line);padding:6px 2px 6px;cursor:pointer;transition:opacity .15s}
+.crow:first-child{border-top:0}
+.crow.dim{opacity:.3}
+.crow.on{background:color-mix(in srgb,var(--accent) 8%,transparent);border-radius:5px}
+.crow .hd{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.crow .chip{width:12px;height:12px;border-radius:3px;flex:none}
+.crow .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .ct{color:var(--mute);margin-left:auto;font-size:12px;white-space:nowrap}
+.thumbs{display:grid;gap:3px}.t8{grid-template-columns:repeat(8,46px)}.t14{grid-template-columns:repeat(14,52px)}
+.thumbs div{border-radius:2px;background-image:url(../../site/assets/talk/sets/sprite.png);background-size:1900px auto;image-rendering:auto}
+.cbar{display:flex;height:6px;border-radius:2px;overflow:hidden;margin-top:5px;width:100%}
+.cbar div{height:100%}
+#tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:5px;font-size:12px;display:none;z-index:9;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#tip .im{width:64px;height:64px;background-image:url(../../site/assets/talk/sets/sprite.png);background-size:3200px auto;border-radius:3px}
+.formula{font-size:11.5px;color:var(--mute);margin:2px 0 0;font-style:italic}
+.note{font-size:11.5px;color:var(--mute);margin-top:4px}
+.card{border:1.5px dashed var(--faint);border-radius:7px;padding:7px 10px;margin-top:8px}
+.card b{font-weight:600;font-size:12.5px}
+.card div{color:var(--mute);font-size:12px;margin-top:2px}
+.dendro-wrap{display:flex;gap:10px;align-items:flex-start}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:14px}
+.slot{border:1.5px dashed var(--faint);border-radius:8px;padding:12px 14px;min-height:84px;color:var(--mute);font-size:12.5px}
+.slot b{color:var(--fg);font-weight:600;display:block;margin-bottom:3px;font-size:13.5px}
+.cgctl{display:flex;align-items:center;gap:9px;margin:2px 0 8px;color:var(--mute);font-size:12.5px}
+.cgctl input{flex:1;accent-color:var(--accent)}
+.cgctl button{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;height:26px;padding:0 9px;cursor:pointer;font:inherit}
+.cgctl b{color:var(--fg);font-weight:600}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.cards .crow:nth-child(2){border-top:0}
+.big .hd{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.big .chip{width:14px;height:14px;border-radius:3px}
+.big .nm{font-weight:600;font-size:15px}
+.big .ct{color:var(--mute)}
+.big .x{margin-left:auto;background:none;border:1px solid var(--line);color:var(--mute);border-radius:6px;cursor:pointer;padding:2px 8px;font:inherit;font-size:12px}
+.big .t14{margin-top:8px}
+.others{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mini{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:3px 8px 3px 4px;cursor:pointer;font-size:12px;color:var(--mute)}
+.mini .thumbs{grid-template-columns:repeat(3,26px);gap:2px}
+.mini i{width:9px;height:9px;border-radius:2px;display:inline-block}
+#err{color:#e55;font:12px monospace;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Cluster explorer</h1><span class="sub">Coarse-graining: describe 2,000 images by a few clusters, then ask whether the network can tell the difference.</span></header>
+
+  <div class="ctl">
+    <div><span class="lab">Clusters from:</span><span class="seg" id="src"><button data-v="slate">SLaTE embedding</button><button data-v="raw">raw activations</button></span></div>
+    <div class="layerctl"><span class="lab">Layer</span><button id="play" title="play through the layers">▶</button><div class="dial" id="dial"></div></div>
+    <div class="detail"><span class="lab">Detail</span><input type="range" id="detail" min="2" max="12" step="1"><b id="detailv"></b></div>
+    <div class="right small">
+      <div><span class="lab">Colour:</span><span class="seg" id="colour"><button data-v="cluster">cluster</button><button data-v="class">class</button></span></div>
+      <button id="theme" title="switch light / dark">light / dark</button>
+    </div>
+  </div>
+
+  <div class="row1">
+    <div class="panel">
+      <h3>The embedding, coarse-grained</h3>
+      <p class="cap" id="capSc"></p>
+      <div class="cgctl"><button id="cgplay">▶ coarse-grain</button><b>every image</b><input type="range" id="cgr" min="0" max="1" step="0.01"><b>clusters only</b></div>
+      <canvas id="sc"></canvas>
+      <div class="legend" id="clsLegend"></div>
+    </div>
+    <div class="panel">
+      <h3 id="listTitle">Clusters at this layer</h3>
+      <p class="cap" id="listCap" style="min-height:0"></p>
+      <div id="list"></div>
+      <div class="legend" id="clsLegend2"></div>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="panel">
+      <h3>Through depth</h3>
+      <p class="cap">Top: the network's 12 layers. Below, one column per layer, split into its clusters. A ribbon is the images going from a cluster at one layer to a cluster at the next. Straight ribbons: the group stays together. Fanning ribbons: it is split up or regrouped.</p>
+      <svg id="flow" width="604" height="470"></svg>
+    </div>
+    <div class="panel">
+      <h3>Does the network care?</h3>
+      <p class="cap">The test of a coarse-graining: replace each image's activation by the mean of its cluster and run the rest of the network. If the clusters are the right description, the prediction survives.</p>
+      <svg id="cgc" width="434" height="318"></svg>
+      <p class="note">Separate experiment with 32 clusters, mean of 2 seeds × 2 splits; stem, pool and logits not run. Up to b3 no grouping beats random groups; SLaTE clusters do no better than the other two.</p>
+    </div>
+    <div class="panel">
+      <h3>How much detail?</h3>
+      <p class="cap">Clusters that are merged first cost the least information. Slide the cut to choose how coarse the description is.</p>
+      <svg id="dendro" width="372" height="340"></svg>
+    </div>
+  </div>
+
+  <div class="row3">
+    <div class="slot"><b>Information kept against number of clusters</b>χ² plot: being revised, goes here.</div>
+    <div class="slot"><b>Information kept at each layer</b>χ² plot: being revised, goes here.</div>
+    <div class="slot"><b>Planned, not run: patching with the clusters shown here</b>The same test for these 12 clusters, at every Detail setting and for each cluster alone; and patching the update F(h) in place of the activation h.</div>
+  </div>
+  <div id="err"></div>
+</div>
+<div id="tip"></div>
+
+<script>window.onerror = (m, s, l, c) => { document.getElementById('err').textContent += `${m} (${l}:${c})\n`; };</script>
+<script src="../data/x.js"></script>
+<script src="../data/cg.js"></script>
+<script>
+(() => {
+const D = window.CX2, G = window.CG, N = D.n, L = D.L, $ = id => document.getElementById(id);
+const dec = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const XY = dec(D.xy), SL = dec(D.slate), CLS = Uint8Array.from(D.cls, c => +c);
+const RAW = {}, raw = li => RAW[li] ??= dec(D.levels[li].raw);
+const xy = (l, i, k) => XY[(l * N + i) * 2 + k] / 127.5 - 1;
+const R = Array.from({ length: L }, (_, l) => { const a = []; for (let i = 0; i < N; i++) a.push(Math.abs(xy(l, i, 0)), Math.abs(xy(l, i, 1)));
+  a.sort((p, q) => p - q); return (a[Math.floor(a.length * 0.99)] || 1) * 1.08; });
+const leafPos = []; D.leaf.forEach((t, p) => leafPos[t] = p);
+const f2 = v => v == null ? '–' : (Math.abs(v) >= 1 ? v.toPrecision(2) : v < 0.0995 ? v.toFixed(3) : v.toFixed(2));
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, at = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); parent?.append(e); return e; };
+const txt = (parent, x, y, s, at = {}) => { const e = el('text', { x, y, ...at }, parent); e.textContent = s; return e; };
+
+// ---------- state, kept in the URL hash
+const S = { layer: 3, m: 12, src: 'slate', colour: 'cluster', cg: 0, pin: null, theme: null };
+let hover = null;
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.has('layer')) S.layer = Math.max(0, Math.min(L - 1, +h.get('layer') || 0));
+  if (h.has('m')) S.m = Math.max(2, Math.min(12, +h.get('m') || 12));
+  if (['slate', 'raw'].includes(h.get('src'))) S.src = h.get('src');
+  if (['cluster', 'class'].includes(h.get('colour'))) S.colour = h.get('colour');
+  if (h.has('cg')) S.cg = Math.max(0, Math.min(1, +h.get('cg') || 0));
+  S.pin = h.get('pin') ? +h.get('pin') : null;
+  if (['light', 'dark'].includes(h.get('theme'))) S.theme = h.get('theme');
+}
+function writeHash() {
+  const h = `layer=${S.layer}&m=${S.m}&src=${S.src}&colour=${S.colour}&cg=${S.cg}&pin=${S.pin ?? ''}` + (S.theme ? `&theme=${S.theme}` : '');
+  history.replaceState(null, '', '#' + h);
+}
+
+// ---------- colours
+let C = {};
+function readTheme() {
+  const t = S.theme || 'dark';
+  document.documentElement.dataset.theme = t;
+  const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+  C = { k: Array.from({ length: 12 }, (_, i) => v('--k' + i)), c: Array.from({ length: 10 }, (_, i) => v('--c' + i)),
+    fg: v('--fg'), mute: v('--mute'), faint: v('--faint'), line: v('--line'), accent: v('--accent'), alt: v('--alt'), surface: v('--surface') };
+}
+
+// ---------- derived: cluster of every (layer, image) for the current switch and detail
+const li = () => 12 - S.m, lev = () => D.levels[li()];
+let A = null, Akey = '';
+function assign() {
+  const key = S.src + S.m; if (key === Akey) return A; Akey = key;
+  const mp = lev().map; A = new Uint8Array(L * N);
+  if (S.src === 'slate') for (let j = 0; j < L * N; j++) A[j] = mp[SL[j]]; else A.set(raw(li()));
+  return A;
+}
+const groupRank = g => { let r = 99; lev().map.forEach((x, t) => { if (x === g) r = Math.min(r, leafPos[t]); }); return r === 99 ? 50 + g : r; };
+function layerClusters(l) {
+  const a = assign(), mem = new Map();
+  for (let i = 0; i < N; i++) { const g = a[l * N + i]; if (!mem.has(g)) mem.set(g, []); mem.get(g).push(i); }
+  return mem;
+}
+function nameOf(g, members) {
+  if (members.length === N) return 'all images: one cluster';
+  const tids = lev().map.map((x, t) => x === g ? t : -1).filter(t => t >= 0);
+  if (tids.length === 1) return D.names[tids[0]];
+  const parts = tids.map(t => D.names[t].split(': '));
+  const st = [...new Set(parts.map(p => p[0].includes('late') ? 'late' : 'early'))];
+  let cl = [...new Set(parts.flatMap(p => p[1].split(' + ')))].filter(c => c !== 'mixed');
+  if (!cl.length) cl = ['mixed'];
+  return `${st.length === 1 ? st[0] : 'early + late'}: ${cl.slice(0, 3).join(' + ')}${cl.length > 3 ? ' + …' : ''}`;
+}
+const focus = () => hover ?? S.pin;
+
+// ---------- controls
+function seg(id, key) {
+  $(id).querySelectorAll('button').forEach(b => b.onclick = () => { S[key] = b.dataset.v; update(); });
+}
+seg('src', 'src'); seg('colour', 'colour');
+const dial = $('dial');
+const lr = Object.assign(document.createElement('input'), { type: 'range', min: 0, max: L - 1, step: 1 });
+D.sites.forEach((s, l) => { const b = document.createElement('span'); b.className = 'stop'; b.textContent = s; b.style.left = `${(l / (L - 1)) * 96 + 2}%`; b.onclick = () => setLayer(l); dial.append(b); });
+lr.style.left = '0'; dial.append(lr);
+lr.oninput = () => setLayer(+lr.value);
+$('detail').oninput = e => { S.m = +e.target.value; validatePin(); update(); };
+let timer = null;
+$('play').onclick = () => { if (timer) { clearInterval(timer); timer = null; } else timer = setInterval(() => setLayer((S.layer + 1) % L), 800); $('play').classList.toggle('on', !!timer); $('play').textContent = timer ? '❚❚' : '▶'; };
+$('theme').onclick = () => { S.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; readTheme(); update(); };
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (!S.theme) { readTheme(); update(); } });
+function setLayer(l) { if (l === S.layer) return; animFrom(S.layer, l); S.layer = l; update(); }
+function togglePin(g) { S.pin = S.pin === g ? null : g; hover = null; update(); }
+function validatePin() { if (S.pin != null) { const a = assign(); let ok = false; for (let j = 0; j < L * N && !ok; j++) ok = a[j] === S.pin; if (!ok) S.pin = null; } }
+
+// ---------- network glyph: one column of small nodes per layer
+const NN = s => s === 'stem' ? 3 : s === 'pool' || s === 'logits' ? 2 : +s.slice(1) <= 3 ? 3 : +s.slice(1) <= 6 ? 4 : 5;
+function netGlyph(parent, X, gy, hi) {
+  const g = el('g', { 'pointer-events': 'none' }, parent);
+  D.sites.forEach((s, l) => { if (l < L - 1) el('line', { x1: X(l) + 4, y1: gy, x2: X(l + 1) - 4, y2: gy, stroke: C.faint, 'stroke-width': 1 }, g); });
+  D.sites.forEach((s, l) => { const n = NN(s), on = l === hi;
+    for (let k = 0; k < n; k++) el('circle', { cx: X(l), cy: gy + (k - (n - 1) / 2) * 5.2, r: 1.9, fill: on ? C.accent : C.surface, stroke: on ? C.accent : C.mute, 'stroke-width': 1.1 }, g); });
+}
+
+// ---------- the embedding, with its clusters drawn as nodes; gDisp slides every image onto its cluster
+const sc = $('sc'), SW = 620; let tDisp = S.layer, anim = null, pts = new Float32Array(N * 2), base = new Float32Array(N * 2), nodes = [], gDisp = 0;
+const sprite = new Image(); sprite.src = '../../site/assets/talk/sets/sprite.png'; sprite.onload = () => drawScatter();
+function animFrom(a, b) {
+  const t0 = performance.now(), from = tDisp, dur = Math.min(700, 260 + 90 * Math.abs(b - from));
+  anim = { from, to: b, t0, dur };
+  const step = now => { if (!anim) return; const u = Math.min(1, (now - anim.t0) / anim.dur), e = u < .5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u);
+    tDisp = anim.from + (anim.to - anim.from) * e; drawScatter(); if (u < 1) requestAnimationFrame(step); else { anim = null; tDisp = b; drawScatter(); } };
+  requestAnimationFrame(step);
+}
+function animCG(to) {
+  const from = gDisp, t0 = performance.now(), dur = 300 + 1300 * Math.abs(to - from);
+  const step = now => { const u = Math.min(1, (now - t0) / dur), e = u < .5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u);
+    gDisp = from + (to - from) * e; $('cgr').value = gDisp; drawScatter(); if (u < 1) requestAnimationFrame(step); else { S.cg = to; update(); } };
+  requestAnimationFrame(step);
+}
+$('cgr').oninput = e => { S.cg = gDisp = +e.target.value; drawScatter(); writeHash(); $('cgplay').textContent = S.cg > .5 ? '◀ back to images' : '▶ coarse-grain'; };
+$('cgplay').onclick = () => animCG(gDisp > .5 ? 0 : 1);
+function drawScatter() {
+  const dpr = devicePixelRatio || 1; if (sc.width !== SW * dpr) { sc.width = sc.height = SW * dpr; }
+  const c = sc.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, SW, SW);
+  c.strokeStyle = C.line; c.lineWidth = 1; c.strokeRect(0.5, 0.5, SW - 1, SW - 1);
+  const a = Math.floor(tDisp), b = Math.min(L - 1, a + 1), f = tDisp - a, Rz = (1 - f) * R[a] + f * R[b], Sz = SW / 2 - 8, cx = SW / 2, cy = SW / 2;
+  const cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), A_ = assign(), l = S.layer, F = focus(), g_ = gDisp;
+  // where each image sits in the embedding, and the middle of each cluster
+  const sx = new Float64Array(12), sy = new Float64Array(12), cn = new Int32Array(12);
+  for (let i = 0; i < N; i++) {
+    const px = cl(cx + Sz * ((1 - f) * xy(a, i, 0) + f * xy(b, i, 0)) / Rz, 4, SW - 4), py = cl(cy - Sz * ((1 - f) * xy(a, i, 1) + f * xy(b, i, 1)) / Rz, 4, SW - 4);
+    base[2 * i] = px; base[2 * i + 1] = py; const g = A_[l * N + i]; sx[g] += px; sy[g] += py; cn[g]++;
+  }
+  nodes = []; const nodeOf = {};
+  for (let g = 0; g < 12; g++) if (cn[g]) { const n = { g, n: cn[g], x0: sx[g] / cn[g], y0: sy[g] / cn[g], r: 15 + 36 * Math.sqrt(cn[g] / N), rep: [], rd: [] }; n.x = n.x0; n.y = n.y0; nodes.push(n); nodeOf[g] = n; }
+  // nodes pushed apart until they do not overlap (used at the coarse end of the slider)
+  for (let it = 0; it < 80; it++) for (let p = 0; p < nodes.length; p++) for (let q = p + 1; q < nodes.length; q++) {
+    const P = nodes[p], Q = nodes[q]; let dx = Q.x - P.x, dy = Q.y - P.y, d = Math.hypot(dx, dy) || .01; const need = P.r + Q.r + 26;
+    if (d < need) { const s = (need - d) / 2 / d; P.x -= dx * s; P.y -= dy * s; Q.x += dx * s; Q.y += dy * s; }
+    [P, Q].forEach(n => { n.x = cl(n.x, n.r + 5, SW - n.r - 5); n.y = cl(n.y, n.r + 5, SW - n.r - 18); });
+  }
+  nodes.forEach(n => { n.cx = n.x0 + (n.x - n.x0) * g_; n.cy = n.y0 + (n.y - n.y0) * g_; });
+  // the four images nearest the middle of each cluster
+  for (let i = 0; i < N; i++) { const n = nodeOf[A_[l * N + i]], d = (base[2 * i] - n.x0) ** 2 + (base[2 * i + 1] - n.y0) ** 2;
+    let k = n.rd.length; while (k > 0 && n.rd[k - 1] > d) k--; if (k < 4) { n.rd.splice(k, 0, d); n.rep.splice(k, 0, i); if (n.rd.length > 4) { n.rd.pop(); n.rep.pop(); } } }
+  // lines between clusters: how often one random-walk step crosses from one to the other
+  if (g_ > 0.02) { const lp = lev().lump[S.src][l], ix = {}; lp.ids.forEach((id, k) => ix[id] = k); c.lineCap = 'round';
+    for (let p = 0; p < nodes.length; p++) for (let q = p + 1; q < nodes.length; q++) {
+      const P = nodes[p], Q = nodes[q], ka = ix[P.g], kb = ix[Q.g]; if (ka == null || kb == null) continue;
+      const w = (lp.p[ka][kb] + lp.p[kb][ka]) / 2; if (w < 0.05) continue;
+      const on = F == null || P.g === F || Q.g === F;
+      c.globalAlpha = g_ * (on ? (F == null ? .45 : .9) : .08); c.strokeStyle = on && F != null ? C.accent : C.mute; c.lineWidth = 1 + 26 * w;
+      c.beginPath(); c.moveTo(P.cx, P.cy); c.lineTo(Q.cx, Q.cy); c.stroke();
+    } }
+  // the images
+  const rad = 2.9 - 1.2 * g_, paths = Array.from({ length: 13 }, () => new Path2D()), hi = Array.from({ length: 13 }, () => new Path2D());
+  for (let i = 0; i < N; i++) { const g = A_[l * N + i], n = nodeOf[g], px = base[2 * i] + (n.cx - base[2 * i]) * g_, py = base[2 * i + 1] + (n.cy - base[2 * i + 1]) * g_;
+    pts[2 * i] = px; pts[2 * i + 1] = py; const k = S.colour === 'class' ? CLS[i] : g, p = (F != null && g === F ? hi : paths)[k];
+    p.moveTo(px + rad, py); p.arc(px, py, rad, 0, 6.2832); }
+  const pal = S.colour === 'class' ? C.c : C.k, fade = 1 - .8 * g_;
+  c.lineWidth = 1.4; c.globalAlpha = (F != null ? 0.13 : 0.85) * fade;
+  paths.forEach((p, k) => { if (k < 12) { c.strokeStyle = pal[k] || C.mute; c.stroke(p); } });
+  if (F != null) { c.globalAlpha = 0.95 * fade; c.lineWidth = 1.6; hi.forEach((p, k) => { if (k < 12) { c.strokeStyle = pal[k] || C.mute; c.stroke(p); } }); }
+  // the clusters: a ring at the middle of each; it fills with the cluster's images as the slider moves
+  nodes.forEach(n => { const on = F == null || n.g === F, al = on ? 1 : .3;
+    if (g_ > 0.02) { c.globalAlpha = al * g_; c.fillStyle = C.surface; c.beginPath(); c.arc(n.cx, n.cy, n.r, 0, 6.2832); c.fill();
+      if (sprite.complete && sprite.naturalWidth) { c.save(); c.beginPath(); c.arc(n.cx, n.cy, n.r - 2, 0, 6.2832); c.clip(); const t = n.r - 2;
+        n.rep.forEach((im, q) => c.drawImage(sprite, (im % 50) * 32, Math.floor(im / 50) * 32, 32, 32, n.cx - t + (q % 2) * t, n.cy - t + Math.floor(q / 2) * t, t, t)); c.restore(); } }
+    c.beginPath(); c.arc(n.cx, n.cy, n.r, 0, 6.2832); c.globalAlpha = al * .55 * (1 - g_); c.strokeStyle = C.surface; c.lineWidth = 7; c.stroke();
+    c.globalAlpha = al * (.85 + .15 * g_); c.strokeStyle = C.k[n.g]; c.lineWidth = n.g === F ? 4.5 : 3; c.stroke();
+    if (g_ > .5) { c.globalAlpha = al * (g_ - .5) * 2; c.fillStyle = n.g === F ? C.fg : C.mute; c.font = '11px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText(n.n + ' images', n.cx, n.cy + n.r + 13); } });
+  // the selected cluster: share of its random-walk steps that go to each other cluster
+  if (F != null && nodeOf[F] && g_ > .6) { const lp = lev().lump[S.src][l], k = lp.ids.indexOf(F), P = nodeOf[F]; c.font = '600 11.5px system-ui,sans-serif'; c.textAlign = 'center';
+    if (k >= 0) nodes.forEach(Q => { const kb = lp.ids.indexOf(Q.g); if (kb < 0) return; const p = lp.p[k][kb]; if (Q !== P && p < 0.05) return;
+      const tx = Q === P ? P.cx : (P.cx + Q.cx) / 2, ty = Q === P ? P.cy - P.r - 7 : (P.cy + Q.cy) / 2, s = (Q === P ? 'stays ' : '') + Math.round(100 * p) + '%', w = c.measureText(s).width + 8;
+      c.globalAlpha = .9; c.fillStyle = C.surface; c.fillRect(tx - w / 2, ty - 11, w, 15); c.globalAlpha = 1; c.fillStyle = C.accent; c.fillText(s, tx, ty); }); }
+  c.globalAlpha = 1;
+}
+const tip = $('tip');
+sc.onmousemove = e => {
+  const r = sc.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let g = null, best = -1, bd = 64;
+  if (gDisp > .25) nodes.forEach(n => { if (Math.hypot(x - n.cx, y - n.cy) < n.r) g = n.g; });
+  if (g == null && gDisp < .8) { for (let i = 0; i < N; i++) { const d = (pts[2 * i] - x) ** 2 + (pts[2 * i + 1] - y) ** 2; if (d < bd) { bd = d; best = i; } } if (best >= 0) g = assign()[S.layer * N + best]; }
+  if (g == null) { tip.style.display = 'none'; if (hover != null) { hover = null; refreshFocus(); } return; }
+  const mem = layerClusters(S.layer).get(g);
+  tip.innerHTML = (best >= 0 ? `<div class="im" style="background-position:${-(best % 50) * 64}px ${-Math.floor(best / 50) * 64}px"></div><div>${D.classes[CLS[best]]}</div>` : '') + `<div style="color:${C.k[g]}">${nameOf(g, mem)}</div><div>${mem.length} images</div>`;
+  tip.style.display = 'block'; tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 10) + 'px';
+  if (hover !== g) { hover = g; refreshFocus(); }
+};
+sc.onmouseleave = () => { tip.style.display = 'none'; if (hover != null) { hover = null; refreshFocus(); } };
+sc.onclick = () => { if (hover != null) togglePin(hover); };
+
+// ---------- through depth: columns and ribbons
+const flow = $('flow'), FX0 = 26, FDX = (604 - 52) / (L - 1), BW = 14, FY0 = 78, FH = 300, GAP = 3;
+function drawFlow() {
+  flow.replaceChildren();
+  const a = assign(), F = focus(), order = [...Array(12).keys()].sort((p, q) => groupRank(p) - groupRank(q));
+  const kk = (FH - GAP * 11) / N, X = l => FX0 + l * FDX;
+  const gy = 26; netGlyph(flow, X, gy, S.layer);
+  D.sites.forEach((s, l) => { const on = l === S.layer, g = el('g', { style: 'cursor:pointer' }, flow); g.onclick = () => setLayer(l);
+    el('rect', { x: X(l) - FDX / 2, y: 0, width: FDX, height: 64, fill: 'transparent' }, g);
+    txt(g, X(l), 56, s, { 'text-anchor': 'middle', style: on ? `fill:${C.accent};font-weight:600` : '' }); });
+  // cursor
+  el('rect', { x: X(S.layer) - FDX / 2 + 2, y: FY0 - 8, width: FDX - 4, height: FH + 16, rx: 5, fill: C.accent, 'fill-opacity': .1, stroke: C.accent, 'stroke-opacity': .5 }, flow);
+  // blocks
+  const blk = [];
+  for (let l = 0; l < L; l++) {
+    const cnt = new Array(12).fill(0); for (let i = 0; i < N; i++) cnt[a[l * N + i]]++;
+    let y = FY0; blk[l] = {};
+    order.forEach(g => { if (!cnt[g]) return; const h = cnt[g] * kk; blk[l][g] = { y, h, n: cnt[g], so: y, to: y }; y += h + GAP; });
+  }
+  // ribbons
+  const rib = el('g', {}, flow);
+  for (let l = 0; l < L - 1; l++) {
+    const M = new Map(); for (let i = 0; i < N; i++) { const k = a[l * N + i] * 12 + a[(l + 1) * N + i]; M.set(k, (M.get(k) || 0) + 1); }
+    const fl = [...M].map(([k, n]) => ({ g: Math.floor(k / 12), h: k % 12, n }));
+    const rk = g => order.indexOf(g);
+    fl.sort((p, q) => rk(p.g) - rk(q.g) || rk(p.h) - rk(q.h)).forEach(r => { r.sy = blk[l][r.g].so; blk[l][r.g].so += r.n * kk; });
+    fl.sort((p, q) => rk(p.h) - rk(q.h) || rk(p.g) - rk(q.g)).forEach(r => { r.ty = blk[l + 1][r.h].to; blk[l + 1][r.h].to += r.n * kk; });
+    const x1 = X(l) + BW / 2, x2 = X(l + 1) - BW / 2, mx = (x1 + x2) / 2;
+    fl.forEach(r => {
+      const w = r.n * kk, on = F == null || r.g === F || r.h === F;
+      el('path', { d: `M${x1},${r.sy}C${mx},${r.sy} ${mx},${r.ty} ${x2},${r.ty}L${x2},${r.ty + w}C${mx},${r.ty + w} ${mx},${r.sy + w} ${x1},${r.sy + w}Z`,
+        fill: C.k[r.g], 'fill-opacity': on ? (F == null ? .35 : .6) : .06, 'pointer-events': 'none' }, rib);
+    });
+  }
+  for (let l = 0; l < L; l++) for (const g in blk[l]) {
+    const b = blk[l][g], on = F == null || +g === F;
+    const r = el('rect', { x: X(l) - BW / 2, y: b.y, width: BW, height: Math.max(1, b.h), fill: C.k[g], 'fill-opacity': on ? 1 : .2, rx: 1.5, style: 'cursor:pointer' }, flow);
+    const t = el('title', {}, r); t.textContent = `${D.sites[l]}: ${b.n} images`;
+    r.onclick = () => { if (l !== S.layer) setLayer(l); togglePin(+g); };
+  }
+  // images that change cluster between neighbouring layers
+  const by = FY0 + FH + 62, bh = 38;
+  el('line', { x1: X(0), y1: by, x2: X(L - 1), y2: by, class: 'ax' }, flow);
+  for (let l = 0; l < L - 1; l++) {
+    let ch = 0; for (let i = 0; i < N; i++) ch += a[l * N + i] !== a[(l + 1) * N + i];
+    const p = ch / N, x = (X(l) + X(l + 1)) / 2;
+    el('rect', { x: x - 7, y: by - p * bh, width: 14, height: p * bh, fill: C.mute, 'fill-opacity': .7 }, flow);
+    txt(flow, x, by - p * bh - 4, Math.round(p * 100) + '%', { 'text-anchor': 'middle', style: 'font-size:10.5px' });
+  }
+  txt(flow, X(0) - 6, by + 16, 'Bars: images that change cluster between these two layers.', { style: 'font-size:12px' });
+}
+
+// ---------- images: a few per cluster, or many for the selected cluster
+let listKey = '';
+const thumb = (i, px) => { const d = document.createElement('div'); d.style.cssText = `width:${px}px;height:${px}px;background-size:${px * 50}px auto;background-position:${-(i % 50) * px}px ${-Math.floor(i / 50) * px}px`; d.title = D.classes[CLS[i]]; return d; };
+function nearOrder(l, ms) { let mx = 0, my = 0; ms.forEach(i => { mx += xy(l, i, 0); my += xy(l, i, 1); }); mx /= ms.length; my /= ms.length;
+  return [...ms].sort((p, q) => ((xy(l, p, 0) - mx) ** 2 + (xy(l, p, 1) - my) ** 2) - ((xy(l, q, 0) - mx) ** 2 + (xy(l, q, 1) - my) ** 2)); }
+function classBar(ms) { const cnt = new Array(10).fill(0); ms.forEach(i => cnt[CLS[i]]++); const bar = document.createElement('div'); bar.className = 'cbar';
+  bar.title = cnt.map((c, k) => [c, k]).filter(x => x[0]).sort((p, q) => q[0] - p[0]).map(([c, k]) => `${D.classes[k]} ${Math.round(100 * c / ms.length)}%`).join(', ');
+  cnt.forEach((c, k) => { if (c) { const s = document.createElement('div'); s.style.cssText = `width:${100 * c / ms.length}%;background:${C.c[k]}`; bar.append(s); } }); return bar; }
+function drawList() {
+  const key = [S.layer, S.m, S.src, S.pin, document.documentElement.dataset.theme].join();
+  if (key === listKey) { refreshList(); return; } listKey = key;
+  const l = S.layer, mem = layerClusters(l), list = $('list'); list.replaceChildren();
+  const sorted = [...mem].sort((p, q) => q[1].length - p[1].length), pinned = S.pin != null && mem.has(S.pin), MAXI = 126;
+  if (pinned) {
+    const ms = mem.get(S.pin), near = nearOrder(l, ms), nm = nameOf(S.pin, ms);
+    $('listTitle').textContent = `Selected cluster at layer ${D.sites[l]}`;
+    $('listCap').textContent = 'Images nearest the middle of the cluster first. Thin bar: share of each class.';
+    const big = document.createElement('div'); big.className = 'big';
+    big.innerHTML = `<div class="hd"><span class="chip" style="background:${C.k[S.pin]}"></span><span class="nm">${nm}</span><span class="ct">${ms.length} images${ms.length > MAXI ? `, ${MAXI} shown` : ''}</span><button class="x">show all clusters</button></div>`;
+    big.querySelector('.x').onclick = () => togglePin(S.pin);
+    const grid = document.createElement('div'); grid.className = 'thumbs t14'; near.slice(0, MAXI).forEach(i => grid.append(thumb(i, 52)));
+    big.append(classBar(ms), grid); list.append(big);
+    const others = document.createElement('div'); others.className = 'others';
+    sorted.filter(([g]) => g !== S.pin).forEach(([g, m2]) => { const d = document.createElement('div'); d.className = 'mini'; d.dataset.g = g;
+      const th = document.createElement('div'); th.className = 'thumbs'; nearOrder(l, m2).slice(0, 3).forEach(i => th.append(thumb(i, 26)));
+      d.innerHTML = `<i style="background:${C.k[g]}"></i>`; d.append(th); d.insertAdjacentHTML('beforeend', `<span>${nameOf(g, m2)} · ${m2.length}</span>`);
+      d.onclick = () => togglePin(g); others.append(d); });
+    list.append(others);
+  } else {
+    $('listTitle').textContent = `Clusters at layer ${D.sites[l]}`;
+    $('listCap').textContent = (S.pin != null ? 'The selected cluster has no images at this layer. ' : '') + 'The images nearest the middle of each cluster; thin bar: share of each class. Click a cluster to see many more of its images.';
+    const cards = document.createElement('div'); cards.className = 'cards';
+    sorted.forEach(([g, ms]) => { const row = document.createElement('div'); row.className = 'crow'; row.dataset.g = g; const nm = nameOf(g, ms);
+      row.innerHTML = `<div class="hd"><span class="chip" style="background:${C.k[g]}"></span><span class="nm" title="${nm}">${nm}</span><span class="ct">${ms.length} images</span></div>`;
+      const th = document.createElement('div'); th.className = 'thumbs t8'; nearOrder(l, ms).slice(0, sorted.length <= 6 ? 24 : sorted.length <= 8 ? 16 : 8).forEach(i => th.append(thumb(i, 46)));
+      row.append(th, classBar(ms)); row.onclick = () => togglePin(g);
+      row.onmouseenter = () => { hover = g; refreshFocus(true); }; row.onmouseleave = () => { if (hover != null) { hover = null; refreshFocus(true); } };
+      cards.append(row); });
+    list.append(cards);
+  }
+  refreshList();
+}
+function refreshList() {
+  const F = focus();
+  $('list').querySelectorAll('.crow').forEach(r => { r.classList.toggle('dim', F != null && +r.dataset.g !== F && S.pin == null || false); r.classList.toggle('on', S.pin === +r.dataset.g); });
+}
+function classLegend() {
+  const h = D.classes.map((c, k) => `<span><i style="background:${C.c[k]}"></i>${c}</span>`).join('');
+  $('clsLegend').innerHTML = S.colour === 'class' ? h : '';
+  $('clsLegend2').innerHTML = `<span style="width:100%">Class colours:</span>` + h;
+}
+
+// ---------- dendrogram and cut
+const den = $('dendro'), DX0 = 182, DX1 = 362, DY0 = 14, DDY = 23.5, LO = 0.015, HI = 0.3;
+const dX = v => DX0 + (DX1 - DX0) * Math.log(Math.max(v, LO) / LO) / Math.log(HI / LO);
+const cutX = m => { const ms = D.merges, xs = ms.map(q => dX(q.loss)); const k = 12 - m;
+  if (k === 0) return (DX0 + xs[0]) / 2; if (k >= ms.length) return xs[ms.length - 1] + 6; return (xs[k - 1] + xs[k]) / 2; };
+function drawDendro() {
+  den.replaceChildren();
+  const mp = lev().map, F = focus(), base = DY0 + 12 * DDY + 6;
+  const defs = el('defs', {}, den), cp = el('clipPath', { id: 'cutclip' }, defs); el('rect', { x: 0, y: 0, width: cutX(S.m), height: 400 }, cp);
+  const node = {}; D.leaf.forEach((t, p) => node[t] = { x: DX0, y: DY0 + p * DDY, rep: t });
+  const segs = [];
+  D.merges.forEach(q => { const na = node[q.a], nb = node[q.b], x = dX(q.loss);
+    segs.push([na.x, na.y, x, na.y, na.rep], [nb.x, nb.y, x, nb.y, nb.rep], [x, na.y, x, nb.y, q.a]);
+    node[q.a] = { x, y: (na.y + nb.y) / 2, rep: q.a }; delete node[q.b]; });
+  Object.values(node).forEach(n => segs.push([n.x, n.y, DX1 + 4, n.y, n.rep]));
+  const g0 = el('g', {}, den), g1 = el('g', { 'clip-path': 'url(#cutclip)' }, den);
+  segs.forEach(([x1, y1, x2, y2, rep]) => {
+    el('line', { x1, y1, x2, y2, stroke: C.faint, 'stroke-width': 1.5 }, g0);
+    const g = mp[rep]; el('line', { x1, y1, x2, y2, stroke: C.k[g], 'stroke-width': 2.4, 'stroke-opacity': F == null || F === g ? 1 : .25 }, g1);
+  });
+  D.leaf.forEach((t, p) => { const y = DY0 + p * DDY, g = mp[t], on = F == null || F === g, gg = el('g', { style: 'cursor:pointer', opacity: on ? 1 : .35 }, den);
+    el('rect', { x: 0, y: y - 5, width: 10, height: 10, rx: 2, fill: C.k[g] }, gg);
+    txt(gg, 15, y + 4, D.names[t], { style: `fill:${C.fg};font-size:11.5px` });
+    gg.onclick = () => togglePin(g); });
+  // axis: information lost by the merge
+  el('line', { x1: DX0, y1: base, x2: DX1, y2: base, class: 'ax' }, den);
+  [0.02, 0.05, 0.1, 0.2].forEach(v => { const x = dX(v); el('line', { x1: x, y1: base, x2: x, y2: base + 4, class: 'tk' }, den); txt(den, x, base + 15, v, { 'text-anchor': 'middle' }); });
+  txt(den, (DX0 + DX1) / 2, base + 29, 'χ² information lost by the merge (log)', { 'text-anchor': 'middle' });
+  // cut
+  const cx = cutX(S.m), cg = el('g', { style: 'cursor:ew-resize' }, den);
+  el('line', { x1: cx, y1: 2, x2: cx, y2: base, stroke: C.accent, 'stroke-width': 2, 'stroke-dasharray': '5 3' }, cg);
+  el('rect', { x: cx - 8, y: 0, width: 16, height: base, fill: 'transparent' }, cg);
+  el('path', { d: `M${cx - 5},0 L${cx + 5},0 L${cx},6 Z`, fill: C.accent }, cg);
+  const lab = txt(den, cx + (cx > 300 ? -6 : 6), base - 6, `cut: ${S.m} clusters`, { 'text-anchor': cx > 300 ? 'end' : 'start', style: `fill:${C.accent};font-weight:600` });
+}
+{ let drag = false; const toM = e => { const r = den.getBoundingClientRect(), x = e.clientX - r.left; return Math.max(2, Math.min(12, 12 - D.merges.filter(q => dX(q.loss) < x).length)); };
+  den.addEventListener('pointerdown', e => { const r = den.getBoundingClientRect(); if (e.clientX - r.left < DX0 - 4) return; drag = true; den.setPointerCapture(e.pointerId); const m = toM(e); if (m !== S.m) { S.m = m; validatePin(); update(); } });
+  den.addEventListener('pointermove', e => { if (!drag) return; const m = toM(e); if (m !== S.m) { S.m = m; validatePin(); update(); } });
+  den.addEventListener('pointerup', () => drag = false); }
+
+// ---------- does the network care? (centroid patching, separate experiment)
+function drawCG() {
+  const s = $('cgc'); s.replaceChildren();
+  const ls = G.layers, dx = 23, x0 = 58, x1 = x0 + dx * (ls.length - 1), y0 = 92, y1 = 262, X = k => x0 + dx * k, Y = v => y1 - (y1 - y0) * v;
+  // the network; the selected layer's activation is replaced by the mean of its cluster
+  const sx = l => x0 + dx * (l - 1), gy = 52, px = sx(S.layer), k = ls.indexOf(D.sites[S.layer]);
+  netGlyph(s, sx, gy, S.layer);
+  txt(s, Math.max(104, Math.min(300, px)), 12, 'activation → mean of its cluster', { 'text-anchor': 'middle', style: `fill:${C.accent};font-weight:600;font-size:11.5px` });
+  el('path', { d: `M${px},18 V${gy - 19} m-3.5,-5 l3.5,5 l3.5,-5`, fill: 'none', stroke: C.accent, 'stroke-width': 1.3 }, s);
+  txt(s, sx(L - 1) + 12, gy + 4, '→ same prediction?', { style: `fill:${C.fg};font-size:11.5px` });
+  el('line', { x1: x0, y1, x2: x1, y2: y1, class: 'ax' }, s); el('line', { x1: x0, y1: y0, x2: x0, y2: y1, class: 'ax' }, s);
+  [0, .5, 1].forEach(v => { el('line', { x1: x0, y1: Y(v), x2: x1, y2: Y(v), stroke: C.line, 'stroke-dasharray': '2 3' }, s); txt(s, x0 - 5, Y(v) + 4, v, { 'text-anchor': 'end' }); });
+  ls.forEach((n, j) => txt(s, X(j), y1 + 14, n, { 'text-anchor': 'middle', style: n === D.sites[S.layer] ? `fill:${C.accent};font-weight:600` : '' }));
+  txt(s, 0, 0, 'share of predictions kept', { 'text-anchor': 'middle', transform: `translate(22,${(y0 + y1) / 2}) rotate(-90)` });
+  if (k >= 0) el('line', { x1: X(k), y1: gy + 16, x2: X(k), y2: y1, stroke: C.accent, 'stroke-opacity': .5, 'stroke-width': 1.5 }, s);
+  const ser = [['td_pairs', C.accent, 'SLaTE clusters', 2.4, ''], ['persite', C.alt, 'random-walk clusters of', 1.6, '', 'that layer alone'],
+    ['sph', C.mute, 'raw-activation k-means', 1.6, ''], ['rand', C.faint, 'random groups', 1.6, '4 3']];
+  const labs = [];
+  ser.forEach(([key, col, name, w, dash, name2]) => {
+    const v = G.methods[key].map(o => o.kept.mean);
+    el('polyline', { points: v.map((y, j) => `${X(j)},${Y(y)}`).join(' '), fill: 'none', stroke: col, 'stroke-width': w, 'stroke-dasharray': dash }, s);
+    if (k >= 0) el('circle', { cx: X(k), cy: Y(v[k]), r: 3.2, fill: col }, s);
+    labs.push({ y: Y(v.at(-1)), col, name, name2 });
+  });
+  labs.sort((p, q) => p.y - q.y); let prev = -1e9;
+  labs.forEach(l => { const h = l.name2 ? 26 : 14; l.ly = Math.max(l.y - 4, prev); prev = l.ly + h; });
+  const over = prev - (y1 + 6); if (over > 0) labs.forEach(l => l.ly -= over);
+  labs.forEach(l => { el('path', { d: `M${x1 + 2},${l.y} L${x1 + 12},${l.ly + 4} L${x1 + 16},${l.ly + 4}`, fill: 'none', stroke: l.col, 'stroke-width': 1 }, s);
+    txt(s, x1 + 19, l.ly + 8, l.name, { style: `fill:${l.col === C.faint ? C.mute : l.col};font-weight:600` });
+    if (l.name2) txt(s, x1 + 19, l.ly + 21, l.name2, { style: `fill:${l.col};font-weight:600` }); });
+  const pc = key => Math.round(100 * G.methods[key][k].kept.mean) + '%';
+  txt(s, x0 - 30, y1 + 40, k >= 0 ? `Patched at ${D.sites[S.layer]}: SLaTE clusters keep ${pc('td_pairs')}, random groups ${pc('rand')}.` : `Layer ${D.sites[S.layer]} was not run.`, { style: `fill:${C.fg};font-size:12.5px` });
+}
+
+// ---------- update everything
+function refreshFocus(fromList) { drawScatter(); drawFlow(); drawDendro(); refreshList(); }
+function update() {
+  $('src').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.src));
+  $('colour').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.colour));
+  lr.value = S.layer; dial.querySelectorAll('.stop').forEach((b, l) => b.classList.toggle('on', l === S.layer));
+  $('detail').value = S.m; $('detailv').textContent = `${S.m} clusters over all layers · ${layerClusters(S.layer).size} at ${D.sites[S.layer]}`; gDisp = S.cg; $('cgr').value = S.cg; $('cgplay').textContent = S.cg > .5 ? '◀ back to images' : '▶ coarse-grain';
+  $('capSc').textContent = `The SLaTE embedding at layer ${D.sites[S.layer]}, as in the talk: one dot per image, a ring at the middle of each ${S.src === 'slate' ? '' : 'raw-activation '}cluster. Slide to replace every image by its cluster. A line between two clusters: how often one random-walk step crosses between them.`;
+  assign(); validatePin();
+  if (!anim) tDisp = S.layer;
+  drawScatter(); drawFlow(); drawList(); classLegend(); drawDendro(); drawCG();
+  writeHash();
+}
+readHash(); readTheme(); tDisp = S.layer;
+addEventListener('hashchange', () => { readHash(); readTheme(); update(); });
+update();
+})();
+</script>
+</body>
+</html>

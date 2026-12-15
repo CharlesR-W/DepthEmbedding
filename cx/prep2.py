@@ -121,6 +121,12 @@ def main():
         # both are shares of this layer's I_chi2(X;Y): one divisor per layer, the same for every number of clusters
         return round(chi / tot, 4), round(bits, 4), len(ids), round(float(s2[:len(ids) - 1].sum()) / tot, 4)
 
+    def lump(l, lab):
+        """Lumped walk between the clusters at a layer: P[a][b] = chance that one step from an image of a lands in b."""
+        ids = np.unique(lab); H = (lab[:, None] == ids[None, :]).astype(np.float64)
+        P = (H.T @ ker[l] @ H) / H.sum(0)[:, None]
+        return dict(ids=[int(x) for x in ids], p=[[round(float(x), 3) for x in r] for r in P])
+
     cache = OUT / 'raw2.npz'
     rawk = dict(np.load(cache)) if cache.exists() else {}
     out_levels = []
@@ -128,6 +134,7 @@ def main():
         gmap = np.array(levels[m]['map'])
         sl = gmap[lt]                                                             # (layer, image) group ids
         raw = np.zeros_like(sl); sc = dict(chi2=dict(slate=[], raw=[]), bits=dict(slate=[], raw=[]), n=dict(slate=[], raw=[]), bound=dict(slate=[], raw=[]))
+        lp = dict(slate=[], raw=[])
         for l in range(NL):
             ids, cnt = np.unique(sl[l], return_counts=True)
             big = ids[cnt >= MIN_SIZE]
@@ -145,9 +152,9 @@ def main():
             raw[l] = relab[r0]
             for sp, lab in (('slate', sl[l]), ('raw', raw[l])):
                 x, y, nb, bd = score(l, lab)
-                sc['chi2'][sp].append(x); sc['bits'][sp].append(y); sc['n'][sp].append(nb); sc['bound'][sp].append(bd)
+                sc['chi2'][sp].append(x); sc['bits'][sp].append(y); sc['n'][sp].append(nb); sc['bound'][sp].append(bd); lp[sp].append(lump(l, lab))
         out_levels.append(dict(m=m, map=levels[m]['map'], kept=levels[m]['kept'], bound=levels[m]['bound'], retained=levels[m]['retained'], loss=levels[m]['loss'],
-                               raw=b64(raw), score=sc))
+                               raw=b64(raw), score=sc, lump=lp))
         log('level', m, 'supra kept', levels[m]['kept'], 'chi2 slate', sc['chi2']['slate'], 'raw', sc['chi2']['raw'])
     np.savez_compressed(cache, **rawk)
 
@@ -158,7 +165,7 @@ def main():
         ixy=[round(x, 3) for x in ixy], chi_total=[round(e[1], 4) for e in eig], total=TOT,
         talk=dict(retained=D['k_means']['retained'], kept=round(D['k_means']['retained'] / TOT, 4)))
     (OUT / 'x.js').write_text('window.CX2 = ' + json.dumps(bundle, separators=(',', ':')) + ';\n')
-    (OUT / 'x.json').write_text(json.dumps({k: v for k, v in bundle.items() if k not in ('xy', 'slate', 'cls')} | {'levels': [{k: v for k, v in lv.items() if k != 'raw'} for lv in out_levels]}, indent=1))
+    (OUT / 'x.json').write_text(json.dumps({k: v for k, v in bundle.items() if k not in ('xy', 'slate', 'cls')} | {'levels': [{k: v for k, v in lv.items() if k not in ('raw', 'lump')} for lv in out_levels]}, indent=1))
     log('wrote', (OUT / 'x.js').stat().st_size // 1024, 'KB')
 
 
