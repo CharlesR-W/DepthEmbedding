@@ -1,0 +1,1988 @@
+{
+ "clo.cb.class.hi": {
+  "value": 0.5095848086873005,
+  "text": "0.51",
+  "tier": "P",
+  "source": "info-defs.data.json: clo class C=B step error"
+ },
+ "clo.cb.class.lo": {
+  "value": 0.29742078789576754,
+  "text": "0.30",
+  "tier": "P",
+  "source": "info-defs.data.json: clo class C=B step error"
+ },
+ "clo.cb.early.hi": {
+  "value": 0.4027202507667411,
+  "text": "0.40",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own C=B step error, stem..b8"
+ },
+ "clo.cb.early.lo": {
+  "value": 0.34107181536816533,
+  "text": "0.34",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own C=B step error, stem..b8"
+ },
+ "clo.cb.late.hi": {
+  "value": 0.21074031383598602,
+  "text": "0.21",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own C=B step error, b9->pool, pool->logits"
+ },
+ "clo.cb.late.lo": {
+  "value": 0.19241058581861914,
+  "text": "0.19",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own C=B step error, b9->pool, pool->logits"
+ },
+ "clo.cb.random.hi": {
+  "value": 0.1311219569400779,
+  "text": "0.13",
+  "tier": "P",
+  "source": "info-defs.data.json: clo random C=B step error"
+ },
+ "clo.cb.random.lo": {
+  "value": 0.09451736006515521,
+  "text": "0.09",
+  "tier": "P",
+  "source": "info-defs.data.json: clo random C=B step error"
+ },
+ "clo.own.early.hi": {
+  "value": 2.191758857628684,
+  "text": "2.19",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own step error, stem..b8"
+ },
+ "clo.own.early.lo": {
+  "value": 1.0869894924069428,
+  "text": "1.09",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own step error, stem..b8"
+ },
+ "clo.own.late.hi": {
+  "value": 0.4109561917861324,
+  "text": "0.41",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own step error, last two steps"
+ },
+ "clo.own.late.lo": {
+  "value": 0.3450508723675316,
+  "text": "0.35",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own step error, last two steps"
+ },
+ "gap.own": {
+  "value": 0.5219544910038056,
+  "text": "0.52",
+  "tier": "P",
+  "source": "info-defs.data.json: max over steps: fut - own, one-sided noisy"
+ },
+ "gap.own.at": {
+  "value": "b8",
+  "text": "b8 → b9",
+  "tier": "P",
+  "source": "info-defs.data.json: step where fut - own is largest"
+ },
+ "gap.pair": {
+  "value": 0.03400198960393652,
+  "text": "0.03",
+  "tier": "P",
+  "source": "info-defs.data.json: max over steps: fut - pair, one-sided noisy"
+ },
+ "id.comm": {
+  "value": 1.3580347944349702,
+  "text": "1.36",
+  "tier": "P",
+  "source": "info-defs.data.json: checks: stem->b1 own commutator"
+ },
+ "id.loss": {
+  "value": 157.03097442054437,
+  "text": "157",
+  "tier": "P",
+  "source": "info-defs.data.json: checks: stem->b1 own loss"
+ },
+ "id.n": {
+  "value": 44,
+  "text": "44",
+  "tier": "P",
+  "source": "info-defs.data.json: checks: identity rows (loss = residual = mean row distance)"
+ },
+ "id.ratio": {
+  "value": 0.015053490255779043,
+  "text": "1.5%",
+  "tier": "P",
+  "source": "info-defs.data.json: checks: max commutator / loss"
+ },
+ "k": {
+  "value": 10,
+  "text": "10",
+  "tier": "P",
+  "source": "info-defs.data.json: net.k"
+ },
+ "m9.own.early.hi": {
+  "value": 0.21885651949958504,
+  "text": "22%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched I=9, own frac, stem..b8"
+ },
+ "m9.own.early.lo": {
+  "value": 0.14100019821902834,
+  "text": "14%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched I=9, own frac, stem..b8"
+ },
+ "m9.own.late.hi": {
+  "value": 0.6615673363158779,
+  "text": "66%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched I=9, own frac, b9..logits"
+ },
+ "m9.own.late.lo": {
+  "value": 0.5711746570084251,
+  "text": "57%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched I=9, own frac, b9..logits"
+ },
+ "mat.b6.logits": {
+  "value": 4.307788172900973,
+  "text": "4.31",
+  "tier": "P",
+  "source": "info-defs.data.json: noisy one-sided: logits' own CM row, b6 column"
+ },
+ "mat.b6.own": {
+  "value": 4.040969015235596,
+  "text": "4.04",
+  "tier": "P",
+  "source": "info-defs.data.json: noisy one-sided: b6's own CM, b6 column"
+ },
+ "mat.cols": {
+  "value": 5,
+  "text": "b4–b8",
+  "tier": "P",
+  "source": "info-defs.data.json: noisy one-sided own: columns before b9 won by pool/logits rows"
+ },
+ "n": {
+  "value": 2000,
+  "text": "2000",
+  "tier": "P",
+  "source": "info-defs.data.json: net.n"
+ },
+ "null.frac": {
+  "value": 0.004502251125562781,
+  "text": "0.45%",
+  "tier": "P",
+  "source": "info-defs.data.json: (k - 1)/(n - 1)"
+ },
+ "plot.toy.half.kept": {
+  "value": 2.8529377874019057,
+  "text": "2.85",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.half"
+ },
+ "plot.toy.half.merged": {
+  "value": 1.9019931596547446,
+  "text": "1.90",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.half"
+ },
+ "plot.toy.half.scrambled": {
+  "value": 0.7741804628073492,
+  "text": "0.77",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.half"
+ },
+ "plot.toy.half.shuffled_within": {
+  "value": 2.7951437456449826,
+  "text": "2.80",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.half"
+ },
+ "plot.toy.half.split": {
+  "value": 3.5780192007244214,
+  "text": "3.58",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.half"
+ },
+ "plot.toy.null.kept": {
+  "value": 0.30985911649924497,
+  "text": "0.31",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.null"
+ },
+ "plot.toy.null.merged": {
+  "value": 0.2878676504993414,
+  "text": "0.29",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.null"
+ },
+ "plot.toy.null.scrambled": {
+  "value": 0.2167080849370266,
+  "text": "0.22",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.null"
+ },
+ "plot.toy.null.shuffled_within": {
+  "value": 0.22499388751886365,
+  "text": "0.22",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.null"
+ },
+ "plot.toy.null.split": {
+  "value": 0.30360614834908245,
+  "text": "0.30",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.null"
+ },
+ "plot.toy.one.kept": {
+  "value": 2.8529377874019044,
+  "text": "2.85",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.one"
+ },
+ "plot.toy.one.merged": {
+  "value": 2.143702065023957,
+  "text": "2.14",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.one"
+ },
+ "plot.toy.one.scrambled": {
+  "value": 0.7911465028188043,
+  "text": "0.79",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.one"
+ },
+ "plot.toy.one.shuffled_within": {
+  "value": 2.795116800417943,
+  "text": "2.80",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.one"
+ },
+ "plot.toy.one.split": {
+  "value": 2.835718009387124,
+  "text": "2.84",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.one"
+ },
+ "plot.toy.talk.kept": {
+  "value": 2.9028517941605276,
+  "text": "2.90",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.talk"
+ },
+ "plot.toy.talk.merged": {
+  "value": 2.9028517941605276,
+  "text": "2.90",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.talk"
+ },
+ "plot.toy.talk.scrambled": {
+  "value": 2.9028517941605276,
+  "text": "2.90",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.talk"
+ },
+ "plot.toy.talk.shuffled_within": {
+  "value": 2.9028517941605276,
+  "text": "2.90",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.talk"
+ },
+ "plot.toy.talk.split": {
+  "value": 2.9028517941605276,
+  "text": "2.90",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.talk"
+ },
+ "plot.toy.two.kept": {
+  "value": 2.809550296194307,
+  "text": "2.81",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.two"
+ },
+ "plot.toy.two.merged": {
+  "value": 1.871473015816731,
+  "text": "1.87",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.two"
+ },
+ "plot.toy.two.scrambled": {
+  "value": 0.011419791954206282,
+  "text": "0.01",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.two"
+ },
+ "plot.toy.two.shuffled_within": {
+  "value": 2.7700365573840378,
+  "text": "2.77",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.two"
+ },
+ "plot.toy.two.split": {
+  "value": 2.7924402692196946,
+  "text": "2.79",
+  "tier": "P",
+  "source": "info-defs.data.json: toy.two"
+ },
+ "rank.n": {
+  "value": 120,
+  "text": "120",
+  "tier": "P",
+  "source": "info-defs.data.json: layer x walk-scale settings with own > class > random"
+ },
+ "scale.b5.t1": {
+  "value": 0.01060112764023909,
+  "text": "1.1%",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 b5 own / total"
+ },
+ "scale.b5.t32": {
+  "value": 0.8254768664195675,
+  "text": "82.5%",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:32 b5 own / total"
+ },
+ "span.b5.1": {
+  "value": 1.2489385524111127,
+  "text": "1.25",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own b5 -> b6"
+ },
+ "span.b5.2": {
+  "value": 1.5495518967810944,
+  "text": "1.55",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own b5 -> b7"
+ },
+ "span.b5.3": {
+  "value": 1.8129384712256122,
+  "text": "1.81",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own b5 -> b8"
+ },
+ "span.b5.4": {
+  "value": 2.508349096522517,
+  "text": "2.51",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own b5 -> b9"
+ },
+ "t0.kept": {
+  "value": 9,
+  "text": "9",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:0, every clustering, every layer"
+ },
+ "t0.total": {
+  "value": 1999,
+  "text": "1999",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:0 total"
+ },
+ "tab.a1.class.b1": {
+  "value": 3.269172981924629,
+  "text": "3.27",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 class"
+ },
+ "tab.a1.class.b2": {
+  "value": 3.547235775624263,
+  "text": "3.55",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 class"
+ },
+ "tab.a1.class.b3": {
+  "value": 3.913059536651083,
+  "text": "3.91",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 class"
+ },
+ "tab.a1.class.b4": {
+  "value": 4.167598163087261,
+  "text": "4.17",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 class"
+ },
+ "tab.a1.class.b5": {
+  "value": 4.282732876336339,
+  "text": "4.28",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 class"
+ },
+ "tab.a1.class.b6": {
+  "value": 4.486617418509631,
+  "text": "4.49",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 class"
+ },
+ "tab.a1.class.b7": {
+  "value": 4.964997566623889,
+  "text": "4.96",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 class"
+ },
+ "tab.a1.class.b8": {
+  "value": 5.409811748574814,
+  "text": "5.41",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 class"
+ },
+ "tab.a1.class.b9": {
+  "value": 7.475746927792818,
+  "text": "7.48",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 class"
+ },
+ "tab.a1.class.logits": {
+  "value": 7.7610734575440326,
+  "text": "7.76",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 class"
+ },
+ "tab.a1.class.pool": {
+  "value": 7.723345691184878,
+  "text": "7.72",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 class"
+ },
+ "tab.a1.class.stem": {
+  "value": 3.304128956691202,
+  "text": "3.30",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 class"
+ },
+ "tab.a1.fut.b1": {
+  "value": 5.4630716562968855,
+  "text": "5.46",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 fut"
+ },
+ "tab.a1.fut.b2": {
+  "value": 5.512139596346595,
+  "text": "5.51",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 fut"
+ },
+ "tab.a1.fut.b3": {
+  "value": 5.705224069916943,
+  "text": "5.71",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 fut"
+ },
+ "tab.a1.fut.b4": {
+  "value": 5.538869756487809,
+  "text": "5.54",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 fut"
+ },
+ "tab.a1.fut.b5": {
+  "value": 5.614553748378057,
+  "text": "5.61",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 fut"
+ },
+ "tab.a1.fut.b6": {
+  "value": 5.68891318014847,
+  "text": "5.69",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 fut"
+ },
+ "tab.a1.fut.b7": {
+  "value": 5.998916787590689,
+  "text": "6.00",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 fut"
+ },
+ "tab.a1.fut.b8": {
+  "value": 6.102770278575327,
+  "text": "6.10",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 fut"
+ },
+ "tab.a1.fut.b9": {
+  "value": 8.054229692555802,
+  "text": "8.05",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 fut"
+ },
+ "tab.a1.fut.logits": {
+  "value": 8.343387789289986,
+  "text": "8.34",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 fut"
+ },
+ "tab.a1.fut.pool": {
+  "value": 8.309237834852249,
+  "text": "8.31",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 fut"
+ },
+ "tab.a1.fut.stem": {
+  "value": 6.184162639572824,
+  "text": "6.18",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 fut"
+ },
+ "tab.a1.logits.b1": {
+  "value": 3.2839114895149546,
+  "text": "3.28",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 logits"
+ },
+ "tab.a1.logits.b2": {
+  "value": 3.5688349738280483,
+  "text": "3.57",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 logits"
+ },
+ "tab.a1.logits.b3": {
+  "value": 3.9276456470293812,
+  "text": "3.93",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 logits"
+ },
+ "tab.a1.logits.b4": {
+  "value": 4.191252913334074,
+  "text": "4.19",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 logits"
+ },
+ "tab.a1.logits.b5": {
+  "value": 4.306786442840459,
+  "text": "4.31",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 logits"
+ },
+ "tab.a1.logits.b6": {
+  "value": 4.51950192680177,
+  "text": "4.52",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 logits"
+ },
+ "tab.a1.logits.b7": {
+  "value": 5.012347831229293,
+  "text": "5.01",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 logits"
+ },
+ "tab.a1.logits.b8": {
+  "value": 5.459329976407356,
+  "text": "5.46",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 logits"
+ },
+ "tab.a1.logits.b9": {
+  "value": 7.832138930641152,
+  "text": "7.83",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 logits"
+ },
+ "tab.a1.logits.logits": {
+  "value": 8.343387789289986,
+  "text": "8.34",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 logits"
+ },
+ "tab.a1.logits.pool": {
+  "value": 8.230980893520547,
+  "text": "8.23",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 logits"
+ },
+ "tab.a1.logits.stem": {
+  "value": 3.321894477266407,
+  "text": "3.32",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 logits"
+ },
+ "tab.a1.null.b1": {
+  "value": 2.4104890885724677,
+  "text": "2.41",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 null"
+ },
+ "tab.a1.null.b2": {
+  "value": 2.3892215552490947,
+  "text": "2.39",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 null"
+ },
+ "tab.a1.null.b3": {
+  "value": 2.3812666069861943,
+  "text": "2.38",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 null"
+ },
+ "tab.a1.null.b4": {
+  "value": 2.373856715892304,
+  "text": "2.37",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 null"
+ },
+ "tab.a1.null.b5": {
+  "value": 2.3736639100666217,
+  "text": "2.37",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 null"
+ },
+ "tab.a1.null.b6": {
+  "value": 2.3737594744539723,
+  "text": "2.37",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 null"
+ },
+ "tab.a1.null.b7": {
+  "value": 2.370281749354274,
+  "text": "2.37",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 null"
+ },
+ "tab.a1.null.b8": {
+  "value": 2.3725421918042637,
+  "text": "2.37",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 null"
+ },
+ "tab.a1.null.b9": {
+  "value": 2.377218431448469,
+  "text": "2.38",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 null"
+ },
+ "tab.a1.null.logits": {
+  "value": 2.361795911631431,
+  "text": "2.36",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 null"
+ },
+ "tab.a1.null.pool": {
+  "value": 2.362299739025286,
+  "text": "2.36",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 null"
+ },
+ "tab.a1.null.stem": {
+  "value": 2.4379746924528325,
+  "text": "2.44",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 null"
+ },
+ "tab.a1.own.b1": {
+  "value": 5.445861386263168,
+  "text": "5.45",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 own"
+ },
+ "tab.a1.own.b2": {
+  "value": 5.494983798840969,
+  "text": "5.49",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 own"
+ },
+ "tab.a1.own.b3": {
+  "value": 5.715482654129844,
+  "text": "5.72",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 own"
+ },
+ "tab.a1.own.b4": {
+  "value": 5.538397565071966,
+  "text": "5.54",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 own"
+ },
+ "tab.a1.own.b5": {
+  "value": 5.581181687369379,
+  "text": "5.58",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 own"
+ },
+ "tab.a1.own.b6": {
+  "value": 5.689382296807157,
+  "text": "5.69",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 own"
+ },
+ "tab.a1.own.b7": {
+  "value": 5.995862325585003,
+  "text": "6.00",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 own"
+ },
+ "tab.a1.own.b8": {
+  "value": 6.111477375674307,
+  "text": "6.11",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 own"
+ },
+ "tab.a1.own.b9": {
+  "value": 8.0542296925558,
+  "text": "8.05",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 own"
+ },
+ "tab.a1.own.logits": {
+  "value": 8.343387789289986,
+  "text": "8.34",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 own"
+ },
+ "tab.a1.own.pool": {
+  "value": 8.310190762720275,
+  "text": "8.31",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 own"
+ },
+ "tab.a1.own.stem": {
+  "value": 6.181123574166207,
+  "text": "6.18",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 own"
+ },
+ "tab.a1.pair.b1": {
+  "value": 5.301662619181101,
+  "text": "5.30",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 pair"
+ },
+ "tab.a1.pair.b2": {
+  "value": 5.388768766399996,
+  "text": "5.39",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 pair"
+ },
+ "tab.a1.pair.b3": {
+  "value": 5.498425502666732,
+  "text": "5.50",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 pair"
+ },
+ "tab.a1.pair.b4": {
+  "value": 5.513620739233792,
+  "text": "5.51",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 pair"
+ },
+ "tab.a1.pair.b5": {
+  "value": 5.567079473449474,
+  "text": "5.57",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 pair"
+ },
+ "tab.a1.pair.b6": {
+  "value": 5.620403852590809,
+  "text": "5.62",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 pair"
+ },
+ "tab.a1.pair.b7": {
+  "value": 5.946834593583816,
+  "text": "5.95",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 pair"
+ },
+ "tab.a1.pair.b8": {
+  "value": 5.884717105600259,
+  "text": "5.88",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 pair"
+ },
+ "tab.a1.pair.b9": {
+  "value": 8.012847271141561,
+  "text": "8.01",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 pair"
+ },
+ "tab.a1.pair.pool": {
+  "value": 8.281283061843533,
+  "text": "8.28",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 pair"
+ },
+ "tab.a1.pair.stem": {
+  "value": 6.036518022019621,
+  "text": "6.04",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 pair"
+ },
+ "tab.a1.random.b1": {
+  "value": 2.422360028771184,
+  "text": "2.42",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 random"
+ },
+ "tab.a1.random.b2": {
+  "value": 2.377059693325326,
+  "text": "2.38",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 random"
+ },
+ "tab.a1.random.b3": {
+  "value": 2.376952887302825,
+  "text": "2.38",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 random"
+ },
+ "tab.a1.random.b4": {
+  "value": 2.3768541745347234,
+  "text": "2.38",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 random"
+ },
+ "tab.a1.random.b5": {
+  "value": 2.3691221985434576,
+  "text": "2.37",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 random"
+ },
+ "tab.a1.random.b6": {
+  "value": 2.3739212312423024,
+  "text": "2.37",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 random"
+ },
+ "tab.a1.random.b7": {
+  "value": 2.364429856567125,
+  "text": "2.36",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 random"
+ },
+ "tab.a1.random.b8": {
+  "value": 2.36291808110327,
+  "text": "2.36",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 random"
+ },
+ "tab.a1.random.b9": {
+  "value": 2.367805701609909,
+  "text": "2.37",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 random"
+ },
+ "tab.a1.random.logits": {
+  "value": 2.360359580734027,
+  "text": "2.36",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 random"
+ },
+ "tab.a1.random.pool": {
+  "value": 2.367916833628616,
+  "text": "2.37",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 random"
+ },
+ "tab.a1.random.stem": {
+  "value": 2.4416196143746807,
+  "text": "2.44",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 random"
+ },
+ "tab.a1.stem.b1": {
+  "value": 4.97996227724767,
+  "text": "4.98",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 stem"
+ },
+ "tab.a1.stem.b2": {
+  "value": 4.750124809710553,
+  "text": "4.75",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 stem"
+ },
+ "tab.a1.stem.b3": {
+  "value": 4.545057840973687,
+  "text": "4.55",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 stem"
+ },
+ "tab.a1.stem.b4": {
+  "value": 4.1498649206352205,
+  "text": "4.15",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 stem"
+ },
+ "tab.a1.stem.b5": {
+  "value": 3.920346571402602,
+  "text": "3.92",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 stem"
+ },
+ "tab.a1.stem.b6": {
+  "value": 3.7660230673167385,
+  "text": "3.77",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 stem"
+ },
+ "tab.a1.stem.b7": {
+  "value": 3.38527262125005,
+  "text": "3.39",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 stem"
+ },
+ "tab.a1.stem.b8": {
+  "value": 3.1965236993271064,
+  "text": "3.20",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 stem"
+ },
+ "tab.a1.stem.b9": {
+  "value": 3.063763034940501,
+  "text": "3.06",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 stem"
+ },
+ "tab.a1.stem.logits": {
+  "value": 3.057980565617603,
+  "text": "3.06",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 stem"
+ },
+ "tab.a1.stem.pool": {
+  "value": 3.12186200772906,
+  "text": "3.12",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 stem"
+ },
+ "tab.a1.stem.stem": {
+  "value": 6.181123574166207,
+  "text": "6.18",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 chi2 stem"
+ },
+ "tab.a1.total.b1": {
+  "value": 535.5224407475995,
+  "text": "535.5",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 total"
+ },
+ "tab.a1.total.b2": {
+  "value": 530.2156138675778,
+  "text": "530.2",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 total"
+ },
+ "tab.a1.total.b3": {
+  "value": 528.3206248348034,
+  "text": "528.3",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 total"
+ },
+ "tab.a1.total.b4": {
+  "value": 527.1096858616693,
+  "text": "527.1",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 total"
+ },
+ "tab.a1.total.b5": {
+  "value": 526.4705677332554,
+  "text": "526.5",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 total"
+ },
+ "tab.a1.total.b6": {
+  "value": 526.2645069878639,
+  "text": "526.3",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 total"
+ },
+ "tab.a1.total.b7": {
+  "value": 526.100061560722,
+  "text": "526.1",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 total"
+ },
+ "tab.a1.total.b8": {
+  "value": 526.0060843152828,
+  "text": "526.0",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 total"
+ },
+ "tab.a1.total.b9": {
+  "value": 527.6476281368849,
+  "text": "527.6",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 total"
+ },
+ "tab.a1.total.logits": {
+  "value": 524.298355142216,
+  "text": "524.3",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 total"
+ },
+ "tab.a1.total.pool": {
+  "value": 524.5756222611406,
+  "text": "524.6",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 total"
+ },
+ "tab.a1.total.stem": {
+  "value": 540.4991076169513,
+  "text": "540.5",
+  "tier": "P",
+  "source": "info-defs.data.json: inst lazy:1 total"
+ },
+ "tab.cb.half.0": {
+  "value": 3.724333041856453,
+  "text": "3.72",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own half"
+ },
+ "tab.cb.half.1": {
+  "value": 3.3455667259470196,
+  "text": "3.35",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own half"
+ },
+ "tab.cb.half.10": {
+  "value": 7.8210825282681995,
+  "text": "7.82",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own half"
+ },
+ "tab.cb.half.2": {
+  "value": 3.5218390124418493,
+  "text": "3.52",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own half"
+ },
+ "tab.cb.half.3": {
+  "value": 3.679145583948377,
+  "text": "3.68",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own half"
+ },
+ "tab.cb.half.4": {
+  "value": 3.633644384587079,
+  "text": "3.63",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own half"
+ },
+ "tab.cb.half.5": {
+  "value": 3.7881203135755612,
+  "text": "3.79",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own half"
+ },
+ "tab.cb.half.6": {
+  "value": 3.9227656898475214,
+  "text": "3.92",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own half"
+ },
+ "tab.cb.half.7": {
+  "value": 4.297453283767247,
+  "text": "4.30",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own half"
+ },
+ "tab.cb.half.8": {
+  "value": 4.485211197162187,
+  "text": "4.49",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own half"
+ },
+ "tab.cb.half.9": {
+  "value": 7.446046673726634,
+  "text": "7.45",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own half"
+ },
+ "tab.cb.two.0": {
+  "value": 3.3832612264882878,
+  "text": "3.38",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own two"
+ },
+ "tab.cb.two.1": {
+  "value": 3.0007635140631166,
+  "text": "3.00",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own two"
+ },
+ "tab.cb.two.10": {
+  "value": 7.62867194244958,
+  "text": "7.63",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own two"
+ },
+ "tab.cb.two.2": {
+  "value": 3.171994628807963,
+  "text": "3.17",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own two"
+ },
+ "tab.cb.two.3": {
+  "value": 3.3269223349035313,
+  "text": "3.33",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own two"
+ },
+ "tab.cb.two.4": {
+  "value": 3.2663012361299515,
+  "text": "3.27",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own two"
+ },
+ "tab.cb.two.5": {
+  "value": 3.427524822995176,
+  "text": "3.43",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own two"
+ },
+ "tab.cb.two.6": {
+  "value": 3.550829102991333,
+  "text": "3.55",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own two"
+ },
+ "tab.cb.two.7": {
+  "value": 3.9246685018525858,
+  "text": "3.92",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own two"
+ },
+ "tab.cb.two.8": {
+  "value": 4.0824909463954455,
+  "text": "4.08",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own two"
+ },
+ "tab.cb.two.9": {
+  "value": 7.235306359890648,
+  "text": "7.24",
+  "tier": "P",
+  "source": "info-defs.data.json: clo own two"
+ },
+ "tab.co.half.0": {
+  "value": 3.6113790438780633,
+  "text": "3.61",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own half"
+ },
+ "tab.co.half.1": {
+  "value": 3.337397376776874,
+  "text": "3.34",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own half"
+ },
+ "tab.co.half.10": {
+  "value": 7.833713574375134,
+  "text": "7.83",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own half"
+ },
+ "tab.co.half.2": {
+  "value": 3.5672878436202193,
+  "text": "3.57",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own half"
+ },
+ "tab.co.half.3": {
+  "value": 3.6212556503878597,
+  "text": "3.62",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own half"
+ },
+ "tab.co.half.4": {
+  "value": 3.7419222529949803,
+  "text": "3.74",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own half"
+ },
+ "tab.co.half.5": {
+  "value": 3.8536228715295584,
+  "text": "3.85",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own half"
+ },
+ "tab.co.half.6": {
+  "value": 3.9947334500014566,
+  "text": "3.99",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own half"
+ },
+ "tab.co.half.7": {
+  "value": 4.220156631194437,
+  "text": "4.22",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own half"
+ },
+ "tab.co.half.8": {
+  "value": 5.104224425714541,
+  "text": "5.10",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own half"
+ },
+ "tab.co.half.9": {
+  "value": 7.4711564878345325,
+  "text": "7.47",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own half"
+ },
+ "tab.co.two.0": {
+  "value": 2.2533442494430935,
+  "text": "2.25",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own two"
+ },
+ "tab.co.two.1": {
+  "value": 1.9325260143536487,
+  "text": "1.93",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own two"
+ },
+ "tab.co.two.10": {
+  "value": 7.488662702007602,
+  "text": "7.49",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own two"
+ },
+ "tab.co.two.2": {
+  "value": 2.2610285807087105,
+  "text": "2.26",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own two"
+ },
+ "tab.co.two.3": {
+  "value": 2.187633255552129,
+  "text": "2.19",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own two"
+ },
+ "tab.co.two.4": {
+  "value": 2.4093643921320615,
+  "text": "2.41",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own two"
+ },
+ "tab.co.two.5": {
+  "value": 2.6046843191184457,
+  "text": "2.60",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own two"
+ },
+ "tab.co.two.6": {
+  "value": 2.907743957594514,
+  "text": "2.91",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own two"
+ },
+ "tab.co.two.7": {
+  "value": 2.9244196652235948,
+  "text": "2.92",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own two"
+ },
+ "tab.co.two.8": {
+  "value": 2.912465568085857,
+  "text": "2.91",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own two"
+ },
+ "tab.co.two.9": {
+  "value": 7.0602002960484,
+  "text": "7.06",
+  "tier": "P",
+  "source": "info-defs.data.json: clo_own two"
+ },
+ "tab.m9.class.b1": {
+  "value": 0.03788872312873859,
+  "text": "3.8%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 class/total"
+ },
+ "tab.m9.class.b2": {
+  "value": 0.05039054557000149,
+  "text": "5.0%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 class/total"
+ },
+ "tab.m9.class.b3": {
+  "value": 0.07207276732757806,
+  "text": "7.2%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 class/total"
+ },
+ "tab.m9.class.b4": {
+  "value": 0.08669576401450976,
+  "text": "8.7%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 class/total"
+ },
+ "tab.m9.class.b5": {
+  "value": 0.09447398167891277,
+  "text": "9.4%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 class/total"
+ },
+ "tab.m9.class.b6": {
+  "value": 0.10693514887226921,
+  "text": "10.7%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 class/total"
+ },
+ "tab.m9.class.b7": {
+  "value": 0.13763195800227662,
+  "text": "13.8%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 class/total"
+ },
+ "tab.m9.class.b8": {
+  "value": 0.17055795095542833,
+  "text": "17.1%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 class/total"
+ },
+ "tab.m9.class.b9": {
+  "value": 0.5207868342607749,
+  "text": "52.1%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 class/total"
+ },
+ "tab.m9.class.logits": {
+  "value": 0.6080487525842058,
+  "text": "60.8%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 class/total"
+ },
+ "tab.m9.class.pool": {
+  "value": 0.6047661314063046,
+  "text": "60.5%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 class/total"
+ },
+ "tab.m9.class.stem": {
+  "value": 0.046317474965920834,
+  "text": "4.6%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 class/total"
+ },
+ "tab.m9.own.b1": {
+  "value": 0.14100019821902834,
+  "text": "14.1%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 own/total"
+ },
+ "tab.m9.own.b2": {
+  "value": 0.1482628880209966,
+  "text": "14.8%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 own/total"
+ },
+ "tab.m9.own.b3": {
+  "value": 0.1703890772319127,
+  "text": "17.0%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 own/total"
+ },
+ "tab.m9.own.b4": {
+  "value": 0.15943786344832492,
+  "text": "15.9%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 own/total"
+ },
+ "tab.m9.own.b5": {
+  "value": 0.16191390676427878,
+  "text": "16.2%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 own/total"
+ },
+ "tab.m9.own.b6": {
+  "value": 0.17200593556286903,
+  "text": "17.2%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 own/total"
+ },
+ "tab.m9.own.b7": {
+  "value": 0.2008125069154454,
+  "text": "20.1%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 own/total"
+ },
+ "tab.m9.own.b8": {
+  "value": 0.21885651949958504,
+  "text": "21.9%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 own/total"
+ },
+ "tab.m9.own.b9": {
+  "value": 0.5711746570084251,
+  "text": "57.1%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 own/total"
+ },
+ "tab.m9.own.logits": {
+  "value": 0.6615673363158779,
+  "text": "66.2%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 own/total"
+ },
+ "tab.m9.own.pool": {
+  "value": 0.6589504426170781,
+  "text": "65.9%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 own/total"
+ },
+ "tab.m9.own.stem": {
+  "value": 0.21821724232891837,
+  "text": "21.8%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 own/total"
+ },
+ "tab.m9.random.b1": {
+  "value": 0.004494879128502041,
+  "text": "0.4%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 random/total"
+ },
+ "tab.m9.random.b2": {
+  "value": 0.004481225540644932,
+  "text": "0.4%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 random/total"
+ },
+ "tab.m9.random.b3": {
+  "value": 0.004317586998191857,
+  "text": "0.4%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 random/total"
+ },
+ "tab.m9.random.b4": {
+  "value": 0.004384006227230971,
+  "text": "0.4%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 random/total"
+ },
+ "tab.m9.random.b5": {
+  "value": 0.004412009423191373,
+  "text": "0.4%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 random/total"
+ },
+ "tab.m9.random.b6": {
+  "value": 0.004497890941933733,
+  "text": "0.4%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 random/total"
+ },
+ "tab.m9.random.b7": {
+  "value": 0.004415214554665472,
+  "text": "0.4%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 random/total"
+ },
+ "tab.m9.random.b8": {
+  "value": 0.004312998883367226,
+  "text": "0.4%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 random/total"
+ },
+ "tab.m9.random.b9": {
+  "value": 0.004236250477716647,
+  "text": "0.4%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 random/total"
+ },
+ "tab.m9.random.logits": {
+  "value": 0.00437283375749684,
+  "text": "0.4%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 random/total"
+ },
+ "tab.m9.random.pool": {
+  "value": 0.0042869779759432515,
+  "text": "0.4%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 random/total"
+ },
+ "tab.m9.random.stem": {
+  "value": 0.004289328057288235,
+  "text": "0.4%",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 random/total"
+ },
+ "tab.m9.t.b1": {
+  "value": 5.922090019973987,
+  "text": "5.9",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 t"
+ },
+ "tab.m9.t.b2": {
+  "value": 5.648727385953531,
+  "text": "5.6",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 t"
+ },
+ "tab.m9.t.b3": {
+  "value": 5.679562710519208,
+  "text": "5.7",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 t"
+ },
+ "tab.m9.t.b4": {
+  "value": 5.610788066524896,
+  "text": "5.6",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 t"
+ },
+ "tab.m9.t.b5": {
+  "value": 5.5497075308670585,
+  "text": "5.5",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 t"
+ },
+ "tab.m9.t.b6": {
+  "value": 5.5699375080778335,
+  "text": "5.6",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 t"
+ },
+ "tab.m9.t.b7": {
+  "value": 5.68030795934244,
+  "text": "5.7",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 t"
+ },
+ "tab.m9.t.b8": {
+  "value": 5.853352132570053,
+  "text": "5.9",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 t"
+ },
+ "tab.m9.t.b9": {
+  "value": 7.7839255201022475,
+  "text": "7.8",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 t"
+ },
+ "tab.m9.t.logits": {
+  "value": 10.067625593786849,
+  "text": "10.1",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 t"
+ },
+ "tab.m9.t.pool": {
+  "value": 8.980307134229495,
+  "text": "9.0",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 t"
+ },
+ "tab.m9.t.stem": {
+  "value": 6.661428525729296,
+  "text": "6.7",
+  "tier": "P",
+  "source": "info-defs.data.json: matched 9 t"
+ },
+ "tab.st.bound.0": {
+  "value": 5.032046019013262,
+  "text": "5.03",
+  "tier": "P",
+  "source": "info-defs.data.json: step bound"
+ },
+ "tab.st.bound.1": {
+  "value": 4.619853754218976,
+  "text": "4.62",
+  "tier": "P",
+  "source": "info-defs.data.json: step bound"
+ },
+ "tab.st.bound.10": {
+  "value": 8.278264497818398,
+  "text": "8.28",
+  "tier": "P",
+  "source": "info-defs.data.json: step bound"
+ },
+ "tab.st.bound.2": {
+  "value": 4.783597446452508,
+  "text": "4.78",
+  "tier": "P",
+  "source": "info-defs.data.json: step bound"
+ },
+ "tab.st.bound.3": {
+  "value": 4.947759587446611,
+  "text": "4.95",
+  "tier": "P",
+  "source": "info-defs.data.json: step bound"
+ },
+ "tab.st.bound.4": {
+  "value": 4.967732556747428,
+  "text": "4.97",
+  "tier": "P",
+  "source": "info-defs.data.json: step bound"
+ },
+ "tab.st.bound.5": {
+  "value": 5.010744487606834,
+  "text": "5.01",
+  "tier": "P",
+  "source": "info-defs.data.json: step bound"
+ },
+ "tab.st.bound.6": {
+  "value": 5.101106050969953,
+  "text": "5.10",
+  "tier": "P",
+  "source": "info-defs.data.json: step bound"
+ },
+ "tab.st.bound.7": {
+  "value": 5.418211186351921,
+  "text": "5.42",
+  "tier": "P",
+  "source": "info-defs.data.json: step bound"
+ },
+ "tab.st.bound.8": {
+  "value": 5.890990897978577,
+  "text": "5.89",
+  "tier": "P",
+  "source": "info-defs.data.json: step bound"
+ },
+ "tab.st.bound.9": {
+  "value": 7.9270018266542,
+  "text": "7.93",
+  "tier": "P",
+  "source": "info-defs.data.json: step bound"
+ },
+ "tab.st.fut.0": {
+  "value": 3.869968957085275,
+  "text": "3.87",
+  "tier": "P",
+  "source": "info-defs.data.json: step fut"
+ },
+ "tab.st.fut.1": {
+  "value": 3.4588547813563464,
+  "text": "3.46",
+  "tier": "P",
+  "source": "info-defs.data.json: step fut"
+ },
+ "tab.st.fut.10": {
+  "value": 7.846192185965904,
+  "text": "7.85",
+  "tier": "P",
+  "source": "info-defs.data.json: step fut"
+ },
+ "tab.st.fut.2": {
+  "value": 3.6564872077075927,
+  "text": "3.66",
+  "tier": "P",
+  "source": "info-defs.data.json: step fut"
+ },
+ "tab.st.fut.3": {
+  "value": 3.7316104920201756,
+  "text": "3.73",
+  "tier": "P",
+  "source": "info-defs.data.json: step fut"
+ },
+ "tab.st.fut.4": {
+  "value": 3.7816782908049493,
+  "text": "3.78",
+  "tier": "P",
+  "source": "info-defs.data.json: step fut"
+ },
+ "tab.st.fut.5": {
+  "value": 3.8957706579953806,
+  "text": "3.90",
+  "tier": "P",
+  "source": "info-defs.data.json: step fut"
+ },
+ "tab.st.fut.6": {
+  "value": 4.050536493122162,
+  "text": "4.05",
+  "tier": "P",
+  "source": "info-defs.data.json: step fut"
+ },
+ "tab.st.fut.7": {
+  "value": 4.3775991203424445,
+  "text": "4.38",
+  "tier": "P",
+  "source": "info-defs.data.json: step fut"
+ },
+ "tab.st.fut.8": {
+  "value": 5.081115966316853,
+  "text": "5.08",
+  "tier": "P",
+  "source": "info-defs.data.json: step fut"
+ },
+ "tab.st.fut.9": {
+  "value": 7.506363798319317,
+  "text": "7.51",
+  "tier": "P",
+  "source": "info-defs.data.json: step fut"
+ },
+ "tab.toy.fut.kept": {
+  "value": 2.8939400150804944,
+  "text": "2.89",
+  "tier": "P",
+  "source": "info-defs.data.json: toy fut"
+ },
+ "tab.toy.fut.merged": {
+  "value": 2.7956298692055332,
+  "text": "2.80",
+  "tier": "P",
+  "source": "info-defs.data.json: toy fut"
+ },
+ "tab.toy.fut.scrambled": {
+  "value": 0.7889940561520705,
+  "text": "0.79",
+  "tier": "P",
+  "source": "info-defs.data.json: toy fut"
+ },
+ "tab.toy.fut.shuffled within": {
+  "value": 2.7994219939615683,
+  "text": "2.80",
+  "tier": "P",
+  "source": "info-defs.data.json: toy fut"
+ },
+ "tab.toy.fut.split": {
+  "value": 2.8761559804684733,
+  "text": "2.88",
+  "tier": "P",
+  "source": "info-defs.data.json: toy fut"
+ },
+ "tab.toy.half.kept": {
+  "value": 2.8529377874019057,
+  "text": "2.85",
+  "tier": "P",
+  "source": "info-defs.data.json: toy half"
+ },
+ "tab.toy.half.merged": {
+  "value": 1.9019931596547446,
+  "text": "1.90",
+  "tier": "P",
+  "source": "info-defs.data.json: toy half"
+ },
+ "tab.toy.half.scrambled": {
+  "value": 0.7741804628073492,
+  "text": "0.77",
+  "tier": "P",
+  "source": "info-defs.data.json: toy half"
+ },
+ "tab.toy.half.shuffled within": {
+  "value": 2.7951437456449826,
+  "text": "2.80",
+  "tier": "P",
+  "source": "info-defs.data.json: toy half"
+ },
+ "tab.toy.half.split": {
+  "value": 3.5780192007244214,
+  "text": "3.58",
+  "tier": "P",
+  "source": "info-defs.data.json: toy half"
+ },
+ "tab.toy.one.kept": {
+  "value": 2.8529377874019044,
+  "text": "2.85",
+  "tier": "P",
+  "source": "info-defs.data.json: toy one"
+ },
+ "tab.toy.one.merged": {
+  "value": 2.143702065023957,
+  "text": "2.14",
+  "tier": "P",
+  "source": "info-defs.data.json: toy one"
+ },
+ "tab.toy.one.scrambled": {
+  "value": 0.7911465028188043,
+  "text": "0.79",
+  "tier": "P",
+  "source": "info-defs.data.json: toy one"
+ },
+ "tab.toy.one.shuffled within": {
+  "value": 2.795116800417943,
+  "text": "2.80",
+  "tier": "P",
+  "source": "info-defs.data.json: toy one"
+ },
+ "tab.toy.one.split": {
+  "value": 2.835718009387124,
+  "text": "2.84",
+  "tier": "P",
+  "source": "info-defs.data.json: toy one"
+ },
+ "tab.toy.talk.kept": {
+  "value": 2.9028517941605276,
+  "text": "2.90",
+  "tier": "P",
+  "source": "info-defs.data.json: toy talk"
+ },
+ "tab.toy.talk.merged": {
+  "value": 2.9028517941605276,
+  "text": "2.90",
+  "tier": "P",
+  "source": "info-defs.data.json: toy talk"
+ },
+ "tab.toy.talk.scrambled": {
+  "value": 2.9028517941605276,
+  "text": "2.90",
+  "tier": "P",
+  "source": "info-defs.data.json: toy talk"
+ },
+ "tab.toy.talk.shuffled within": {
+  "value": 2.9028517941605276,
+  "text": "2.90",
+  "tier": "P",
+  "source": "info-defs.data.json: toy talk"
+ },
+ "tab.toy.talk.split": {
+  "value": 2.9028517941605276,
+  "text": "2.90",
+  "tier": "P",
+  "source": "info-defs.data.json: toy talk"
+ },
+ "tab.toy.total.kept": {
+  "value": 41.86821308748231,
+  "text": "41.87",
+  "tier": "P",
+  "source": "info-defs.data.json: toy total"
+ },
+ "tab.toy.total.merged": {
+  "value": 38.77210815786802,
+  "text": "38.77",
+  "tier": "P",
+  "source": "info-defs.data.json: toy total"
+ },
+ "tab.toy.total.scrambled": {
+  "value": 28.86191568962868,
+  "text": "28.86",
+  "tier": "P",
+  "source": "info-defs.data.json: toy total"
+ },
+ "tab.toy.total.shuffled within": {
+  "value": 30.499287526696957,
+  "text": "30.50",
+  "tier": "P",
+  "source": "info-defs.data.json: toy total"
+ },
+ "tab.toy.total.split": {
+  "value": 41.095946956398606,
+  "text": "41.10",
+  "tier": "P",
+  "source": "info-defs.data.json: toy total"
+ },
+ "tab.toy.two.kept": {
+  "value": 2.809550296194307,
+  "text": "2.81",
+  "tier": "P",
+  "source": "info-defs.data.json: toy two"
+ },
+ "tab.toy.two.merged": {
+  "value": 1.871473015816731,
+  "text": "1.87",
+  "tier": "P",
+  "source": "info-defs.data.json: toy two"
+ },
+ "tab.toy.two.scrambled": {
+  "value": 0.011419791954206282,
+  "text": "0.01",
+  "tier": "P",
+  "source": "info-defs.data.json: toy two"
+ },
+ "tab.toy.two.shuffled within": {
+  "value": 2.7700365573840378,
+  "text": "2.77",
+  "tier": "P",
+  "source": "info-defs.data.json: toy two"
+ },
+ "tab.toy.two.split": {
+  "value": 2.7924402692196946,
+  "text": "2.79",
+  "tier": "P",
+  "source": "info-defs.data.json: toy two"
+ },
+ "tau.a.min": {
+  "value": 0.8095238095238095,
+  "text": "0.81",
+  "tier": "P",
+  "source": "info-defs.data.json: min Kendall tau, same-layer score"
+ },
+ "tau.clo.at": {
+  "value": "b4",
+  "text": "b4",
+  "tier": "P",
+  "source": "info-defs.data.json: layer of the min"
+ },
+ "tau.clo.min": {
+  "value": 0.06666666666666667,
+  "text": "0.07",
+  "tier": "P",
+  "source": "info-defs.data.json: min Kendall tau, closure error at a step"
+ },
+ "toy.err.closed.hi": {
+  "value": 0.04338749120759866,
+  "text": "0.04",
+  "tier": "P",
+  "source": "info-defs.data.json: toy closure error, kept/merged/shuffled"
+ },
+ "toy.err.closed.lo": {
+  "value": 0.025107188260944824,
+  "text": "0.03",
+  "tier": "P",
+  "source": "info-defs.data.json: toy closure error, kept/merged/shuffled"
+ },
+ "toy.err.kept": {
+  "value": 0.04338749120759866,
+  "text": "0.04",
+  "tier": "P",
+  "source": "info-defs.data.json: toy kept: blobs_seen half_r - two"
+ },
+ "toy.err.merged": {
+  "value": 0.030520143838013603,
+  "text": "0.03",
+  "tier": "P",
+  "source": "info-defs.data.json: toy merged: blobs_seen half_r - two"
+ },
+ "toy.err.scrambled": {
+  "value": 0.7627606708531429,
+  "text": "0.76",
+  "tier": "P",
+  "source": "info-defs.data.json: toy scrambled: blobs_seen half_r - two"
+ },
+ "toy.err.shuffled_within": {
+  "value": 0.025107188260944824,
+  "text": "0.03",
+  "tier": "P",
+  "source": "info-defs.data.json: toy shuffled within: blobs_seen half_r - two"
+ },
+ "toy.err.split": {
+  "value": 0.7855789315047268,
+  "text": "0.79",
+  "tier": "P",
+  "source": "info-defs.data.json: toy split: blobs_seen half_r - two"
+ },
+ "toy.n": {
+  "value": 400,
+  "text": "400",
+  "tier": "P",
+  "source": "info-defs.data.json: toy n_per_blob x 4"
+ },
+ "toy.one.kept": {
+  "value": 2.8529377874019044,
+  "text": "2.85",
+  "tier": "P",
+  "source": "info-defs.data.json: toy kept: blobs one"
+ },
+ "toy.one.merged": {
+  "value": 2.143702065023957,
+  "text": "2.14",
+  "tier": "P",
+  "source": "info-defs.data.json: toy merged: blobs one"
+ },
+ "toy.one.scrambled": {
+  "value": 0.7911465028188043,
+  "text": "0.79",
+  "tier": "P",
+  "source": "info-defs.data.json: toy scrambled: blobs one"
+ },
+ "toy.one.shuffled_within": {
+  "value": 2.795116800417943,
+  "text": "2.80",
+  "tier": "P",
+  "source": "info-defs.data.json: toy shuffled within: blobs one"
+ },
+ "toy.one.split": {
+  "value": 2.835718009387124,
+  "text": "2.84",
+  "tier": "P",
+  "source": "info-defs.data.json: toy split: blobs one"
+ },
+ "toy.talk": {
+  "value": 2.9028517941605276,
+  "text": "2.90",
+  "tier": "P",
+  "source": "info-defs.data.json: toy rows lazy t=1, blobs same"
+ }
+}
