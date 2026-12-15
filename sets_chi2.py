@@ -10,6 +10,7 @@ import numpy as np
 from scipy.cluster.vq import kmeans2
 
 import sets_analysis as A
+import sets_chi2_total as T
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'site/assets/talk/sets'
@@ -43,7 +44,8 @@ def supra(fi, name, tfac, src='depth_64000.npz', ks=range(2, 17), kind='depth'):
     phi = v * np.exp(-S_HEAT * lam)
     cls = np.tile(lab, nl)
     op = f'supra_{name}'
-    info = dict(family='supra_laplacian', kind='heat', bracket=kind, slices=nl, n=nl * n, total=None, sigma2=[1.0] + [float(x) for x in sig2],
+    tot = T.total(fi, S_HEAT) if T.OPS.get(fi) == op else None        # I(X;Y) from the full spectrum, where computed
+    info = dict(family='supra_laplacian', kind='heat', bracket=kind, slices=nl, n=nl * n, total=None if tot is None else round(tot, 4), sigma2=[1.0] + [float(x) for x in sig2],
                 n_modes=int(len(lam)), n_temporal=int(keep.sum()), t=round(t, 4), t_over_tstar=tfac, s=S_HEAT, cutoff_eigenvalue=float(cut))
     bound = lambda nb: float(sig2[:nb - 1].sum())
     rows = {k_: dict(operator=op, partition=k_, k=[], n_blocks=[], retained=[], frac_total=[], frac_bound=[], class_chi2=[], class_frac=[], unassigned=[])
@@ -54,7 +56,7 @@ def supra(fi, name, tfac, src='depth_64000.npz', ks=range(2, 17), kind='depth'):
         vals_ = [parts(phi, x, cls) for x in reps]
         ret = float(np.mean([x[0] for x in vals_])); mi = float(np.mean([x[1] for x in vals_])); nb = vals_[0][2]
         r_ = rows[key]
-        r_['k'].append(k); r_['n_blocks'].append(nb); r_['retained'].append(round(ret, 5)); r_['frac_total'].append(None)
+        r_['k'].append(k); r_['n_blocks'].append(nb); r_['retained'].append(round(ret, 5)); r_['frac_total'].append(None if tot is None else round(ret / tot, 5))
         r_['frac_bound'].append(round(ret / bound(nb), 5)); r_['class_chi2'].append(round(mi, 5)); r_['class_frac'].append(round(mi / (min(nb, 10) - 1), 5))
         r_['unassigned'].append(round(un, 4))
 
@@ -81,7 +83,7 @@ def supra(fi, name, tfac, src='depth_64000.npz', ks=range(2, 17), kind='depth'):
     curves = list(rows.values())
     for pname, a in (('class', cls), ('layer' if kind == 'depth' else 'checkpoint', np.repeat(np.arange(nl), n)), ('class_x_half', cls + 10 * (np.repeat(np.arange(nl), n) >= nl // 2))):
         ret, mi, nb = parts(phi, a, cls)
-        curves.append(dict(operator=op, partition=pname, k=[nb], n_blocks=[nb], retained=[round(ret, 5)], frac_total=[None], frac_bound=[round(ret / bound(nb), 5)],
+        curves.append(dict(operator=op, partition=pname, k=[nb], n_blocks=[nb], retained=[round(ret, 5)], frac_total=[None if tot is None else round(ret / tot, 5)], frac_bound=[round(ret / bound(nb), 5)],
                            class_chi2=[round(mi, 5)], class_frac=[round(mi / 9, 5)], unassigned=[0.0]))
         print(op, pname, curves[-1]['frac_bound'], curves[-1]['class_frac'])
     return {op: info}, curves
@@ -102,8 +104,7 @@ NOTES = dict(
               '(image, checkpoint) pair, so a partition may put one image in different blocks at different checkpoints; k = 2, 4, 6, 8, 10, 12, 16.',
     retained='chi-square mutual information I(B(X); Y) kept when X is replaced by its block B(X): sum over blocks of |sum of the block\'s rows of P|^2 / block size, minus 1. '
              'For the supra operators this is computed from the truncated mode list and is therefore a lower bound.',
-    frac_total='retained / I(X; Y), where I(X; Y) = |P|_F^2 - 1 = sum of the squared singular values after the first (operators[op].total). Small for a one-step '
-               'neighbour walk because most of I(X; Y) sits in thousands of small singular values. null for the supra operators (total not computed).',
+    frac_total=T.FRAC_TOTAL_NOTE,
     frac_bound='retained / (sum of the n_blocks - 1 largest squared singular values after the first): the most ANY partition into n_blocks blocks can retain. '
                'n_blocks counts the unassigned block where there is one.',
     class_chi2='chi-square mutual information between the block of X and the class label of the image (for supra operators the class of the pair\'s image).',

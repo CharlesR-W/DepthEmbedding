@@ -10,6 +10,12 @@
 .talk .st-svg .st-sm { font-size: 15px; }
 .talk .st-svg .st-acc { fill: var(--accent); }
 .talk .st-svg .st-pct { font-weight: 650; }
+.talk .st-svg .st-c-bound { stroke: var(--ink-2); fill: none; stroke-width: 1.8; stroke-dasharray: 1.5 4.5; stroke-linecap: round; }
+.talk .st-svg { --st-x: color-mix(in srgb, var(--c-set-6) 85%, var(--fg)); --st-y: color-mix(in srgb, var(--c-set-2) 85%, var(--fg)); }
+.talk .st-svg .st-yl { font-size: 14.5px; fill: var(--ink-2); }
+.talk .st-svg text.st-col.st-acc { fill: var(--accent); }
+.talk .st-svg .st-sym { font: italic 600 15.5px var(--serif); }
+.talk .st-svg .st-sym-x { fill: var(--st-x); } .talk .st-svg .st-sym-y { fill: var(--st-y); } .talk .st-svg .st-sym-b { fill: var(--accent); }
 .talk .st-svg .st-sub { fill: var(--ink-2); }
 .talk .st-svg .st-sub .st-acc, .talk .st-svg text.st-leg.st-acc { fill: var(--accent); }
 .talk .st-svg .st-word { font: 600 18px var(--sans); }

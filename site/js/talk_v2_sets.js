@@ -335,63 +335,72 @@ function makeScatter(cv) {
   return { load, draw, pending: (w = "result pending") => { D = null; word = w; draw(); } };
 }
 
-// ---- χ² information kept (round 8): one small chart per walk, in a plot box, beside the figure rather than under a
-// depth axis; k = 2…16 along x, labelled "number of clusters k", 0…1 up. The legend is drawn separately (chi2Legend).
-const YF = ["frac_bound", "frac", "retained_frac"];
+// ---- χ² information kept: one small chart per walk, in a plot box. x: the number of clusters k = 2…16. y: the χ²
+// information the groups keep as a share of ALL the information the point has about one step of the walk,
+// I(B(X);Y) / I(X;Y): one fixed divisor per walk (operators[op].total in chi2.json), not one per k. Series: the
+// k-means clusters, random groups of the same sizes, the ten classes as the groups (one point at k = 10), and the
+// upper bound for any k groups, (σ₁² + … + σ²ₖ₋₁) / I(X;Y). A walk whose total is not in the file draws "pending".
 function chi2Curves(C, match) {
-  const out = {};
-  for (const c of C?.curves ?? []) {
-    if (!match(String(c.operator ?? ""))) continue;
-    const f = YF.find(q => Array.isArray(c[q])); if (f) out[c.partition] = { k: c.k, y: c[f] };
-  }
-  return out;
+  const op = Object.keys(C?.operators ?? {}).find(match), O = op ? C.operators[op] : null, T = O?.total;
+  if (!(T > 0)) return null;
+  const parts = {};
+  for (const c of C.curves ?? []) if (c.operator === op && Array.isArray(c.retained)) parts[c.partition] = { k: c.k, abs: c.retained, y: c.retained.map(v => v / T) };
+  const ks = Array.from({ length: 15 }, (_, i) => i + 2), sg = O.sigma2 ?? [];
+  const bound = sg.length >= 16 ? { k: ks, y: ks.map(k => sg.slice(1, k).reduce((a, v) => a + v, 0) / T) } : null;
+  return { total: T, parts, bound };
 }
-const CURVES = [["random", "st-c-rand"], ["kmeans", "st-c-seba"]];
-const LEG = { kmeans: "k-means clusters", random: "random groups", class: "grouped by class" };
+const CURVES = [["bound", "st-c-bound"], ["random", "st-c-rand"], ["kmeans", "st-c-seba"]];
+const LEG = { kmeans: "k-means clusters", random: "random groups", class: "grouped by class", bound: "upper bound" };
+const num = v => v >= 10 ? v.toFixed(1) : v.toFixed(2);
 const pct = v => `${Math.round(100 * v)}%`;
+// the smallest round axis top that clears v
+const niceTop = v => [0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.4, 0.6, 0.8, 1].find(q => q >= v) ?? 1;
+const chi2Top = (C, match) => { const cv = C ? chi2Curves(C, match) : null; return cv ? Math.max(...(cv.bound?.y ?? []), ...(cv.parts.kmeans?.y ?? [0])) : 0; };
+// the k-means partition at k: { abs: I(B(X);Y), total: I(X;Y), y: their ratio }, or null
+const chi2At = (C, match, k) => { const cv = C ? chi2Curves(C, match) : null, km = cv?.parts.kmeans, i = km ? km.k.indexOf(k) : -1; return i >= 0 ? { abs: km.abs[i], total: cv.total, y: km.y[i] } : null; };
 // the class-grouping marker: an open diamond, so it reads apart from the ring round the k shown
 const diamond = (cx, cy, r) => s("path", { d: `M${cx},${cy - r} L${cx + r},${cy} L${cx},${cy + r} L${cx - r},${cy} Z`, class: "st-c-class" });
-// the k-means value at k (a share of the most any k groups can keep), or null
-const chi2At = (C, match, k) => { const km = C ? chi2Curves(C, match).kmeans : null, i = km ? km.k.indexOf(k) : -1; return i >= 0 ? km.y[i] : null; };
-// y: χ² information the groups keep as a share of the upper bound for k groups (1 = that bound). `ring`: the k shown
-// on the slide. ringLabel "pct" writes the ringed value above the ring (several charts, one title); otherwise the
-// title carries the number and the ring says "shown". `direct`: name the three series inside the chart (no legend).
-function chi2Chart(svg, C, { x, y, w, h, match, ring, ringLabel, direct }) {
+// the y-axis label, read upwards: I(B(X);Y) / I(X;Y), symbols coloured as on the Coarse-Graining slide
+function chi2YLabel(x, y) {
+  const t = s("text", { x, y, class: "st-s st-yl", "text-anchor": "middle", transform: `rotate(-90 ${x} ${y})` });
+  const sp = (c, str) => s("tspan", c ? { class: c } : {}, str);
+  t.append(sp("", "I("), sp("st-sym st-sym-b", "B(X)"), sp("", "; "), sp("st-sym st-sym-y", "Y"), sp("", ") / I("), sp("st-sym st-sym-x", "X"), sp("", "; "), sp("st-sym st-sym-y", "Y"), sp("", ")"));
+  return t;
+}
+// `ring`: the k drawn on the slide. `top`: the y-axis top (shared by the charts of one slide). `direct`: name the
+// series at the right ends of their lines (no legend). `note`: write "k = ring: kept of total" inside the plot.
+function chi2Chart(svg, C, { x, y, w, h, match, ring, top, direct, note }) {
   svg.append(s("rect", { x, y, width: w, height: h, rx: 6, class: "st-box" }));
-  const cv = C ? chi2Curves(C, match) : {};
-  if (!Object.keys(cv).length) { svg.append(tx(x + w / 2, y + h / 2, "st-quiet-t", "result pending", "middle")); return; }
-  const px = x + 38, pw = w - 62, py = y + 36, ph = h - 36 - 64;
-  const kmin = 2, kmax = 16, X = k => px + pw * (k - kmin) / (kmax - kmin), Y = v => py + ph * (1 - v);
-  [0, 0.5, 1].forEach(v => svg.append(s("line", { x1: px, y1: Y(v), x2: px + pw, y2: Y(v), class: "st-grid" })));
-  [0, 1].forEach(v => svg.append(tx(px - 10, Y(v) + 6, "st-col", String(v), "end")));
-  [2, 4, 8, 12, 16].forEach(k => svg.append(tx(X(k), py + ph + 24, "st-col", String(k), "middle")));
-  svg.append(tx(px + pw / 2, py + ph + 52, "st-s st-axl", "number of clusters k", "middle"));
+  const cv = C ? chi2Curves(C, match) : null;
+  if (!cv || !Object.keys(cv.parts).length) { svg.append(tx(x + w / 2, y + h / 2, "st-quiet-t", "result pending", "middle")); return; }
+  const ymax = niceTop(top ?? chi2Top(C, match));
+  const px = x + 78, pw = w - 78 - (direct ? 122 : 22), py = y + 22, ph = h - 22 - 62;
+  const kmin = 2, kmax = 16, X = k => px + pw * (k - kmin) / (kmax - kmin), Y = v => py + ph * (1 - v / ymax);
+  svg.append(chi2YLabel(x + 24, y + h / 2 - 6));
+  [0, ymax / 2, ymax].forEach(v => { svg.append(s("line", { x1: px, y1: Y(v), x2: px + pw, y2: Y(v), class: "st-grid" }), tx(px - 10, Y(v) + 6, "st-col", String(+v.toFixed(3)), "end")); });
+  [2, 4, 8, 12, 16].concat([2, 4, 8, 12, 16].includes(ring) ? [] : [ring]).forEach(k => svg.append(tx(X(k), py + ph + 24, "st-col" + (k === ring ? " st-acc st-pct" : ""), String(k), "middle")));
+  svg.append(tx(px + pw / 2, py + ph + 50, "st-s st-axl", "number of clusters k", "middle"));
+  const series = { ...cv.parts, bound: cv.bound };
   for (const [key, c] of CURVES) {
-    const cu = cv[key]; if (!cu) continue;
+    const cu = series[key]; if (!cu) continue;
     const pts = cu.k.map((k, i) => [k, cu.y[i]]).filter(([k]) => k >= kmin && k <= kmax);
     svg.append(s("path", { d: "M" + pts.map(([k, v]) => `${X(k)},${Y(v)}`).join(" L"), class: "st-cur " + c }));
     if (key === "kmeans") pts.forEach(([k, v]) => svg.append(s("circle", { cx: X(k), cy: Y(v), r: 3.2, class: "st-curd " + c })));
+    if (direct) { const [, v] = pts[pts.length - 1]; svg.append(tx(px + pw + 10, Y(v) + (key === "kmeans" ? 15 : 1), "st-s st-leg" + (key === "kmeans" ? " st-acc" : ""), LEG[key].split(" ")[0] === "upper" ? LEG[key] : LEG[key].split(" ")[0])); }
   }
-  const km = cv.kmeans, ri = km ? km.k.indexOf(ring) : -1;
-  if (ri >= 0) {
-    svg.append(s("circle", { cx: X(ring), cy: Y(km.y[ri]), r: 9, class: "st-km-ring" }));
-    if (ringLabel === "pct") svg.append(tx(X(ring), Y(km.y[ri]) - 16, "st-s st-acc st-pct", pct(km.y[ri]), "middle"));
-    else svg.append(tx(X(ring) + (ring > 12 ? -14 : 14), Y(km.y[ri]) + 28, "st-s st-acc", "shown", ring > 12 ? "end" : "start"));
-  }
-  const cl = cv.class; if (cl) svg.append(diamond(X(cl.k[0]), Y(cl.y[0]), 8));
-  if (direct) {
-    if (km) svg.append(tx(px + 4, Y(Math.max(...km.y.slice(0, 6))) - 12, "st-s st-leg st-acc", LEG.kmeans));
-    if (cv.random) svg.append(tx(px + 4, Y(0) - 10, "st-s st-leg", LEG.random));
-    if (cl) svg.append(tx(X(cl.k[0]) - 14, Y(cl.y[0]) + 6, "st-s st-leg", LEG.class, "end"));
-  }
+  const km = cv.parts.kmeans, ri = km ? km.k.indexOf(ring) : -1;
+  if (ri >= 0) svg.append(s("circle", { cx: X(ring), cy: Y(km.y[ri]), r: 9, class: "st-km-ring" }));
+  const cl = cv.parts.class;
+  if (cl) { svg.append(diamond(X(cl.k[0]), Y(cl.y[0]), 8)); if (direct) svg.append(tx(X(cl.k[0]) + 14, Y(cl.y[0]) + 6, "st-s st-leg", LEG.class)); }
+  if (note && ri >= 0) { const t2 = tx(px + 6, py + 8, "st-s st-leg", `k = ${ring}: `); t2.append(s("tspan", { class: "st-acc st-pct" }, num(km.abs[ri])), s("tspan", {}, ` of ${num(cv.total)}`)); svg.append(t2); }
 }
-function chi2Legend(svg, x, y, row) {
-  let lx = x, ly = y;
+function chi2Legend(svg, x, y) {
+  let ly = y;
   Object.entries(LEG).forEach(([key, a]) => {
-    if (key === "class") svg.append(diamond(lx + 12, ly - 6, 7.5));
-    else { const c = CURVES.find(q => q[0] === key)[1]; svg.append(s("line", { x1: lx, y1: ly - 6, x2: lx + 24, y2: ly - 6, class: "st-cur " + c })); if (key === "kmeans") svg.append(s("circle", { cx: lx + 12, cy: ly - 6, r: 3, class: "st-curd " + c })); }
-    svg.append(tx(lx + 32, ly, "st-s st-leg", a));
-    if (row) lx += 30 + a.length * 8 + 16; else ly += 26;
+    if (key === "class") svg.append(diamond(x + 12, ly - 6, 7.5));
+    else { const c = CURVES.find(q => q[0] === key)[1]; svg.append(s("line", { x1: x, y1: ly - 6, x2: x + 24, y2: ly - 6, class: "st-cur " + c })); if (key === "kmeans") svg.append(s("circle", { cx: x + 12, cy: ly - 6, r: 3, class: "st-curd " + c })); }
+    svg.append(tx(x + 32, ly, "st-s st-leg", a));
+    ly += 26;
   });
 }
 
@@ -450,10 +459,10 @@ async function supraFigure(body) {
   svg.addEventListener("click", e => { const m = svg.getScreenCTM(); if (!m) return; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
     if (p.x > x0 - 20 && p.x < x1 + 20 && p.y > top - 10 && p.y < top + rowH * n + 10) { K.play(false); K.setT(Math.round((p.x - x0) / pitch)); } });
   const cy0 = SY + SW + 40;
-  // title: what is kept, then the number at the k shown, as a share of the upper bound for that many groups (y = 1)
+  // title: what is kept, then the absolute amount at the k shown, of the total (the y-axis is their ratio)
   const isSupra = op => op === "supra_tstar", kv = chi2At(C, isSupra, 12);
   svg.append(tx(SX, cy0, "st-t", "χ² information kept by the 12 clusters"));
-  if (kv != null) { const t2 = tx(SX, cy0 + 25, "st-s st-sub", ""); t2.append(s("tspan", { class: "st-acc st-pct" }, pct(kv)), s("tspan", {}, " of the most any 12 groups can keep")); svg.append(t2); }
+  if (kv) { const t2 = tx(SX, cy0 + 25, "st-s st-sub", ""); t2.append(s("tspan", { class: "st-acc st-pct" }, num(kv.abs)), s("tspan", {}, ` of ${num(kv.total)} (${pct(kv.y)})`)); svg.append(t2); }
   chi2Chart(svg, C, { x: SX, y: cy0 + 38, w: SW, h: H - 4 - (cy0 + 38), match: isSupra, ring: 12, direct: true });
   const [xy, w] = await Promise.all([gunzip(SETS + "supra_coords.bin.gz"), gunzip(SETS + (D.weights?.file ?? "supra_weights_kmeans_k12.bin.gz"))]);
   if (!xy || !w || xy.length !== L * D.n * 3) return sc.pending();
@@ -531,8 +540,9 @@ async function cmFigure(body) {
   // left column: the key to L̄ and the colours; the χ² title and legend beside the charts
   svg.append(tx(0, 32, "st-m st-lbar", "L̄"), tx(19, 30, "st-s", "= mean of the"), tx(0, 54, "st-s", "bracketed layers’ L"));
   svg.append(tx(0, ty0 + 20, "st-s", "colour = class"));
-  svg.append(tx(0, cy0 + 22, "st-t", "χ² information"), tx(0, cy0 + 46, "st-t", "kept"), tx(0, cy0 + 74, "st-s", "as a share of the most"), tx(0, cy0 + 94, "st-s", "any k groups can keep"));
-  chi2Legend(svg, 0, cy0 + 130, false);
+  svg.append(tx(0, cy0 + 22, "st-t", "χ² information"), tx(0, cy0 + 46, "st-t", "kept"));
+  chi2Legend(svg, 0, cy0 + 86);
+  const chiTop = Math.max(...BRK.map(([k]) => chi2Top(C, op => op === `cm_avg_${k}`)));     // one y-axis for the three charts
   [1, 2].forEach(j => { const x = C0 + j * (CW + CG) - CG / 2; svg.append(s("line", { x1: x, y1: 0, x2: x, y2: H, class: "st-div" })); });
   BRK.forEach(([key, nm, [a, b]], j) => {
     const cx0 = C0 + j * (CW + CG), pitch = 32, X = l => cx0 + (CW - 11 * pitch) / 2 + pitch * l;
@@ -543,7 +553,7 @@ async function cmFigure(body) {
     [10, 11].forEach(l => svg.append(s("circle", { cx: X(l), cy: gy, r: 6, class: "st-site" + (l <= b ? " on" : "") })));
     svg.append(s("path", { d: `M${X(a) - 10},${gy - 38} V${gy - 46} H${X(b) + 10} V${gy - 38}`, class: "st-bracket" }), tx((X(a) + X(b)) / 2, gy - 56, "st-t", nm, "middle"));
     svg.append(tx(X(b) + 16, gy - 34, "st-m st-lbar", "L̄"));
-    chi2Chart(svg, C, { x: cx0, y: cy0, w: CW, h: H - cy0 - 4, match: op => op === `cm_avg_${key}`, ring: 10, ringLabel: "pct" });
+    chi2Chart(svg, C, { x: cx0, y: cy0, w: CW, h: H - cy0 - 4, match: op => op === `cm_avg_${key}`, ring: 10, top: chiTop, note: true });
     // tiles
     const R = D?.ranges?.[`${key}_k10`];
     if (!R || !SP) { svg.append(tx(cx0 + CW / 2, 380, "st-quiet-t", "result pending", "middle")); return; }
