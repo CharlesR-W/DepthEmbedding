@@ -100,7 +100,7 @@ def _setting(sl, full=False):
         return dict(setting=sl.get('setting'), error=sl['error'])
     keys = [k for k in sl['pairs'] if '_s0_' not in k] + [HEAD.replace('_k', '_s0_k')] if full else [HEAD, 'K64_k128']
     out = dict(setting=sl['setting'], tstar=sl['tstar'], t=sl['t'], resid=sl['resid'], site_index=sl['site_index'],
-               pairs=_pairs(sl, keys))
+               pairs=_pairs(sl, keys), n_temporal=sl.get('n_temporal', {}).get('K24'))   # site-constant modes kept at K = 24
     if full:
         out.update(slice={k: v['child'] for k, v in sl['slice'].items()}, own={k: v['child'] for k, v in sl['own'].items()},
                    own_k={k: v['child'] for k, v in sl['own_k'].items() if '_s0' not in k},

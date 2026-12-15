@@ -268,12 +268,13 @@ def table(head, rows, cls: str = "") -> str:
 
 
 def report(entry: str, title: str, answer: str, lit, summary_: str, panels, numbers: str, definitions: str, links: str,
-           prefix: str) -> str:
-    """The whole fragment, in the fixed anatomy. All arguments are HTML except entry/title/prefix."""
+           prefix: str, phi: str | None = None) -> str:
+    """The whole fragment, in the fixed anatomy. All arguments are HTML except entry/title/prefix.
+    `phi` replaces the Φ line for a report whose data or K differ from the image networks' (default: PHI_LINE)."""
     return "\n".join([
         f'<section class="experiment x-report" id="x-{entry}">',
         strip(lit),
-        f'<p class="rp-phi">{PHI_LINE}</p>',
+        f'<p class="rp-phi">{phi or PHI_LINE}</p>',
         f"<h2>{H.escape(title)}</h2>",
         f'<p class="x-answer">{answer}</p>',
         summary_,
