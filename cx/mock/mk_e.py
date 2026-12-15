@@ -321,4 +321,25 @@ rep("DDY = 23.5, LO = 0.015, HI = 0.3;", "DDY = 23.5, dB = () => { const v = T()
 rep("const dX = v => DX0 + (DX1 - DX0) * Math.log(Math.max(v, LO) / LO) / Math.log(HI / LO);", "const dX = v => { const [LO, HI] = dB(); return DX0 + (DX1 - DX0) * Math.log(Math.max(v, LO) / LO) / Math.log(HI / LO); };")
 rep("[0.02, 0.05, 0.1, 0.2].forEach(v => { const x = dX(v);", "[0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2].filter(v => v >= dB()[0] && v <= dB()[1]).forEach(v => { const x = dX(v);")
 rep("'χ² information lost by the merge (log)'", "S.src === 'cm' ? 'χ² lost by the merge, averaged walk (log)' : 'χ² information lost by the merge (log)'")
+# fit the fixed-width page to narrower windows (pointer maths divides by the zoom Z)
+rep("const S = { layer: 3,", "let Z = 1; const fit = () => { Z = Math.min(1, document.documentElement.clientWidth / 1544); document.querySelector('.wrap').style.zoom = Z; }; fit(); addEventListener('resize', fit);\nconst S = { layer: 3,")
+rep("const r = sc.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;", "const r = sc.getBoundingClientRect(), x = (e.clientX - r.left) / Z, y = (e.clientY - r.top) / Z;")
+rep("const r = den.getBoundingClientRect(), x = e.clientX - r.left; return", "const r = den.getBoundingClientRect(), x = (e.clientX - r.left) / Z; return")
+rep("if (e.clientX - r.left < DX0 - 4) return;", "if ((e.clientX - r.left) / Z < DX0 - 4) return;")
 open('cx/mock/e.html', 'w').write(s)
+
+# the site's copy: site/cx/index.html, data in site/assets/cx/, the site's tabs above the title
+import os, shutil
+rep("../data/x.js", "../assets/cx/x.js"); rep("../data/cg.js", "../assets/cx/cg.js")
+assert s.count("../../site/assets/talk/sets/sprite.png") == 3
+s = s.replace("../../site/assets/talk/sets/sprite.png", "../assets/talk/sets/sprite.png")
+rep("<title>Cluster explorer</title>", "<title>Cluster explorer · Supra-Laplacian Trajectory Embedding</title>")
+rep("header{display:flex;", """.sitenav{display:flex;gap:18px;align-items:baseline;font-size:13.5px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.sitenav a{color:var(--mute);text-decoration:none}.sitenav a:hover{color:var(--fg)}.sitenav .home{font-weight:600;margin-right:auto}.sitenav .here{color:var(--fg);font-weight:600}
+header{display:flex;""")
+rep('<div class="wrap">\n', """<div class="wrap">
+  <nav class="sitenav"><a class="home" href="../#embedding">Supra-Laplacian Trajectory Embedding (SLaTE)</a><a href="../#primer">Primer</a><a href="../#embedding">Viewer</a><a href="../#experiments">Experiments</a><a href="../#method">Method</a><a href="../#talk">Talk</a><span class="here">Cluster explorer</span></nav>
+""")
+os.makedirs('site/cx', exist_ok=True); os.makedirs('site/assets/cx', exist_ok=True)
+open('site/cx/index.html', 'w').write(s)
+for f in ('x.js', 'cg.js'): shutil.copyfile('cx/data/' + f, 'site/assets/cx/' + f)

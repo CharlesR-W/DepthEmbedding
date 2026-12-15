@@ -180,6 +180,7 @@ const el = (tag, at = {}, parent) => { const e = document.createElementNS(NS, ta
 const txt = (parent, x, y, s, at = {}) => { const e = el('text', { x, y, ...at }, parent); e.textContent = s; return e; };
 
 // ---------- state, kept in the URL hash
+let Z = 1; const fit = () => { Z = Math.min(1, document.documentElement.clientWidth / 1544); document.querySelector('.wrap').style.zoom = Z; }; fit(); addEventListener('resize', fit);
 const S = { layer: 3, m: 12, src: 'slate', cmr: 'all', colour: 'cluster', cg: 0, pin: null, theme: null };
 let hover = null;
 function readHash() {
@@ -344,7 +345,7 @@ function drawScatter() {
 }
 const tip = $('tip');
 sc.onmousemove = e => {
-  const r = sc.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let g = null, best = -1, bd = 64;
+  const r = sc.getBoundingClientRect(), x = (e.clientX - r.left) / Z, y = (e.clientY - r.top) / Z; let g = null, best = -1, bd = 64;
   if (gDisp > .25) nodes.forEach(n => { if (Math.hypot(x - n.cx, y - n.cy) < n.r) g = n.g; });
   if (g == null && gDisp < .8) { for (let i = 0; i < N; i++) { const d = (pts[2 * i] - x) ** 2 + (pts[2 * i + 1] - y) ** 2; if (d < bd) { bd = d; best = i; } } if (best >= 0) g = assign()[S.layer * N + best]; }
   if (g == null) { tip.style.display = 'none'; if (hover != null) { hover = null; refreshFocus(); } return; }
@@ -496,8 +497,8 @@ function drawDendro() {
   el('path', { d: `M${cx - 5},0 L${cx + 5},0 L${cx},6 Z`, fill: C.accent }, cg);
   const lab = txt(den, cx + (cx > 300 ? -6 : 6), base - 6, `cut: ${S.m} clusters`, { 'text-anchor': cx > 300 ? 'end' : 'start', style: `fill:${C.accent};font-weight:600` });
 }
-{ let drag = false; const toM = e => { const r = den.getBoundingClientRect(), x = e.clientX - r.left; return Math.max(2, Math.min(12, 12 - T().merges.filter(q => dX(q.loss) < x).length)); };
-  den.addEventListener('pointerdown', e => { const r = den.getBoundingClientRect(); if (e.clientX - r.left < DX0 - 4) return; drag = true; den.setPointerCapture(e.pointerId); const m = toM(e); if (m !== S.m) { S.m = m; validatePin(); update(); } });
+{ let drag = false; const toM = e => { const r = den.getBoundingClientRect(), x = (e.clientX - r.left) / Z; return Math.max(2, Math.min(12, 12 - T().merges.filter(q => dX(q.loss) < x).length)); };
+  den.addEventListener('pointerdown', e => { const r = den.getBoundingClientRect(); if ((e.clientX - r.left) / Z < DX0 - 4) return; drag = true; den.setPointerCapture(e.pointerId); const m = toM(e); if (m !== S.m) { S.m = m; validatePin(); update(); } });
   den.addEventListener('pointermove', e => { if (!drag) return; const m = toM(e); if (m !== S.m) { S.m = m; validatePin(); update(); } });
   den.addEventListener('pointerup', () => drag = false); }
 

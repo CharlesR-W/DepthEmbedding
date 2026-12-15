@@ -652,6 +652,8 @@ class Builder:
         build_x.build_experiments(self)
         shutil.copytree(HERE / "assets" / "primer", self.out / "assets" / "primer", dirs_exist_ok=True)   # the Primer tab's toy data, view exports, images
         shutil.copytree(HERE / "assets" / "talk", self.out / "assets" / "talk", dirs_exist_ok=True)       # the Talk tab's static figures
+        shutil.copytree(HERE / "cx", self.out / "cx", dirs_exist_ok=True)                                 # the Cluster explorer page (written by cx/mock/mk_e.py)
+        shutil.copytree(HERE / "assets" / "cx", self.out / "assets" / "cx", dirs_exist_ok=True)
         for folder in ("css", "vendor", "assets"):
             for css in (self.out / folder).rglob("*.css"):
                 build_x.check_css(css.read_text(encoding="utf-8"), css)
