@@ -6,8 +6,8 @@ SLaTE clusters  the talk's 12 k-means clusters of the (image, layer) pairs (site
 raw clusters    k-means on each layer's activations (centred, unit length, from the centred cosine Gram matrix), with as
                 many clusters as the SLaTE clustering has at that layer (clusters of at least MIN_SIZE images), relabelled
                 to the SLaTE cluster each overlaps most (one to one).
-scores          per layer, for the layer's heat kernel K_l = exp(-(I - M_l)/c_l): chi-squared kept as a share of the best
-                value any partition with that many clusters can keep, and Shannon information I(C; Y) in bits
+scores          per layer, for the layer's heat kernel K_l = exp(-(I - M_l)/c_l): chi-squared kept as a share of I_chi2(X; Y) for that
+                layer (one divisor per layer; the bound for the number of clusters is a separate series), and Shannon I(C; Y) in bits
                 (X uniform, Y one step of K_l from X, C the cluster of X).
 
     OPENBLAS_NUM_THREADS=8 uv run --with numpy --with scipy python -u cx/prep2.py
@@ -62,6 +62,8 @@ def main():
     sig2 = np.exp(-2 * S * lam); phi = v * np.exp(-S * lam)
     retained = lambda a: float(sum((phi[a == b].sum(0) ** 2).sum() / (a == b).sum() for b in np.unique(a)))
     bound = lambda nb: float(sig2[:nb - 1].sum())
+    # one divisor for the whole walk, whatever the number of clusters: I_chi2(X;Y) from the full supra-Laplacian spectrum
+    TOT = float(json.loads((SETS / 'chi2.json').read_text())['operators']['supra_tstar']['total'])
     a12 = lt.ravel()
     r12 = retained(a12)
     assert abs(r12 - D['k_means']['retained']) < 2e-3, (r12, D['k_means']['retained'])
@@ -82,7 +84,7 @@ def main():
         merges.append(dict(a=int(p), b=int(q), loss=float(loss), m=m))
         levels[m] = dict(map=grp.tolist(), retained=r, loss=float(loss))
     for m, lv in levels.items():
-        lv['kept'] = round(lv['retained'] / bound(m), 4); lv['retained'] = round(lv['retained'], 5); lv['loss'] = round(lv['loss'], 5)
+        lv['kept'] = round(lv['retained'] / TOT, 4); lv['bound'] = round(bound(m) / TOT, 4); lv['retained'] = round(lv['retained'], 5); lv['loss'] = round(lv['loss'], 5)
     log('merges', [(x['m'], x['a'], x['b'], round(x['loss'], 4)) for x in merges])
     # leaf order with no crossings: replay merges on ordered lists
     order = {i: [i] for i in range(12)}
@@ -97,24 +99,27 @@ def main():
     for l in range(NL):
         wv, u = np.linalg.eigh(ms[l] - 1.0 / N)
         wv, u = wv[::-1], u[:, ::-1]
-        eig.append((u[:, :48], np.exp(-2 * S * (1 - wv[:48]) / c[l])))
-        K = (u * np.exp(-S * (1 - wv) / c[l])) @ u.T + 1.0 / N               # heat kernel, rows sum to 1
+        sg = np.exp(-S * (1 - wv) / c[l]); sg[np.abs(u.sum(0)).argmax()] = 0.0   # drop the constant mode (added back as 1/N)
+        K = (u * sg) @ u.T + 1.0 / N                                          # heat kernel, rows sum to 1
+        assert np.abs(K.sum(1) - 1).max() < 1e-8
+        s2 = np.sort(sg ** 2)[::-1]
+        eig.append((s2, float(s2.sum())))                                     # spectrum, and I_chi2(X;Y) = sum of sigma^2
         ker.append(np.clip(K, 1e-300, None))
         gram = np.load(ROOT / f'data/r20s0b/gram/gram_64000_{l}.npy').astype(np.float64)
         gw, gu = np.linalg.eigh((gram + gram.T) / 2)
         kp = gw > 1e-9 * gw[-1]
         feat.append(gu[:, kp] * np.sqrt(gw[kp]))
     ixy = [float(np.log2(N) + (K * np.log2(K)).sum() / N) for K in ker]          # I(X; Y) in bits
-    log('kernels; I(X;Y) bits', np.round(ixy, 2))
+    log('kernels; I(X;Y) bits', np.round(ixy, 2), 'chi2 totals', np.round([e[1] for e in eig], 3))
 
     def score(l, lab):
         ids = np.unique(lab)
-        u, s2 = eig[l]
-        chi = sum(((u[lab == b] * np.sqrt(s2)).sum(0) ** 2).sum() / (lab == b).sum() for b in ids)
-        bd = s2[:len(ids) - 1].sum() if len(ids) > 1 else 1.0
+        s2, tot = eig[l]
         q = np.stack([ker[l][lab == b].mean(0) for b in ids]); pi = np.array([(lab == b).mean() for b in ids])
         bits = float(np.log2(N) + (pi[:, None] * q * np.log2(q)).sum())
-        return (round(float(chi / bd), 4) if len(ids) > 1 else 0.0), round(bits, 4), len(ids)
+        chi = float((pi * N * (q ** 2).sum(1)).sum() - 1)                       # I_chi2(C;Y), exact
+        # both are shares of this layer's I_chi2(X;Y): one divisor per layer, the same for every number of clusters
+        return round(chi / tot, 4), round(bits, 4), len(ids), round(float(s2[:len(ids) - 1].sum()) / tot, 4)
 
     cache = OUT / 'raw2.npz'
     rawk = dict(np.load(cache)) if cache.exists() else {}
@@ -122,7 +127,7 @@ def main():
     for m in range(12, 1, -1):
         gmap = np.array(levels[m]['map'])
         sl = gmap[lt]                                                             # (layer, image) group ids
-        raw = np.zeros_like(sl); sc = dict(chi2=dict(slate=[], raw=[]), bits=dict(slate=[], raw=[]), n=dict(slate=[], raw=[]))
+        raw = np.zeros_like(sl); sc = dict(chi2=dict(slate=[], raw=[]), bits=dict(slate=[], raw=[]), n=dict(slate=[], raw=[]), bound=dict(slate=[], raw=[]))
         for l in range(NL):
             ids, cnt = np.unique(sl[l], return_counts=True)
             big = ids[cnt >= MIN_SIZE]
@@ -139,9 +144,9 @@ def main():
             relab = np.empty(k, int); relab[ri] = big[ci]
             raw[l] = relab[r0]
             for sp, lab in (('slate', sl[l]), ('raw', raw[l])):
-                x, y, nb = score(l, lab)
-                sc['chi2'][sp].append(x); sc['bits'][sp].append(y); sc['n'][sp].append(nb)
-        out_levels.append(dict(m=m, map=levels[m]['map'], kept=levels[m]['kept'], retained=levels[m]['retained'], loss=levels[m]['loss'],
+                x, y, nb, bd = score(l, lab)
+                sc['chi2'][sp].append(x); sc['bits'][sp].append(y); sc['n'][sp].append(nb); sc['bound'][sp].append(bd)
+        out_levels.append(dict(m=m, map=levels[m]['map'], kept=levels[m]['kept'], bound=levels[m]['bound'], retained=levels[m]['retained'], loss=levels[m]['loss'],
                                raw=b64(raw), score=sc))
         log('level', m, 'supra kept', levels[m]['kept'], 'chi2 slate', sc['chi2']['slate'], 'raw', sc['chi2']['raw'])
     np.savez_compressed(cache, **rawk)
@@ -150,7 +155,8 @@ def main():
         what='ResNet-20 seed 0, CIFAR-10, final weights (step 64,000); 2,000 probe images; 12 layers; coupling t*',
         sites=D['slices'], classes=D['classes'], cls=''.join(map(str, cls)), names=[q['label'] for q in D['sets']],
         n=N, L=NL, min_size=MIN_SIZE, xy=b64(coords[:, :, :2]), slate=b64(lt), levels=out_levels, merges=merges, leaf=leaf,
-        ixy=[round(x, 3) for x in ixy], talk=dict(retained=D['k_means']['retained'], kept=D['k_means']['frac_bound']))
+        ixy=[round(x, 3) for x in ixy], chi_total=[round(e[1], 4) for e in eig], total=TOT,
+        talk=dict(retained=D['k_means']['retained'], kept=round(D['k_means']['retained'] / TOT, 4)))
     (OUT / 'x.js').write_text('window.CX2 = ' + json.dumps(bundle, separators=(',', ':')) + ';\n')
     (OUT / 'x.json').write_text(json.dumps({k: v for k, v in bundle.items() if k not in ('xy', 'slate', 'cls')} | {'levels': [{k: v for k, v in lv.items() if k != 'raw'} for lv in out_levels]}, indent=1))
     log('wrote', (OUT / 'x.js').stat().st_size // 1024, 'KB')
