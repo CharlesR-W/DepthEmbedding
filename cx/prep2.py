@@ -127,6 +127,37 @@ def main():
         P = (H.T @ ker[l] @ H) / H.sum(0)[:, None]
         return dict(ids=[int(x) for x in ids], p=[[round(float(x), 3) for x in r] for r in P])
 
+    # Coherent Modes: one partition of the images for all layers, the talk's k-means clusters of the average of the 12 layer
+    # walks (cm_kmeans_sets.json, range all, K = 12).  Ids are matched to the SLaTE cluster each overlaps most over all layers
+    # (colours only).  Detail: Ward merges on the rows of the averaged walk = least chi-squared lost on that walk.
+    cmd = json.loads((SETS / 'cm_kmeans_sets.json').read_text())['ranges']['all_k12']
+    w = np.frombuffer(gzip.open(SETS / cmd['weights']['file']).read(), dtype=np.uint8).reshape(12, 1, N)
+    assert ((w > 0).sum(0) == 1).all()
+    c0 = w.argmax(0)[0]
+    ov = np.array([[(lt[:, c0 == a] == b).sum() for b in range(12)] for a in range(12)])
+    ri, ci = linear_sum_assignment(-ov)
+    relab = np.empty(12, int); relab[ri] = ci
+    cm = relab[c0]
+    cm_names = [None] * 12
+    for q in cmd['sets']:
+        cm_names[relab[q['id']]] = q['label']
+    mbar = 2 * np.mean(ms, 0) - np.eye(N)                                        # average walk without the lazy half-step, as in the talk
+    cm_ret = lambda a: float(sum((a == b).sum() * (mbar[a == b].mean(0) ** 2).sum() for b in np.unique(a)) - 1)
+    log('coherent modes: sizes', np.bincount(cm).tolist(), 'chi2 kept on the averaged walk', round(cm_ret(cm), 4), 'talk', cmd['retained'])
+    assert abs(cm_ret(cm) - cmd['retained']) < 5e-3
+    grp = np.arange(12); cm_levels = {12: dict(map=grp.tolist(), loss=0.0)}; cm_merges = []
+    for m in range(11, 1, -1):
+        ids = np.unique(grp); a = grp[cm]
+        cen = {b: mbar[a == b].mean(0) for b in ids}; n = {b: int((a == b).sum()) for b in ids}
+        loss, p_, q_ = min(((n[p] * n[q] / (n[p] + n[q]) * ((cen[p] - cen[q]) ** 2).sum(), p, q) for i, p in enumerate(ids) for q in ids[i + 1:]))
+        grp = np.where(grp == q_, p_, grp)
+        cm_merges.append(dict(a=int(p_), b=int(q_), loss=float(loss), m=m)); cm_levels[m] = dict(map=grp.tolist(), loss=float(loss))
+    order = {i: [i] for i in range(12)}
+    for x in cm_merges:
+        order[x['a']] = order[x['a']] + order.pop(x['b'])
+    cm_leaf = sum((order[k] for k in sorted(order, key=lambda k: min(order[k]))), [])
+    log('coherent modes merges', [(x['m'], x['a'], x['b'], round(x['loss'], 4)) for x in cm_merges])
+
     cache = OUT / 'raw2.npz'
     rawk = dict(np.load(cache)) if cache.exists() else {}
     out_levels = []
@@ -153,7 +184,14 @@ def main():
             for sp, lab in (('slate', sl[l]), ('raw', raw[l])):
                 x, y, nb, bd = score(l, lab)
                 sc['chi2'][sp].append(x); sc['bits'][sp].append(y); sc['n'][sp].append(nb); sc['bound'][sp].append(bd); lp[sp].append(lump(l, lab))
-        out_levels.append(dict(m=m, map=levels[m]['map'], kept=levels[m]['kept'], bound=levels[m]['bound'], retained=levels[m]['retained'], loss=levels[m]['loss'],
+        cmap = np.array(cm_levels[m]['map']); labc = cmap[cm]
+        for k_ in sc:
+            sc[k_]['cm'] = []
+        lp['cm'] = []
+        for l in range(NL):
+            x, y, nb, bd = score(l, labc)
+            sc['chi2']['cm'].append(x); sc['bits']['cm'].append(y); sc['n']['cm'].append(nb); sc['bound']['cm'].append(bd); lp['cm'].append(lump(l, labc))
+        out_levels.append(dict(m=m, cmmap=cm_levels[m]['map'], map=levels[m]['map'], kept=levels[m]['kept'], bound=levels[m]['bound'], retained=levels[m]['retained'], loss=levels[m]['loss'],
                                raw=b64(raw), score=sc, lump=lp))
         log('level', m, 'supra kept', levels[m]['kept'], 'chi2 slate', sc['chi2']['slate'], 'raw', sc['chi2']['raw'])
     np.savez_compressed(cache, **rawk)
@@ -163,9 +201,11 @@ def main():
         sites=D['slices'], classes=D['classes'], cls=''.join(map(str, cls)), names=[q['label'] for q in D['sets']],
         n=N, L=NL, min_size=MIN_SIZE, xy=b64(coords[:, :, :2]), slate=b64(lt), levels=out_levels, merges=merges, leaf=leaf,
         ixy=[round(x, 3) for x in ixy], chi_total=[round(e[1], 4) for e in eig], total=TOT,
+        cm=dict(what='Coherent Modes: k-means (12) on the average of the 12 layer walks; one partition of the images for all layers',
+                lab=b64(cm), names=cm_names, merges=cm_merges, leaf=cm_leaf),
         talk=dict(retained=D['k_means']['retained'], kept=round(D['k_means']['retained'] / TOT, 4)))
     (OUT / 'x.js').write_text('window.CX2 = ' + json.dumps(bundle, separators=(',', ':')) + ';\n')
-    (OUT / 'x.json').write_text(json.dumps({k: v for k, v in bundle.items() if k not in ('xy', 'slate', 'cls')} | {'levels': [{k: v for k, v in lv.items() if k not in ('raw', 'lump')} for lv in out_levels]}, indent=1))
+    (OUT / 'x.json').write_text(json.dumps({k: v for k, v in bundle.items() if k not in ('xy', 'slate', 'cls', 'cm')} | {'levels': [{k: v for k, v in lv.items() if k not in ('raw', 'lump')} for lv in out_levels]}, indent=1))
     log('wrote', (OUT / 'x.js').stat().st_size // 1024, 'KB')
 
 

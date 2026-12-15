@@ -13,7 +13,7 @@ rep(".row1{display:grid;grid-template-columns:462px 626px 364px;", ".row1{displa
 rep(".row2{display:grid;grid-template-columns:574px 430px 448px;", ".row2{display:grid;grid-template-columns:626px 456px 1fr;")
 rep("#sc{display:block;width:440px;height:440px;cursor:crosshair}", "#sc{display:block;width:620px;height:620px;cursor:crosshair}")
 rep("#list{max-height:560px;overflow-y:auto;padding-right:4px}", "#list{padding-right:2px}")
-rep(".thumbs{display:grid;grid-template-columns:repeat(8,38px);gap:3px}", ".thumbs{display:grid;gap:3px}.t8{grid-template-columns:repeat(8,46px)}.t14{grid-template-columns:repeat(14,52px)}")
+rep(".thumbs{display:grid;grid-template-columns:repeat(8,38px);gap:3px}", ".thumbs{display:grid;gap:3px}.t8{grid-template-columns:repeat(8,46px)}.t14{grid-template-columns:repeat(10,72px)}")
 rep(".thumbs div{width:38px;height:38px;border-radius:2px;", ".thumbs div{border-radius:2px;")
 rep("margin-top:5px;width:326px}", "margin-top:5px;width:100%}")
 rep("#err{", """.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:14px}
@@ -67,7 +67,7 @@ cut('  <div class="row1">', '  <div id="err">', """  <div class="row1">
       <h3>Does the network care?</h3>
       <p class="cap">The test of a coarse-graining: replace each image's activation by the mean of its cluster and run the rest of the network. If the clusters are the right description, the prediction survives.</p>
       <svg id="cgc" width="434" height="318"></svg>
-      <p class="note">Separate experiment with 32 clusters, mean of 2 seeds × 2 splits; stem, pool and logits not run. Up to b3 no grouping beats random groups; SLaTE clusters do no better than the other two.</p>
+      <p class="note">Lower = the output moves less. Separate experiment with 32 clusters; median over images, mean of 2 seeds × 2 splits; stem, pool and logits not run. Up to b3 no grouping beats random groups; SLaTE clusters do no better than the others. The Coherent Modes line averages the walks of a layer and the two before it, not all 12.</p>
     </div>
     <div class="panel">
       <h3>How much detail?</h3>
@@ -212,7 +212,7 @@ function drawList() {
   const key = [S.layer, S.m, S.src, S.pin, document.documentElement.dataset.theme].join();
   if (key === listKey) { refreshList(); return; } listKey = key;
   const l = S.layer, mem = layerClusters(l), list = $('list'); list.replaceChildren();
-  const sorted = [...mem].sort((p, q) => q[1].length - p[1].length), pinned = S.pin != null && mem.has(S.pin), MAXI = 126;
+  const sorted = [...mem].sort((p, q) => q[1].length - p[1].length), pinned = S.pin != null && mem.has(S.pin), MAXI = 40;
   if (pinned) {
     const ms = mem.get(S.pin), near = nearOrder(l, ms), nm = nameOf(S.pin, ms);
     $('listTitle').textContent = `Selected cluster at layer ${D.sites[l]}`;
@@ -220,7 +220,7 @@ function drawList() {
     const big = document.createElement('div'); big.className = 'big';
     big.innerHTML = `<div class="hd"><span class="chip" style="background:${C.k[S.pin]}"></span><span class="nm">${nm}</span><span class="ct">${ms.length} images${ms.length > MAXI ? `, ${MAXI} shown` : ''}</span><button class="x">show all clusters</button></div>`;
     big.querySelector('.x').onclick = () => togglePin(S.pin);
-    const grid = document.createElement('div'); grid.className = 'thumbs t14'; near.slice(0, MAXI).forEach(i => grid.append(thumb(i, 52)));
+    const grid = document.createElement('div'); grid.className = 'thumbs t14'; near.slice(0, MAXI).forEach(i => grid.append(thumb(i, 72)));
     big.append(classBar(ms), grid); list.append(big);
     const others = document.createElement('div'); others.className = 'others';
     sorted.filter(([g]) => g !== S.pin).forEach(([g, m2]) => { const d = document.createElement('div'); d.className = 'mini'; d.dataset.g = g;
@@ -230,11 +230,11 @@ function drawList() {
     list.append(others);
   } else {
     $('listTitle').textContent = `Clusters at layer ${D.sites[l]}`;
-    $('listCap').textContent = (S.pin != null ? 'The selected cluster has no images at this layer. ' : '') + 'The images nearest the middle of each cluster; thin bar: share of each class. Click a cluster to see many more of its images.';
+    $('listCap').textContent = (S.pin != null ? 'The selected cluster has no images at this layer. ' : '') + 'The images nearest the middle of each cluster; thin bar: share of each class. Click a cluster to see more of its images.';
     const cards = document.createElement('div'); cards.className = 'cards';
     sorted.forEach(([g, ms]) => { const row = document.createElement('div'); row.className = 'crow'; row.dataset.g = g; const nm = nameOf(g, ms);
       row.innerHTML = `<div class="hd"><span class="chip" style="background:${C.k[g]}"></span><span class="nm" title="${nm}">${nm}</span><span class="ct">${ms.length} images</span></div>`;
-      const th = document.createElement('div'); th.className = 'thumbs t8'; nearOrder(l, ms).slice(0, sorted.length <= 6 ? 24 : sorted.length <= 8 ? 16 : 8).forEach(i => th.append(thumb(i, 46)));
+      const th = document.createElement('div'); th.className = 'thumbs t8'; nearOrder(l, ms).slice(0, 8).forEach(i => th.append(thumb(i, 46)));
       row.append(th, classBar(ms)); row.onclick = () => togglePin(g);
       row.onmouseenter = () => { hover = g; refreshFocus(true); }; row.onmouseleave = () => { if (hover != null) { hover = null; refreshFocus(true); } };
       cards.append(row); });
@@ -250,23 +250,23 @@ rep("'information lost by the merge (log)'", "'χ² information lost by the merg
 cut("// small chart: share kept against number of clusters", "// ---------- update everything", r"""// ---------- does the network care? (centroid patching, separate experiment)
 function drawCG() {
   const s = $('cgc'); s.replaceChildren();
-  const ls = G.layers, dx = 23, x0 = 58, x1 = x0 + dx * (ls.length - 1), y0 = 92, y1 = 262, X = k => x0 + dx * k, Y = v => y1 - (y1 - y0) * v;
+  const ls = G.layers, dx = 23, x0 = 58, x1 = x0 + dx * (ls.length - 1), y0 = 92, y1 = 262, X = k => x0 + dx * k, LO = Math.log10(.01), HI = Math.log10(40), Y = v => y1 - (y1 - y0) * (Math.log10(Math.max(.01, Math.min(40, v))) - LO) / (HI - LO);
   // the network; the selected layer's activation is replaced by the mean of its cluster
   const sx = l => x0 + dx * (l - 1), gy = 52, px = sx(S.layer), k = ls.indexOf(D.sites[S.layer]);
   netGlyph(s, sx, gy, S.layer);
   txt(s, Math.max(104, Math.min(300, px)), 12, 'activation → mean of its cluster', { 'text-anchor': 'middle', style: `fill:${C.accent};font-weight:600;font-size:11.5px` });
   el('path', { d: `M${px},18 V${gy - 19} m-3.5,-5 l3.5,5 l3.5,-5`, fill: 'none', stroke: C.accent, 'stroke-width': 1.3 }, s);
-  txt(s, sx(L - 1) + 12, gy + 4, '→ same prediction?', { style: `fill:${C.fg};font-size:11.5px` });
+  txt(s, sx(L - 1) + 12, gy + 4, '→ output moves?', { style: `fill:${C.fg};font-size:11.5px` });
   el('line', { x1: x0, y1, x2: x1, y2: y1, class: 'ax' }, s); el('line', { x1: x0, y1: y0, x2: x0, y2: y1, class: 'ax' }, s);
-  [0, .5, 1].forEach(v => { el('line', { x1: x0, y1: Y(v), x2: x1, y2: Y(v), stroke: C.line, 'stroke-dasharray': '2 3' }, s); txt(s, x0 - 5, Y(v) + 4, v, { 'text-anchor': 'end' }); });
+  [.01, .1, 1, 10].forEach(v => { el('line', { x1: x0, y1: Y(v), x2: x1, y2: Y(v), stroke: C.line, 'stroke-dasharray': '2 3' }, s); txt(s, x0 - 5, Y(v) + 4, v === .01 ? '≤0.01' : v, { 'text-anchor': 'end' }); });
   ls.forEach((n, j) => txt(s, X(j), y1 + 14, n, { 'text-anchor': 'middle', style: n === D.sites[S.layer] ? `fill:${C.accent};font-weight:600` : '' }));
-  txt(s, 0, 0, 'share of predictions kept', { 'text-anchor': 'middle', transform: `translate(22,${(y0 + y1) / 2}) rotate(-90)` });
+  txt(s, 0, 0, 'KL(original ‖ patched) at the logits, nats', { 'text-anchor': 'middle', transform: `translate(11,${(y0 + y1) / 2}) rotate(-90)` });
   if (k >= 0) el('line', { x1: X(k), y1: gy + 16, x2: X(k), y2: y1, stroke: C.accent, 'stroke-opacity': .5, 'stroke-width': 1.5 }, s);
   const ser = [['td_pairs', C.accent, 'SLaTE clusters', 2.4, ''], ['persite', C.alt, 'random-walk clusters of', 1.6, '', 'that layer alone'],
-    ['sph', C.mute, 'raw-activation k-means', 1.6, ''], ['rand', C.faint, 'random groups', 1.6, '4 3']];
+    ['avgwalk', '#c084fc', 'Coherent Modes clusters', 1.6, ''], ['sph', C.mute, 'raw-activation k-means', 1.6, ''], ['rand', C.faint, 'random groups', 1.6, '4 3']];
   const labs = [];
   ser.forEach(([key, col, name, w, dash, name2]) => {
-    const v = G.methods[key].map(o => o.kept.mean);
+    const v = G.methods[key].map(o => o.kl.mean);
     el('polyline', { points: v.map((y, j) => `${X(j)},${Y(y)}`).join(' '), fill: 'none', stroke: col, 'stroke-width': w, 'stroke-dasharray': dash }, s);
     if (k >= 0) el('circle', { cx: X(k), cy: Y(v[k]), r: 3.2, fill: col }, s);
     labs.push({ y: Y(v.at(-1)), col, name, name2 });
@@ -277,8 +277,8 @@ function drawCG() {
   labs.forEach(l => { el('path', { d: `M${x1 + 2},${l.y} L${x1 + 12},${l.ly + 4} L${x1 + 16},${l.ly + 4}`, fill: 'none', stroke: l.col, 'stroke-width': 1 }, s);
     txt(s, x1 + 19, l.ly + 8, l.name, { style: `fill:${l.col === C.faint ? C.mute : l.col};font-weight:600` });
     if (l.name2) txt(s, x1 + 19, l.ly + 21, l.name2, { style: `fill:${l.col};font-weight:600` }); });
-  const pc = key => Math.round(100 * G.methods[key][k].kept.mean) + '%';
-  txt(s, x0 - 30, y1 + 40, k >= 0 ? `Patched at ${D.sites[S.layer]}: SLaTE clusters keep ${pc('td_pairs')}, random groups ${pc('rand')} (chance).` : `Layer ${D.sites[S.layer]} was not run.`, { style: `fill:${C.fg};font-size:12.5px` });
+  const kl = key => { const v = G.methods[key][k].kl.mean; return v < .01 ? 'under 0.01' : v >= 10 ? v.toFixed(0) : v.toPrecision(2); };
+  txt(s, x0 - 44, y1 + 40, k >= 0 ? `Patched at ${D.sites[S.layer]}: KL ${kl('td_pairs')} nats with SLaTE clusters, ${kl('rand')} with random groups.` : `Layer ${D.sites[S.layer]} was not run.`, { style: `fill:${C.fg};font-size:12.5px` });
 }
 
 """)
@@ -287,6 +287,28 @@ function drawCG() {
 rep("  $('info').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.info));\n", "")
 rep("`${S.m} clusters over all layers · ${layerClusters(S.layer).size} at ${D.sites[S.layer]}`", "`${S.m} clusters in all · ${layerClusters(S.layer).size} at ${D.sites[S.layer]}`; gDisp = S.cg; $('cgr').value = S.cg; $('cgplay').textContent = S.cg > .5 ? '◀ back to images' : '▶ coarse-grain'")
 rep("$('capSc').textContent = `The SLaTE embedding at layer ${D.sites[S.layer]}: the same picture as in the talk. Colour = ${S.colour === 'class' ? 'the class of each image' : S.src === 'slate' ? 'the cluster each image is in' : 'the raw-activation cluster each image is in'}.`;",
-    "$('capSc').textContent = `The SLaTE embedding at layer ${D.sites[S.layer]}, as in the talk: one dot per image, a ring at the middle of each ${S.src === 'slate' ? '' : 'raw-activation '}cluster. Slide to replace every image by its cluster. A line between two clusters: how often one random-walk step crosses between them.${focus() != null ? ' Orange numbers: where one step from the selected cluster lands.' : ''}`;")
+    "$('capSc').textContent = `The SLaTE embedding at layer ${D.sites[S.layer]}, as in the talk: one dot per image, a ring at the middle of each ${{ slate: '', raw: 'raw-activation ', cm: 'Coherent Modes ' }[S.src]}cluster.${S.src === 'cm' ? ' Coherent Modes: one grouping of the images from the walks of all 12 layers averaged, the same at every layer.' : ''} Slide to replace every image by its cluster. A line between two clusters: how often one random-walk step crosses between them.${focus() != null ? ' Orange numbers: where one step from the selected cluster lands.' : ''}`;")
 rep("drawDendro(); drawKept(); drawInfo(); drawCG();", "drawDendro(); drawCG();")
+
+# ---- third cluster source: Coherent Modes (one partition of the images for all layers)
+def rall(a, b, n):
+    global s
+    assert s.count(a) == n, (a[:60], s.count(a), n); s = s.replace(a, b)
+if '<button data-v="cm">' not in s:
+    rep('<button data-v="raw">raw activations</button></span>', '<button data-v="raw">raw activations</button><button data-v="cm">Coherent Modes</button></span>')
+rep("if (['slate', 'raw'].includes(h.get('src')))", "if (['slate', 'raw', 'cm'].includes(h.get('src')))")
+rep("const leafPos = []; D.leaf.forEach((t, p) => leafPos[t] = p);",
+    "const CM = dec(D.cm.lab), T = () => S.src === 'cm' ? D.cm : D, gmap = () => S.src === 'cm' ? lev().cmmap : lev().map;\n"
+    "const LP = o => { const a = []; o.leaf.forEach((t, p) => a[t] = p); return a; }, LPs = [LP(D), LP(D.cm)], leafPos = () => LPs[+(S.src === 'cm')];")
+rep("if (S.src === 'slate') for (let j = 0; j < L * N; j++) A[j] = mp[SL[j]]; else A.set(raw(li()));",
+    "if (S.src === 'slate') for (let j = 0; j < L * N; j++) A[j] = mp[SL[j]]; else if (S.src === 'cm') for (let j = 0; j < L * N; j++) A[j] = mp[CM[j % N]]; else A.set(raw(li()));")
+rall("leafPos[t]", "leafPos()[t]", 1)
+rall("lev().map", "gmap()", s.count("lev().map"))
+rall("D.names", "T().names", s.count("D.names"))
+rall("D.merges", "T().merges", s.count("D.merges"))
+rall("D.leaf", "T().leaf", s.count("D.leaf"))
+rep("DDY = 23.5, LO = 0.015, HI = 0.3;", "DDY = 23.5, dB = () => { const v = T().merges.map(q => q.loss); return [Math.min(...v) * .62, Math.max(...v) * 1.4]; };")
+rep("const dX = v => DX0 + (DX1 - DX0) * Math.log(Math.max(v, LO) / LO) / Math.log(HI / LO);", "const dX = v => { const [LO, HI] = dB(); return DX0 + (DX1 - DX0) * Math.log(Math.max(v, LO) / LO) / Math.log(HI / LO); };")
+rep("[0.02, 0.05, 0.1, 0.2].forEach(v => { const x = dX(v);", "[0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2].filter(v => v >= dB()[0] && v <= dB()[1]).forEach(v => { const x = dX(v);")
+rep("'χ² information lost by the merge (log)'", "S.src === 'cm' ? 'χ² lost by the merge, averaged walk (log)' : 'χ² information lost by the merge (log)'")
 open('cx/mock/e.html', 'w').write(s)

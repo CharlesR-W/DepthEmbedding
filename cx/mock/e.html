@@ -64,7 +64,7 @@ svg .tk{stroke:var(--faint)}
 .crow .chip{width:12px;height:12px;border-radius:3px;flex:none}
 .crow .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crow .ct{color:var(--mute);margin-left:auto;font-size:12px;white-space:nowrap}
-.thumbs{display:grid;gap:3px}.t8{grid-template-columns:repeat(8,46px)}.t14{grid-template-columns:repeat(14,52px)}
+.thumbs{display:grid;gap:3px}.t8{grid-template-columns:repeat(8,46px)}.t14{grid-template-columns:repeat(10,72px)}
 .thumbs div{border-radius:2px;background-image:url(../../site/assets/talk/sets/sprite.png);background-size:1900px auto;image-rendering:auto}
 .cbar{display:flex;height:6px;border-radius:2px;overflow:hidden;margin-top:5px;width:100%}
 .cbar div{height:100%}
@@ -103,7 +103,7 @@ svg .tk{stroke:var(--faint)}
   <header><h1>Cluster explorer</h1><span class="sub">Coarse-graining: describe 2,000 images by a few clusters, then ask whether the network can tell the difference.</span></header>
 
   <div class="ctl">
-    <div><span class="lab">Clusters from:</span><span class="seg" id="src"><button data-v="slate">SLaTE embedding</button><button data-v="raw">raw activations</button></span></div>
+    <div><span class="lab">Clusters from:</span><span class="seg" id="src"><button data-v="slate">SLaTE embedding</button><button data-v="raw">raw activations</button><button data-v="cm">Coherent Modes</button></span></div>
     <div class="layerctl"><span class="lab">Layer</span><button id="play" title="play through the layers">▶</button><div class="dial" id="dial"></div></div>
     <div class="detail"><span class="lab">Detail</span><input type="range" id="detail" min="2" max="12" step="1"><b id="detailv"></b></div>
     <div class="right small">
@@ -138,7 +138,7 @@ svg .tk{stroke:var(--faint)}
       <h3>Does the network care?</h3>
       <p class="cap">The test of a coarse-graining: replace each image's activation by the mean of its cluster and run the rest of the network. If the clusters are the right description, the prediction survives.</p>
       <svg id="cgc" width="434" height="318"></svg>
-      <p class="note">Separate experiment with 32 clusters, mean of 2 seeds × 2 splits; stem, pool and logits not run. Up to b3 no grouping beats random groups; SLaTE clusters do no better than the other two.</p>
+      <p class="note">Lower = the output moves less. Separate experiment with 32 clusters; median over images, mean of 2 seeds × 2 splits; stem, pool and logits not run. Up to b3 no grouping beats random groups; SLaTE clusters do no better than the others. The Coherent Modes line averages the walks of a layer and the two before it, not all 12.</p>
     </div>
     <div class="panel">
       <h3>How much detail?</h3>
@@ -168,7 +168,8 @@ const RAW = {}, raw = li => RAW[li] ??= dec(D.levels[li].raw);
 const xy = (l, i, k) => XY[(l * N + i) * 2 + k] / 127.5 - 1;
 const R = Array.from({ length: L }, (_, l) => { const a = []; for (let i = 0; i < N; i++) a.push(Math.abs(xy(l, i, 0)), Math.abs(xy(l, i, 1)));
   a.sort((p, q) => p - q); return (a[Math.floor(a.length * 0.99)] || 1) * 1.08; });
-const leafPos = []; D.leaf.forEach((t, p) => leafPos[t] = p);
+const CM = dec(D.cm.lab), T = () => S.src === 'cm' ? D.cm : D, gmap = () => S.src === 'cm' ? lev().cmmap : gmap();
+const LP = o => { const a = []; o.leaf.forEach((t, p) => a[t] = p); return a; }, LPs = [LP(D), LP(D.cm)], leafPos = () => LPs[+(S.src === 'cm')];
 const f2 = v => v == null ? '–' : (Math.abs(v) >= 1 ? v.toPrecision(2) : v < 0.0995 ? v.toFixed(3) : v.toFixed(2));
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, at = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); parent?.append(e); return e; };
@@ -181,7 +182,7 @@ function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.has('layer')) S.layer = Math.max(0, Math.min(L - 1, +h.get('layer') || 0));
   if (h.has('m')) S.m = Math.max(2, Math.min(12, +h.get('m') || 12));
-  if (['slate', 'raw'].includes(h.get('src'))) S.src = h.get('src');
+  if (['slate', 'raw', 'cm'].includes(h.get('src'))) S.src = h.get('src');
   if (['cluster', 'class'].includes(h.get('colour'))) S.colour = h.get('colour');
   if (h.has('cg')) S.cg = Math.max(0, Math.min(1, +h.get('cg') || 0));
   S.pin = h.get('pin') ? +h.get('pin') : null;
@@ -207,11 +208,11 @@ const li = () => 12 - S.m, lev = () => D.levels[li()];
 let A = null, Akey = '';
 function assign() {
   const key = S.src + S.m; if (key === Akey) return A; Akey = key;
-  const mp = lev().map; A = new Uint8Array(L * N);
-  if (S.src === 'slate') for (let j = 0; j < L * N; j++) A[j] = mp[SL[j]]; else A.set(raw(li()));
+  const mp = gmap(); A = new Uint8Array(L * N);
+  if (S.src === 'slate') for (let j = 0; j < L * N; j++) A[j] = mp[SL[j]]; else if (S.src === 'cm') for (let j = 0; j < L * N; j++) A[j] = mp[CM[j % N]]; else A.set(raw(li()));
   return A;
 }
-const groupRank = g => { let r = 99; lev().map.forEach((x, t) => { if (x === g) r = Math.min(r, leafPos[t]); }); return r === 99 ? 50 + g : r; };
+const groupRank = g => { let r = 99; gmap().forEach((x, t) => { if (x === g) r = Math.min(r, leafPos()[t]); }); return r === 99 ? 50 + g : r; };
 function layerClusters(l) {
   const a = assign(), mem = new Map();
   for (let i = 0; i < N; i++) { const g = a[l * N + i]; if (!mem.has(g)) mem.set(g, []); mem.get(g).push(i); }
@@ -219,9 +220,9 @@ function layerClusters(l) {
 }
 function nameOf(g, members) {
   if (members.length === N) return 'all images: one cluster';
-  const tids = lev().map.map((x, t) => x === g ? t : -1).filter(t => t >= 0);
-  if (tids.length === 1) return D.names[tids[0]];
-  const parts = tids.map(t => D.names[t].split(': '));
+  const tids = gmap().map((x, t) => x === g ? t : -1).filter(t => t >= 0);
+  if (tids.length === 1) return T().names[tids[0]];
+  const parts = tids.map(t => T().names[t].split(': '));
   const st = [...new Set(parts.map(p => p[0].includes('late') ? 'late' : 'early'))];
   let cl = [...new Set(parts.flatMap(p => p[1].split(' + ')))].filter(c => c !== 'mixed');
   if (!cl.length) cl = ['mixed'];
@@ -410,7 +411,7 @@ function drawList() {
   const key = [S.layer, S.m, S.src, S.pin, document.documentElement.dataset.theme].join();
   if (key === listKey) { refreshList(); return; } listKey = key;
   const l = S.layer, mem = layerClusters(l), list = $('list'); list.replaceChildren();
-  const sorted = [...mem].sort((p, q) => q[1].length - p[1].length), pinned = S.pin != null && mem.has(S.pin), MAXI = 126;
+  const sorted = [...mem].sort((p, q) => q[1].length - p[1].length), pinned = S.pin != null && mem.has(S.pin), MAXI = 40;
   if (pinned) {
     const ms = mem.get(S.pin), near = nearOrder(l, ms), nm = nameOf(S.pin, ms);
     $('listTitle').textContent = `Selected cluster at layer ${D.sites[l]}`;
@@ -418,7 +419,7 @@ function drawList() {
     const big = document.createElement('div'); big.className = 'big';
     big.innerHTML = `<div class="hd"><span class="chip" style="background:${C.k[S.pin]}"></span><span class="nm">${nm}</span><span class="ct">${ms.length} images${ms.length > MAXI ? `, ${MAXI} shown` : ''}</span><button class="x">show all clusters</button></div>`;
     big.querySelector('.x').onclick = () => togglePin(S.pin);
-    const grid = document.createElement('div'); grid.className = 'thumbs t14'; near.slice(0, MAXI).forEach(i => grid.append(thumb(i, 52)));
+    const grid = document.createElement('div'); grid.className = 'thumbs t14'; near.slice(0, MAXI).forEach(i => grid.append(thumb(i, 72)));
     big.append(classBar(ms), grid); list.append(big);
     const others = document.createElement('div'); others.className = 'others';
     sorted.filter(([g]) => g !== S.pin).forEach(([g, m2]) => { const d = document.createElement('div'); d.className = 'mini'; d.dataset.g = g;
@@ -428,11 +429,11 @@ function drawList() {
     list.append(others);
   } else {
     $('listTitle').textContent = `Clusters at layer ${D.sites[l]}`;
-    $('listCap').textContent = (S.pin != null ? 'The selected cluster has no images at this layer. ' : '') + 'The images nearest the middle of each cluster; thin bar: share of each class. Click a cluster to see many more of its images.';
+    $('listCap').textContent = (S.pin != null ? 'The selected cluster has no images at this layer. ' : '') + 'The images nearest the middle of each cluster; thin bar: share of each class. Click a cluster to see more of its images.';
     const cards = document.createElement('div'); cards.className = 'cards';
     sorted.forEach(([g, ms]) => { const row = document.createElement('div'); row.className = 'crow'; row.dataset.g = g; const nm = nameOf(g, ms);
       row.innerHTML = `<div class="hd"><span class="chip" style="background:${C.k[g]}"></span><span class="nm" title="${nm}">${nm}</span><span class="ct">${ms.length} images</span></div>`;
-      const th = document.createElement('div'); th.className = 'thumbs t8'; nearOrder(l, ms).slice(0, sorted.length <= 6 ? 24 : sorted.length <= 8 ? 16 : 8).forEach(i => th.append(thumb(i, 46)));
+      const th = document.createElement('div'); th.className = 'thumbs t8'; nearOrder(l, ms).slice(0, 8).forEach(i => th.append(thumb(i, 46)));
       row.append(th, classBar(ms)); row.onclick = () => togglePin(g);
       row.onmouseenter = () => { hover = g; refreshFocus(true); }; row.onmouseleave = () => { if (hover != null) { hover = null; refreshFocus(true); } };
       cards.append(row); });
@@ -451,17 +452,17 @@ function classLegend() {
 }
 
 // ---------- dendrogram and cut
-const den = $('dendro'), DX0 = 182, DX1 = 362, DY0 = 14, DDY = 23.5, LO = 0.015, HI = 0.3;
-const dX = v => DX0 + (DX1 - DX0) * Math.log(Math.max(v, LO) / LO) / Math.log(HI / LO);
-const cutX = m => { const ms = D.merges, xs = ms.map(q => dX(q.loss)); const k = 12 - m;
+const den = $('dendro'), DX0 = 182, DX1 = 362, DY0 = 14, DDY = 23.5, dB = () => { const v = T().merges.map(q => q.loss); return [Math.min(...v) * .62, Math.max(...v) * 1.4]; };
+const dX = v => { const [LO, HI] = dB(); return DX0 + (DX1 - DX0) * Math.log(Math.max(v, LO) / LO) / Math.log(HI / LO); };
+const cutX = m => { const ms = T().merges, xs = ms.map(q => dX(q.loss)); const k = 12 - m;
   if (k === 0) return (DX0 + xs[0]) / 2; if (k >= ms.length) return xs[ms.length - 1] + 6; return (xs[k - 1] + xs[k]) / 2; };
 function drawDendro() {
   den.replaceChildren();
-  const mp = lev().map, F = focus(), base = DY0 + 12 * DDY + 6;
+  const mp = gmap(), F = focus(), base = DY0 + 12 * DDY + 6;
   const defs = el('defs', {}, den), cp = el('clipPath', { id: 'cutclip' }, defs); el('rect', { x: 0, y: 0, width: cutX(S.m), height: 400 }, cp);
-  const node = {}; D.leaf.forEach((t, p) => node[t] = { x: DX0, y: DY0 + p * DDY, rep: t });
+  const node = {}; T().leaf.forEach((t, p) => node[t] = { x: DX0, y: DY0 + p * DDY, rep: t });
   const segs = [];
-  D.merges.forEach(q => { const na = node[q.a], nb = node[q.b], x = dX(q.loss);
+  T().merges.forEach(q => { const na = node[q.a], nb = node[q.b], x = dX(q.loss);
     segs.push([na.x, na.y, x, na.y, na.rep], [nb.x, nb.y, x, nb.y, nb.rep], [x, na.y, x, nb.y, q.a]);
     node[q.a] = { x, y: (na.y + nb.y) / 2, rep: q.a }; delete node[q.b]; });
   Object.values(node).forEach(n => segs.push([n.x, n.y, DX1 + 4, n.y, n.rep]));
@@ -470,14 +471,14 @@ function drawDendro() {
     el('line', { x1, y1, x2, y2, stroke: C.faint, 'stroke-width': 1.5 }, g0);
     const g = mp[rep]; el('line', { x1, y1, x2, y2, stroke: C.k[g], 'stroke-width': 2.4, 'stroke-opacity': F == null || F === g ? 1 : .25 }, g1);
   });
-  D.leaf.forEach((t, p) => { const y = DY0 + p * DDY, g = mp[t], on = F == null || F === g, gg = el('g', { style: 'cursor:pointer', opacity: on ? 1 : .35 }, den);
+  T().leaf.forEach((t, p) => { const y = DY0 + p * DDY, g = mp[t], on = F == null || F === g, gg = el('g', { style: 'cursor:pointer', opacity: on ? 1 : .35 }, den);
     el('rect', { x: 0, y: y - 5, width: 10, height: 10, rx: 2, fill: C.k[g] }, gg);
-    txt(gg, 15, y + 4, D.names[t], { style: `fill:${C.fg};font-size:11.5px` });
+    txt(gg, 15, y + 4, T().names[t], { style: `fill:${C.fg};font-size:11.5px` });
     gg.onclick = () => togglePin(g); });
   // axis: information lost by the merge
   el('line', { x1: DX0, y1: base, x2: DX1, y2: base, class: 'ax' }, den);
-  [0.02, 0.05, 0.1, 0.2].forEach(v => { const x = dX(v); el('line', { x1: x, y1: base, x2: x, y2: base + 4, class: 'tk' }, den); txt(den, x, base + 15, v, { 'text-anchor': 'middle' }); });
-  txt(den, (DX0 + DX1) / 2, base + 29, 'χ² information lost by the merge (log)', { 'text-anchor': 'middle' });
+  [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2].filter(v => v >= dB()[0] && v <= dB()[1]).forEach(v => { const x = dX(v); el('line', { x1: x, y1: base, x2: x, y2: base + 4, class: 'tk' }, den); txt(den, x, base + 15, v, { 'text-anchor': 'middle' }); });
+  txt(den, (DX0 + DX1) / 2, base + 29, S.src === 'cm' ? 'χ² lost by the merge, averaged walk (log)' : 'χ² information lost by the merge (log)', { 'text-anchor': 'middle' });
   // cut
   const cx = cutX(S.m), cg = el('g', { style: 'cursor:ew-resize' }, den);
   el('line', { x1: cx, y1: 2, x2: cx, y2: base, stroke: C.accent, 'stroke-width': 2, 'stroke-dasharray': '5 3' }, cg);
@@ -485,7 +486,7 @@ function drawDendro() {
   el('path', { d: `M${cx - 5},0 L${cx + 5},0 L${cx},6 Z`, fill: C.accent }, cg);
   const lab = txt(den, cx + (cx > 300 ? -6 : 6), base - 6, `cut: ${S.m} clusters`, { 'text-anchor': cx > 300 ? 'end' : 'start', style: `fill:${C.accent};font-weight:600` });
 }
-{ let drag = false; const toM = e => { const r = den.getBoundingClientRect(), x = e.clientX - r.left; return Math.max(2, Math.min(12, 12 - D.merges.filter(q => dX(q.loss) < x).length)); };
+{ let drag = false; const toM = e => { const r = den.getBoundingClientRect(), x = e.clientX - r.left; return Math.max(2, Math.min(12, 12 - T().merges.filter(q => dX(q.loss) < x).length)); };
   den.addEventListener('pointerdown', e => { const r = den.getBoundingClientRect(); if (e.clientX - r.left < DX0 - 4) return; drag = true; den.setPointerCapture(e.pointerId); const m = toM(e); if (m !== S.m) { S.m = m; validatePin(); update(); } });
   den.addEventListener('pointermove', e => { if (!drag) return; const m = toM(e); if (m !== S.m) { S.m = m; validatePin(); update(); } });
   den.addEventListener('pointerup', () => drag = false); }
@@ -493,23 +494,23 @@ function drawDendro() {
 // ---------- does the network care? (centroid patching, separate experiment)
 function drawCG() {
   const s = $('cgc'); s.replaceChildren();
-  const ls = G.layers, dx = 23, x0 = 58, x1 = x0 + dx * (ls.length - 1), y0 = 92, y1 = 262, X = k => x0 + dx * k, Y = v => y1 - (y1 - y0) * v;
+  const ls = G.layers, dx = 23, x0 = 58, x1 = x0 + dx * (ls.length - 1), y0 = 92, y1 = 262, X = k => x0 + dx * k, LO = Math.log10(.01), HI = Math.log10(40), Y = v => y1 - (y1 - y0) * (Math.log10(Math.max(.01, Math.min(40, v))) - LO) / (HI - LO);
   // the network; the selected layer's activation is replaced by the mean of its cluster
   const sx = l => x0 + dx * (l - 1), gy = 52, px = sx(S.layer), k = ls.indexOf(D.sites[S.layer]);
   netGlyph(s, sx, gy, S.layer);
   txt(s, Math.max(104, Math.min(300, px)), 12, 'activation → mean of its cluster', { 'text-anchor': 'middle', style: `fill:${C.accent};font-weight:600;font-size:11.5px` });
   el('path', { d: `M${px},18 V${gy - 19} m-3.5,-5 l3.5,5 l3.5,-5`, fill: 'none', stroke: C.accent, 'stroke-width': 1.3 }, s);
-  txt(s, sx(L - 1) + 12, gy + 4, '→ same prediction?', { style: `fill:${C.fg};font-size:11.5px` });
+  txt(s, sx(L - 1) + 12, gy + 4, '→ output moves?', { style: `fill:${C.fg};font-size:11.5px` });
   el('line', { x1: x0, y1, x2: x1, y2: y1, class: 'ax' }, s); el('line', { x1: x0, y1: y0, x2: x0, y2: y1, class: 'ax' }, s);
-  [0, .5, 1].forEach(v => { el('line', { x1: x0, y1: Y(v), x2: x1, y2: Y(v), stroke: C.line, 'stroke-dasharray': '2 3' }, s); txt(s, x0 - 5, Y(v) + 4, v, { 'text-anchor': 'end' }); });
+  [.01, .1, 1, 10].forEach(v => { el('line', { x1: x0, y1: Y(v), x2: x1, y2: Y(v), stroke: C.line, 'stroke-dasharray': '2 3' }, s); txt(s, x0 - 5, Y(v) + 4, v === .01 ? '≤0.01' : v, { 'text-anchor': 'end' }); });
   ls.forEach((n, j) => txt(s, X(j), y1 + 14, n, { 'text-anchor': 'middle', style: n === D.sites[S.layer] ? `fill:${C.accent};font-weight:600` : '' }));
-  txt(s, 0, 0, 'share of predictions kept', { 'text-anchor': 'middle', transform: `translate(22,${(y0 + y1) / 2}) rotate(-90)` });
+  txt(s, 0, 0, 'KL(original ‖ patched) at the logits, nats', { 'text-anchor': 'middle', transform: `translate(11,${(y0 + y1) / 2}) rotate(-90)` });
   if (k >= 0) el('line', { x1: X(k), y1: gy + 16, x2: X(k), y2: y1, stroke: C.accent, 'stroke-opacity': .5, 'stroke-width': 1.5 }, s);
   const ser = [['td_pairs', C.accent, 'SLaTE clusters', 2.4, ''], ['persite', C.alt, 'random-walk clusters of', 1.6, '', 'that layer alone'],
-    ['sph', C.mute, 'raw-activation k-means', 1.6, ''], ['rand', C.faint, 'random groups', 1.6, '4 3']];
+    ['avgwalk', '#c084fc', 'Coherent Modes clusters', 1.6, ''], ['sph', C.mute, 'raw-activation k-means', 1.6, ''], ['rand', C.faint, 'random groups', 1.6, '4 3']];
   const labs = [];
   ser.forEach(([key, col, name, w, dash, name2]) => {
-    const v = G.methods[key].map(o => o.kept.mean);
+    const v = G.methods[key].map(o => o.kl.mean);
     el('polyline', { points: v.map((y, j) => `${X(j)},${Y(y)}`).join(' '), fill: 'none', stroke: col, 'stroke-width': w, 'stroke-dasharray': dash }, s);
     if (k >= 0) el('circle', { cx: X(k), cy: Y(v[k]), r: 3.2, fill: col }, s);
     labs.push({ y: Y(v.at(-1)), col, name, name2 });
@@ -520,8 +521,8 @@ function drawCG() {
   labs.forEach(l => { el('path', { d: `M${x1 + 2},${l.y} L${x1 + 12},${l.ly + 4} L${x1 + 16},${l.ly + 4}`, fill: 'none', stroke: l.col, 'stroke-width': 1 }, s);
     txt(s, x1 + 19, l.ly + 8, l.name, { style: `fill:${l.col === C.faint ? C.mute : l.col};font-weight:600` });
     if (l.name2) txt(s, x1 + 19, l.ly + 21, l.name2, { style: `fill:${l.col};font-weight:600` }); });
-  const pc = key => Math.round(100 * G.methods[key][k].kept.mean) + '%';
-  txt(s, x0 - 30, y1 + 40, k >= 0 ? `Patched at ${D.sites[S.layer]}: SLaTE clusters keep ${pc('td_pairs')}, random groups ${pc('rand')} (chance).` : `Layer ${D.sites[S.layer]} was not run.`, { style: `fill:${C.fg};font-size:12.5px` });
+  const kl = key => { const v = G.methods[key][k].kl.mean; return v < .01 ? 'under 0.01' : v >= 10 ? v.toFixed(0) : v.toPrecision(2); };
+  txt(s, x0 - 44, y1 + 40, k >= 0 ? `Patched at ${D.sites[S.layer]}: KL ${kl('td_pairs')} nats with SLaTE clusters, ${kl('rand')} with random groups.` : `Layer ${D.sites[S.layer]} was not run.`, { style: `fill:${C.fg};font-size:12.5px` });
 }
 
 // ---------- update everything
@@ -531,7 +532,7 @@ function update() {
   $('colour').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.colour));
   lr.value = S.layer; dial.querySelectorAll('.stop').forEach((b, l) => b.classList.toggle('on', l === S.layer));
   $('detail').value = S.m; $('detailv').textContent = `${S.m} clusters in all · ${layerClusters(S.layer).size} at ${D.sites[S.layer]}`; gDisp = S.cg; $('cgr').value = S.cg; $('cgplay').textContent = S.cg > .5 ? '◀ back to images' : '▶ coarse-grain';
-  $('capSc').textContent = `The SLaTE embedding at layer ${D.sites[S.layer]}, as in the talk: one dot per image, a ring at the middle of each ${S.src === 'slate' ? '' : 'raw-activation '}cluster. Slide to replace every image by its cluster. A line between two clusters: how often one random-walk step crosses between them.${focus() != null ? ' Orange numbers: where one step from the selected cluster lands.' : ''}`;
+  $('capSc').textContent = `The SLaTE embedding at layer ${D.sites[S.layer]}, as in the talk: one dot per image, a ring at the middle of each ${{ slate: '', raw: 'raw-activation ', cm: 'Coherent Modes ' }[S.src]}cluster.${S.src === 'cm' ? ' Coherent Modes: one grouping of the images from the walks of all 12 layers averaged, the same at every layer.' : ''} Slide to replace every image by its cluster. A line between two clusters: how often one random-walk step crosses between them.${focus() != null ? ' Orange numbers: where one step from the selected cluster lands.' : ''}`;
   assign(); validatePin();
   if (!anim) tDisp = S.layer;
   drawScatter(); drawFlow(); drawList(); classLegend(); drawDendro(); drawCG();
