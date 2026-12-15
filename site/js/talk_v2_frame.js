@@ -1,5 +1,5 @@
 // Talk tab, third pass: the framing pieces of the deck.
-//   picto(step, opts)  one pictogram per method step (1 Graph, 2 Embed, 3 Couple, 4 Cluster), lit or dim
+//   picto(step, opts)  one pictogram per method step (1 Graph, 2 Couple, 3 Embed, 4 Cluster), lit or dim
 //   orientStrip(step)  the slim strip of the four steps under the title of each method slide, this step lit
 //   path               the five sections on each divider slide, the current one lit and earlier ones passed
 //   method-four        the overview: the four steps as an outline, a divider, then a preview of what they produce
@@ -8,7 +8,8 @@
 //   tally              the closing scorecard: click a row to add a stroke, shift-click to take one away
 import { s, el, tx, rng, cls, resnet } from "./talk_v2_common.js";
 
-const STEPS = ["Graph", "Embed", "Couple", "Cluster"];     // the four method steps (round 6b: Cluster joined the method)
+const STEPS = ["Graph", "Couple", "Embed", "Cluster"];     // the four method steps, in the order they are done (the layers
+                                                            // are coupled first, then the one coupled graph is embedded)
 const NSTEP = 4;
 // THE list of the talk's parts. Divider slides name their station (data-at="Sets", or a 1-based number); the path on
 // each divider, its "Part n of m" kicker and the progress line on content slides all read this list.
@@ -37,19 +38,20 @@ const DRAW = {
     for (const [a, b] of E) g.append(s("line", { x1: P[a][0], y1: P[a][1], x2: P[b][0], y2: P[b][1], class: "fr-e" }));
     for (const [x, y, c] of P) g.append(dot(x, y, c));
   },
-  // 2 Embed: the same three groups, pulled apart along two coordinate axes
+  // 2 Couple: three layers as sheets side by side (depth runs left to right), each input tied to itself on the next sheet
   2(g) {
-    axes(g);
-    const off = [[-5, -4], [6, -3], [0, 6], [-6, 5]];
-    for (const [cx, cy, c] of CL) for (const [dx, dy] of off) g.append(dot(cx + dx, cy + dy, c, 5.4));
-  },
-  // 3 Couple: three layers as sheets side by side (depth runs left to right), each input tied to itself on the next sheet
-  3(g) {
     const X = [16, 50, 84], Y = [[26, 50, 74], [30, 48, 72], [24, 52, 76]], sk = 7, hw = 8;
     const sheet = x => `M${x - hw},${12 + sk} L${x + hw},${12 - sk} V${88 - sk} L${x - hw},${88 + sk} Z`;
     for (let k = 0; k < 3; k++) g.append(s("path", { d: sheet(X[k]), class: "fr-sheet" }));
     for (let k = 1; k < 3; k++) for (let i = 0; i < 3; i++) g.append(s("line", { x1: X[k - 1], y1: Y[k - 1][i], x2: X[k], y2: Y[k][i], class: "fr-tie" }));
     for (let k = 0; k < 3; k++) for (let i = 0; i < 3; i++) g.append(dot(X[k], Y[k][i], i, 5.4));
+  },
+  // 3 Embed: two coordinate axes shared by all layers; one path per class, a dot per layer, the classes drawing apart
+  3(g) {
+    axes(g);
+    const P = [[[47, 49], [41, 37], [33, 23]], [[55, 53], [67, 57], [81, 64]], [[47, 57], [41, 66], [33, 76]]];
+    P.forEach((pts, c) => g.append(s("polyline", { points: pts.map(q => q.join(",")).join(" "), stroke: col(c), class: "fr-pth" })));
+    P.forEach((pts, c) => pts.forEach(([x, y], k) => g.append(dot(x, y, c, 3.8 + 0.8 * k))));
   },
   // 4 Cluster: the points gathered into three sets, each a soft outline round its points, hairlines only inside a set
   4(g) {

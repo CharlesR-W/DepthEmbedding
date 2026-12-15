@@ -9,6 +9,7 @@
 .fr-pic .fr-ax { fill: none; stroke: var(--ink-2); stroke-width: 3; stroke-linejoin: round; }
 .fr-pic .fr-ah { fill: var(--ink-2); }
 .fr-pic .fr-sheet { fill: color-mix(in srgb, var(--fg) 7%, transparent); stroke: var(--mute); stroke-width: 2; stroke-linejoin: round; }
+.fr-pic .fr-pth { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
 .fr-pic .fr-tie { stroke: var(--fg); stroke-width: 2.4; stroke-linecap: round; opacity: .8; }
 .fr-pic .fr-ring { fill: none; stroke-width: 2.2; }
 .fr-pic.dim { opacity: .5; filter: grayscale(.8); }

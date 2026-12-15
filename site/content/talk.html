@@ -104,26 +104,35 @@
   </figure>
 </section>
 
-<section class="tslide" id="t-modes" data-part="main" data-mstep="1,2">
-  <h2>Graph and Spectral Embedding</h2>
+<section class="tslide" id="t-modes" data-part="main" data-mstep="1,3">
+  <h2>One Layer: Graph and Spectral Embedding</h2>
   <figure class="tfig" data-tfig="step-embed"><div class="tfig-body"></div></figure>
   <details class="t-how"><summary>Random-walk distance</summary><p>The graph: activations at a site are flattened, centred over the $N$ images and scaled to unit norm; each image is joined to its $k=15$ nearest neighbours in cosine distance (symmetrised), and symmetric Sinkhorn scaling makes the walk matrix $P$ doubly stochastic. $W=\tfrac12(I+P)$ is the lazy walk and $L_\ell=I-W$ the graph Laplacian of the layer. With orthonormal eigenvectors and $0=\lambda_0\le\lambda_1\le\dots$ ($\phi^{(0)}$ constant): $\sum_{r\ge1}(1-\lambda_r)^{2s}\bigl(\phi^{(r)}_i-\phi^{(r)}_j\bigr)^2=\lVert W^s e_i-W^s e_j\rVert^2$, the distance between the walks started at $i$ and $j$ after $s$ steps. Keeping the first $K$ coordinates approximates it <a class="p-cite" href="https://doi.org/10.1162/089976603321780317">(Belkin &amp; Niyogi 2003;</a> <a class="p-cite" href="https://doi.org/10.1016/j.acha.2006.04.006">Coifman &amp; Lafon 2006)</a>. On the slide: the toy network's layer 7 (240 points) with $k=10$ so the drawing stays legible; $\phi_1,\phi_2$ are the eigenvectors of $L$ with the two smallest non-zero eigenvalues.</p></details>
   <p class="t-why"><b>Why</b>Neighborhood graphs preserve local distances but not global ones. The spectral embedding reconstructs a space respecting only those local distances.</p>
   <p class="t-cites"><a class="p-cite" href="https://arxiv.org/abs/2405.07987">Huh et al. 2024</a> · <a class="p-cite" href="https://arxiv.org/abs/2602.14486">Gröger, Wen &amp; Brbić 2026</a></p>
 </section>
 
-<section class="tslide" id="t-graph" data-part="main" data-mstep="3">
+<section class="tslide" id="t-graph" data-part="main" data-mstep="2">
   <h2>Coupling the Layers</h2>
   <figure class="tfig" data-tfig="step-couple"><div class="tfig-body"></div></figure>
   <details class="t-how"><summary>The matrix</summary>
     <figure class="tfig" data-tfig="supra-matrix"><div class="tfig-body"></div></figure>
     <p>$\mathcal{L}_t=\mathrm{diag}_\ell(L_\ell/c_\ell)+t\,\Delta_{\text{path}}\otimes I_N$, an $NL\times NL$ block-tridiagonal matrix: diagonal blocks $L_\ell/c_\ell+t\,\deg(\ell)\,I$ ($\deg=1$ at the two ends, 2 inside), off-diagonal blocks $-tI$. Each layer graph: $k=15$ nearest neighbours in cosine distance, symmetrised, Sinkhorn-normalised.</p>
     <p>$\displaystyle f^\top\mathcal{L}_t f=\sum_\ell\frac{1}{c_\ell}\,\underbrace{\tfrac12\sum_{i,j}W^\ell_{ij}\,(f_{\ell,i}-f_{\ell,j})^2}_{\text{neighbours within a layer}}\;+\;t\sum_\ell\underbrace{\lVert f_{\ell+1}-f_\ell\rVert^2}_{\text{the same image at consecutive layers}}$</p>
-    <p>$c_\ell$ is the mean of the eight smallest non-zero eigenvalues of $L_\ell$, so each layer enters in its own spectral units. The eigenvectors kept have zero mean over the images at every layer. This is the graph form of the inflated dynamic Laplacian used to find coherent sets in fluid flows, with images as particles and layers as time.</p>
-    <p>On the slide: the toy network (240 points, 10 layers). The sheets show five equally spaced layers (2, 4, 6, 8 and 10) and 25 of the points. "Each layer separately": every layer's own two lowest eigenvectors, solved separately, so their signs and order can change from one layer to the next and the paths flip and cross. "All layers jointly": the two lowest modes of $\mathcal{L}_t$ at the default coupling $t=t^*$. The block matrix on the slide is drawn for the whole toy (10 layers); the sheets show layers 2, 4, 6, 8 and 10. Paths: one point from each group; the orange one is followed.</p>
+    <p>$c_\ell$ is the mean of the eight smallest non-zero eigenvalues of $L_\ell$, so each layer enters in its own spectral units. This is the graph form of the inflated dynamic Laplacian used to find coherent sets in fluid flows, with images as particles and layers as time.</p>
+    <p>On the slide: the toy network (240 points, 10 layers). The sheets show five equally spaced layers (2, 4, 6, 8 and 10) and 25 of the points. The block matrix is drawn for the whole toy (10 layers).</p>
+  </details>
+  <p class="t-cites"><a class="p-cite" href="https://arxiv.org/abs/1207.2788">Gómez et al. 2013</a> · <a class="p-cite" href="https://arxiv.org/abs/1411.7186">Froyland 2015</a> · <a class="p-cite" href="https://arxiv.org/abs/2103.16286">Froyland &amp; Koltai 2023</a></p>
+</section>
+
+<section class="tslide" id="t-joint" data-part="main" data-mstep="3">
+  <h2>Embedding All Layers Jointly</h2>
+  <figure class="tfig" data-tfig="step-joint"><div class="tfig-body"></div></figure>
+  <details class="t-how"><summary>The two embeddings</summary>
+    <p>"Each layer separately": every layer's own two lowest eigenvectors, solved separately, so their signs and order can change from one layer to the next and the paths flip and cross. "All layers jointly": the two lowest modes of $\mathcal{L}_t$ at the default coupling $t=t^*$. The eigenvectors kept have zero mean over the images at every layer.</p>
+    <p>On the slide: the toy network (240 points, 10 layers); the sheets show layers 2, 4, 6, 8 and 10. Paths: one point from each group; the orange one is followed.</p>
   </details>
   <p class="t-why"><b>Why</b>One eigenproblem for all layers: one coordinate system.</p>
-  <p class="t-cites"><a class="p-cite" href="https://arxiv.org/abs/1207.2788">Gómez et al. 2013</a> · <a class="p-cite" href="https://arxiv.org/abs/1411.7186">Froyland 2015</a> · <a class="p-cite" href="https://arxiv.org/abs/2103.16286">Froyland &amp; Koltai 2023</a></p>
 </section>
 
 <section class="tslide" id="t-seba" data-part="main" data-mstep="4">

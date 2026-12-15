@@ -5,7 +5,11 @@
 //                -> the embedding at (phi_1, phi_2). One layer; the stages light up in turn.
 //   step-couple  (t-graph) layer sheets with the coupling ties (violet) and the glyph underneath -> the supra-Laplacian
 //                (coupling blocks violet) -> spectral embedding each layer separately (net.own) vs all layers jointly
-//                (net.joint), paths growing (own loop with the slide's one Play/Pause button)
+//                (net.joint). On this slide the first two stages light up; the embedding stays grey (it is next).
+//   step-joint   (t-joint) the same drawing with the first two stages lit from the start and the embedding lit, its
+//                paths growing (own loop with the slide's one Play/Pause button)
+//   Order (2026-12-15): the layers are coupled first and the one coupled graph is then embedded, so the old single
+//   coupling slide is two slides, method steps 2 Couple and 3 Embed; t-modes is the one-layer warm-up (steps 1 and 3).
 //   Round 8: both slides light up left to right, stage by stage (grey -> lit), then hold and repeat; on t-graph the
 //   paths then play twice in each cycle. The orange A chain through the sheets and the Phi(A, l) tag are gone.
 // The toy = toys.json `net` (10 layers, 240 points, 4 groups). The graph drawn here is the project's rule (union k-NN,
@@ -190,7 +194,7 @@ function player(host, frame, { dur = 7, hold = 6, lead = 1 } = {}) {
   return btn;
 }
 
-// ------------------------------------------------------------------ 1+2 · graph and spectral embedding (t-modes)
+// ------------------------------------------------------------------ 1+3 · graph and spectral embedding, one layer (t-modes)
 // One layer, read left to right: its activations (the glyph above, that layer lit) -> the nearest-neighbour graph
 // (A's neighbours lit) -> the graph Laplacian L (a nodes-by-nodes grid) and L phi = lambda phi on one line under the
 // pictures -> phi_1, phi_2 painted on the graph ("a number at each point") -> the points placed at (phi_1, phi_2).
@@ -303,12 +307,13 @@ function whyAngles(body) {
   why.append(svg);
 }
 
-// ------------------------------------------------------------------ 3 · coupling the layers (t-graph)
+// ------------------------------------------------------------------ 2 · coupling the layers (t-graph), 3 · embedding
+// them jointly (t-joint): one drawing, `mode` "couple" or "joint" says which part the slide is about
 // Layer sheets left to right, each with its neighbour graph (grey), every input tied to itself on the next sheet
 // (the coupling, violet), the network glyph underneath with leads to the layers shown -> the supra-Laplacian (block
 // matrix: L_1, L_2, ... on the diagonal grey, the coupling blocks beside them violet) -> spectral embedding of each
 // layer separately vs all layers jointly, as paths through depth that grow (Play/Pause): layer by layer, then a rest.
-async function stepCouple(body) {
+async function stepCouple(body, mode = "couple") {
   const D = await load(), { N, G, A } = D, own = N.own, joint = N.joint[1], H = 520;
   const svg = svgRoot(H, "Layers 2, 4, 6, 8 and 10 of the toy network as sheets from left to right, each with its neighbour graph, every input tied to itself on the next sheet (the coupling), the network drawn underneath; the supra-Laplacian, a block matrix with each layer's Laplacian L1, L2, ... on the diagonal and the coupling blocks beside them; then paths through depth of four inputs: spectral embedding of each layer separately, whose paths flip and cross, against all layers jointly (the supra-Laplacian), whose paths are smooth.");
   // tracked inputs: A and, in each other group, the input nearest its group's centre in the joint picture at the last layer
@@ -412,8 +417,19 @@ async function stepCouple(body) {
     : t < 14.7 ? [...glide(t - 3.6, 2), 3] : t < 15.3 ? [0, (t - 14.7) / 0.6, 3] : [...glide(t - 15.3, 5), 3];
   show(NL - 1, 1);
   body.replaceChildren(svg);
-  body.append(player(svg, u => { const [f, op, k] = u >= 1 ? [NL - 1, 1, 3] : sched(u * T); show(f, clamp01(op)); lit(stages, k); }, { dur: T, hold: 0, lead: 0 }));
+  if (mode === "couple") {
+    // this slide is the coupling: sheets, then the matrix, light up in turn (at 0.8 and 2.0 s), hold, repeat. The
+    // embedding is the next slide, so it stays grey here, its paths at rest at the last layer and no layer lit below.
+    gnodes.forEach(c => c.classList.remove("on")); layLab.textContent = "";
+    const DUR = 3.2;
+    body.append(player(svg, u => lit(stages, u >= 1 ? 2 : Math.min(2, Math.floor((u * DUR + 0.4) / 1.2))), { dur: DUR, hold: 6, lead: 0 }));
+    return;
+  }
+  // "joint": the coupled graph is already there (stages 1 and 2 lit throughout); the paths play twice per cycle, as
+  // in sched() from 3.6 s on
+  const TJ = T - 3.6;
+  body.append(player(svg, u => { const [f, op] = u >= 1 ? [NL - 1, 1] : sched(3.6 + u * TJ); show(f, clamp01(op)); lit(stages, 3); }, { dur: TJ, hold: 0, lead: 0 }));
 }
 
-export const V2STEPS = { "step-embed": stepEmbed, "step-couple": stepCouple };
+export const V2STEPS = { "step-embed": stepEmbed, "step-couple": b => stepCouple(b, "couple"), "step-joint": b => stepCouple(b, "joint") };
 export const _test = { knn, walk, eigSym };

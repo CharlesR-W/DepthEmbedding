@@ -16,7 +16,7 @@
 import { s, el, tx, rng, cls, resnet, transformer } from "./talk_v2_common.js";
 import { picto } from "./talk_v2_frame.js";
 
-const STEP = ["Graph", "Embed", "Couple", "Cluster"];   // the four method steps; pictograms from picto(1..4) in talk_v2_frame.js
+const STEP = ["Graph", "Couple", "Embed", "Cluster"];   // the four method steps; pictograms from picto(1..4) in talk_v2_frame.js
 const BLOG = "https://charlesr-w.github.io/crw-blog/";
 
 // ------------------------------------------------------------------ the agenda

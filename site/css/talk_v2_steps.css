@@ -2,7 +2,7 @@
    eigenvector values in blue/red, structure in greys. Panels of plotted points sit in thin frames; schematics do not. */
 .talk .tfig-body svg.v2s-svg { font-family: var(--sans); touch-action: none; }
 .talk #t-modes .tfig-body svg.v2s-svg,
-.talk #t-graph .tfig-body svg.v2s-svg, .talk #t-compare .tfig-body svg.v2s-svg { max-height: calc(100vh - 300px); }
+.talk #t-graph .tfig-body svg.v2s-svg, .talk #t-joint .tfig-body svg.v2s-svg, .talk #t-compare .tfig-body svg.v2s-svg { max-height: calc(100vh - 300px); }
 .talk .v2s-frame { fill: none; stroke: var(--t-box); stroke-width: var(--t-box-w); }
 .talk .v2s-tiny { stroke: none; }
 .talk .v2s-arrow { fill: none; stroke: var(--ink-2); stroke-width: 2; }

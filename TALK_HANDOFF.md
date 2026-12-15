@@ -45,6 +45,11 @@ Each has the default I used. Nothing else in this file is a question.
 
 ## What changed
 
+**15 December:** the method strip now reads 1 Graph, 2 Couple, 3 Embed, 4 Cluster (the layers are coupled, then
+the coupled graph is embedded). `t-modes` is the one-layer warm-up (steps 1 and 3 lit), `t-graph` is the coupling
+(sheets and matrix; the embedding stays grey), and the new `t-joint` is the joint embedding (same drawing, paths
+playing). The Primer's strips were renumbered to match. The order below is from 9 December.
+
 Order now (26 slides): title · **1 The Problem of Interpretability** (motivation, coarse-graining theorem) ·
 **2 Activation Cells** (point clouds, plateaus and cells, mesoscale, Idea 1, Idea 2) · **3 Building SLaTE**
 (overview, 1 Graph, 2 Embed, 3 Couple, first real run, 4 Compare) · **4 Preliminary Results** (architectures,
@@ -85,7 +90,7 @@ the jump sharper the more layers lie between the move and the read-off.
 | cells, mesoscale | `site/js/talk_v2_cells.js`, `site/css/talk_v2_cells.css` |
 | Idea 1, Idea 2, Compare | `site/js/talk_v2_ideas.js`, `site/css/talk_v2_ideas.css` |
 | pictograms, strip, overview, dividers, brackets, scorecard | `site/js/talk_v2_frame.js`, `site/css/talk_v2_frame.css` |
-| Graph, Embed, Couple | `site/js/talk_v2_steps.js`, `site/css/talk_v2_steps.css` |
+| One layer (Graph + Embed), Couple, Embed jointly | `site/js/talk_v2_steps.js`, `site/css/talk_v2_steps.css` |
 | registration | `site/js/talk.js` (imports, `DRAWN`, strip hook), `site/index.html` (stylesheets) |
 
 Mock-ups from the option round: `talk_options/g*.html`. `talk_options/glyph_test.html` is a test sheet for the
