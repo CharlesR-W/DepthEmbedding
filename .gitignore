@@ -19,3 +19,7 @@ talk_options/round7/FEEDBACK.md
 build/
 rhm/runs/
 rhm/out/
+cx/data/
+jd/out/*.npz
+jd/out/*.log
+cx/prep.log

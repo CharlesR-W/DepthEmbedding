@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cluster explorer · C · coarse-graining lens</title>
+<style>
+:root{
+  --bg:#0e1117;--surface:#161a22;--fg:#e6e9ef;--mute:#8b93a5;--line:#2a303c;--accent:#f59e5b;
+  --c0:#5b9cf0;--c1:#2fb3a3;--c2:#f2c14e;--c3:#ef5b8c;--c4:#8fb339;--c5:#f0883e;--c6:#3d9e5f;--c7:#d68ac6;--c8:#8c7cf2;--c9:#b98d6a;
+  --s-raw:#e66767;--s-slate:#3987e5;--s-slate_td:#9085e9;--s-jd:#199e70;--s-layer:#c98500;
+  --seq0:#161a22;--seq1:#1d3352;--seq2:#22477a;--seq3:#2a5ea3;--seq4:#3a78c9;--seq5:#5b95e0;--seq6:#86b4ef;--seq7:#b9d5f7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{width:1400px;margin:0 auto;padding:14px 18px 30px;display:grid;grid-template-columns:1090px 262px;gap:16px}
+header{grid-column:1/3;display:flex;align-items:baseline;gap:18px}
+h1{font-size:18px;font-weight:600;margin:0}
+.sub{color:var(--mute)}
+.mute{color:var(--mute)}
+.ctl{grid-column:1/3;display:flex;align-items:center;gap:26px;padding:8px 12px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.ctl label{color:var(--mute);margin-right:6px}
+button{white-space:nowrap}
+select,button{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:3px 8px;font:inherit;cursor:pointer}
+button.on{border-color:var(--accent);color:var(--accent)}
+.dial{position:relative;width:540px;height:44px;margin-left:56px}
+.dial input{position:absolute;left:0;right:0;bottom:2px;width:100%;accent-color:var(--accent)}
+.dial .stop{position:absolute;top:0;transform:translateX(-50%);padding:1px 7px;font-size:12px}
+.dial .end{position:absolute;bottom:-12px;font-size:11px;color:var(--mute)}
+.readout{min-width:200px}
+.readout b{color:var(--accent);font-weight:600}
+.strip{display:grid;grid-template-columns:74px repeat(12,80px);gap:4px 4px;align-items:center}
+.strip .rl{font-size:12px;color:var(--mute);text-align:right;padding-right:6px}
+.strip .cell{cursor:pointer;text-align:center;font-size:11px;color:var(--mute)}
+.strip canvas{display:block;width:76px;height:76px;border:2px solid transparent;border-radius:3px;margin:0 auto}
+.strip .cell.cur canvas{border-color:var(--accent)}
+.strip .cell.cur{color:var(--fg)}
+.strip .ln{font-size:11px}
+.sect{font-size:12px;color:var(--mute);margin:12px 0 4px;letter-spacing:.02em}
+.stages{display:grid;grid-template-columns:262px 24px 240px 24px 540px;align-items:center}
+.stages .cap{font-size:12px;color:var(--mute);text-align:center;padding-bottom:3px}
+.arrow{color:var(--mute);text-align:center;font-size:18px}
+.prow{margin-top:6px;padding:8px 0 6px;border-top:1px solid var(--line)}
+.ptitle{display:flex;gap:16px;align-items:baseline;margin-bottom:4px}
+.ptitle .nm{font-weight:600;font-size:14px}
+.ptitle .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+canvas.walk,canvas.lump,canvas.graph{display:block;background:var(--surface);border-radius:4px}
+.chipwrap{position:relative}
+.chip{position:absolute;left:30px;bottom:6px;background:rgba(245,158,91,.16);border:1px solid var(--accent);color:var(--accent);font-size:11px;border-radius:10px;padding:1px 8px;pointer-events:none}
+.scores{display:grid;grid-template-columns:540px 540px;gap:10px;margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
+svg text{fill:var(--mute);font-size:11px}
+svg .ax{stroke:var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--mute);margin:2px 0 0 40px}
+.legend i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:4px}
+aside{position:sticky;top:10px;align-self:start;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px}
+aside h3{margin:0 0 4px;font-size:13px;font-weight:600}
+aside .kv{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:12px;margin:6px 0}
+aside .kv span:nth-child(odd){color:var(--mute)}
+.bar{display:flex;height:12px;border-radius:2px;overflow:hidden;margin:3px 0 8px}
+.bar div{height:100%}
+.hint{font-size:11px;color:var(--mute)}
+.ph{border:1px dashed var(--mute);color:var(--mute);font-size:11px;padding:3px 6px;border-radius:4px;display:inline-block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Cluster explorer</h1><span class="sub">coarse-graining lens · walk on 2,000 images → walk seen through a partition → walk on k clusters</span><span class="sub" id="net"></span></header>
+
+  <div class="ctl">
+    <div><label>compare raw against</label><select id="comp"></select></div>
+    <div class="dial" id="dial"></div>
+    <div class="readout" id="readout"></div>
+    <button id="play" title="nested lumping from k = 32: at each step the two clusters that exchange the most probability are lumped">▶ lump pairs</button>
+  </div>
+
+  <main>
+    <div class="sect">walk M<sub>l</sub> at each layer, images ordered by the k = 12 clusters (bright = more probability) · click to select the layer</div>
+    <div class="strip" id="strip"></div>
+
+    <div class="stages" style="margin-top:12px">
+      <div class="cap">walk M<sub>l</sub> on 2,000 images, ordered by cluster</div><div></div>
+      <div class="cap">lumped walk P(a → b)</div><div></div>
+      <div class="cap">quotient chain: node area = cluster size · ring = class make-up · edge width = P(a → b), tapering a → b; shown if ≥ 0.01 (≥ 0.03 above 12 clusters)</div>
+    </div>
+    <div id="panels"></div>
+
+    <div class="scores">
+      <div><div class="sect" style="margin:0">chi-squared kept, share of the optimum, against k · layer <span id="lkL"></span></div><svg id="chK" width="540" height="210"></svg></div>
+      <div><div class="sect" style="margin:0">chi-squared kept, share of the optimum, against layer · k = <span id="lkK"></span> · click a layer</div><svg id="chL" width="540" height="210"></svg></div>
+    </div>
+    <div class="legend" id="legend"></div>
+  </main>
+
+  <aside id="tray"></aside>
+</div>
+
+<script src="../data/bundle.js"></script>
+<script>
+'use strict';
+const CX = window.CX;
+const $ = s => document.querySelector(s);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const CLS = [...Array(10)].map((_, i) => css('--c' + i));
+const SEQ = [...Array(8)].map((_, i) => css('--seq' + i));
+const SPC = sp => css('--s-' + sp);
+const SPNAME = {raw:'raw activations', slate:'SLaTE embedding (per layer)', slate_td:'SLaTE through depth (talk)', jd:'joint diagonalisation', layer:'layer diffusion coordinates'};
+const N = CX ? CX.n : 2000, NL = 12;
+
+if (!CX) { document.body.innerHTML = '<p style="padding:40px;color:#e66">cx/data/bundle.js not found: run cx/prep.py</p>'; throw 'no bundle'; }
+$('#net').textContent = CX.net || '';
+
+// ---------------- state ----------------
+const Q = new URLSearchParams(location.search + '&' + location.hash.slice(1));
+const S = {
+  layer: +(Q.get('layer') ?? 9), comp: Q.get('comp') || 'slate',
+  mode: Q.get('merge') ? 'merge' : 'km', k: Q.get('k') || '12', nc: +(Q.get('merge') || 32),
+  hov: null, pin: null, still: Q.has('still') || Q.has('layer'),
+};
+if (Q.get('pin')) { const [p, id] = Q.get('pin').split(':'); S.pin = {pi: +p, id: +id}; }
+
+// ---------------- images ----------------
+const sprite = new Image(); sprite.src = '../data/' + (CX.sprite?.file || 'sprite.png');
+const walkImg = {};
+function walkPng(sp, l) {
+  const key = sp + '_' + l;
+  if (!walkImg[key]) { const im = new Image(); im.onload = () => { drawStrip(); drawPanels(); }; im.src = `../data/walk/${key}.png`; walkImg[key] = im; }
+  return walkImg[key];
+}
+sprite.onload = () => { drawPanels(); drawTray(); };
+
+// ---------------- partitions ----------------
+const dom = counts => counts.indexOf(Math.max(...counts));
+function partition(sp, l) {
+  if (S.mode === 'km') {
+    const c = CX.coarse[sp][S.k][l], lab = CX.labels[sp][S.k][l];
+    const F = c.lump.map((r, i) => r.map(p => p * c.size[i]));
+    return {sp, l, lab, ids: c.ids, size: c.size, lump: c.lump, F, cls: c.cls, kept: c.kept, stay: c.stay, label: 'k = ' + S.k};
+  }
+  const c = CX.coarse[sp]['32'][l], lab32 = CX.labels[sp]['32'][l], mg = CX.merges[sp][l];
+  const n32 = c.ids.length, m = Math.max(0, Math.min(mg.length, n32 - S.nc));
+  const f = {}; c.ids.forEach(id => f[id] = id);
+  for (let i = 0; i < m; i++) { const [a, b] = mg[i]; for (const id of c.ids) if (f[id] === b) f[id] = a; }
+  const ids = [...new Set(c.ids.map(id => f[id]))].sort((a, b) => a - b), ix = {}; ids.forEach((id, i) => ix[id] = i);
+  const k = ids.length, size = Array(k).fill(0), cls = ids.map(() => Array(10).fill(0)), F = ids.map(() => Array(k).fill(0));
+  c.ids.forEach((id, i) => {
+    const a = ix[f[id]]; size[a] += c.size[i]; c.cls[i].forEach((v, j) => cls[a][j] += v);
+    c.ids.forEach((id2, j) => F[a][ix[f[id2]]] += c.size[i] * c.lump[i][j]);
+  });
+  const lump = F.map((r, i) => r.map(v => v / size[i]));
+  const stay = F.reduce((s, r, i) => s + r[i], 0) / N;
+  return {sp, l, lab: lab32.map(x => f[x]), ids, size, lump, F, cls, kept: null, stay, label: k + ' clusters', last: m ? mg[m - 1] : null, step: m};
+}
+const orderCache = {};
+function order12(sp, l) {   // the order used by the walk png: by k = 12 cluster, then class, then index
+  const key = sp + l;
+  if (!orderCache[key]) {
+    const lab = CX.labels[sp]['12'][l], cls = CX.cls;
+    orderCache[key] = [...Array(N).keys()].sort((a, b) => lab[a] - lab[b] || cls[a] - cls[b] || a - b);
+  }
+  return orderCache[key];
+}
+
+// ---------------- layout ----------------
+function jacobi(A) {
+  const n = A.length, a = A.map(r => r.slice()), v = A.map((_, i) => A.map((_, j) => +(i === j)));
+  for (let sweep = 0; sweep < 60; sweep++) {
+    let off = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += a[i][j] ** 2;
+    if (off < 1e-14) break;
+    for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+      if (Math.abs(a[p][q]) < 1e-12) continue;
+      const th = (a[q][q] - a[p][p]) / (2 * a[p][q]), t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1));
+      const c = 1 / Math.sqrt(t * t + 1), s = t * c;
+      for (let k = 0; k < n; k++) { const akp = a[k][p], akq = a[k][q]; a[k][p] = c * akp - s * akq; a[k][q] = s * akp + c * akq; }
+      for (let k = 0; k < n; k++) { const apk = a[p][k], aqk = a[q][k]; a[p][k] = c * apk - s * aqk; a[q][k] = s * apk + c * aqk; }
+      for (let k = 0; k < n; k++) { const vkp = v[k][p], vkq = v[k][q]; v[k][p] = c * vkp - s * vkq; v[k][q] = s * vkp + c * vkq; }
+    }
+  }
+  const w = a.map((r, i) => r[i]), idx = w.map((_, i) => i).sort((i, j) => w[j] - w[i]);
+  return {w: idx.map(i => w[i]), vec: idx.map(i => v.map(r => r[i]))};
+}
+const GW = 540, GH = 286;
+function radii(P) { const R = Math.sqrt(0.24 * GW * GH / Math.PI); return P.size.map(s => Math.max(5, R * Math.sqrt(s / N))); }
+function layout(P, init) {
+  const k = P.ids.length, r = radii(P);
+  const E = P.ids.map((_, a) => P.ids.map((_, b) => a === b ? 0 : (P.F[a][b] + P.F[b][a]) / 2 / Math.sqrt(P.size[a] * P.size[b])));
+  const emax = Math.max(1e-9, ...E.flat());
+  let pos;
+  if (init) pos = P.ids.map(id => init[id] ? init[id].slice() : [GW / 2, GH / 2]);
+  else {
+    const A = P.ids.map((_, a) => P.ids.map((_, b) => P.F[a][b] / Math.sqrt(P.size[a] * P.size[b])));
+    const {vec} = k > 2 ? jacobi(A) : {vec: [[0, 0], [1, -1], [0, 0]]};
+    const x = vec[1].map((v, i) => v / Math.sqrt(P.size[i])), y = (vec[2] || vec[1].map(() => 0)).map((v, i) => v / Math.sqrt(P.size[i]));
+    const sx = Math.max(...x.map(Math.abs)) || 1, sy = Math.max(...y.map(Math.abs)) || 1;
+    pos = x.map((_, i) => [GW / 2 + 0.38 * GW * x[i] / sx + (i % 3) * 0.7, GH / 2 + 0.38 * GH * y[i] / sy + (i % 2) * 0.7]);
+  }
+  const L = Math.min(GW, GH) * 0.75;
+  const D = E.map((row, a) => row.map((e, b) => r[a] + r[b] + 8 + L * (1 - Math.sqrt(e / emax))));
+  const W = E.map(row => row.map(e => 0.05 + e / emax));
+  for (let it = 0; it < 400; it++) {
+    const step = 0.25 * (1 - it / 450);
+    for (let a = 0; a < k; a++) for (let b = a + 1; b < k; b++) {
+      let dx = pos[b][0] - pos[a][0], dy = pos[b][1] - pos[a][1], d = Math.hypot(dx, dy) || 0.01;
+      const want = D[a][b], minD = r[a] + r[b] + 4;
+      let f = (d - want) / d * W[a][b] * step;
+      if (d < minD) f = Math.min(f, (d - minD) / d * 0.5);
+      else if (d > want && W[a][b] < 0.1) f *= 0.3;
+      pos[a][0] += f * dx; pos[a][1] += f * dy; pos[b][0] -= f * dx; pos[b][1] -= f * dy;
+    }
+    for (let a = 0; a < k; a++) { pos[a][0] += (GW / 2 - pos[a][0]) * 0.004; pos[a][1] += (GH / 2 - pos[a][1]) * 0.004; }
+  }
+  // fit into the box
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  pos.forEach((p, i) => { x0 = Math.min(x0, p[0] - r[i]); x1 = Math.max(x1, p[0] + r[i]); y0 = Math.min(y0, p[1] - r[i]); y1 = Math.max(y1, p[1] + r[i]); });
+  const s = Math.min(1, (GW - 16) / (x1 - x0), (GH - 16) / (y1 - y0)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const out = {}; P.ids.forEach((id, i) => out[id] = [GW / 2 + (pos[i][0] - cx) * s, GH / 2 + (pos[i][1] - cy) * s]);
+  return out;
+}
+
+// ---------------- panels ----------------
+const PAN = [{sp: 'raw'}, {sp: S.comp}];
+let animT = 0;
+function rebuild(keepLayout) {
+  PAN[1].sp = S.comp;
+  PAN.forEach(pn => {
+    const prevP = pn.P, prevPos = pn.target;
+    pn.P = partition(pn.sp, S.layer);
+    let init = null;
+    if (keepLayout && prevP && prevP.sp === pn.sp && prevP.l === S.layer && prevPos) {
+      init = {...prevPos};
+      // a cluster that has just absorbed another starts at their size-weighted centre
+      pn.P.ids.forEach(id => { if (!init[id]) init[id] = [GW / 2, GH / 2]; });
+      if (S.mode === 'merge' && prevP.ids.length > pn.P.ids.length && pn.P.last) {
+        const [a, b] = pn.P.last, ia = prevP.ids.indexOf(a), ib = prevP.ids.indexOf(b);
+        if (ia >= 0 && ib >= 0 && prevPos[a] && prevPos[b]) { const sa = prevP.size[ia], sb = prevP.size[ib]; init[a] = [0, 1].map(d => (prevPos[a][d] * sa + prevPos[b][d] * sb) / (sa + sb)); }
+      }
+    }
+    pn.target = layout(pn.P, init);
+    pn.from = {}; const shown = pn.shown || {};
+    pn.P.ids.forEach(id => pn.from[id] = shown[id] || pn.target[id]);
+    if (S.mode === 'merge' && pn.P.last && shown[pn.P.last[1]]) pn.from[pn.P.last[0]] = shown[pn.P.last[0]] || pn.target[pn.P.last[0]];
+  });
+  animT = performance.now();
+  if (S.still) PAN.forEach(pn => pn.shown = {...pn.target});
+  drawAll();
+  if (!S.still) requestAnimationFrame(tick);
+}
+function tick(now) {
+  const t = Math.min(1, (now - animT) / 450), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+  PAN.forEach(pn => { pn.shown = {}; pn.P.ids.forEach(id => { const a = pn.from[id], b = pn.target[id]; pn.shown[id] = [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e]; }); });
+  drawGraphs();
+  if (t < 1) requestAnimationFrame(tick);
+}
+
+function buildPanels() {
+  const host = $('#panels'); host.innerHTML = '';
+  PAN.forEach((pn, pi) => {
+    const row = document.createElement('div'); row.className = 'prow';
+    row.innerHTML = `<div class="ptitle"><span class="nm"><span class="sw"></span><span class="t"></span></span><span class="mute st"></span></div>
+      <div class="stages"><div class="chipwrap"><canvas class="walk" width="524" height="524" style="width:262px;height:262px"></canvas><div class="chip" hidden></div></div><div class="arrow">→</div>
+      <canvas class="lump" width="480" height="480" style="width:240px;height:240px"></canvas><div class="arrow">→</div>
+      <div class="chipwrap"><canvas class="graph" width="${GW * 2}" height="${GH * 2}" style="width:${GW}px;height:${GH}px"></canvas><div class="chip gchip" hidden style="left:8px;top:6px;bottom:auto"></div></div></div>`;
+    host.appendChild(row); pn.el = row;
+    pn.walk = row.querySelector('.walk'); pn.lumpC = row.querySelector('.lump'); pn.graph = row.querySelector('.graph');
+    const setH = (id, click) => { if (click) { S.pin = (S.pin && S.pin.pi === pi && S.pin.id === id) ? null : (id == null ? null : {pi, id}); } else S.hov = id == null ? null : {pi, id}; drawAll(); };
+    for (const [cv, fn] of [[pn.walk, walkHit], [pn.lumpC, lumpHit], [pn.graph, graphHit]]) {
+      cv.onmousemove = ev => setH(fn(pn, ev), false);
+      cv.onmouseleave = () => setH(null, false);
+      cv.onclick = ev => setH(fn(pn, ev), true);
+    }
+  });
+}
+// geometry of the walk picture: 2,000 images on WS px, with tick strips on the left and top
+const WM = 22, WS = 240;
+function walkHit(pn, ev) {
+  const b = pn.walk.getBoundingClientRect(), x = ev.clientX - b.left - WM, y = ev.clientY - b.top - WM;
+  const t = (x >= 0 && x < WS && y >= 0 && y < WS) ? Math.max(x, y) : (x >= 0 && x < WS ? x : (y >= 0 && y < WS ? y : -1));
+  if (t < 0) return null;
+  const img = order12(pn.sp, S.layer)[Math.floor(t / WS * N)];
+  return pn.P.lab[img];
+}
+const LM = 18, LS = 218;
+function lumpHit(pn, ev) {
+  const b = pn.lumpC.getBoundingClientRect(), x = ev.clientX - b.left - LM, y = ev.clientY - b.top - LM, k = pn.P.ids.length;
+  const t = y >= 0 && y < LS ? y : (x >= 0 && x < LS ? x : -1);
+  if (t < 0) return null;
+  return pn.P.ids[Math.floor(t / LS * k)];
+}
+function graphHit(pn, ev) {
+  const b = pn.graph.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top, r = radii(pn.P);
+  let best = null, bd = Infinity;
+  pn.P.ids.forEach((id, i) => { const p = pn.shown?.[id] || pn.target[id], d = Math.hypot(p[0] - x, p[1] - y) - r[i]; if (d < bd) { bd = d; best = id; } });
+  return bd < 6 ? best : null;
+}
+
+// the active cluster (hover beats pin) and, for each panel, the share of each cluster's images that belong to it
+function active() { return S.hov || S.pin; }
+function members(a) { if (!a) return null; const lab = PAN[a.pi].P.lab; const m = new Uint8Array(N); for (let i = 0; i < N; i++) m[i] = lab[i] === a.id; return m; }
+function shares(pn, m) {
+  if (!m) return null;
+  const inS = {}, tot = {}; pn.P.ids.forEach(id => { inS[id] = 0; tot[id] = 0; });
+  for (let i = 0; i < N; i++) { const c = pn.P.lab[i]; tot[c]++; if (m[i]) inS[c]++; }
+  const out = {}; pn.P.ids.forEach(id => out[id] = inS[id] / tot[id]); return out;
+}
+
+function drawWalk(pn, m, sh) {
+  const cv = pn.walk, g = cv.getContext('2d'), P = pn.P; g.setTransform(2, 0, 0, 2, 0, 0);
+  g.fillStyle = css('--surface'); g.fillRect(0, 0, 262, 262);
+  const im = walkPng(pn.sp, S.layer);
+  if (im.complete && im.naturalWidth) {
+    g.save(); g.imageSmoothingEnabled = false; g.filter = 'invert(1)'; g.globalCompositeOperation = 'screen';
+    g.drawImage(im, WM, WM, WS, WS); g.restore();
+  } else { g.fillStyle = css('--mute'); g.fillText('walk picture not found', WM + 50, WM + 120); }
+  const ord = order12(pn.sp, S.layer), u = WS / N;
+  // left strip: class of each image (pooled 10 per pixel row = 2,000 / 200)
+  for (let p = 0; p < 200; p++) {
+    const cnt = Array(10).fill(0); for (let j = 0; j < 10; j++) cnt[CX.cls[ord[p * 10 + j]]]++;
+    g.fillStyle = CLS[dom(cnt)]; g.fillRect(WM - 7, WM + p * WS / 200, 6, WS / 200 + .2);
+  }
+  // top strip: the current partition's clusters in this order (alternating shade so neighbours separate)
+  const idx = {}; P.ids.forEach((id, i) => idx[id] = i);
+  for (let i = 0; i < N; i++) {
+    const c = P.lab[ord[i]], ci = idx[c];
+    g.fillStyle = CLS[dom(P.cls[ci])]; g.globalAlpha = ci % 2 ? .55 : 1; g.fillRect(WM + i * u, WM - 7, u + .05, 6);
+  }
+  g.globalAlpha = 1;
+  // highlighted images: marks along the bottom and right edges
+  if (m) {
+    g.fillStyle = css('--accent');
+    for (let i = 0; i < N; i++) if (m[ord[i]]) { g.fillRect(WM + i * u, WM + WS + 2, u + .05, 6); g.fillRect(WM + WS + 2, WM + i * u, 6, u + .05); }
+  }
+  // cluster boundaries of the k = 12 partition the picture is ordered by
+  const c12 = CX.coarse[pn.sp]['12'][S.layer]; let acc = 0;
+  const exact = S.mode === 'km' && S.k === '12';
+  g.strokeStyle = exact ? css('--fg') : css('--mute'); g.lineWidth = exact ? .8 : .5; g.setLineDash(exact ? [] : [2, 2]);
+  c12.size.forEach((s, i) => {
+    const x0 = WM + acc * u, w = s * u; g.strokeRect(x0, x0, w, w);
+    if (exact && active() && active().pi === PAN.indexOf(pn) && active().id === c12.ids[i]) { g.save(); g.setLineDash([]); g.strokeStyle = css('--accent'); g.lineWidth = 2; g.strokeRect(x0 - 1, x0 - 1, w + 2, w + 2); g.restore(); }
+    acc += s;
+  });
+  g.setLineDash([]);
+  const chip = pn.el.querySelector('.chip'); chip.hidden = exact; chip.textContent = 'ordering shown for k = 12';
+}
+
+function seq(v) { v = Math.max(0, Math.min(1, v)) * 7; const i = Math.floor(v); return i >= 7 ? SEQ[7] : mix(SEQ[i], SEQ[i + 1], v - i); }
+function mix(a, b, t) { const p = h => [1, 3, 5].map(j => parseInt(h.slice(j, j + 2), 16)); const A = p(a), B = p(b); return `rgb(${A.map((x, i) => Math.round(x + (B[i] - x) * t)).join(',')})`; }
+
+function drawLump(pn, sh) {
+  const g = pn.lumpC.getContext('2d'), P = pn.P, k = P.ids.length, c = LS / k; g.setTransform(2, 0, 0, 2, 0, 0);
+  g.fillStyle = css('--surface'); g.fillRect(0, 0, 240, 240);
+  for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) { g.fillStyle = seq(Math.sqrt(P.lump[a][b])); g.fillRect(LM + b * c, LM + a * c, c + .3, c + .3); }
+  P.ids.forEach((id, a) => {
+    g.fillStyle = CLS[dom(P.cls[a])]; g.fillRect(LM - 7, LM + a * c, 6, c - .5); g.fillRect(LM + a * c, LM - 7, c - .5, 6);
+    if (sh && sh[id] > 0) { g.globalAlpha = sh[id]; g.fillStyle = css('--accent'); g.fillRect(LM + LS + 2, LM + a * c, 6, c - .5); g.fillRect(LM + a * c, LM + LS + 2, c - .5, 6); g.globalAlpha = 1; }
+  });
+  const A = active();
+  if (A && A.pi === PAN.indexOf(pn)) {
+    const a = P.ids.indexOf(A.id);
+    if (a >= 0) { g.strokeStyle = css('--accent'); g.lineWidth = 1.5; g.strokeRect(LM, LM + a * c, LS, c); g.strokeRect(LM + a * c, LM, c, LS); }
+  }
+  if (k <= 16) { g.font = '9px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let a = 0; a < k; a++) { const v = P.lump[a][a]; g.fillStyle = v > .45 ? '#0e1117' : css('--fg'); g.fillText(v.toFixed(2).slice(1), LM + a * c + c / 2, LM + a * c + c / 2); } }
+}
+
+function taper(g, p, q, bend, w0) {
+  const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) || 1;
+  const cx = mx - dy / L * bend, cy = my + dx / L * bend, n = 14, left = [], right = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, x = (1 - t) ** 2 * p[0] + 2 * (1 - t) * t * cx + t * t * q[0], y = (1 - t) ** 2 * p[1] + 2 * (1 - t) * t * cy + t * t * q[1];
+    const tx = 2 * (1 - t) * (cx - p[0]) + 2 * t * (q[0] - cx), ty = 2 * (1 - t) * (cy - p[1]) + 2 * t * (q[1] - cy), tl = Math.hypot(tx, ty) || 1;
+    const w = (w0 * (1 - t) + 0.6 * t) / 2;
+    left.push([x - ty / tl * w, y + tx / tl * w]); right.push([x + ty / tl * w, y - tx / tl * w]);
+  }
+  g.beginPath(); left.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); right.reverse().forEach(([x, y]) => g.lineTo(x, y)); g.closePath(); g.fill();
+}
+function drawGraph(pn, sh) {
+  const g = pn.graph.getContext('2d'), P = pn.P, r = radii(P), pos = pn.shown || pn.target, A = active(), pi = PAN.indexOf(pn);
+  g.setTransform(2, 0, 0, 2, 0, 0); g.fillStyle = css('--surface'); g.fillRect(0, 0, GW, GH);
+  const k = P.ids.length, fg = css('--fg'), acc = css('--accent');
+  const hid = A && A.pi === pi ? A.id : null;
+  // edges
+  for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) {
+    if (a === b) continue; const p = P.lump[a][b]; if (p < edgeMin(k)) continue;
+    const pa = pos[P.ids[a]], pb = pos[P.ids[b]], hot = hid != null && (P.ids[a] === hid || P.ids[b] === hid);
+    g.fillStyle = hot ? acc : fg; g.globalAlpha = hot ? .85 : (hid != null ? .1 : .28);
+    taper(g, pa, pb, 10 + 0.06 * Math.hypot(pa[0] - pb[0], pa[1] - pb[1]), Math.min(14, 1 + 40 * p));
+  }
+  g.globalAlpha = 1;
+  // nodes
+  P.ids.forEach((id, i) => {
+    const [x, y] = pos[id], R = r[i], cnt = P.cls[i], tot = P.size[i];
+    const dim = sh ? 0.3 + 0.7 * sh[id] : 1;
+    g.globalAlpha = dim;
+    // class ring
+    let a0 = -Math.PI / 2; const ringW = Math.max(3, Math.min(6, R * .22));
+    cnt.forEach((v, j) => { if (!v) return; const a1 = a0 + 2 * Math.PI * v / tot; g.beginPath(); g.arc(x, y, R, a0, a1); g.arc(x, y, R - ringW, a1, a0, true); g.closePath(); g.fillStyle = CLS[j]; g.fill(); a0 = a1; });
+    // inside: 2 x 2 sample thumbnails (first images of the cluster by index) when there is room
+    const ri = R - ringW - 1;
+    g.save(); g.beginPath(); g.arc(x, y, ri, 0, 2 * Math.PI); g.clip(); g.fillStyle = css('--bg'); g.fill();
+    if (ri > 11 && sprite.complete && sprite.naturalWidth) {
+      const ims = []; for (let j = 0; j < N && ims.length < 4; j++) if (P.lab[j] === id) ims.push(j);
+      const t = ri * 1.42 / 2;
+      ims.forEach((im, q) => g.drawImage(sprite, (im % 50) * 32, Math.floor(im / 50) * 32, 32, 32, x - t + (q % 2) * t, y - t + Math.floor(q / 2) * t, t, t));
+    }
+    g.restore();
+    if (id === hid || (S.pin && S.pin.pi === pi && S.pin.id === id)) { g.strokeStyle = acc; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, R + 3, 0, 2 * Math.PI); g.stroke(); }
+    if (S.mode === 'merge' && P.last && P.last[0] === id) { g.strokeStyle = acc; g.setLineDash([3, 3]); g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, R + 6, 0, 2 * Math.PI); g.stroke(); g.setLineDash([]); }
+    if (sh && sh[id] > 0.005 && pi !== (A && A.pi)) { g.fillStyle = fg; g.font = '10px system-ui'; g.textAlign = 'center'; g.fillText(Math.round(100 * sh[id]) + '%', x, y + R + 11); }
+  });
+  g.globalAlpha = 1;
+  const chip = pn.el.querySelector('.gchip');
+  chip.hidden = !(S.mode === 'merge' && P.last);
+  if (P.last) chip.textContent = `step ${P.step}: cluster ${P.last[1]} lumped into ${P.last[0]} (largest exchange)`;
+}
+
+function edgeMin(k) { return k > 12 ? 0.03 : 0.01; }
+function drawGraphs() { const m = members(active()); PAN.forEach(pn => drawGraph(pn, shares(pn, m))); }
+function drawPanels() {
+  if (!PAN[0].P) return;
+  const m = members(active());
+  PAN.forEach(pn => {
+    const sh = shares(pn, m), P = pn.P;
+    pn.el.querySelector('.sw').style.background = SPC(pn.sp);
+    pn.el.querySelector('.t').textContent = `${pn.sp} · ${SPNAME[pn.sp]}`;
+    pn.el.querySelector('.st').innerHTML = `${CX.layers[S.layer]} · ${P.label} · P(stay in cluster) ${P.stay.toFixed(2)} · chi-squared kept ${P.kept == null ? '<span class="ph">not computed for nested merges</span>' : '<b style="color:var(--fg)">' + P.kept.toFixed(2) + '</b>'}`;
+    drawWalk(pn, m, sh); drawLump(pn, sh); drawGraph(pn, sh);
+  });
+}
+
+// ---------------- strip ----------------
+function buildStrip() {
+  const el = $('#strip'); el.innerHTML = '';
+  PAN.forEach((pn, pi) => {
+    const rl = document.createElement('div'); rl.className = 'rl'; rl.innerHTML = `<span style="color:${SPC(pn.sp)}">■</span> ${pn.sp}`; el.appendChild(rl);
+    for (let l = 0; l < NL; l++) {
+      const c = document.createElement('div'); c.className = 'cell'; c.dataset.l = l;
+      c.innerHTML = `<canvas width="152" height="152"></canvas><div class="ln"></div>`;
+      c.onclick = () => { S.layer = l; rebuild(false); };
+      el.appendChild(c);
+    }
+  });
+}
+function drawStrip() {
+  const cells = [...document.querySelectorAll('#strip .cell')];
+  cells.forEach((c, j) => {
+    const pi = Math.floor(j / NL), l = j % NL, sp = PAN[pi].sp, g = c.querySelector('canvas').getContext('2d');
+    c.classList.toggle('cur', l === S.layer);
+    g.fillStyle = css('--surface'); g.fillRect(0, 0, 152, 152);
+    const im = walkPng(sp, l);
+    if (im.complete && im.naturalWidth) { g.save(); g.imageSmoothingEnabled = true; g.filter = 'invert(1)'; g.globalCompositeOperation = 'screen'; g.drawImage(im, 0, 0, 152, 152); g.restore(); }
+    const kept = S.mode === 'km' ? CX.coarse[sp][S.k][l].kept : null;
+    c.querySelector('.ln').textContent = CX.layers[l] + (kept != null ? ' · ' + kept.toFixed(2) : '');
+  });
+}
+
+// ---------------- score charts ----------------
+const SPACES = ['raw', 'slate', 'slate_td', 'jd', 'layer'];
+function svgEl(t, a) { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); return e; }
+function chart(svg, xs, xlab, series, cur, onX) {
+  svg.innerHTML = ''; const W = 540, H = 210, l = 40, r = 12, t = 10, b = 30, X = i => l + (W - l - r) * i / (xs.length - 1), Y = v => t + (H - t - b) * (1 - v);
+  for (const v of [0, .25, .5, .75, 1]) { svg.appendChild(svgEl('line', {x1: l, x2: W - r, y1: Y(v), y2: Y(v), class: 'ax'})); const tx = svgEl('text', {x: l - 6, y: Y(v) + 4, 'text-anchor': 'end'}); tx.textContent = v; svg.appendChild(tx); }
+  xs.forEach((x, i) => { const tx = svgEl('text', {x: X(i), y: H - b + 15, 'text-anchor': 'middle'}); tx.textContent = x; svg.appendChild(tx);
+    if (onX) { const hit = svgEl('rect', {x: X(i) - 18, y: t, width: 36, height: H - t - b + 18, fill: 'transparent', style: 'cursor:pointer'}); hit.onclick = () => onX(i); svg.appendChild(hit); } });
+  const tx = svgEl('text', {x: W - r, y: H - 2, 'text-anchor': 'end'}); tx.textContent = xlab; svg.appendChild(tx);
+  if (cur != null) svg.appendChild(svgEl('line', {x1: X(cur), x2: X(cur), y1: t, y2: H - b, stroke: css('--accent'), 'stroke-width': 1.5, 'stroke-dasharray': S.mode === 'km' ? '' : '4 3'}));
+  for (const s of series) {
+    if (s.pts) { const d = s.ys.map((v, i) => v == null ? null : `${X(s.xs ? s.xs[i] : i)},${Y(v)}`).filter(Boolean).join(' L');
+      svg.appendChild(svgEl('path', {d: 'M' + d, fill: 'none', stroke: s.c, 'stroke-width': s.w || 1.5, 'stroke-dasharray': s.dash || '', opacity: s.o ?? 1}));
+      s.ys.forEach((v, i) => v != null && svg.appendChild(svgEl('circle', {cx: X(s.xs ? s.xs[i] : i), cy: Y(v), r: s.w > 2 ? 3 : 2, fill: s.c, opacity: s.o ?? 1})));
+    } else { const p = svgEl('path', {d: `M${X(s.x) - 5},${Y(s.y)} l5,-5 l5,5 l-5,5z`, fill: s.c}); svg.appendChild(p); const q = svgEl('text', {x: X(s.x) + 8, y: Y(s.y) + 4}); q.textContent = s.lab; svg.appendChild(q); }
+  }
+}
+function drawScores() {
+  const ks = CX.ks.map(String), l = S.layer, emph = sp => sp === 'raw' || sp === S.comp;
+  const ser = SPACES.map(sp => ({pts: 1, c: SPC(sp), w: emph(sp) ? 2.6 : 1.2, o: emph(sp) ? 1 : .55, ys: ks.map(k => CX.coarse[sp][k][l].kept)}));
+  ser.push({pts: 1, c: css('--mute'), dash: '4 3', ys: ks.map(k => CX.kept_random[k][l])});
+  // class partition has 10 clusters: one point at k = 10 (between 8 and 12 on this axis)
+  ser.push({x: 1.5, y: CX.kept_class[l], c: css('--fg'), lab: 'classes (k = 10)'});
+  const curK = S.mode === 'km' ? ks.indexOf(S.k) : (() => { const n = S.nc, kk = CX.ks; for (let i = 0; i < kk.length - 1; i++) if (n <= kk[i + 1]) return Math.max(0, i + Math.log(n / kk[i]) / Math.log(kk[i + 1] / kk[i])); return kk.length - 1; })();
+  chart($('#chK'), ks, 'k (clusters)', ser, curK, null);
+  const kk = S.mode === 'km' ? S.k : null;
+  $('#lkL').textContent = CX.layers[l]; $('#lkK').textContent = kk || S.k + ' (k-means level; nested merges not scored)';
+  const k2 = kk || S.k;
+  const ser2 = SPACES.map(sp => ({pts: 1, c: SPC(sp), w: emph(sp) ? 2.6 : 1.2, o: emph(sp) ? 1 : .55, ys: CX.coarse[sp][k2].map(r => r.kept)}));
+  ser2.push({pts: 1, c: css('--mute'), dash: '4 3', ys: CX.kept_random[k2]});
+  ser2.push({pts: 1, c: css('--fg'), dash: '1 3', w: 1.6, ys: CX.kept_class});
+  chart($('#chL'), CX.layers, 'layer (depth →)', ser2, l, i => { S.layer = i; rebuild(false); });
+  $('#legend').innerHTML = SPACES.map(sp => `<span><i style="background:${SPC(sp)}"></i>${sp}</span>`).join('') +
+    `<span><i style="background:repeating-linear-gradient(90deg,${css('--mute')} 0 4px,transparent 4px 7px)"></i>random partition, same sizes</span><span><i style="background:repeating-linear-gradient(90deg,${css('--fg')} 0 1px,transparent 1px 4px)"></i>class partition (k = 10)</span>`;
+}
+
+// ---------------- tray ----------------
+function drawTray() {
+  const A = active(), el = $('#tray');
+  if (!A || !PAN[A.pi].P) { el.innerHTML = '<h3>Cluster</h3><div class="hint">hover a diagonal block, a row of the lumped walk or a node; click to pin</div>'; return; }
+  const pn = PAN[A.pi], P = pn.P, i = P.ids.indexOf(A.id); if (i < 0) { S.pin = null; el.innerHTML = ''; return; }
+  const cnt = P.cls[i], tot = P.size[i];
+  const other = PAN[1 - A.pi], m = members(A), oc = {};
+  for (let j = 0; j < N; j++) if (m[j]) oc[other.P.lab[j]] = (oc[other.P.lab[j]] || 0) + 1;
+  const oth = Object.entries(oc).sort((a, b) => b[1] - a[1]);
+  el.innerHTML = `<h3><span style="color:${SPC(pn.sp)}">■</span> ${pn.sp} · ${CX.layers[S.layer]} · ${P.label} · cluster ${A.id}${S.pin && S.pin.pi === A.pi && S.pin.id === A.id ? ' · pinned' : ''}</h3>
+   <div class="kv"><span>size</span><span>${tot} images</span><span>P(a → a)</span><span>${P.lump[i][i].toFixed(3)}</span>
+   <span>largest exit</span><span>${(() => { let b = -1, v = -1; P.lump[i].forEach((p, j) => { if (j !== i && p > v) { v = p; b = j; } }); return b < 0 ? '–' : 'cluster ' + P.ids[b] + ', ' + v.toFixed(3); })()}</span></div>
+   <div class="hint">class make-up</div>
+   <div class="bar">${cnt.map((v, j) => v ? `<div title="${CX.classes[j]} ${v}" style="width:${100 * v / tot}%;background:${CLS[j]}"></div>` : '').join('')}</div>
+   <div class="hint" style="margin-top:-4px;margin-bottom:6px">${cnt.map((v, j) => [v, j]).sort((a, b) => b[0] - a[0]).slice(0, 3).filter(x => x[0]).map(([v, j]) => `<span style="color:${CLS[j]}">${CX.classes[j]}</span> ${v}`).join(' · ')}</div>
+   <div class="hint">same images in the ${other.sp} partition</div>
+   <div class="bar">${oth.map(([c, v]) => { const oi = other.P.ids.indexOf(+c); return `<div title="cluster ${c}: ${v}" style="width:${100 * v / tot}%;background:${CLS[dom(other.P.cls[oi])]};border-right:1px solid var(--surface)"></div>`; }).join('')}</div>
+   <div class="hint" style="margin-top:-4px;margin-bottom:6px">${oth.slice(0, 3).map(([c, v]) => `cluster ${c}: ${Math.round(100 * v / tot)}%`).join(' · ')}</div>
+   <div class="hint">images (first 64 by index)</div><canvas id="thumbs" width="484" height="484" style="width:242px;height:242px"></canvas>`;
+  const g = $('#thumbs').getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0);
+  if (sprite.complete && sprite.naturalWidth) { let q = 0; for (let j = 0; j < N && q < 64; j++) if (m[j]) { g.drawImage(sprite, (j % 50) * 32, Math.floor(j / 50) * 32, 32, 32, (q % 8) * 30.25, Math.floor(q / 8) * 30.25, 29, 29); g.fillStyle = CLS[CX.cls[j]]; g.fillRect((q % 8) * 30.25, Math.floor(q / 8) * 30.25 + 26, 29, 3); q++; } }
+}
+
+// ---------------- controls ----------------
+function buildControls() {
+  const sel = $('#comp'); sel.innerHTML = ['slate', 'slate_td', 'jd', 'layer'].map(s => `<option value="${s}">${s} · ${SPNAME[s]}</option>`).join('');
+  sel.value = S.comp; sel.onchange = () => { S.comp = sel.value; S.hov = S.pin = null; buildStrip(); rebuild(false); };
+  const d = $('#dial'), pos = n => 100 * (32 - n) / 30;   // 32 clusters at the left (fine), 2 at the right (coarse)
+  d.innerHTML = `<input type="range" min="2" max="32" step="1" style="direction:rtl"><span class="end" style="left:0">32 · fine</span><span class="end" style="right:0">2 · coarse</span>` +
+    `<span class="end" style="top:3px;left:-62px;bottom:auto">k-means</span>` + CX.ks.slice().reverse().map(k => `<button class="stop" data-k="${k}" style="left:${pos(k)}%">${k}</button>`).join('');
+  const rng = d.querySelector('input');
+  rng.oninput = () => { S.mode = 'merge'; S.nc = +rng.value; rebuild(true); };
+  d.querySelectorAll('.stop').forEach(b => b.onclick = () => { S.mode = 'km'; S.k = b.dataset.k; S.nc = +b.dataset.k; rebuild(false); });
+  let timer = null;
+  $('#play').onclick = () => {
+    if (timer) { clearInterval(timer); timer = null; $('#play').textContent = '▶ lump pairs'; return; }
+    if (S.mode !== 'merge' || S.nc <= 2) { S.mode = 'merge'; S.nc = 32; rebuild(false); }
+    $('#play').textContent = '❚❚ pause';
+    timer = setInterval(() => { if (S.nc <= 2) { $('#play').click(); return; } S.nc--; rebuild(true); }, 700);
+  };
+}
+function drawControls() {
+  const rng = $('#dial input'); rng.value = S.nc;
+  document.querySelectorAll('.stop').forEach(b => b.classList.toggle('on', S.mode === 'km' && b.dataset.k === S.k));
+  $('#readout').innerHTML = S.mode === 'km' ? `k-means, <b>k = ${S.k}</b> · layer <b>${CX.layers[S.layer]}</b>`
+    : `nested lumping from k = 32: <b>${PAN[0].P.ids.length}</b> / <b>${PAN[1].P.ids.length}</b> clusters · layer <b>${CX.layers[S.layer]}</b>`;
+}
+
+function drawAll() { drawControls(); drawStrip(); drawPanels(); drawScores(); drawTray(); }
+
+buildControls(); buildStrip(); buildPanels();
+if (S.pin && isNaN(S.pin.id)) { PAN[1].sp = S.comp; const P = partition(PAN[S.pin.pi].sp, S.layer); S.pin.id = P.ids[P.size.indexOf(Math.max(...P.size))]; }
+rebuild(false);
+</script>
+</body>
+</html>

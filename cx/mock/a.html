@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Cluster explorer · A · the river</title>
+<style>
+:root{
+  --bg:#0e1117; --surface:#161a22; --fg:#e6e9ef; --mute:#8b93a5; --line:#2a303c; --accent:#f59e5b;
+  --c0:#5b9cf0; --c1:#2fb3a3; --c2:#f2c14e; --c3:#ef5b8c; --c4:#8fb339; --c5:#f0883e; --c6:#3d9e5f; --c7:#d68ac6; --c8:#8c7cf2; --c9:#b98d6a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:10px 16px 4px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+h1{font-size:16px;font-weight:600;margin:0 8px 0 0}
+.ctl{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{background:var(--surface);color:var(--mute);border:0;border-right:1px solid var(--line);padding:4px 9px;font:inherit;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--fg);color:var(--bg)}
+input[type=range]{width:170px;accent-color:var(--accent)}
+#cval{color:var(--fg);min-width:22px;display:inline-block;text-align:right;font-variant-numeric:tabular-nums}
+#play{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer;font:inherit}
+#legend{display:flex;gap:10px;font-size:11px;color:var(--mute);padding:0 16px 4px}
+#legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:-1px}
+#wrap{display:grid;grid-template-columns:1060px 1fr;gap:14px;padding:0 16px 16px}
+canvas{display:block}
+aside{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:400px;align-self:start}
+aside h2{font-size:13px;margin:0 0 2px;font-weight:600}
+aside .sub{color:var(--mute);font-size:11px;margin-bottom:8px}
+.clsbar{display:flex;height:12px;border-radius:2px;overflow:hidden;margin:4px 0 2px}
+.clsbar span{display:block;height:100%}
+.thumbs{display:grid;grid-template-columns:repeat(8,32px);gap:2px;margin:8px 0}
+.thumb{width:32px;height:32px;background-image:url(../data/sprite.png);background-size:1600px 1280px;cursor:pointer;image-rendering:pixelated;outline:1px solid transparent}
+.thumb:hover{outline:2px solid var(--accent)}
+.lbl{color:var(--mute);font-size:11px;margin-top:8px}
+.other{display:grid;grid-template-columns:52px 1fr 64px;gap:2px 6px;align-items:center;font-size:11px;margin-top:3px}
+.other .clsbar{height:9px;margin:0}
+.walks{display:flex;gap:8px;margin-top:4px}
+.walks figure{margin:0;font-size:10px;color:var(--mute)}
+.walks img{width:136px;height:136px;image-rendering:pixelated;display:block;border:1px solid var(--line)}
+.hint{color:var(--mute);font-size:11px}
+.trace{display:flex;gap:8px;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.trace .big{width:64px;height:64px;background-image:url(../data/sprite.png);background-size:3200px 2560px;image-rendering:pixelated;outline:2px solid var(--accent)}
+.trace button{background:none;border:1px solid var(--line);color:var(--mute);border-radius:4px;cursor:pointer;font-size:11px}
+.ph{color:var(--accent);font-style:italic}
+</style></head>
+<body>
+<header>
+  <h1>Cluster explorer <span style="color:var(--mute);font-weight:400">· A · the river</span></h1>
+  <div class="ctl">lower river <span class="seg" id="lower"></span></div>
+  <div class="ctl">fill <span class="seg" id="fill"></span></div>
+  <div style="flex-basis:100%;height:0"></div>
+  <div class="ctl">resolution: k-means <span class="seg" id="kseg"></span></div>
+  <div class="ctl">or nested merges from k = 32 <input type="range" id="cslider" min="2" max="32" step="1" value="32"><span id="cval">32</span> clusters per layer <button id="play">▶ merge</button></div>
+</header>
+<div id="legend"></div>
+<div id="wrap"><div><canvas id="cv"></canvas></div><aside id="panel"></aside></div>
+<script src="../data/bundle.js"></script>
+<script>
+"use strict";
+const D = window.CX, N = D.n, NL = D.layers.length;
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const COL = {fg: css('--fg'), mute: css('--mute'), line: css('--line'), accent: css('--accent'), bg: css('--bg'), surface: css('--surface')};
+const CC = [...Array(10)].map((_, i) => css('--c' + i));
+const NAME = {raw: 'k-means on activations', slate: 'SLaTE embedding, per layer', slate_td: 'SLaTE through depth',
+              jd: 'joint diagonalisation', layer: "layer's own diffusion map"};
+const SHORT = {raw: 'activations', slate: 'SLaTE', slate_td: 'SLaTE through depth', jd: 'joint diag.', layer: 'own diffusion map'};
+
+// ---------------------------------------------------------------- state (also read from / written to the hash)
+const ST = {lower: 'slate', mode: 'km', k: 12, c: 32, fill: 'class', pin: null, hover: null, trace: null};
+(function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('lower')) ST.lower = h.get('lower');
+  if (h.get('k')) { ST.k = +h.get('k'); ST.mode = 'km'; }
+  if (h.get('c')) { ST.c = +h.get('c'); ST.mode = 'merge'; }
+  if (h.get('fill')) ST.fill = h.get('fill');
+  if (h.get('pin')) { const [r, l, id] = h.get('pin').split('.'); ST.pin = {r: +r, l: +l, id: +id}; }
+  if (h.get('trace')) ST.trace = +h.get('trace');
+})();
+function writeHash() {
+  const p = new URLSearchParams({lower: ST.lower, fill: ST.fill});
+  if (ST.mode === 'km') p.set('k', ST.k); else p.set('c', ST.c);
+  if (ST.pin) p.set('pin', `${ST.pin.r}.${ST.pin.l}.${ST.pin.id}`);
+  if (ST.trace != null) p.set('trace', ST.trace);
+  history.replaceState(null, '', '#' + p);
+}
+
+// ---------------------------------------------------------------- partitions
+const uniq = a => [...new Set(a)].sort((x, y) => x - y);
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+const cache = {};
+function treeOrder(sp, l) {               // leaf order of the merge tree: every merge joins neighbouring bands
+  const key = 'leaf' + sp + l; if (cache[key]) return cache[key];
+  const node = new Map(uniq(D.labels[sp]['32'][l]).map(i => [i, [i]]));
+  for (const [a, b] of D.merges[sp][l]) {
+    const A = node.get(a), B = node.get(b);
+    node.set(a, mean(A) <= mean(B) ? A.concat(B) : B.concat(A)); node.delete(b);
+  }
+  return cache[key] = [...node.values()].sort((x, y) => mean(x) - mean(y)).flat();
+}
+function mergeMap(sp, l, c) {             // id at k = 32 -> surviving id after merging down to c clusters
+  const ids = uniq(D.labels[sp]['32'][l]), map = new Map(ids.map(i => [i, i]));
+  let n = ids.length;
+  for (const [a, b] of D.merges[sp][l]) { if (n <= c) break; for (const [x, y] of map) if (y === b) map.set(x, a); n--; }
+  return map;
+}
+function partition(sp, l) {               // {lab, order}: labels of the 2000 images and the stacking order of the clusters
+  if (ST.mode === 'km') { const lab = D.labels[sp][String(ST.k)][l]; return {lab, order: uniq(lab)}; }
+  const map = mergeMap(sp, l, ST.c), base = D.labels[sp]['32'][l];
+  const lab = Int32Array.from(base, v => map.get(v));
+  const order = []; for (const leaf of treeOrder(sp, l)) { const id = map.get(leaf); if (!order.includes(id)) order.push(id); }
+  return {lab, order, map};
+}
+function stayOf(sp, l, map, only) {       // P(one step stays in its cluster), from the k = 32 lumped walk (exact up to rounding)
+  const co = D.coarse[sp]['32'][l]; let s = 0, n = 0;
+  co.ids.forEach((a, i) => { if (only != null && map.get(a) !== only) return; n += co.size[i];
+    co.ids.forEach((b, j) => { if (map.get(a) === map.get(b)) s += co.size[i] * co.lump[i][j]; }); });
+  return s / (only != null ? n : N);
+}
+function ari(a, b) {
+  const tab = new Map(), ra = new Map(), rb = new Map(), c2 = x => x * (x - 1) / 2;
+  for (let i = 0; i < N; i++) { const k = a[i] * 4096 + b[i]; tab.set(k, (tab.get(k) || 0) + 1); ra.set(a[i], (ra.get(a[i]) || 0) + 1); rb.set(b[i], (rb.get(b[i]) || 0) + 1); }
+  let s = 0, sa = 0, sb = 0; for (const v of tab.values()) s += c2(v); for (const v of ra.values()) sa += c2(v); for (const v of rb.values()) sb += c2(v);
+  const e = sa * sb / c2(N), m = (sa + sb) / 2; return m === e ? 1 : (s - e) / (m - e);
+}
+
+// ---------------------------------------------------------------- geometry
+const W = 1060, LM = 104, RM = 60, BW = 12;
+const X = l => LM + l * (W - LM - RM) / (NL - 1);
+const G = {axis: 18, rA: [30, 300], kA: [308, 362], ari: [380, 420], rB: [440, 710], kB: [718, 772], H: 800};
+const cv = document.getElementById('cv'), dpr = window.devicePixelRatio || 1;
+cv.width = W * dpr; cv.height = G.H * dpr; cv.style.width = W + 'px'; cv.style.height = G.H + 'px';
+const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+
+let M = null;                             // the model: two rivers, laid out
+function build() {
+  const sps = ['raw', ST.lower];
+  const parts = sps.map(sp => [...Array(NL)].map((_, l) => partition(sp, l)));
+  const maxNc = Math.max(...parts.flat().map(p => p.order.length));
+  const H = G.rA[1] - G.rA[0], gap = Math.max(1.5, Math.min(5, 70 / maxNc)), sc = (H - gap * (maxNc - 1)) / N;
+  const rivers = sps.map((sp, r) => {
+    const top = r ? G.rB[0] : G.rA[0];
+    const cols = parts[r].map((p, l) => {
+      const pos = new Map(p.order.map((id, j) => [id, j])), nc = p.order.length;
+      const bands = p.order.map(id => ({id, n: 0, cls: new Array(10).fill(0), l, r}));
+      const pa = new Int16Array(N);
+      for (let i = 0; i < N; i++) { const j = pos.get(p.lab[i]); pa[i] = j; bands[j].n++; bands[j].cls[D.cls[i]]++; }
+      let y = top + (H - (N * sc + gap * (nc - 1))) / 2;
+      for (const b of bands) { b.y0 = y; b.y1 = y + b.n * sc; y = b.y1 + gap; b.dom = b.cls.indexOf(Math.max(...b.cls)); b.pur = b.cls[b.dom] / b.n; }
+      return {...p, pos, pa, bands, l};
+    });
+    const gaps = [];
+    for (let l = 0; l < NL - 1; l++) {
+      const A = cols[l], B = cols[l + 1], na = A.bands.length, nb = B.bands.length;
+      const cnt = new Int32Array(na * nb * 10);
+      for (let i = 0; i < N; i++) cnt[(A.pa[i] * nb + B.pa[i]) * 10 + D.cls[i]]++;
+      const ys = new Float32Array(na * nb * 10), yt = new Float32Array(na * nb * 10), gys = new Float32Array(na * nb), gyt = new Float32Array(na * nb);
+      for (let a = 0; a < na; a++) { let y = A.bands[a].y0; for (let b = 0; b < nb; b++) { gys[a * nb + b] = y; for (let c = 0; c < 10; c++) { const q = (a * nb + b) * 10 + c; ys[q] = y; y += cnt[q] * sc; } } }
+      for (let b = 0; b < nb; b++) { let y = B.bands[b].y0; for (let a = 0; a < na; a++) { gyt[a * nb + b] = y; for (let c = 0; c < 10; c++) { const q = (a * nb + b) * 10 + c; yt[q] = y; y += cnt[q] * sc; } } }
+      gaps.push({na, nb, cnt, ys, yt, gys, gyt});
+    }
+    return {sp, r, cols, gaps, top};
+  });
+  const aris = [...Array(NL)].map((_, l) => ari(rivers[0].cols[l].lab, rivers[1].cols[l].lab));
+  M = {rivers, sc, aris};
+}
+
+// ---------------------------------------------------------------- drawing
+function ribbon(x1, y1, x2, y2, h) {
+  const xm = (x1 + x2) / 2;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.bezierCurveTo(xm, y1, xm, y2, x2, y2); ctx.lineTo(x2, y2 + h);
+  ctx.bezierCurveTo(xm, y2 + h, xm, y1 + h, x1, y1 + h); ctx.closePath(); ctx.fill();
+}
+const bandColour = b => CC[b.dom];
+function selSet() {
+  const s = ST.hover || ST.pin; if (!s || !M) return null;
+  const col = M.rivers[s.r].cols[s.l], j = col.pos.get(s.id); if (j == null) return null;
+  const mask = new Uint8Array(N), list = [];
+  for (let i = 0; i < N; i++) if (col.pa[i] === j) { mask[i] = 1; list.push(i); }
+  return {...s, mask, list, band: col.bands[j]};
+}
+function draw() {
+  ctx.clearRect(0, 0, W, G.H);
+  ctx.font = '11px system-ui, sans-serif'; ctx.textBaseline = 'middle';
+  // layer axis
+  ctx.fillStyle = COL.mute; ctx.textAlign = 'center';
+  D.layers.forEach((n, l) => ctx.fillText(n, X(l), G.axis / 2 + 2));
+  ctx.textAlign = 'right'; ctx.fillText('depth →', LM - 16, G.axis / 2 + 2);
+  const S = selSet();
+  for (const R of M.rivers) drawRiver(R, S);
+  drawKept(M.rivers[0], G.kA); drawKept(M.rivers[1], G.kB);
+  drawAri();
+  if (ST.trace != null) for (const R of M.rivers) drawTrace(R, ST.trace);
+}
+function drawRiver(R, S) {
+  const sc = M.sc, dim = S ? 0.13 : 0.42;
+  // river label
+  ctx.save(); ctx.fillStyle = COL.fg; ctx.textAlign = 'left'; ctx.font = '600 12px system-ui, sans-serif';
+  const ymid = R.r ? (G.rB[0] + G.rB[1]) / 2 : (G.rA[0] + G.rA[1]) / 2;
+  const yy = wrapText(R.r ? NAME[R.sp] : 'k-means on activations', 6, ymid - 14, LM - 26, 14);
+  ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = COL.mute;
+  ctx.fillText(R.r ? `labels['${R.sp}']` : "labels['raw']", 6, yy + 18);
+  ctx.restore();
+  // ribbons
+  R.gaps.forEach((g, l) => {
+    const A = R.cols[l], x1 = X(l) + BW / 2, x2 = X(l + 1) - BW / 2;
+    ctx.globalAlpha = dim;
+    for (let a = 0; a < g.na; a++) for (let b = 0; b < g.nb; b++) {
+      if (ST.fill === 'class') {
+        for (let c = 0; c < 10; c++) { const q = (a * g.nb + b) * 10 + c, n = g.cnt[q]; if (!n) continue;
+          ctx.fillStyle = CC[c]; ribbon(x1, g.ys[q], x2, g.yt[q], n * sc); }
+      } else {
+        let n = 0; for (let c = 0; c < 10; c++) n += g.cnt[(a * g.nb + b) * 10 + c]; if (!n) continue;
+        ctx.fillStyle = bandColour(A.bands[a]); ribbon(x1, g.gys[a * g.nb + b], x2, g.gyt[a * g.nb + b], n * sc);
+      }
+    }
+    ctx.globalAlpha = 1;
+  });
+  // bands
+  for (const col of R.cols) for (const b of col.bands) {
+    const x = X(col.l) - BW / 2;
+    if (ST.fill === 'class') { let y = b.y0; for (let c = 0; c < 10; c++) { if (!b.cls[c]) continue; ctx.fillStyle = CC[c]; ctx.fillRect(x, y, BW, b.cls[c] * sc); y += b.cls[c] * sc; } }
+    else { ctx.fillStyle = bandColour(b); ctx.globalAlpha = 0.3 + 0.7 * b.pur; ctx.fillRect(x, b.y0, BW, b.y1 - b.y0); ctx.globalAlpha = 1; }
+    if (S) { ctx.fillStyle = COL.bg; ctx.globalAlpha = 0.55; ctx.fillRect(x, b.y0, BW, b.y1 - b.y0); ctx.globalAlpha = 1; }
+  }
+  if (!S) return;
+  // the selected images, along the whole depth, in this river
+  const cntS = R.gaps.map(g => { const v = new Int32Array(g.na * g.nb); return v; });
+  for (const i of S.list) R.gaps.forEach((g, l) => { cntS[l][R.cols[l].pa[i] * g.nb + R.cols[l + 1].pa[i]]++; });
+  ctx.fillStyle = COL.fg;
+  R.gaps.forEach((g, l) => {
+    const x1 = X(l) + BW / 2, x2 = X(l + 1) - BW / 2; ctx.globalAlpha = 0.55;
+    for (let q = 0; q < g.na * g.nb; q++) { const n = cntS[l][q]; if (n) ribbon(x1, g.gys[q], x2, g.gyt[q], n * sc); }
+    ctx.globalAlpha = 1;
+    for (let q = 0; q < g.na * g.nb; q++) { const n = cntS[l][q]; if (!n) continue;     // the same share on the bands either side
+      ctx.fillRect(X(l) - BW / 2, g.gys[q], BW, n * sc); if (l === NL - 2) ctx.fillRect(X(l + 1) - BW / 2, g.gyt[q], BW, n * sc); }
+  });
+  // outline of the hovered / pinned band
+  if (S.r === R.r) { const b = S.band; ctx.strokeStyle = COL.accent; ctx.lineWidth = 2; ctx.strokeRect(X(S.l) - BW / 2 - 2, b.y0 - 2, BW + 4, b.y1 - b.y0 + 4); }
+  else { ctx.strokeStyle = COL.accent; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; const x = X(S.l); ctx.beginPath(); ctx.moveTo(x, R.top - 4); ctx.lineTo(x, (R.r ? G.rB[1] : G.rA[1]) + 4); ctx.stroke(); ctx.setLineDash([]); }
+}
+function wrapText(t, x, y, w, lh) {
+  const words = t.split(' '); let line = '', yy = y;
+  for (const wd of words) { const test = line ? line + ' ' + wd : wd; if (ctx.measureText(test).width > w && line) { ctx.fillText(line, x, yy); line = wd; yy += lh; } else line = test; }
+  ctx.fillText(line, x, yy); return yy;
+}
+function drawKept(R, [y0, y1]) {
+  const yv = v => y1 - v * (y1 - y0);
+  ctx.save();
+  ctx.strokeStyle = COL.line; ctx.lineWidth = 1;
+  for (const v of [0, 0.5, 1]) { ctx.beginPath(); ctx.moveTo(LM - 6, yv(v)); ctx.lineTo(X(NL - 1) + 6, yv(v)); ctx.stroke(); }
+  ctx.fillStyle = COL.mute; ctx.textAlign = 'right'; ctx.font = '10px system-ui, sans-serif';
+  for (const v of [0, 1]) ctx.fillText(v, LM - 9, yv(v));
+  ctx.textAlign = 'left';
+  const series = [];
+  if (ST.mode === 'km') {
+    wrapText('χ² kept, share of the optimum', 6, y0 + 8, LM - 30, 12);
+    series.push({v: D.kept_random[String(ST.k)], c: COL.mute, dash: [3, 3], w: 1.2, lab: 'random'});
+    series.push({v: D.kept_class, c: COL.fg, dash: [1, 3], w: 1.5, lab: 'class'});
+    series.push({v: D.coarse[R.sp][String(ST.k)].map(o => o.kept), c: COL.fg, dash: [], w: 2, lab: 'clusters', dots: true});
+  } else {
+    wrapText('lumped walk, mean P(a → a)', 6, y0 + 8, LM - 30, 12);
+    ctx.fillStyle = COL.accent; ctx.font = 'italic 10px system-ui, sans-serif';
+    ctx.fillText('χ² kept: not computed for merged partitions', X(0) + 4, y1 - 8);
+    series.push({v: R.cols.map((c, l) => stayOf(R.sp, l, c.map)), c: COL.fg, dash: [], w: 2, lab: 'clusters', dots: true});
+  }
+  ctx.font = '10px system-ui, sans-serif';
+  const ends = series.map(s => ({s, y: yv(s.v[NL - 1])})).sort((a, b) => a.y - b.y);
+  ends.forEach((e, j) => { if (j && e.y < ends[j - 1].y + 11) e.y = ends[j - 1].y + 11; e.s.ly = e.y; });
+  for (const s of series) {
+    ctx.strokeStyle = s.c; ctx.setLineDash(s.dash); ctx.lineWidth = s.w; ctx.beginPath();
+    s.v.forEach((v, l) => (l ? ctx.lineTo : ctx.moveTo).call(ctx, X(l), yv(v))); ctx.stroke(); ctx.setLineDash([]);
+    if (s.dots) { ctx.fillStyle = s.c; s.v.forEach((v, l) => { ctx.beginPath(); ctx.arc(X(l), yv(v), 2.2, 0, 7); ctx.fill(); }); }
+    ctx.fillStyle = s.c === COL.mute ? COL.mute : COL.fg; ctx.fillText(s.lab, X(NL - 1) + 10, s.ly);
+  }
+  ctx.restore();
+}
+function drawAri() {
+  const [y0, y1] = G.ari, ym = (y0 + y1) / 2;
+  ctx.save(); ctx.fillStyle = COL.mute; ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'left';
+  wrapText('adjusted Rand index, upper vs lower', 6, ym - 6, LM - 20, 12);
+  ctx.textAlign = 'center';
+  M.aris.forEach((v, l) => {
+    const w = 34; ctx.fillStyle = COL.line; ctx.fillRect(X(l) - w / 2, y1 - 8, w, 6);
+    ctx.fillStyle = COL.fg; ctx.fillRect(X(l) - w / 2, y1 - 8, w * Math.max(0, v), 6);
+    ctx.fillText(v.toFixed(2), X(l), y0 + 10);
+  });
+  ctx.restore();
+}
+function drawTrace(R, i) {
+  const pts = R.cols.map(col => { const b = col.bands[col.pa[i]]; return [X(col.l), (b.y0 + b.y1) / 2]; });
+  ctx.save(); ctx.strokeStyle = COL.accent; ctx.lineWidth = 2.2; ctx.beginPath();
+  pts.forEach(([x, y], l) => { if (!l) ctx.moveTo(x, y); else { const [px, py] = pts[l - 1], xm = (px + x) / 2; ctx.bezierCurveTo(xm, py, xm, y, x, y); } });
+  ctx.stroke(); ctx.fillStyle = COL.accent;
+  pts.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill(); });
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- panel
+const sprite = (i, s = 1) => `background-position:${-(i % 50) * 32 * s}px ${-Math.floor(i / 50) * 32 * s}px`;
+const clsBar = (cls, tot) => `<div class="clsbar">${cls.map((n, c) => n ? `<span style="width:${100 * n / tot}%;background:${CC[c]}" title="${D.classes[c]} ${n}"></span>` : '').join('')}</div>`;
+const hash32 = i => Math.imul(i ^ 0x9e3779b9, 2654435761) >>> 0;
+function panel() {
+  const el = document.getElementById('panel'), S = selSet();
+  let h = '';
+  if (ST.trace != null) {
+    const i = ST.trace;
+    h += `<div class="trace"><div class="big" style="${sprite(i, 2)}"></div><div><b>image ${i}</b><br><span style="color:${CC[D.cls[i]]}">${D.classes[D.cls[i]]}</span><br><span class="hint">orange line: its cluster at every layer, both rivers</span><br><button id="untrace">clear trace</button></div></div>`;
+  }
+  if (!S) {
+    h += `<h2>Hover a band</h2><div class="hint">One band = one cluster of images at one layer; height = number of images; fill = their classes.<br>One ribbon = images that move from a cluster to a cluster at the next layer.<br><br>Hover: its images, and where they sit in both rivers along depth (white). Click: pin. Click a thumbnail: trace that image.</div>`;
+  } else {
+    const R = M.rivers[S.r], O = M.rivers[1 - S.r], b = S.band, sp = R.sp;
+    let stay;
+    if (ST.mode === 'km') { const co = D.coarse[sp][String(ST.k)][S.l], j = co.ids.indexOf(S.id); stay = co.lump[j][j]; }
+    else stay = stayOf(sp, S.l, R.cols[S.l].map, S.id);
+    h += `<h2>${SHORT[sp]} · ${D.layers[S.l]} · cluster ${S.id}${ST.pin && !ST.hover ? ' · pinned' : ''}</h2>`;
+    h += `<div class="sub">${b.n} images · ${Math.round(100 * b.pur)}% ${D.classes[b.dom]} · lumped walk P(a → a) = ${stay.toFixed(2)}</div>`;
+    h += clsBar(b.cls, b.n);
+    const pick = S.list.slice().sort((x, y) => hash32(x) - hash32(y)).slice(0, 48);
+    h += `<div class="thumbs">${pick.map(i => `<div class="thumb" data-i="${i}" style="${sprite(i)}" title="image ${i}, ${D.classes[D.cls[i]]}"></div>`).join('')}</div>`;
+    // the same images in the other river at this layer
+    const oc = O.cols[S.l], tally = new Map();
+    for (const i of S.list) { const j = oc.pa[i]; if (!tally.has(j)) tally.set(j, new Array(10).fill(0)); tally.get(j)[D.cls[i]]++; }
+    const rows = [...tally.entries()].map(([j, cl]) => ({j, cl, n: cl.reduce((s, v) => s + v, 0)})).sort((a, b) => b.n - a.n);
+    h += `<div class="lbl">the same ${b.n} images in <b>${SHORT[O.sp]}</b> at ${D.layers[S.l]}</div>`;
+    for (const r of rows.slice(0, 7)) {
+      const ob = oc.bands[r.j];
+      h += `<div class="other"><span>cluster ${ob.id}</span><div style="width:100%">${clsBar(r.cl, b.n).replace('class="clsbar"', `class="clsbar" style="width:${100 * r.n / b.n}%"`)}</div><span>${r.n} of ${ob.n}</span></div>`;
+    }
+    if (rows.length > 7) h += `<div class="hint">+ ${rows.length - 7} more clusters</div>`;
+    h += `<div class="lbl">walk M<sub>l</sub> at ${D.layers[S.l]}, images ordered by k = 12 clusters (dark = more probability)</div>`;
+    h += `<div class="walks">${[R.sp, O.sp].map(s => `<figure><img src="../data/walk/${s}_${S.l}.png" alt=""><figcaption>${SHORT[s]}</figcaption></figure>`).join('')}</div>`;
+  }
+  el.innerHTML = h;
+  el.querySelectorAll('.thumb').forEach(t => t.onclick = () => { ST.trace = +t.dataset.i; update(false); });
+  const u = document.getElementById('untrace'); if (u) u.onclick = () => { ST.trace = null; update(false); };
+}
+
+// ---------------------------------------------------------------- controls and events
+function seg(id, items, get, set) {
+  const el = document.getElementById(id); el.innerHTML = '';
+  for (const [v, lab] of items) { const b = document.createElement('button'); b.textContent = lab; b.className = get() === v ? 'on' : '';
+    b.onclick = () => { set(v); update(true); }; el.append(b); }
+}
+function controls() {
+  seg('lower', [['slate', 'SLaTE'], ['slate_td', 'SLaTE through depth'], ['jd', 'joint diag.'], ['layer', 'own diffusion map']], () => ST.lower, v => { ST.lower = v; });
+  seg('kseg', D.ks.map(k => [k, 'k = ' + k]), () => ST.mode === 'km' ? ST.k : null, v => { ST.mode = 'km'; ST.k = v; });
+  seg('fill', [['class', 'class make-up'], ['dom', 'dominant class']], () => ST.fill, v => { ST.fill = v; });
+  const sl = document.getElementById('cslider'); sl.value = ST.c; document.getElementById('cval').textContent = ST.mode === 'merge' ? ST.c : '–';
+  sl.style.opacity = ST.mode === 'merge' ? 1 : 0.5;
+}
+document.getElementById('cslider').oninput = e => { ST.mode = 'merge'; ST.c = +e.target.value; update(true); };
+let timer = null;
+document.getElementById('play').onclick = () => {
+  if (timer) { clearInterval(timer); timer = null; document.getElementById('play').textContent = '▶ merge'; return; }
+  ST.mode = 'merge'; if (ST.c <= 2) ST.c = 32; document.getElementById('play').textContent = '■ stop';
+  timer = setInterval(() => { ST.c--; update(true); if (ST.c <= 2) document.getElementById('play').click(); }, 260);
+};
+function update(rebuild) {
+  if (rebuild) { build(); if (ST.pin && M.rivers[ST.pin.r].cols[ST.pin.l].pos.get(ST.pin.id) == null) ST.pin = null; }
+  controls(); draw(); panel(); writeHash();
+}
+function hit(mx, my) {
+  if (!M) return null;
+  for (const R of M.rivers) for (const col of R.cols) {
+    if (Math.abs(mx - X(col.l)) > BW / 2 + 4) continue;
+    for (const b of col.bands) if (my >= b.y0 - 1.5 && my <= b.y1 + 1.5) return {r: R.r, l: col.l, id: b.id};
+  }
+  return null;
+}
+cv.onmousemove = e => { const r = cv.getBoundingClientRect(), h = hit(e.clientX - r.left, e.clientY - r.top);
+  const same = (a, b) => a === b || (a && b && a.r === b.r && a.l === b.l && a.id === b.id);
+  cv.style.cursor = h ? 'pointer' : 'default';
+  if (!same(h, ST.hover)) { ST.hover = h; draw(); panel(); } };
+cv.onmouseleave = () => { if (ST.hover) { ST.hover = null; draw(); panel(); } };
+cv.onclick = e => { const r = cv.getBoundingClientRect(), h = hit(e.clientX - r.left, e.clientY - r.top);
+  ST.pin = h && !(ST.pin && ST.pin.r === h.r && ST.pin.l === h.l && ST.pin.id === h.id) ? h : null; ST.hover = null; update(false); };
+document.getElementById('legend').innerHTML = D.classes.map((n, c) => `<span><i style="background:${CC[c]}"></i>${n}</span>`).join('') +
+  `<span style="margin-left:auto">one band = one cluster at one layer (height = images) · one ribbon = images moving between clusters · ${N} probe images, ${D.net}</span>`;
+update(true);
+</script>
+</body></html>

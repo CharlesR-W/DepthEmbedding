@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cluster explorer · B · linked maps</title>
+<style>
+:root{
+  --bg:#0e1117; --surface:#161a22; --fg:#e6e9ef; --mute:#8b93a5; --line:#2a303c; --accent:#f59e5b;
+  --c0:#5b9cf0; --c1:#2fb3a3; --c2:#f2c14e; --c3:#ef5b8c; --c4:#8fb339; --c5:#f0883e; --c6:#3d9e5f; --c7:#d68ac6; --c8:#8c7cf2; --c9:#b98d6a;
+  --s0:#1b2433; --s1:#1d3352; --s2:#22477a; --s3:#2a5ea3; --s4:#3a78c9; --s5:#5b95e0; --s6:#86b4ef; --s7:#b9d5f7;
+  --left:#e6e9ef; --right:#f59e5b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;width:1400px}
+header{display:flex;align-items:center;gap:16px;padding:10px 18px 4px;white-space:nowrap}
+h1{font-size:16px;font-weight:600;margin:0 8px 0 0}
+.ctl{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{background:transparent;color:var(--mute);border:0;padding:4px 9px;font:inherit;font-size:12px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--surface);color:var(--fg);box-shadow:inset 0 -2px 0 var(--accent)}
+select{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:inherit;font-size:12px}
+input[type=range]{accent-color:var(--accent);width:100px}
+#nestv{min-width:52px;color:var(--fg)}
+#scrub{display:flex;align-items:center;gap:10px;padding:4px 18px 8px}
+#play{width:30px;height:26px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;font-size:12px}
+#ticks{position:relative;flex:1;display:grid;grid-template-columns:repeat(12,1fr);height:34px;cursor:pointer;user-select:none}
+#ticks div{border-left:1px solid var(--line);color:var(--mute);font-size:11px;padding:16px 0 0 5px;position:relative}
+#ticks div::before{content:"";position:absolute;left:-1px;top:0;width:1px;height:12px;background:var(--mute)}
+#ticks div.on{color:var(--fg);font-weight:600}
+#ticks div.on::after{content:"";position:absolute;left:-5px;top:2px;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+#scrubcap{color:var(--mute);font-size:11px;width:150px;text-align:right}
+#maps{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 18px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;position:relative}
+.ptitle{position:absolute;left:12px;top:8px;font-size:12px;color:var(--mute);pointer-events:none}
+.ptitle b{color:var(--fg);font-weight:600}
+.pcap{position:absolute;left:12px;bottom:7px;font-size:11px;color:var(--mute);pointer-events:none}
+.pkey{position:absolute;right:12px;bottom:7px;font-size:11px;color:var(--mute);pointer-events:none;text-align:right}
+canvas.map{display:block;width:100%;height:540px}
+#bottom{display:grid;grid-template-columns:320px 410px 1fr;gap:14px;padding:12px 18px 18px}
+#bottom .panel{padding:8px 10px}
+.h{font-size:12px;color:var(--mute);margin-bottom:4px}
+.h b{color:var(--fg);font-weight:600}
+#mat{display:block;width:298px;height:262px;cursor:crosshair}
+canvas.chart{display:block;width:388px}
+#tray{height:310px;overflow:hidden}
+#trayhead{font-size:13px;margin-bottom:6px;min-height:18px}
+#trayhead .pin{color:var(--accent);font-size:11px;margin-left:6px}
+#classbar:empty{display:none}
+#classbar{display:flex;height:12px;border-radius:3px;overflow:hidden;margin-bottom:3px;background:var(--line)}
+#classlab{display:flex;font-size:10px;color:var(--mute);margin-bottom:8px;height:13px}
+#thumbs{display:flex;flex-wrap:wrap;gap:2px}
+.th{width:32px;height:32px;background-image:url(../data/sprite.png);background-size:1600px 1280px;image-rendering:pixelated;border-bottom:2px solid transparent}
+#more{color:var(--mute);font-size:11px;margin-top:4px}
+#tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:5px;font-size:11px;display:none;z-index:9;color:var(--fg)}
+#tip .big{width:64px;height:64px;background-image:url(../data/sprite.png);background-size:3200px 2560px;image-rendering:pixelated;margin-bottom:3px}
+.ph{color:var(--mute);font-style:italic}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cluster explorer</h1>
+  <div class="ctl">right map
+    <select id="right">
+      <option value="slate">SLaTE (per layer)</option>
+      <option value="slate_td">SLaTE through depth</option>
+      <option value="jd">joint diagonalisation</option>
+      <option value="layer">layer diffusion map</option>
+    </select></div>
+  <div class="ctl">k <span class="seg" id="kseg"></span>
+    &nbsp;nested <input type="range" id="nest" min="2" max="33" step="1" value="33"><span id="nestv">off</span></div>
+  <div class="ctl">colour by <span class="seg" id="colseg"></span></div>
+  <div class="ctl">show <span class="seg" id="modeseg"></span></div>
+</header>
+<div id="scrub"><button id="play" title="play through depth">▶</button><div id="ticks"></div><div id="scrubcap"></div></div>
+<div id="maps">
+  <div class="panel"><canvas class="map" id="mapL"></canvas><div class="ptitle" id="titleL"></div><div class="pcap" id="capL"></div><div class="pkey" id="keyL"></div></div>
+  <div class="panel"><canvas class="map" id="mapR"></canvas><div class="ptitle" id="titleR"></div><div class="pcap" id="capR"></div><div class="pkey" id="keyR"></div></div>
+</div>
+<div id="bottom">
+  <div class="panel"><div class="h" id="math"></div><canvas id="mat"></canvas></div>
+  <div class="panel">
+    <div class="h" id="arih"></div><canvas class="chart" id="ari" style="height:100px"></canvas>
+    <div class="h" id="kepth" style="margin-top:8px"></div><canvas class="chart" id="kept" style="height:118px"></canvas>
+  </div>
+  <div class="panel" id="tray"><div id="trayhead"></div><div id="classbar"></div><div id="classlab"></div><div id="thumbs"></div><div id="more"></div></div>
+</div>
+<div id="tip"></div>
+<script src="../data/bundle.js"></script>
+<script>
+(() => {
+const D = window.CX;
+if (!D) { document.body.insertAdjacentHTML('beforeend', '<p style="padding:20px">bundle.js missing: run cx/prep.py</p>'); return; }
+const N = D.n, L = D.layers.length, KS = D.ks;
+const $ = id => document.getElementById(id);
+const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const CLS = D.classes.map((_, i) => cssv('--c' + i));
+const SEQ = [0,1,2,3,4,5,6,7].map(i => cssv('--s' + i));
+const C = { fg: cssv('--fg'), mute: cssv('--mute'), line: cssv('--line'), accent: cssv('--accent'), surface: cssv('--surface'), left: cssv('--left'), right: cssv('--right') };
+const NAME = { raw: 'raw activations', slate: 'SLaTE', slate_td: 'SLaTE through depth', jd: 'joint diag.', layer: 'layer diffusion' };
+const XYTITLE = { raw: 'first two principal axes', slate: 'first two SLaTE coordinates', jd: 'first two joint-diagonalisation coordinates', layer: "first two diffusion coordinates of the layer's walk" };
+const DPR = window.devicePixelRatio || 1;
+
+// ---------- state (mirrored in the URL hash) ----------
+const S = { layer: 6, right: 'slate', k: 12, nest: 0, colour: 'right', mode: 'images', pin: null };
+for (const kv of location.hash.slice(1).split('&')) {
+  const [a, b] = kv.split('='); if (!b) continue;
+  if (a === 'layer') S.layer = isNaN(+b) ? Math.max(0, D.layers.indexOf(b)) : +b;
+  else if (a === 'k' || a === 'nest') S[a] = +b;
+  else if (a in S) S[a] = decodeURIComponent(b);
+}
+if (S.pin) { const m = S.pin.match(/^([LR])(\d+)$|^C(\d+)_(\d+)$/); S.pin = m ? (m[1] ? { p: m[1], row: +m[2] } : { cell: [+m[3], +m[4]] }) : null; }
+let hover = null;
+const writeHash = () => {
+  const pin = S.pin ? (S.pin.cell ? `C${S.pin.cell[0]}_${S.pin.cell[1]}` : S.pin.p + S.pin.row) : '';
+  history.replaceState(null, '', `#layer=${S.layer}&right=${S.right}&k=${S.k}&nest=${S.nest}&colour=${S.colour}&mode=${S.mode}` + (pin ? '&pin=' + pin : ''));
+};
+
+// ---------- colours ----------
+function hex2hsl(h) {
+  const r = parseInt(h.slice(1, 3), 16) / 255, g = parseInt(h.slice(3, 5), 16) / 255, b = parseInt(h.slice(5, 7), 16) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let hh = 0, s = 0;
+  if (mx !== mn) { const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn);
+    hh = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hh *= 60; }
+  return [hh, s * 100, l * 100];
+}
+const HUE = [0, 16, -16, 30, -30, 8, -8, 40, -40], LUM = [0, 13, -12, 21, -19, 6, -6, 27, -24];
+function shade(c, r) { const [h, s, l] = hex2hsl(c); r %= HUE.length;
+  return `hsl(${(h + HUE[r] + 360) % 360},${Math.min(95, s)}%,${Math.max(28, Math.min(84, l + LUM[r]))}%)`; }
+
+// ---------- partitions ----------
+// a partition: ids (bundle cluster ids), li (row per image), size, lump (rows sum to 1), cls counts, kept|null, stay, col, dom
+const cache = new Map();
+function finish(p) {
+  const k = p.ids.length; p.dom = p.cls.map(c => c.indexOf(Math.max(...c)));
+  const rank = new Array(k), seen = {};
+  [...Array(k).keys()].sort((a, b) => p.dom[a] - p.dom[b] || p.size[b] - p.size[a]).forEach(i => { seen[p.dom[i]] = (seen[p.dom[i]] || 0); rank[i] = seen[p.dom[i]]++; });
+  p.col = p.ids.map((_, i) => shade(CLS[p.dom[i]], rank[i])); return p;
+}
+function part(space, layer) {
+  const key = `${space}|${layer}|${S.nest || 'k' + S.k}`;
+  if (cache.has(key)) return cache.get(key);
+  let p;
+  if (!S.nest) {
+    const c = D.coarse[space][S.k][layer], lab = D.labels[space][S.k][layer], pos = {};
+    c.ids.forEach((id, i) => pos[id] = i);
+    p = { space, ids: c.ids, li: Int16Array.from(lab, x => pos[x]), size: c.size, lump: c.lump, cls: c.cls, kept: c.kept, stay: c.stay };
+  } else {
+    // nested: apply the first m merges to the k = 32 partition; the lumped walk of a union is exact from the k = 32 flows
+    const c = D.coarse[space]['32'][layer], lab = D.labels[space]['32'][layer], mg = D.merges[space][layer];
+    const rep = {}; c.ids.forEach(id => rep[id] = id);
+    const m = Math.max(0, Math.min(mg.length, c.ids.length - S.nest));
+    for (let t = 0; t < m; t++) { const [a, b] = mg[t]; for (const id in rep) if (rep[id] === b) rep[id] = a; }
+    const ids = [...new Set(c.ids.map(id => rep[id]))].sort((a, b) => a - b), pos = {}; ids.forEach((id, i) => pos[id] = i);
+    const k = ids.length, F = ids.map(() => new Array(k).fill(0)), size = new Array(k).fill(0), cls = ids.map(() => new Array(10).fill(0));
+    c.ids.forEach((id, i) => { const A = pos[rep[id]]; size[A] += c.size[i]; c.cls[i].forEach((v, j) => cls[A][j] += v);
+      c.ids.forEach((id2, j) => F[A][pos[rep[id2]]] += c.size[i] * c.lump[i][j]); });
+    const lump = F.map((r, a) => r.map(v => v / size[a]));
+    p = { space, ids, li: Int16Array.from(lab, x => pos[rep[x]]), size, lump, cls, kept: null, stay: F.reduce((s, r, a) => s + r[a], 0) / N, nested: m };
+  }
+  finish(p); cache.set(key, p); return p;
+}
+const classPart = { li: Int16Array.from(D.cls), ids: D.classes.map((_, i) => i), col: CLS, isClass: true };
+
+function ari(a, b) {
+  const ka = Math.max(...a) + 1, kb = Math.max(...b) + 1, T = new Float64Array(ka * kb), ra = new Float64Array(ka), rb = new Float64Array(kb);
+  for (let i = 0; i < N; i++) { T[a[i] * kb + b[i]]++; ra[a[i]]++; rb[b[i]]++; }
+  const c2 = x => x * (x - 1) / 2; let s = 0, sa = 0, sb = 0;
+  for (const v of T) s += c2(v); for (const v of ra) sa += c2(v); for (const v of rb) sb += c2(v);
+  const e = sa * sb / c2(N), mx = (sa + sb) / 2; return (s - e) / (mx - e);
+}
+
+// ---------- maps ----------
+const maps = ['L', 'R'].map(side => {
+  const cv = $('map' + side), m = { side, cv, ctx: cv.getContext('2d'), from: null, to: null, t0: 0, cur: new Float32Array(2 * N), pos: new Float32Array(2 * N), nodes: [] };
+  return m;
+});
+const xyOf = (m) => { const sp = m.side === 'L' ? 'raw' : (S.right === 'slate_td' ? 'slate' : S.right); return D.xy[sp][S.layer]; };
+const spaceOf = m => m.side === 'L' ? 'raw' : S.right;
+function target(m, instant) {
+  const xy = xyOf(m), to = new Float32Array(2 * N);
+  for (let i = 0; i < N; i++) { to[2 * i] = xy[i][0]; to[2 * i + 1] = xy[i][1]; }
+  m.from = instant || !m.to ? to : Float32Array.from(m.cur); m.to = to; m.t0 = performance.now();
+}
+function sizeCanvas(cv) { const r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * DPR); cv.height = Math.round(r.height * DPR); }
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+let cAnim = S.mode === 'clusters' ? 1 : 0;
+
+const partL = () => part('raw', S.layer), partR = () => part(S.right, S.layer);
+function nodePart(m) { return S.colour === 'left' ? partL() : S.colour === 'right' ? partR() : (m.side === 'L' ? partL() : partR()); }
+function colourPart() { return S.colour === 'left' ? partL() : S.colour === 'right' ? partR() : classPart; }
+function hlTest() {
+  const h = hover || S.pin; if (!h) return null;
+  if (h.cell) { const a = partL().li, b = partR().li; return i => a[i] === h.cell[0] && b[i] === h.cell[1]; }
+  const p = h.p === 'L' ? partL() : partR(); return i => p.li[i] === h.row;
+}
+function hlNode(np) { const h = hover || S.pin; if (!h || h.cell) return -1; return (h.p === 'L' ? partL() : partR()) === np ? h.row : -1; }
+
+function drawMap(m, now) {
+  const { cv, ctx } = m, W = cv.width, H = cv.height, pad = 26 * DPR, sz = Math.min(W, H - 30 * DPR) - 2 * pad;
+  const ox = (W - sz) / 2, oy = (H - sz) / 2 - 4 * DPR, sc = sz / 1000;
+  const t = Math.min(1, (now - m.t0) / 700), e = ease(t);
+  for (let i = 0; i < 2 * N; i++) m.cur[i] = m.from[i] + (m.to[i] - m.from[i]) * e;
+  const np = nodePart(m), k = np.ids.length, cx = new Float64Array(k), cy = new Float64Array(k), cn = new Float64Array(k);
+  for (let i = 0; i < N; i++) { const r = np.li[i]; cx[r] += m.cur[2 * i]; cy[r] += m.cur[2 * i + 1]; cn[r]++; }
+  for (let r = 0; r < k; r++) { cx[r] = ox + sc * cx[r] / cn[r]; cy[r] = oy + sc * (1000 - cy[r] / cn[r]); }
+  for (let i = 0; i < N; i++) {
+    const x = ox + sc * m.cur[2 * i], y = oy + sc * (1000 - m.cur[2 * i + 1]), r = np.li[i];
+    m.pos[2 * i] = x + (cx[r] - x) * cAnim; m.pos[2 * i + 1] = y + (cy[r] - y) * cAnim;
+  }
+  ctx.clearRect(0, 0, W, H);
+  const cp = colourPart(), hl = hlTest(), pr = 2.1 * DPR;
+  ctx.globalAlpha = (hl ? .16 : .85) * (1 - .9 * cAnim);
+  for (let i = 0; i < N; i++) { if (hl && hl(i)) continue; ctx.fillStyle = cp.col[cp.li[i]]; ctx.fillRect(m.pos[2 * i] - pr, m.pos[2 * i + 1] - pr, 2 * pr, 2 * pr); }
+  if (hl) { ctx.globalAlpha = 1 - .7 * cAnim; const r2 = 2.8 * DPR;
+    for (let i = 0; i < N; i++) if (hl(i)) { ctx.fillStyle = cp.col[cp.li[i]]; ctx.beginPath(); ctx.arc(m.pos[2 * i], m.pos[2 * i + 1], r2, 0, 7); ctx.fill(); ctx.strokeStyle = C.fg; ctx.lineWidth = .7 * DPR; ctx.stroke(); } }
+  if (hover && hover.i != null && hover.side) { const i = hover.i; ctx.globalAlpha = 1; ctx.strokeStyle = C.accent; ctx.lineWidth = 2 * DPR; ctx.beginPath(); ctx.arc(m.pos[2 * i], m.pos[2 * i + 1], 6 * DPR, 0, 7); ctx.stroke(); }
+  // quotient chain: nodes + lumped walk
+  m.nodes = [];
+  if (cAnim > .02) {
+    const R = 58 * DPR, rad = np.size.map(s => Math.max(4 * DPR, R * Math.sqrt(s / N))), hn = hlNode(np), EW = 160 * DPR;
+    ctx.globalAlpha = cAnim; ctx.lineCap = 'butt';
+    for (let a = 0; a < k; a++) for (let b = a + 1; b < k; b++) {
+      const pab = np.lump[a][b], pba = np.lump[b][a]; if ((pab + pba) * EW < .6 * DPR) continue;
+      const dx = cx[b] - cx[a], dy = cy[b] - cy[a], d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+      const sx = cx[a] + ux * rad[a], sy = cy[a] + uy * rad[a], ex = cx[b] - ux * rad[b], ey = cy[b] - uy * rad[b], mx = (sx + ex) / 2, my = (sy + ey) / 2;
+      const on = hn === a || hn === b;
+      ctx.strokeStyle = on ? C.accent : C.mute; ctx.globalAlpha = cAnim * (hn >= 0 && !on ? .15 : .7);
+      ctx.lineWidth = Math.min(18 * DPR, pab * EW); ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(mx, my); ctx.stroke();
+      ctx.lineWidth = Math.min(18 * DPR, pba * EW); ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(ex, ey); ctx.stroke();
+    }
+    for (let a = 0; a < k; a++) {
+      const r = rad[a], tot = np.size[a]; let ang = -Math.PI / 2;
+      ctx.globalAlpha = cAnim * (hn >= 0 && hn !== a ? .35 : 1);
+      if (np.cls) np.cls[a].forEach((v, j) => { if (!v) return; const a2 = ang + 2 * Math.PI * v / tot;
+        ctx.fillStyle = CLS[j]; ctx.beginPath(); ctx.moveTo(cx[a], cy[a]); ctx.arc(cx[a], cy[a], r, ang, a2); ctx.closePath(); ctx.fill(); ang = a2; });
+      ctx.strokeStyle = C.surface; ctx.lineWidth = 1 * DPR; ctx.beginPath(); ctx.arc(cx[a], cy[a], r, 0, 7); ctx.stroke();
+      // stay arc: P(a -> a)
+      ctx.lineWidth = 3 * DPR; ctx.strokeStyle = C.line; ctx.beginPath(); ctx.arc(cx[a], cy[a], r + 4 * DPR, 0, 7); ctx.stroke();
+      ctx.strokeStyle = hn === a ? C.accent : C.fg; ctx.beginPath(); ctx.arc(cx[a], cy[a], r + 4 * DPR, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * np.lump[a][a]); ctx.stroke();
+      m.nodes.push({ x: cx[a], y: cy[a], r: r + 6 * DPR, row: a });
+    }
+  }
+  ctx.globalAlpha = 1;
+  m.np = np;
+}
+
+// ---------- matrix ----------
+const mat = $('mat'); let matGeo = null;
+function drawMatrix() {
+  const ctx = mat.getContext('2d'), W = mat.width, pl = partL(), pr = partR(), ka = pl.ids.length, kb = pr.ids.length;
+  const T = Array.from({ length: ka }, () => new Array(kb).fill(0));
+  for (let i = 0; i < N; i++) T[pl.li[i]][pr.li[i]]++;
+  const mx = Math.max(...T.flat()), m0 = 16 * DPR, cs = Math.min((W - m0 - 2) / kb, (mat.height - m0 - 2) / ka);
+  matGeo = { m0, cs, ka, kb };
+  ctx.clearRect(0, 0, W, mat.height);
+  const h = hover || S.pin;
+  for (let a = 0; a < ka; a++) for (let b = 0; b < kb; b++) {
+    const v = T[a][b] / mx; ctx.fillStyle = v === 0 ? C.surface : SEQ[Math.min(7, 1 + Math.floor(Math.sqrt(v) * 7))];
+    ctx.fillRect(m0 + b * cs, m0 + a * cs, cs - (cs > 6 ? 1 : 0), cs - (cs > 6 ? 1 : 0));
+    if (cs > 26 * DPR && T[a][b]) { ctx.fillStyle = v > .45 ? '#0e1117' : C.fg; ctx.font = `${10 * DPR}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(T[a][b], m0 + (b + .5) * cs, m0 + (a + .5) * cs); }
+  }
+  for (let a = 0; a < ka; a++) { ctx.fillStyle = pl.col[a]; ctx.fillRect(2, m0 + a * cs + 1, m0 - 5, cs - 2); }
+  for (let b = 0; b < kb; b++) { ctx.fillStyle = pr.col[b]; ctx.fillRect(m0 + b * cs + 1, 2, cs - 2, m0 - 5); }
+  if (h) { ctx.strokeStyle = C.accent; ctx.lineWidth = 2 * DPR;
+    if (h.cell) ctx.strokeRect(m0 + h.cell[1] * cs, m0 + h.cell[0] * cs, cs - 1, cs - 1);
+    else if (h.p === 'L') ctx.strokeRect(m0, m0 + h.row * cs, kb * cs, cs);
+    else ctx.strokeRect(m0 + h.row * cs, m0, cs, ka * cs); }
+  $('math').innerHTML = `<b>contingency</b> · rows raw, columns ${NAME[S.right]} · shade = shared images<br><b>adjusted Rand index ${ari(pl.li, pr.li).toFixed(2)}</b>`;
+}
+mat.addEventListener('mousemove', ev => {
+  if (!matGeo) return; const r = mat.getBoundingClientRect(), x = (ev.clientX - r.left) * DPR, y = (ev.clientY - r.top) * DPR, { m0, cs, ka, kb } = matGeo;
+  const b = Math.floor((x - m0) / cs), a = Math.floor((y - m0) / cs);
+  if (x < m0 && a >= 0 && a < ka) hover = { p: 'L', row: a };
+  else if (y < m0 && b >= 0 && b < kb) hover = { p: 'R', row: b };
+  else if (a >= 0 && a < ka && b >= 0 && b < kb) hover = { cell: [a, b] };
+  else hover = null;
+  dirty = true;
+});
+mat.addEventListener('mouseleave', () => { hover = null; dirty = true; });
+mat.addEventListener('click', () => { S.pin = hover && !same(hover, S.pin) ? hover : null; writeHash(); dirty = true; });
+const same = (a, b) => a && b && JSON.stringify({ p: a.p, row: a.row, cell: a.cell }) === JSON.stringify({ p: b.p, row: b.row, cell: b.cell });
+
+// ---------- line charts against layer ----------
+function chart(cv, series, yMax, yLab) {
+  const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, l = 34 * DPR, r = 10 * DPR, t = 8 * DPR, b = 18 * DPR;
+  const X = i => l + (W - l - r) * i / (L - 1), Y = v => t + (H - t - b) * (1 - v / yMax);
+  ctx.clearRect(0, 0, W, H); ctx.font = `${10 * DPR}px system-ui`; ctx.fillStyle = C.mute; ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+  for (const v of [0, .5, 1]) { ctx.beginPath(); ctx.moveTo(l, Y(v)); ctx.lineTo(W - r, Y(v)); ctx.stroke(); ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(v.toFixed(1), l - 4 * DPR, Y(v)); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  D.layers.forEach((n, i) => { if (i % 2 === 0 || i === L - 1) ctx.fillText(n, X(i), H - b + 4 * DPR); });
+  ctx.strokeStyle = C.accent; ctx.globalAlpha = .35; ctx.lineWidth = 6 * DPR; ctx.beginPath(); ctx.moveTo(X(S.layer), t); ctx.lineTo(X(S.layer), H - b); ctx.stroke(); ctx.globalAlpha = 1;
+  for (const s of series) {
+    ctx.strokeStyle = s.c; ctx.lineWidth = (s.w || 2) * DPR; ctx.setLineDash((s.dash || []).map(d => d * DPR)); ctx.beginPath();
+    let on = false; s.v.forEach((v, i) => { if (v == null) { on = false; return; } on ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v)); on = true; }); ctx.stroke(); ctx.setLineDash([]);
+    const v = s.v[S.layer]; if (v != null && !s.dash) { ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(X(S.layer), Y(v), 3.5 * DPR, 0, 7); ctx.fill(); }
+  }
+}
+const sw = (c, dash) => `<svg width="18" height="8"><line x1="0" y1="4" x2="18" y2="4" stroke="${c}" stroke-width="2" ${dash ? `stroke-dasharray="${dash}"` : ''}/></svg>`;
+function drawCharts() {
+  const aR = [], aLc = [], aRc = [], kL = [], kR = [];
+  for (let l = 0; l < L; l++) { const a = part('raw', l), b = part(S.right, l); aR.push(ari(a.li, b.li)); aLc.push(ari(a.li, classPart.li)); aRc.push(ari(b.li, classPart.li)); kL.push(a.kept); kR.push(b.kept); }
+  chart($('ari'), [{ v: aLc, c: C.left, w: 1, dash: [2, 3] }, { v: aRc, c: C.right, w: 1, dash: [2, 3] }, { v: aR, c: C.accent, w: 2.5 }], 1);
+  $('arih').innerHTML = `<b>adjusted Rand index</b> against layer ${sw(C.accent)} raw vs ${NAME[S.right]} <b>${aR[S.layer].toFixed(2)}</b> &nbsp;${sw(C.left, '2 3')} raw vs class &nbsp;${sw(C.right, '2 3')} ${NAME[S.right]} vs class`;
+  if (S.nest) {
+    chart($('kept'), [], 1);
+    $('kepth').innerHTML = `<b>χ² kept, share of the optimum</b> <span class="ph">not computed yet for nested merges (only at k = ${KS.join(', ')})</span>`;
+  } else {
+    const kr = D.kept_random[S.k], kc = D.kept_class;
+    chart($('kept'), [{ v: kc, c: C.mute, w: 1.2, dash: [1, 3] }, { v: kr, c: C.mute, w: 1.2, dash: [5, 4] }, { v: kL, c: C.left }, { v: kR, c: C.right }], 1);
+    const f = v => v.toFixed(2);
+    $('kepth').innerHTML = `<b>χ² kept, share of the optimum</b> · k = ${S.k}<br>${sw(C.left)} raw <b>${f(kL[S.layer])}</b> &nbsp;${sw(C.right)} ${NAME[S.right]} <b>${f(kR[S.layer])}</b> &nbsp;${sw(C.mute, '5 4')} random ${f(kr[S.layer])} &nbsp;${sw(C.mute, '1 3')} class (k = 10) ${f(kc[S.layer])}`;
+  }
+}
+
+// ---------- tray ----------
+function drawTray() {
+  const h = hover && (hover.p || hover.cell) ? hover : S.pin, head = $('trayhead'), bar = $('classbar'), lab = $('classlab'), th = $('thumbs'), more = $('more');
+  if (!h) { head.innerHTML = '<span class="ph">hover a point, node, or matrix row / column / cell; click to pin</span>'; bar.innerHTML = lab.innerHTML = th.innerHTML = more.textContent = ''; return; }
+  const test = hlTest(), mem = []; for (let i = 0; i < N; i++) if (test(i)) mem.push(i);
+  const pl = partL(), pr = partR(), cc = new Array(10).fill(0); mem.forEach(i => cc[D.cls[i]]++);
+  const dot = c => `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${c};vertical-align:-1px"></span>`;
+  const desc = h.cell ? `${dot(pl.col[h.cell[0]])} raw cluster ${h.cell[0] + 1} ∩ ${dot(pr.col[h.cell[1]])} ${NAME[S.right]} cluster ${h.cell[1] + 1}`
+    : h.p === 'L' ? `${dot(pl.col[h.row])} raw cluster ${h.row + 1}` : `${dot(pr.col[h.row])} ${NAME[S.right]} cluster ${h.row + 1}`;
+  let extra = '';
+  if (!h.cell) { const p = h.p === 'L' ? pl : pr; extra = ` · P(a → a) ${p.lump[h.row][h.row].toFixed(2)}`; }
+  head.innerHTML = `${desc} · <b>${mem.length}</b> images${extra} · ${D.layers[S.layer]}` + (S.pin && same(h, S.pin) ? '<span class="pin">pinned</span>' : '');
+  bar.innerHTML = cc.map((v, j) => v ? `<div style="width:${100 * v / mem.length}%;background:${CLS[j]}" title="${D.classes[j]} ${v}"></div>` : '').join('');
+  lab.innerHTML = cc.map((v, j) => v / mem.length > .08 ? `<div style="width:${100 * v / mem.length}%;overflow:hidden;white-space:nowrap">${D.classes[j]} ${v}</div>` : (v ? `<div style="width:${100 * v / mem.length}%"></div>` : '')).join('');
+  const show = mem.slice().sort((a, b) => D.cls[a] - D.cls[b]).slice(0, 136);
+  th.innerHTML = show.map(i => `<div class="th" style="background-position:${-(i % 50) * 32}px ${-Math.floor(i / 50) * 32}px;border-color:${CLS[D.cls[i]]}" title="#${i} ${D.classes[D.cls[i]]}"></div>`).join('');
+  more.textContent = mem.length > show.length ? `+ ${mem.length - show.length} more` : '';
+}
+
+// ---------- pointer on maps ----------
+const tip = $('tip');
+maps.forEach(m => {
+  m.cv.addEventListener('mousemove', ev => {
+    const r = m.cv.getBoundingClientRect(), x = (ev.clientX - r.left) * DPR, y = (ev.clientY - r.top) * DPR;
+    hover = null; tip.style.display = 'none';
+    if (cAnim > .5) {
+      let best = null; for (const n of m.nodes) { const d = Math.hypot(n.x - x, n.y - y); if (d < n.r && (!best || d < best.d)) best = { d, n }; }
+      if (best) { const np = m.np; hover = { p: np === partL() ? 'L' : 'R', row: best.n.row };
+        tip.innerHTML = `size ${np.size[best.n.row]} · P(a → a) ${np.lump[best.n.row][best.n.row].toFixed(2)}`; tip.style.display = 'block'; tip.style.left = ev.clientX + 14 + 'px'; tip.style.top = ev.clientY + 10 + 'px'; }
+    } else {
+      let bi = -1, bd = (8 * DPR) ** 2;
+      for (let i = 0; i < N; i++) { const d = (m.pos[2 * i] - x) ** 2 + (m.pos[2 * i + 1] - y) ** 2; if (d < bd) { bd = d; bi = i; } }
+      if (bi >= 0) { const np = nodePart(m); hover = { p: np === partL() ? 'L' : 'R', row: np.li[bi], i: bi, side: m.side };
+        tip.innerHTML = `<div class="big" style="background-position:${-(bi % 50) * 64}px ${-Math.floor(bi / 50) * 64}px"></div>#${bi} · ${D.classes[D.cls[bi]]}<br>raw ${partL().li[bi] + 1} · ${NAME[S.right]} ${partR().li[bi] + 1}`;
+        tip.style.display = 'block'; tip.style.left = ev.clientX + 14 + 'px'; tip.style.top = ev.clientY + 10 + 'px'; }
+    }
+    dirty = true;
+  });
+  m.cv.addEventListener('mouseleave', () => { hover = null; tip.style.display = 'none'; dirty = true; });
+  m.cv.addEventListener('click', () => { const h = hover ? { p: hover.p, row: hover.row } : null; S.pin = h && !same(h, S.pin) ? h : null; writeHash(); dirty = true; });
+});
+
+// ---------- controls ----------
+function seg(el, items, get, set) {
+  el.innerHTML = items.map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('');
+  const upd = () => el.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(get())));
+  el.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; set(b.dataset.v); upd(); }); upd(); return upd;
+}
+const updK = seg($('kseg'), KS.map(k => [k, k]), () => S.nest ? '' : S.k, v => { S.k = +v; S.nest = 0; $('nest').value = 33; changed(); });
+const updCol = seg($('colseg'), [['left', 'raw clusters'], ['right', 'right clusters'], ['class', 'class']], () => S.colour, v => { S.colour = v; changed(); });
+seg($('modeseg'), [['images', 'images'], ['clusters', 'clusters']], () => S.mode, v => { S.mode = v; changed(); });
+$('right').value = S.right;
+$('right').addEventListener('change', e => { S.right = e.target.value; S.pin = null; target(maps[1]); changed(); });
+$('nest').value = S.nest || 33;
+$('nest').addEventListener('input', e => { const v = +e.target.value; S.nest = v > 32 ? 0 : v; S.pin = null; updK(); changed(); });
+const ticks = $('ticks'); ticks.innerHTML = D.layers.map(n => `<div>${n}</div>`).join('');
+const setLayer = l => { if (l === S.layer) return; S.layer = l; maps.forEach(m => target(m)); changed(); };
+const tickAt = ev => { const r = ticks.getBoundingClientRect(); return Math.max(0, Math.min(L - 1, Math.floor((ev.clientX - r.left) / r.width * L))); };
+let drag = false;
+ticks.addEventListener('pointerdown', ev => { drag = true; ticks.setPointerCapture(ev.pointerId); setLayer(tickAt(ev)); });
+ticks.addEventListener('pointermove', ev => { if (drag) setLayer(tickAt(ev)); });
+ticks.addEventListener('pointerup', () => drag = false);
+let timer = null;
+$('play').addEventListener('click', () => {
+  if (timer) { clearInterval(timer); timer = null; $('play').textContent = '▶'; return; }
+  $('play').textContent = '❚❚'; timer = setInterval(() => setLayer((S.layer + 1) % L), 1300);
+});
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') setLayer(Math.min(L - 1, S.layer + 1)); if (e.key === 'ArrowLeft') setLayer(Math.max(0, S.layer - 1)); });
+
+function changed() {
+  if (S.pin && !S.pin.cell && (S.pin.p === 'L' ? partL() : partR()).ids.length <= S.pin.row) S.pin = null;
+  if (S.pin && S.pin.cell && (partL().ids.length <= S.pin.cell[0] || partR().ids.length <= S.pin.cell[1])) S.pin = null;
+  writeHash(); updText(); drawCharts(); dirty = true;
+}
+function updText() {
+  ticks.querySelectorAll('div').forEach((d, i) => d.classList.toggle('on', i === S.layer));
+  const pl = partL(), pr = partR(), kl = S.nest ? `${pl.ids.length} / ${pr.ids.length} clusters after nested merges from 32` : `k = ${S.k}`;
+  $('nestv').textContent = S.nest ? `${S.nest} clusters` : 'off';
+  $('scrubcap').textContent = `layer ${S.layer + 1} of ${L} · ${D.layers[S.layer]}`;
+  $('titleL').innerHTML = `<b>raw activations</b> · ${XYTITLE.raw}`;
+  const xs = S.right === 'slate_td' ? 'slate' : S.right;
+  $('titleR').innerHTML = `<b>${NAME[S.right]}</b> · ${XYTITLE[xs]}`;
+  const colName = S.colour === 'class' ? 'class' : (S.colour === 'left' ? 'raw clusters' : NAME[S.right] + ' clusters');
+  const cap = p => `${p.ids.length} clusters · mean P(a → a) ${p.stay.toFixed(2)} · χ² kept ${p.kept == null ? '<span class="ph">not computed</span>' : p.kept.toFixed(2)}`;
+  $('capL').innerHTML = `one dot = one image · colour = ${colName}<br>raw: ${cap(pl)}`;
+  $('capR').innerHTML = `one dot = one image · colour = ${colName}<br>${NAME[S.right]}: ${cap(pr)}` + (S.right === 'slate_td' && !S.nest ? ` (k = ${S.k} over all layers)` : '');
+  const key = S.mode === 'clusters' ? 'node = cluster · area = size · pie = classes<br>edge half-width = P(a → b) from that end · outer arc = P(a → a)' : '';
+  $('keyL').innerHTML = $('keyR').innerHTML = key;
+}
+
+// ---------- loop ----------
+let dirty = true;
+function resize() { maps.forEach(m => sizeCanvas(m.cv)); sizeCanvas(mat); sizeCanvas($('ari')); sizeCanvas($('kept')); drawCharts(); dirty = true; }
+function frame(now) {
+  const goal = S.mode === 'clusters' ? 1 : 0, moving = maps.some(m => now - m.t0 < 720);
+  if (Math.abs(cAnim - goal) > .001) { cAnim += (goal - cAnim) * .12; if (Math.abs(cAnim - goal) < .003) cAnim = goal; dirty = true; }
+  if (dirty || moving) { maps.forEach(m => drawMap(m, now)); drawMatrix(); drawTray(); dirty = false; }
+  requestAnimationFrame(frame);
+}
+maps.forEach(m => target(m, true));
+addEventListener('resize', resize);
+resize(); updText(); writeHash();
+maps.forEach(m => drawMap(m, performance.now() + 1000)); drawMatrix(); drawTray();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
