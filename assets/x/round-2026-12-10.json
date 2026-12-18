@@ -1,0 +1,20 @@
+{
+ "card": {
+  "answer": "k-NN, entropic and SNEkhorn affinities give the same subspace; vMF and 1 − arccos/π kernels give a different one, and no affinity wins every measure. Two seeds agree far above the within-class null; per-mode readouts depend on the chosen eigenvectors.",
+  "numbers": [
+   "{{fact:x.round-2026-12-10.same.min}}–{{fact:x.round-2026-12-10.same.max}} subspace overlap of k-NN, entropic and SNEkhorn maps with the default 15-NN map",
+   "{{fact:x.round-2026-12-10.ctl.default.rotation_displacement}} cosine of two seeds’ displacements between layers; within-class null reaches {{fact:x.round-2026-12-10.ctl.within.move}}",
+   "{{fact:x.round-2026-12-10.k.monotone}} of {{fact:x.round-2026-12-10.k.n}} network pairs: overlap monotone in K",
+   "{{fact:x.round-2026-12-10.sne.valid}} of {{fact:x.round-2026-12-10.sne.expected}} SNEkhorn fits validated"
+  ],
+  "thumb": "assets/fig/x_round-2026-12-10_thumb.webp"
+ },
+ "pins": {
+  "site/assets/x/robustness.facts.json": "5611bb8302a3858d8e89acc4839dcfdace66090aaab219bda768990a10512746",
+  "site/assets/x/robustness.measurements.json": "be7ca39ac967af2675551b9d24a9a119368472efad1429ac1432c7a010c078c6",
+  "rob/audit_site.md": "45cce020ec3ad7136d4d9a6b070dd1d49c5915b11d0fde5bba9b532ef7f33c77",
+  "CoherentModes/pages/audit-2026-12.html": "bc50165d013285c4f15e24f05eda1421c4b6c973c142564439d8d2359ef64702",
+  "cg/results/pooled.json": "c254545ab9487ce3a040a19cdebd1a90428c69c0e2db8b1d268faddd3677ffe7",
+  "site/assets/x/cg-patching.facts.json": "3229138d1b680a10e6dc9e869980734adab159d17fc48fb574716b0a1fb56965"
+ }
+}

@@ -1,0 +1,101 @@
+<svg viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four small line charts against K, the number of modes compared, from 4 to 256. Top row, raw overlap; bottom row, chance-adjusted overlap. Left column, two halves of the data for each network; right, the reference network against another network. Dashed line: chance. Raw split-half overlap falls with K and then rises toward chance at the highest K. Chance-adjusted split-half overlap falls with K for every trained network, crossing one half between 16 and 64 modes; the untrained network&#x27;s rises from 4 to 8 modes first. Between networks the curves are flatter and several rise briefly at small K." class="" font-family="Inter, system-ui, sans-serif"><style>.xch-grid{stroke:#e4e3de;stroke-width:1}.xch-tick{font-size:12px;fill:#6b6b70}.xch-end{font-size:11.5px;fill:#6b6b70}.xch-axis{font-size:12px;fill:#3f3e3b}.xch-line{fill:none;stroke-linejoin:round}.xch-label{font-size:12.5px;font-weight:600;fill:#16161a}.xch-val{font-weight:700}.xch-rule{stroke:#6b6b70;stroke-width:1;stroke-dasharray:2 3}.xch-dot{stroke:#fff;stroke-width:1.5}</style><rect width="100%" height="100%" fill="#fff"/>
+<text x="44" y="14" class="xch-label" text-anchor="start">Two halves, same network</text>
+<text x="226" y="14" class="xch-label" text-anchor="start">Reference vs other network</text>
+<line x1="44" y1="152" x2="204" y2="152" class="xch-grid"/>
+<text x="39" y="156" class="xch-tick" text-anchor="end">0</text>
+<line x1="44" y1="93" x2="204" y2="93" class="xch-grid"/>
+<text x="39" y="97" class="xch-tick" text-anchor="end">0.5</text>
+<line x1="44" y1="34" x2="204" y2="34" class="xch-grid"/>
+<text x="39" y="38" class="xch-tick" text-anchor="end">1</text>
+<path d="M44,41.5L70.7,48.4L97.3,60.2L124,77L150.7,90L177.3,91.6L204,70.1" class="xch-line" style="stroke:#16161a;stroke-width:1.1;opacity:.75;"/>
+<path d="M44,41.7L70.7,49.9L97.3,63.4L124,76.4L150.7,89.2L177.3,90.8L204,69.9" class="xch-line" style="stroke:#6250d6;stroke-width:1.1;opacity:.75;"/>
+<path d="M44,48.9L70.7,52.1L97.3,64.6L124,78.5L150.7,87.6L177.3,88.1L204,71.1" class="xch-line" style="stroke:#e87ba4;stroke-width:1.1;opacity:.75;"/>
+<path d="M44,42.1L70.7,53.4L97.3,69.6L124,79.2L150.7,91.3L177.3,91.3L204,70.3" class="xch-line" style="stroke:#2a78d6;stroke-width:1.1;opacity:.75;"/>
+<path d="M44,65.7L70.7,68.2L97.3,76.9L124,89.8L150.7,100.2L177.3,97.5L204,72.1" class="xch-line" style="stroke:#eb6834;stroke-width:1.1;opacity:.75;"/>
+<path d="M44,50.7L70.7,66.2L97.3,72.8L124,86.3L150.7,96.7L177.3,95.4L204,71.4" class="xch-line" style="stroke:#6b6b70;stroke-width:1.1;opacity:.75;stroke-dasharray:3 2;"/>
+<path d="M44,64.5L70.7,52.8L97.3,66.8L124,76.8L150.7,86L177.3,87.1L204,67.9" class="xch-line" style="stroke:#6b6b70;stroke-width:1.1;opacity:.75;stroke-dasharray:3 2;"/>
+<path d="M44,43.1L70.7,48.8L97.3,60.1L124,77.7L150.7,90.7L177.3,91.8L204,70.3" class="xch-line" style="stroke:#16161a;stroke-width:2.2"/>
+<circle cx="44" cy="43.1" r="2.6" style="fill:#16161a"/>
+<circle cx="70.7" cy="48.8" r="2.6" style="fill:#16161a"/>
+<circle cx="97.3" cy="60.1" r="2.6" style="fill:#16161a"/>
+<circle cx="124" cy="77.7" r="2.6" style="fill:#16161a"/>
+<circle cx="150.7" cy="90.7" r="2.6" style="fill:#16161a"/>
+<circle cx="177.3" cy="91.8" r="2.6" style="fill:#16161a"/>
+<circle cx="204" cy="70.3" r="2.6" style="fill:#16161a"/>
+<path d="M44,150.8L70.7,149.6L97.3,147.3L124,142.5L150.7,133.1L177.3,114.1L204,76.3" class="xch-line" style="stroke:#6b6b70;stroke-width:1.4;stroke-dasharray:6 3"/>
+<line x1="226" y1="152" x2="386" y2="152" class="xch-grid"/>
+<line x1="226" y1="93" x2="386" y2="93" class="xch-grid"/>
+<line x1="226" y1="34" x2="386" y2="34" class="xch-grid"/>
+<path d="M226,51.4L252.7,50.9L279.3,56.7L306,63.5L332.7,66.7L359.3,72.2L386,72.9" class="xch-line" style="stroke:#6250d6;stroke-width:1.1;opacity:.75;"/>
+<path d="M226,79.3L252.7,72.4L279.3,84.5L306,94.1L332.7,99.3L359.3,101.2L386,97.9" class="xch-line" style="stroke:#e87ba4;stroke-width:1.1;opacity:.75;"/>
+<path d="M226,57.3L252.7,66.5L279.3,68.5L306,73.1L332.7,75.4L359.3,78.4L386,78.4" class="xch-line" style="stroke:#2a78d6;stroke-width:1.1;opacity:.75;"/>
+<path d="M226,112.4L252.7,117.8L279.3,114.5L306,115.9L332.7,117.1L359.3,116.8L386,112.5" class="xch-line" style="stroke:#eb6834;stroke-width:1.1;opacity:.75;"/>
+<path d="M226,122.8L252.7,125.8L279.3,126.2L306,126.7L332.7,127.9L359.3,127L386,121.6" class="xch-line" style="stroke:#6b6b70;stroke-width:1.1;opacity:.75;stroke-dasharray:3 2;"/>
+<path d="M226,132.9L252.7,134.3L279.3,133.4L306,133.3L332.7,133.2L359.3,131.6L386,126.1" class="xch-line" style="stroke:#6b6b70;stroke-width:1.1;opacity:.75;stroke-dasharray:3 2;"/>
+<path d="M226,39.4L252.7,44.3L279.3,48.1L306,56.9L332.7,64.5L359.3,71.3L386,73" class="xch-line" style="stroke:#16161a;stroke-width:2.2"/>
+<circle cx="226" cy="39.4" r="2.6" style="fill:#16161a"/>
+<circle cx="252.7" cy="44.3" r="2.6" style="fill:#16161a"/>
+<circle cx="279.3" cy="48.1" r="2.6" style="fill:#16161a"/>
+<circle cx="306" cy="56.9" r="2.6" style="fill:#16161a"/>
+<circle cx="332.7" cy="64.5" r="2.6" style="fill:#16161a"/>
+<circle cx="359.3" cy="71.3" r="2.6" style="fill:#16161a"/>
+<circle cx="386" cy="73" r="2.6" style="fill:#16161a"/>
+<path d="M226,151.8L252.7,151.5L279.3,151.1L306,150.1L332.7,148.2L359.3,144.4L386,136.9" class="xch-line" style="stroke:#6b6b70;stroke-width:1.4;stroke-dasharray:6 3"/>
+<text x="44" y="31" class="xch-end" text-anchor="start">raw overlap</text>
+<line x1="44" y1="286" x2="204" y2="286" class="xch-grid"/>
+<text x="39" y="290" class="xch-tick" text-anchor="end">0</text>
+<line x1="44" y1="227" x2="204" y2="227" class="xch-grid"/>
+<text x="39" y="231" class="xch-tick" text-anchor="end">0.5</text>
+<line x1="44" y1="168" x2="204" y2="168" class="xch-grid"/>
+<text x="39" y="172" class="xch-tick" text-anchor="end">1</text>
+<line x1="44" y1="227" x2="204" y2="227" class="xch-rule"/>
+<path d="M44,175.5L70.7,182.7L97.3,195.3L124,214.8L150.7,234.7L177.3,252.8L204,268.8" class="xch-line" style="stroke:#16161a;stroke-width:1.1;opacity:.75;"/>
+<path d="M44,175.8L70.7,184.2L97.3,198.6L124,214.1L150.7,233.8L177.3,251.6L204,268.1" class="xch-line" style="stroke:#6250d6;stroke-width:1.1;opacity:.75;"/>
+<path d="M44,183L70.7,186.5L97.3,199.9L124,216.3L150.7,231.5L177.3,245.7L204,260.4" class="xch-line" style="stroke:#e87ba4;stroke-width:1.1;opacity:.75;"/>
+<path d="M44,176.2L70.7,187.8L97.3,205L124,217.1L150.7,236.2L177.3,252.4L204,269.3" class="xch-line" style="stroke:#2a78d6;stroke-width:1.1;opacity:.75;"/>
+<path d="M44,200L70.7,202.9L97.3,212.7L124,228.6L150.7,246.8L177.3,261.5L204,274.4" class="xch-line" style="stroke:#eb6834;stroke-width:1.1;opacity:.75;"/>
+<path d="M44,184.9L70.7,200.8L97.3,208.4L124,224.9L150.7,242.6L177.3,258.5L204,272.3" class="xch-line" style="stroke:#6b6b70;stroke-width:1.1;opacity:.75;stroke-dasharray:3 2;"/>
+<path d="M44,198.8L70.7,187.2L97.3,202.2L124,214.5L150.7,229.9L177.3,246.1L204,262.6" class="xch-line" style="stroke:#6b6b70;stroke-width:1.1;opacity:.75;stroke-dasharray:3 2;"/>
+<path d="M44,177.2L70.7,183.1L97.3,195.2L124,215.5L150.7,235.6L177.3,253.1L204,269.2" class="xch-line" style="stroke:#16161a;stroke-width:2.2"/>
+<circle cx="44" cy="177.2" r="2.6" style="fill:#16161a"/>
+<circle cx="70.7" cy="183.1" r="2.6" style="fill:#16161a"/>
+<circle cx="97.3" cy="195.2" r="2.6" style="fill:#16161a"/>
+<circle cx="124" cy="215.5" r="2.6" style="fill:#16161a"/>
+<circle cx="150.7" cy="235.6" r="2.6" style="fill:#16161a"/>
+<circle cx="177.3" cy="253.1" r="2.6" style="fill:#16161a"/>
+<circle cx="204" cy="269.2" r="2.6" style="fill:#16161a"/>
+<text x="44" y="299" class="xch-tick" text-anchor="middle">4</text>
+<text x="70.7" y="299" class="xch-tick" text-anchor="middle">8</text>
+<text x="97.3" y="299" class="xch-tick" text-anchor="middle">16</text>
+<text x="124" y="299" class="xch-tick" text-anchor="middle">32</text>
+<text x="150.7" y="299" class="xch-tick" text-anchor="middle">64</text>
+<text x="177.3" y="299" class="xch-tick" text-anchor="middle">128</text>
+<text x="204" y="299" class="xch-tick" text-anchor="middle">256</text>
+<line x1="226" y1="286" x2="386" y2="286" class="xch-grid"/>
+<line x1="226" y1="227" x2="386" y2="227" class="xch-grid"/>
+<line x1="226" y1="168" x2="386" y2="168" class="xch-grid"/>
+<line x1="226" y1="227" x2="386" y2="227" class="xch-rule"/>
+<path d="M226,185.4L252.7,185L279.3,190.9L306,198L332.7,201.8L359.3,208.8L386,212.7" class="xch-line" style="stroke:#6250d6;stroke-width:1.1;opacity:.75;"/>
+<path d="M226,213.4L252.7,206.5L279.3,218.9L306,229.1L332.7,235.4L359.3,239.5L386,240.2" class="xch-line" style="stroke:#e87ba4;stroke-width:1.1;opacity:.75;"/>
+<path d="M226,191.3L252.7,200.6L279.3,202.8L306,207.7L332.7,210.7L359.3,215.5L386,218.9" class="xch-line" style="stroke:#2a78d6;stroke-width:1.1;opacity:.75;"/>
+<path d="M226,246.6L252.7,252.1L279.3,249.2L306,251.3L332.7,253.8L359.3,256.5L386,258" class="xch-line" style="stroke:#eb6834;stroke-width:1.1;opacity:.75;"/>
+<path d="M226,257L252.7,260.2L279.3,261L306,262.2L332.7,265.1L359.3,267.4L386,268.5" class="xch-line" style="stroke:#6b6b70;stroke-width:1.1;opacity:.75;stroke-dasharray:3 2;"/>
+<path d="M226,267.1L252.7,268.7L279.3,268.2L306,268.9L332.7,270.4L359.3,272.3L386,273.6" class="xch-line" style="stroke:#6b6b70;stroke-width:1.1;opacity:.75;stroke-dasharray:3 2;"/>
+<path d="M226,173.4L252.7,178.3L279.3,182.3L306,191.3L332.7,199.5L359.3,207.8L386,212.7" class="xch-line" style="stroke:#16161a;stroke-width:2.2"/>
+<circle cx="226" cy="173.4" r="2.6" style="fill:#16161a"/>
+<circle cx="252.7" cy="178.3" r="2.6" style="fill:#16161a"/>
+<circle cx="279.3" cy="182.3" r="2.6" style="fill:#16161a"/>
+<circle cx="306" cy="191.3" r="2.6" style="fill:#16161a"/>
+<circle cx="332.7" cy="199.5" r="2.6" style="fill:#16161a"/>
+<circle cx="359.3" cy="207.8" r="2.6" style="fill:#16161a"/>
+<circle cx="386" cy="212.7" r="2.6" style="fill:#16161a"/>
+<text x="226" y="299" class="xch-tick" text-anchor="middle">4</text>
+<text x="252.7" y="299" class="xch-tick" text-anchor="middle">8</text>
+<text x="279.3" y="299" class="xch-tick" text-anchor="middle">16</text>
+<text x="306" y="299" class="xch-tick" text-anchor="middle">32</text>
+<text x="332.7" y="299" class="xch-tick" text-anchor="middle">64</text>
+<text x="359.3" y="299" class="xch-tick" text-anchor="middle">128</text>
+<text x="386" y="299" class="xch-tick" text-anchor="middle">256</text>
+<text x="44" y="165" class="xch-end" text-anchor="start">chance-adjusted</text>
+<text x="204" y="312" class="xch-axis" text-anchor="middle">K, number of modes compared (log scale)</text>
+</svg>

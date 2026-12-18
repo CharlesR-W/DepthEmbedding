@@ -1,0 +1,2018 @@
+{
+ "a.ae_ae.l1": {
+  "value": 0.9741941048096917,
+  "text": "0.97",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “another autoencoder”, y[0]: mean over 1 network pairs"
+ },
+ "a.ae_ae.l10": {
+  "value": 0.95664796724404,
+  "text": "0.96",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “another autoencoder”, y[9]: mean over 1 network pairs"
+ },
+ "a.ae_ae.l2": {
+  "value": 0.9717064929605765,
+  "text": "0.97",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “another autoencoder”, y[1]: mean over 1 network pairs"
+ },
+ "a.ae_ae.l3": {
+  "value": 0.9673059311802717,
+  "text": "0.97",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “another autoencoder”, y[2]: mean over 1 network pairs"
+ },
+ "a.ae_ae.l4": {
+  "value": 0.9656814761835951,
+  "text": "0.97",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “another autoencoder”, y[3]: mean over 1 network pairs"
+ },
+ "a.ae_ae.l5": {
+  "value": 0.9660239058620285,
+  "text": "0.97",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “another autoencoder”, y[4]: mean over 1 network pairs"
+ },
+ "a.ae_ae.l6": {
+  "value": 0.9695728836766352,
+  "text": "0.97",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “another autoencoder”, y[5]: mean over 1 network pairs"
+ },
+ "a.ae_ae.l7": {
+  "value": 0.9736125160510584,
+  "text": "0.97",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “another autoencoder”, y[6]: mean over 1 network pairs"
+ },
+ "a.ae_ae.l8": {
+  "value": 0.9749922779096504,
+  "text": "0.97",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “another autoencoder”, y[7]: mean over 1 network pairs"
+ },
+ "a.ae_ae.l9": {
+  "value": 0.9685249964606536,
+  "text": "0.97",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “another autoencoder”, y[8]: mean over 1 network pairs"
+ },
+ "a.ae_clf.l1": {
+  "value": 0.5320220057665099,
+  "text": "0.53",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “classifier”, y[0]: mean over 4 network pairs"
+ },
+ "a.ae_clf.l10": {
+  "value": 0.3170672636159028,
+  "text": "0.32",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “classifier”, y[9]: mean over 4 network pairs"
+ },
+ "a.ae_clf.l2": {
+  "value": 0.5343811827922441,
+  "text": "0.53",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “classifier”, y[1]: mean over 4 network pairs"
+ },
+ "a.ae_clf.l3": {
+  "value": 0.5280015169900639,
+  "text": "0.53",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “classifier”, y[2]: mean over 4 network pairs"
+ },
+ "a.ae_clf.l4": {
+  "value": 0.5003125155370254,
+  "text": "0.50",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “classifier”, y[3]: mean over 4 network pairs"
+ },
+ "a.ae_clf.l5": {
+  "value": 0.44770811154711077,
+  "text": "0.45",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “classifier”, y[4]: mean over 4 network pairs"
+ },
+ "a.ae_clf.l6": {
+  "value": 0.3920291852118313,
+  "text": "0.39",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “classifier”, y[5]: mean over 4 network pairs"
+ },
+ "a.ae_clf.l7": {
+  "value": 0.36082246232275883,
+  "text": "0.36",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “classifier”, y[6]: mean over 4 network pairs"
+ },
+ "a.ae_clf.l8": {
+  "value": 0.350261301365574,
+  "text": "0.35",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “classifier”, y[7]: mean over 4 network pairs"
+ },
+ "a.ae_clf.l9": {
+  "value": 0.33991501707188193,
+  "text": "0.34",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “classifier”, y[8]: mean over 4 network pairs"
+ },
+ "a.ae_init.l1": {
+  "value": 0.7322231605827633,
+  "text": "0.73",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “untrained”, y[0]: mean over 4 network pairs"
+ },
+ "a.ae_init.l10": {
+  "value": 0.4203621843874479,
+  "text": "0.42",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “untrained”, y[9]: mean over 4 network pairs"
+ },
+ "a.ae_init.l2": {
+  "value": 0.7182050138752708,
+  "text": "0.72",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “untrained”, y[1]: mean over 4 network pairs"
+ },
+ "a.ae_init.l3": {
+  "value": 0.6788440224068493,
+  "text": "0.68",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “untrained”, y[2]: mean over 4 network pairs"
+ },
+ "a.ae_init.l4": {
+  "value": 0.6089547527395337,
+  "text": "0.61",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “untrained”, y[3]: mean over 4 network pairs"
+ },
+ "a.ae_init.l5": {
+  "value": 0.5417253325783956,
+  "text": "0.54",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “untrained”, y[4]: mean over 4 network pairs"
+ },
+ "a.ae_init.l6": {
+  "value": 0.5032163422572429,
+  "text": "0.50",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “untrained”, y[5]: mean over 4 network pairs"
+ },
+ "a.ae_init.l7": {
+  "value": 0.48975810462214164,
+  "text": "0.49",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “untrained”, y[6]: mean over 4 network pairs"
+ },
+ "a.ae_init.l8": {
+  "value": 0.4769272109404592,
+  "text": "0.48",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “untrained”, y[7]: mean over 4 network pairs"
+ },
+ "a.ae_init.l9": {
+  "value": 0.4475692526043433,
+  "text": "0.45",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “untrained”, y[8]: mean over 4 network pairs"
+ },
+ "a.clf_clf.l1": {
+  "value": 0.9530364666086028,
+  "text": "0.95",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “two classifiers”, y[0]: mean over 1 network pairs"
+ },
+ "a.clf_clf.l10": {
+  "value": 0.95174591703041,
+  "text": "0.95",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “two classifiers”, y[9]: mean over 1 network pairs"
+ },
+ "a.clf_clf.l2": {
+  "value": 0.9501384824579121,
+  "text": "0.95",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “two classifiers”, y[1]: mean over 1 network pairs"
+ },
+ "a.clf_clf.l3": {
+  "value": 0.9446289814598089,
+  "text": "0.94",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “two classifiers”, y[2]: mean over 1 network pairs"
+ },
+ "a.clf_clf.l4": {
+  "value": 0.9370726389232644,
+  "text": "0.94",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “two classifiers”, y[3]: mean over 1 network pairs"
+ },
+ "a.clf_clf.l5": {
+  "value": 0.9361906561055758,
+  "text": "0.94",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “two classifiers”, y[4]: mean over 1 network pairs"
+ },
+ "a.clf_clf.l6": {
+  "value": 0.941810970641066,
+  "text": "0.94",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “two classifiers”, y[5]: mean over 1 network pairs"
+ },
+ "a.clf_clf.l7": {
+  "value": 0.9531271254282888,
+  "text": "0.95",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “two classifiers”, y[6]: mean over 1 network pairs"
+ },
+ "a.clf_clf.l8": {
+  "value": 0.9612048586175063,
+  "text": "0.96",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “two classifiers”, y[7]: mean over 1 network pairs"
+ },
+ "a.clf_clf.l9": {
+  "value": 0.9609737379656955,
+  "text": "0.96",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “two classifiers”, y[8]: mean over 1 network pairs"
+ },
+ "a.clf_init.l1": {
+  "value": 0.5084695960093624,
+  "text": "0.51",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “classifier vs untrained”, y[0]: mean over 4 network pairs"
+ },
+ "a.clf_init.l10": {
+  "value": 0.16476672986848853,
+  "text": "0.16",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “classifier vs untrained”, y[9]: mean over 4 network pairs"
+ },
+ "a.clf_init.l2": {
+  "value": 0.5124948788100119,
+  "text": "0.51",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “classifier vs untrained”, y[1]: mean over 4 network pairs"
+ },
+ "a.clf_init.l3": {
+  "value": 0.4971591449564392,
+  "text": "0.50",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “classifier vs untrained”, y[2]: mean over 4 network pairs"
+ },
+ "a.clf_init.l4": {
+  "value": 0.4387074282279199,
+  "text": "0.44",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “classifier vs untrained”, y[3]: mean over 4 network pairs"
+ },
+ "a.clf_init.l5": {
+  "value": 0.358097226108964,
+  "text": "0.36",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “classifier vs untrained”, y[4]: mean over 4 network pairs"
+ },
+ "a.clf_init.l6": {
+  "value": 0.28811158788673713,
+  "text": "0.29",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “classifier vs untrained”, y[5]: mean over 4 network pairs"
+ },
+ "a.clf_init.l7": {
+  "value": 0.24158030026215954,
+  "text": "0.24",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “classifier vs untrained”, y[6]: mean over 4 network pairs"
+ },
+ "a.clf_init.l8": {
+  "value": 0.21003933496257393,
+  "text": "0.21",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “classifier vs untrained”, y[7]: mean over 4 network pairs"
+ },
+ "a.clf_init.l9": {
+  "value": 0.1850200169608181,
+  "text": "0.19",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “classifier vs untrained”, y[8]: mean over 4 network pairs"
+ },
+ "ae.acc.c10x_s0": {
+  "value": 0.9144,
+  "text": "91.4%",
+  "tier": "S",
+  "source": "ae-objective.facts.json:acc.c10x_s0 ← crw-depth-xp-results/nets/c10x-s0/info.json:log[-1].test_acc"
+ },
+ "ae.acc.c10x_s1": {
+  "value": 0.9172,
+  "text": "91.7%",
+  "tier": "S",
+  "source": "ae-objective.facts.json:acc.c10x_s1 ← crw-depth-xp-results/nets/c10x-s1/info.json:log[-1].test_acc"
+ },
+ "ae.joint_trunk_cos.ae10_clf_diff.b9": {
+  "value": 0.31918399784023443,
+  "text": "0.32",
+  "tier": "S",
+  "source": "ae-objective.facts.json:joint_trunk_cos.ae10_clf_diff.b9 ← crw-depth-xp-results/compare_ae/c10.npz:knn15_trunk_cos, mean over ae10_clf_diff pairs at b9"
+ },
+ "ae.joint_trunk_cos.ae10_clf_same.b9": {
+  "value": 0.31495052939157125,
+  "text": "0.31",
+  "tier": "S",
+  "source": "ae-objective.facts.json:joint_trunk_cos.ae10_clf_same.b9 ← crw-depth-xp-results/compare_ae/c10.npz:knn15_trunk_cos, mean over ae10_clf_same pairs at b9"
+ },
+ "ae.pair.ae64_clf.l10": {
+  "value": 0.29848843856568985,
+  "text": "0.30",
+  "tier": "R",
+  "source": "ae-objective.facts.json:pair.ae64_clf.l10 ← crw-depth-xp-results/compare_ae/c10.npz:knn15_trunk_cos; layer index 9, mean over ae64-s0|c10x-s0, ae64-s0|c10x-s1, ae64-s1|c10x-s0, ae64-s1|c10x-s1"
+ },
+ "ae.pair.ae64_init.l10": {
+  "value": 0.36740149334553257,
+  "text": "0.37",
+  "tier": "R",
+  "source": "ae-objective.facts.json:pair.ae64_init.l10 ← crw-depth-xp-results/compare_ae/c10.npz:knn15_trunk_cos; layer index 9, mean over ae64-s0|init-s0, ae64-s0|init-s1, ae64-s1|init-s0, ae64-s1|init-s1"
+ },
+ "ae.pair.ae_ae.l10": {
+  "value": 0.95664796724404,
+  "text": "0.96",
+  "tier": "R",
+  "source": "ae-objective.facts.json:pair.ae_ae.l10 ← crw-depth-xp-results/compare_ae/c10.npz:knn15_trunk_cos; layer index 9, mean over ae10-s0|ae10-s1"
+ },
+ "ae.pair.ae_clf.l10": {
+  "value": 0.3170672636159028,
+  "text": "0.32",
+  "tier": "R",
+  "source": "ae-objective.facts.json:pair.ae_clf.l10 ← crw-depth-xp-results/compare_ae/c10.npz:knn15_trunk_cos; layer index 9, mean over ae10-s0|c10x-s0, ae10-s0|c10x-s1, ae10-s1|c10x-s0, ae10-s1|c10x-s1"
+ },
+ "ae.pair.ae_init.l10": {
+  "value": 0.4203621843874479,
+  "text": "0.42",
+  "tier": "R",
+  "source": "ae-objective.facts.json:pair.ae_init.l10 ← crw-depth-xp-results/compare_ae/c10.npz:knn15_trunk_cos; layer index 9, mean over ae10-s0|init-s0, ae10-s0|init-s1, ae10-s1|init-s0, ae10-s1|init-s1"
+ },
+ "ae.pair.clf_clf.l10": {
+  "value": 0.95174591703041,
+  "text": "0.95",
+  "tier": "R",
+  "source": "ae-objective.facts.json:pair.clf_clf.l10 ← crw-depth-xp-results/compare_ae/c10.npz:knn15_trunk_cos; layer index 9, mean over c10x-s0|c10x-s1"
+ },
+ "ae.pair.clf_init.l10": {
+  "value": 0.16476672986848853,
+  "text": "0.16",
+  "tier": "R",
+  "source": "ae-objective.facts.json:pair.clf_init.l10 ← crw-depth-xp-results/compare_ae/c10.npz:knn15_trunk_cos; layer index 9, mean over c10x-s0|init-s0, c10x-s0|init-s1, c10x-s1|init-s0, c10x-s1|init-s1"
+ },
+ "ae.psnr.ae10_s0": {
+  "value": 16.84306260270477,
+  "text": "16.8",
+  "tier": "S",
+  "source": "ae-objective.facts.json:psnr.ae10_s0 ← crw-depth-xp-results/nets/ae10-s0/info.json:log[-1].test_psnr (10,000 test images)"
+ },
+ "ae.psnr.mean_image": {
+  "value": 12.091195583566508,
+  "text": "12.1",
+  "tier": "S",
+  "source": "ae-objective.facts.json:psnr.mean_image ← crw-depth-xp-results/nets/ae10-s0/info.json:mean_image_psnr"
+ },
+ "ae.psnr.pca10": {
+  "value": 16.707546507539597,
+  "text": "16.7",
+  "tier": "S",
+  "source": "ae-objective.facts.json:psnr.pca10 ← crw-depth-xp-results/nets/ae10-s0/info.json:pca_psnr (rank 10, fitted on the 50,000 training images)"
+ },
+ "ae.within.ae_ae.l10": {
+  "value": 0.09366775426443465,
+  "text": "0.09",
+  "tier": "R",
+  "source": "ae-objective.facts.json:within.ae_ae.l10 ← crw-depth-xp-results/compare_ae/c10.npz:knn15_trunk_cos_within; layer index 9, mean over ae10-s0|ae10-s1"
+ },
+ "ae.within.clf_clf.l10": {
+  "value": 0.8146458059501873,
+  "text": "0.81",
+  "tier": "R",
+  "source": "ae-objective.facts.json:within.clf_clf.l10 ← crw-depth-xp-results/compare_ae/c10.npz:knn15_trunk_cos_within; layer index 9, mean over c10x-s0|c10x-s1"
+ },
+ "c.anim.l1": {
+  "value": 0.8960695502335194,
+  "text": "0.90",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “animals only”, y[0]: mean over 6 network pairs"
+ },
+ "c.anim.l10": {
+  "value": 0.6873569341326987,
+  "text": "0.69",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “animals only”, y[9]: mean over 6 network pairs"
+ },
+ "c.anim.l2": {
+  "value": 0.8913082853055397,
+  "text": "0.89",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “animals only”, y[1]: mean over 6 network pairs"
+ },
+ "c.anim.l3": {
+  "value": 0.8832821738285981,
+  "text": "0.88",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “animals only”, y[2]: mean over 6 network pairs"
+ },
+ "c.anim.l4": {
+  "value": 0.8744743896654444,
+  "text": "0.87",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “animals only”, y[3]: mean over 6 network pairs"
+ },
+ "c.anim.l5": {
+  "value": 0.8641698764879178,
+  "text": "0.86",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “animals only”, y[4]: mean over 6 network pairs"
+ },
+ "c.anim.l6": {
+  "value": 0.8556280467474751,
+  "text": "0.86",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “animals only”, y[5]: mean over 6 network pairs"
+ },
+ "c.anim.l7": {
+  "value": 0.8420881449545757,
+  "text": "0.84",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “animals only”, y[6]: mean over 6 network pairs"
+ },
+ "c.anim.l8": {
+  "value": 0.8113661229158114,
+  "text": "0.81",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “animals only”, y[7]: mean over 6 network pairs"
+ },
+ "c.anim.l9": {
+  "value": 0.7611422731041526,
+  "text": "0.76",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “animals only”, y[8]: mean over 6 network pairs"
+ },
+ "c.c10.l1": {
+  "value": 0.9470553156550077,
+  "text": "0.95",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “same training: two CIFAR-10 runs”, y[0]: mean over 3 network pairs"
+ },
+ "c.c10.l10": {
+  "value": 0.9532567453862644,
+  "text": "0.95",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “same training: two CIFAR-10 runs”, y[9]: mean over 3 network pairs"
+ },
+ "c.c10.l2": {
+  "value": 0.9434763381044778,
+  "text": "0.94",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “same training: two CIFAR-10 runs”, y[1]: mean over 3 network pairs"
+ },
+ "c.c10.l3": {
+  "value": 0.9406696219811637,
+  "text": "0.94",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “same training: two CIFAR-10 runs”, y[2]: mean over 3 network pairs"
+ },
+ "c.c10.l4": {
+  "value": 0.939812734089223,
+  "text": "0.94",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “same training: two CIFAR-10 runs”, y[3]: mean over 3 network pairs"
+ },
+ "c.c10.l5": {
+  "value": 0.9370810661428252,
+  "text": "0.94",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “same training: two CIFAR-10 runs”, y[4]: mean over 3 network pairs"
+ },
+ "c.c10.l6": {
+  "value": 0.93934213986654,
+  "text": "0.94",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “same training: two CIFAR-10 runs”, y[5]: mean over 3 network pairs"
+ },
+ "c.c10.l7": {
+  "value": 0.9473363973073429,
+  "text": "0.95",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “same training: two CIFAR-10 runs”, y[6]: mean over 3 network pairs"
+ },
+ "c.c10.l8": {
+  "value": 0.9552281129671992,
+  "text": "0.96",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “same training: two CIFAR-10 runs”, y[7]: mean over 3 network pairs"
+ },
+ "c.c10.l9": {
+  "value": 0.958974922056683,
+  "text": "0.96",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “same training: two CIFAR-10 runs”, y[8]: mean over 3 network pairs"
+ },
+ "c.c100.l1": {
+  "value": 0.9055420235131496,
+  "text": "0.91",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “CIFAR-100”, y[0]: mean over 6 network pairs"
+ },
+ "c.c100.l10": {
+  "value": 0.7481106953565558,
+  "text": "0.75",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “CIFAR-100”, y[9]: mean over 6 network pairs"
+ },
+ "c.c100.l2": {
+  "value": 0.9032166084213236,
+  "text": "0.90",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “CIFAR-100”, y[1]: mean over 6 network pairs"
+ },
+ "c.c100.l3": {
+  "value": 0.8999072871031307,
+  "text": "0.90",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “CIFAR-100”, y[2]: mean over 6 network pairs"
+ },
+ "c.c100.l4": {
+  "value": 0.8972900747603257,
+  "text": "0.90",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “CIFAR-100”, y[3]: mean over 6 network pairs"
+ },
+ "c.c100.l5": {
+  "value": 0.8976087475441363,
+  "text": "0.90",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “CIFAR-100”, y[4]: mean over 6 network pairs"
+ },
+ "c.c100.l6": {
+  "value": 0.8977037012900787,
+  "text": "0.90",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “CIFAR-100”, y[5]: mean over 6 network pairs"
+ },
+ "c.c100.l7": {
+  "value": 0.8925393770033492,
+  "text": "0.89",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “CIFAR-100”, y[6]: mean over 6 network pairs"
+ },
+ "c.c100.l8": {
+  "value": 0.8701443225264973,
+  "text": "0.87",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “CIFAR-100”, y[7]: mean over 6 network pairs"
+ },
+ "c.c100.l9": {
+  "value": 0.8243822213616004,
+  "text": "0.82",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “CIFAR-100”, y[8]: mean over 6 network pairs"
+ },
+ "c.c100c.l1": {
+  "value": 0.9046683805322363,
+  "text": "0.90",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “CIFAR-100, 20 labels”, y[0]: mean over 6 network pairs"
+ },
+ "c.c100c.l10": {
+  "value": 0.7375468616626778,
+  "text": "0.74",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “CIFAR-100, 20 labels”, y[9]: mean over 6 network pairs"
+ },
+ "c.c100c.l2": {
+  "value": 0.9012770405724483,
+  "text": "0.90",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “CIFAR-100, 20 labels”, y[1]: mean over 6 network pairs"
+ },
+ "c.c100c.l3": {
+  "value": 0.8975934194018015,
+  "text": "0.90",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “CIFAR-100, 20 labels”, y[2]: mean over 6 network pairs"
+ },
+ "c.c100c.l4": {
+  "value": 0.895209217023286,
+  "text": "0.90",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “CIFAR-100, 20 labels”, y[3]: mean over 6 network pairs"
+ },
+ "c.c100c.l5": {
+  "value": 0.8941386614394111,
+  "text": "0.89",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “CIFAR-100, 20 labels”, y[4]: mean over 6 network pairs"
+ },
+ "c.c100c.l6": {
+  "value": 0.8915775009058932,
+  "text": "0.89",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “CIFAR-100, 20 labels”, y[5]: mean over 6 network pairs"
+ },
+ "c.c100c.l7": {
+  "value": 0.8837630052984676,
+  "text": "0.88",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “CIFAR-100, 20 labels”, y[6]: mean over 6 network pairs"
+ },
+ "c.c100c.l8": {
+  "value": 0.8596049552377404,
+  "text": "0.86",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “CIFAR-100, 20 labels”, y[7]: mean over 6 network pairs"
+ },
+ "c.c100c.l9": {
+  "value": 0.8129609292044527,
+  "text": "0.81",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “CIFAR-100, 20 labels”, y[8]: mean over 6 network pairs"
+ },
+ "c.in32.l1": {
+  "value": 0.8808076132956613,
+  "text": "0.88",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “ImageNet at 32 px”, y[0]: mean over 6 network pairs"
+ },
+ "c.in32.l10": {
+  "value": 0.7993059870531859,
+  "text": "0.80",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “ImageNet at 32 px”, y[9]: mean over 6 network pairs"
+ },
+ "c.in32.l2": {
+  "value": 0.8749309014815405,
+  "text": "0.87",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “ImageNet at 32 px”, y[1]: mean over 6 network pairs"
+ },
+ "c.in32.l3": {
+  "value": 0.8697978461446093,
+  "text": "0.87",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “ImageNet at 32 px”, y[2]: mean over 6 network pairs"
+ },
+ "c.in32.l4": {
+  "value": 0.8709989951430863,
+  "text": "0.87",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “ImageNet at 32 px”, y[3]: mean over 6 network pairs"
+ },
+ "c.in32.l5": {
+  "value": 0.8763532141429967,
+  "text": "0.88",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “ImageNet at 32 px”, y[4]: mean over 6 network pairs"
+ },
+ "c.in32.l6": {
+  "value": 0.8846685130181281,
+  "text": "0.88",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “ImageNet at 32 px”, y[5]: mean over 6 network pairs"
+ },
+ "c.in32.l7": {
+  "value": 0.8897086941109545,
+  "text": "0.89",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “ImageNet at 32 px”, y[6]: mean over 6 network pairs"
+ },
+ "c.in32.l8": {
+  "value": 0.882244509212827,
+  "text": "0.88",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “ImageNet at 32 px”, y[7]: mean over 6 network pairs"
+ },
+ "c.in32.l9": {
+  "value": 0.8546177112212109,
+  "text": "0.85",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “ImageNet at 32 px”, y[8]: mean over 6 network pairs"
+ },
+ "c.init.l1": {
+  "value": 0.5110805888194522,
+  "text": "0.51",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “untrained”, y[0]: mean over 6 network pairs"
+ },
+ "c.init.l10": {
+  "value": 0.16560643111085768,
+  "text": "0.17",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “untrained”, y[9]: mean over 6 network pairs"
+ },
+ "c.init.l2": {
+  "value": 0.509419842694716,
+  "text": "0.51",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “untrained”, y[1]: mean over 6 network pairs"
+ },
+ "c.init.l3": {
+  "value": 0.4871976820851522,
+  "text": "0.49",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “untrained”, y[2]: mean over 6 network pairs"
+ },
+ "c.init.l4": {
+  "value": 0.4249897086753258,
+  "text": "0.42",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “untrained”, y[3]: mean over 6 network pairs"
+ },
+ "c.init.l5": {
+  "value": 0.34550047410777757,
+  "text": "0.35",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “untrained”, y[4]: mean over 6 network pairs"
+ },
+ "c.init.l6": {
+  "value": 0.2795211056710589,
+  "text": "0.28",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “untrained”, y[5]: mean over 6 network pairs"
+ },
+ "c.init.l7": {
+  "value": 0.2363244343588773,
+  "text": "0.24",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “untrained”, y[6]: mean over 6 network pairs"
+ },
+ "c.init.l8": {
+  "value": 0.20764584234576774,
+  "text": "0.21",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “untrained”, y[7]: mean over 6 network pairs"
+ },
+ "c.init.l9": {
+  "value": 0.1845753990971605,
+  "text": "0.18",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “untrained”, y[8]: mean over 6 network pairs"
+ },
+ "c.rand.l1": {
+  "value": 0.5615534686669978,
+  "text": "0.56",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “shuffled labels”, y[0]: mean over 3 network pairs"
+ },
+ "c.rand.l10": {
+  "value": 0.23580081563922992,
+  "text": "0.24",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “shuffled labels”, y[9]: mean over 3 network pairs"
+ },
+ "c.rand.l2": {
+  "value": 0.5560845060073282,
+  "text": "0.56",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “shuffled labels”, y[1]: mean over 3 network pairs"
+ },
+ "c.rand.l3": {
+  "value": 0.5383705131233517,
+  "text": "0.54",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “shuffled labels”, y[2]: mean over 3 network pairs"
+ },
+ "c.rand.l4": {
+  "value": 0.4951516569184033,
+  "text": "0.50",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “shuffled labels”, y[3]: mean over 3 network pairs"
+ },
+ "c.rand.l5": {
+  "value": 0.4343157985587087,
+  "text": "0.43",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “shuffled labels”, y[4]: mean over 3 network pairs"
+ },
+ "c.rand.l6": {
+  "value": 0.37813373934540384,
+  "text": "0.38",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “shuffled labels”, y[5]: mean over 3 network pairs"
+ },
+ "c.rand.l7": {
+  "value": 0.3374812158182315,
+  "text": "0.34",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “shuffled labels”, y[6]: mean over 3 network pairs"
+ },
+ "c.rand.l8": {
+  "value": 0.3052747299827733,
+  "text": "0.31",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “shuffled labels”, y[7]: mean over 3 network pairs"
+ },
+ "c.rand.l9": {
+  "value": 0.2743114085190278,
+  "text": "0.27",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “shuffled labels”, y[8]: mean over 3 network pairs"
+ },
+ "c.svhn.l1": {
+  "value": 0.5666454317418769,
+  "text": "0.57",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “SVHN digits”, y[0]: mean over 6 network pairs"
+ },
+ "c.svhn.l10": {
+  "value": 0.3579182529412555,
+  "text": "0.36",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “SVHN digits”, y[9]: mean over 6 network pairs"
+ },
+ "c.svhn.l2": {
+  "value": 0.5720861486243142,
+  "text": "0.57",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “SVHN digits”, y[1]: mean over 6 network pairs"
+ },
+ "c.svhn.l3": {
+  "value": 0.5775286706422008,
+  "text": "0.58",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “SVHN digits”, y[2]: mean over 6 network pairs"
+ },
+ "c.svhn.l4": {
+  "value": 0.5828896744125199,
+  "text": "0.58",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “SVHN digits”, y[3]: mean over 6 network pairs"
+ },
+ "c.svhn.l5": {
+  "value": 0.5826398790905193,
+  "text": "0.58",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “SVHN digits”, y[4]: mean over 6 network pairs"
+ },
+ "c.svhn.l6": {
+  "value": 0.5727626153304208,
+  "text": "0.57",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “SVHN digits”, y[5]: mean over 6 network pairs"
+ },
+ "c.svhn.l7": {
+  "value": 0.549582296535422,
+  "text": "0.55",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “SVHN digits”, y[6]: mean over 6 network pairs"
+ },
+ "c.svhn.l8": {
+  "value": 0.5036154967668373,
+  "text": "0.50",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “SVHN digits”, y[7]: mean over 6 network pairs"
+ },
+ "c.svhn.l9": {
+  "value": 0.4387198134788581,
+  "text": "0.44",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “SVHN digits”, y[8]: mean over 6 network pairs"
+ },
+ "c.veh.l1": {
+  "value": 0.7772194703212659,
+  "text": "0.78",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “vehicles only”, y[0]: mean over 6 network pairs"
+ },
+ "c.veh.l10": {
+  "value": 0.6771017504357428,
+  "text": "0.68",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “vehicles only”, y[9]: mean over 6 network pairs"
+ },
+ "c.veh.l2": {
+  "value": 0.7748921038754787,
+  "text": "0.77",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “vehicles only”, y[1]: mean over 6 network pairs"
+ },
+ "c.veh.l3": {
+  "value": 0.773453495334928,
+  "text": "0.77",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “vehicles only”, y[2]: mean over 6 network pairs"
+ },
+ "c.veh.l4": {
+  "value": 0.7800236607291738,
+  "text": "0.78",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “vehicles only”, y[3]: mean over 6 network pairs"
+ },
+ "c.veh.l5": {
+  "value": 0.7844740245401584,
+  "text": "0.78",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “vehicles only”, y[4]: mean over 6 network pairs"
+ },
+ "c.veh.l6": {
+  "value": 0.7861986188445761,
+  "text": "0.79",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “vehicles only”, y[5]: mean over 6 network pairs"
+ },
+ "c.veh.l7": {
+  "value": 0.7829758639855654,
+  "text": "0.78",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “vehicles only”, y[6]: mean over 6 network pairs"
+ },
+ "c.veh.l8": {
+  "value": 0.766952088503937,
+  "text": "0.77",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “vehicles only”, y[7]: mean over 6 network pairs"
+ },
+ "c.veh.l9": {
+  "value": 0.7341892964512766,
+  "text": "0.73",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “vehicles only”, y[8]: mean over 6 network pairs"
+ },
+ "n.ae_ae": {
+  "value": 1,
+  "text": "1",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “another autoencoder”: number of network pairs"
+ },
+ "n.ae_clf": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “classifier”: number of network pairs"
+ },
+ "n.ae_init": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “untrained”: number of network pairs"
+ },
+ "n.anim": {
+  "value": 6,
+  "text": "6",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “animals only”: number of network pairs"
+ },
+ "n.c10": {
+  "value": 3,
+  "text": "3",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “same training: two CIFAR-10 runs”: number of network pairs"
+ },
+ "n.c100": {
+  "value": 6,
+  "text": "6",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “CIFAR-100”: number of network pairs"
+ },
+ "n.c100c": {
+  "value": 6,
+  "text": "6",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “CIFAR-100, 20 labels”: number of network pairs"
+ },
+ "n.clf_clf": {
+  "value": 1,
+  "text": "1",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “two classifiers”: number of network pairs"
+ },
+ "n.clf_init": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "ae-objective.json:story_ref, series “classifier vs untrained”: number of network pairs"
+ },
+ "n.in32": {
+  "value": 6,
+  "text": "6",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “ImageNet at 32 px”: number of network pairs"
+ },
+ "n.init": {
+  "value": 6,
+  "text": "6",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “untrained”: number of network pairs"
+ },
+ "n.rand": {
+  "value": 3,
+  "text": "3",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “shuffled labels”: number of network pairs"
+ },
+ "n.svhn": {
+  "value": 6,
+  "text": "6",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “SVHN digits”: number of network pairs"
+ },
+ "n.veh": {
+  "value": 6,
+  "text": "6",
+  "tier": "P",
+  "source": "x1-data.json:story_trend, series “vehicles only”: number of network pairs"
+ },
+ "p.anim.l1": {
+  "value": 0.0029911664875995007,
+  "text": "0.00",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “stem”, row “C10 × Animals”, series “Unrestricted permutation”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "p.anim.l10": {
+  "value": -0.014868825427015458,
+  "text": "-0.01",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “b9”, row “C10 × Animals”, series “Unrestricted permutation”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "p.c10.l1": {
+  "value": -0.0013845438024868522,
+  "text": "-0.00",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “stem”, row “C10 run pairs”, series “Unrestricted permutation”: mean over 3 network pairs, one permutation draw, Q refitted"
+ },
+ "p.c10.l10": {
+  "value": -0.017007776196888195,
+  "text": "-0.02",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “b9”, row “C10 run pairs”, series “Unrestricted permutation”: mean over 3 network pairs, one permutation draw, Q refitted"
+ },
+ "p.c100.l1": {
+  "value": 0.0011961573269379645,
+  "text": "0.00",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “stem”, row “C10 × C100”, series “Unrestricted permutation”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "p.c100.l10": {
+  "value": -0.0053203339204691905,
+  "text": "-0.01",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “b9”, row “C10 × C100”, series “Unrestricted permutation”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "p.c100c.l1": {
+  "value": -0.00025613014436082405,
+  "text": "-0.00",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “stem”, row “C10 × C100 coarse”, series “Unrestricted permutation”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "p.c100c.l10": {
+  "value": -0.005113519113898308,
+  "text": "-0.01",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “b9”, row “C10 × C100 coarse”, series “Unrestricted permutation”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "p.in32.l1": {
+  "value": -0.0007086125303860071,
+  "text": "-0.00",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “stem”, row “C10 × I32”, series “Unrestricted permutation”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "p.in32.l10": {
+  "value": -0.008352855878939518,
+  "text": "-0.01",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “b9”, row “C10 × I32”, series “Unrestricted permutation”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "p.init.l1": {
+  "value": 4.5320961578479845e-05,
+  "text": "0.00",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “stem”, row “C10 × Untrained”, series “Unrestricted permutation”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "p.init.l10": {
+  "value": -0.006207416147161961,
+  "text": "-0.01",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “b9”, row “C10 × Untrained”, series “Unrestricted permutation”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "p.rand.l1": {
+  "value": -0.007105455560875446,
+  "text": "-0.01",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “stem”, row “C10 × Shuffle”, series “Unrestricted permutation”: mean over 3 network pairs, one permutation draw, Q refitted"
+ },
+ "p.rand.l10": {
+  "value": 0.0014952715198511461,
+  "text": "0.00",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “b9”, row “C10 × Shuffle”, series “Unrestricted permutation”: mean over 3 network pairs, one permutation draw, Q refitted"
+ },
+ "p.svhn.l1": {
+  "value": -0.006665854588631884,
+  "text": "-0.01",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “stem”, row “C10 × SVHN”, series “Unrestricted permutation”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "p.svhn.l10": {
+  "value": -3.000141082365708e-05,
+  "text": "-0.00",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “b9”, row “C10 × SVHN”, series “Unrestricted permutation”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "p.veh.l1": {
+  "value": -0.002714684620529435,
+  "text": "-0.00",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “stem”, row “C10 × Vehicles”, series “Unrestricted permutation”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "p.veh.l10": {
+  "value": -0.010787956981615698,
+  "text": "-0.01",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “b9”, row “C10 × Vehicles”, series “Unrestricted permutation”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "pairs.max": {
+  "value": 6,
+  "text": "6",
+  "tier": "P",
+  "source": "largest number of network pairs among the plotted training sets (x1-data.json:story_trend)"
+ },
+ "pairs.min": {
+  "value": 3,
+  "text": "3",
+  "tier": "P",
+  "source": "smallest number of network pairs among the plotted training sets (x1-data.json:story_trend)"
+ },
+ "pre.c10up.augreg.l13": {
+  "value": 0.8089218613247737,
+  "text": "0.81",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:c10up.augreg.l13 ← crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; DeiT × augreg, layer 13, seed-0 scored half"
+ },
+ "pre.c10up.clip.l13": {
+  "value": 0.8595611773528644,
+  "text": "0.86",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:c10up.clip.l13 ← crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; DeiT × clip, layer 13, seed-0 scored half"
+ },
+ "pre.c10up.dino.l13": {
+  "value": 0.9064493215196534,
+  "text": "0.91",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:c10up.dino.l13 ← crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; DeiT × dino, layer 13, seed-0 scored half"
+ },
+ "pre.c10up.dinov2.l13": {
+  "value": 0.7889858271602578,
+  "text": "0.79",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:c10up.dinov2.l13 ← crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; DeiT × vitb-dinov2, layer 13, seed-0 scored half"
+ },
+ "pre.c10up.dinov3.l13": {
+  "value": 0.8337229333590466,
+  "text": "0.83",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:c10up.dinov3.l13 ← crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; DeiT × vitb-dinov3, layer 13, seed-0 scored half"
+ },
+ "pre.c10up.init.l13": {
+  "value": 0.2037648080872561,
+  "text": "0.20",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:c10up.init.l13 ← crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; DeiT × init, layer 13, seed-0 scored half"
+ },
+ "pre.c10up.mae.l13": {
+  "value": 0.27879606306819926,
+  "text": "0.28",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:c10up.mae.l13 ← crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; DeiT × mae, layer 13, seed-0 scored half"
+ },
+ "pre.c10up.within.augreg.l13": {
+  "value": 0.6934881262931644,
+  "text": "0.69",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:c10up.within.augreg.l13 ← crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels, within; DeiT × augreg, layer 13, refit after exchanging within kind"
+ },
+ "pre.c10up.within.clip.l13": {
+  "value": 0.765848729839648,
+  "text": "0.77",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:c10up.within.clip.l13 ← crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels, within; DeiT × clip, layer 13, refit after exchanging within kind"
+ },
+ "pre.c10up.within.dino.l13": {
+  "value": 0.8025698334829292,
+  "text": "0.80",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:c10up.within.dino.l13 ← crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels, within; DeiT × dino, layer 13, refit after exchanging within kind"
+ },
+ "pre.inval.augreg.l13": {
+  "value": 0.8485141826728989,
+  "text": "0.85",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:inval.augreg.l13 ← crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels; DeiT × augreg, layer 13, seed-0 scored half"
+ },
+ "pre.inval.clip.l13": {
+  "value": 0.5995597648959446,
+  "text": "0.60",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:inval.clip.l13 ← crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels; DeiT × clip, layer 13, seed-0 scored half"
+ },
+ "pre.inval.dino.l13": {
+  "value": 0.7072237416728767,
+  "text": "0.71",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:inval.dino.l13 ← crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels; DeiT × dino, layer 13, seed-0 scored half"
+ },
+ "pre.inval.init.l13": {
+  "value": 0.11945065058795447,
+  "text": "0.12",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:inval.init.l13 ← crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels; DeiT × init, layer 13, seed-0 scored half"
+ },
+ "pre.inval.mae.l13": {
+  "value": 0.4762875246711095,
+  "text": "0.48",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:inval.mae.l13 ← crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels; DeiT × mae, layer 13, seed-0 scored half"
+ },
+ "pre.inval.n": {
+  "value": 2000,
+  "text": "2,000",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:inval.n ← crw-depth-xp-results/compare_pre/inval.npz:labels length"
+ },
+ "pre.inval.splits.clip.l13": {
+  "value": "0.60–0.65",
+  "text": "0.60–0.65",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:inval.splits.clip.l13 ← crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels; DeiT × clip, layer 13, range over seed-0–20 fits and scored halves"
+ },
+ "pre.inval.splits.mae.l13": {
+  "value": "0.48–0.52",
+  "text": "0.48–0.52",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:inval.splits.mae.l13 ← crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels; DeiT × mae, layer 13, range over seed-0–20 fits and scored halves"
+ },
+ "pre.inval.within.augreg.l13": {
+  "value": 0.8452233665621918,
+  "text": "0.85",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:inval.within.augreg.l13 ← crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels, within; DeiT × augreg, layer 13, refit after exchanging within kind"
+ },
+ "pre.inval.within.clip.l13": {
+  "value": 0.600156721748524,
+  "text": "0.60",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:inval.within.clip.l13 ← crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels, within; DeiT × clip, layer 13, refit after exchanging within kind"
+ },
+ "pre.inval.within.deit.l13": {
+  "value": 0.9860227065126542,
+  "text": "0.99",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:inval.within.deit.l13 ← crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels, within; DeiT × deit, layer 13, refit after exchanging within kind"
+ },
+ "pre.inval.within.dino.l13": {
+  "value": 0.7090797210092459,
+  "text": "0.71",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:inval.within.dino.l13 ← crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels, within; DeiT × dino, layer 13, refit after exchanging within kind"
+ },
+ "pre.mae_init.l13": {
+  "value": 0.5499246288251118,
+  "text": "0.55",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:mae_init.l13 ← crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; MAE × untrained ViT, layer 13, seed-0 scored half"
+ },
+ "pre.pair.augreg_clip.l13": {
+  "value": 0.7070556334171235,
+  "text": "0.71",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:pair.augreg_clip.l13 ← crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; augreg × clip, layer 13, seed-0 scored half"
+ },
+ "pre.pair.augreg_dino.l13": {
+  "value": 0.7770209240497467,
+  "text": "0.78",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:pair.augreg_dino.l13 ← crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; augreg × dino, layer 13, seed-0 scored half"
+ },
+ "pre.pair.dino_clip.l13": {
+  "value": 0.837600216101639,
+  "text": "0.84",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:pair.dino_clip.l13 ← crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; dino × clip, layer 13, seed-0 scored half"
+ },
+ "pre.perm.range": {
+  "value": "−0.03–0.02",
+  "text": "−0.03–0.02",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:perm.range ← crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels and crw-depth-xp-results/embed/<net>/inval/knn.npy (in-sample knn15 maps); crw-depth-xp-results/compare_pre/inval.npz:labels, perm; DeiT × each other ViT, layer 13, refit after shuffle"
+ },
+ "pre.probe.inval.classes": {
+  "value": 40,
+  "text": "40",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:probe.inval.classes ← crw-depth-xp-results/compare_pre/inval.npz:labels, distinct"
+ },
+ "pre.probe.inval.per_class": {
+  "value": 50,
+  "text": "50",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:probe.inval.per_class ← crw-depth-xp-results/compare_pre/inval.npz:labels, smallest class count"
+ },
+ "pre.r50.init.l18": {
+  "value": 0.15108086222962389,
+  "text": "0.15",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:r50.init.l18 ← crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; r50-sup-tv1 × r50-init, layer 18, seed-0 scored half"
+ },
+ "pre.r50.labels.l18": {
+  "value": 0.9287620532907297,
+  "text": "0.93",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:r50.labels.l18 ← crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; r50-sup-tv1 × r50-sup-tv2, r50-sup-a1, layer 18, seed-0 scored half; mean across pairs"
+ },
+ "pre.r50.nolabels.l18": {
+  "value": 0.9185802887030078,
+  "text": "0.92",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:r50.nolabels.l18 ← crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; r50-sup-tv1 × r50-dino, r50-swav, r50-vicreg, layer 18, seed-0 scored half; mean across pairs"
+ },
+ "pre.splits.dino.l13": {
+  "value": "0.89–0.91",
+  "text": "0.89–0.91",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:splits.dino.l13 ← crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; DeiT × dino, layer 13, range over seed-0–20 fits and scored halves"
+ },
+ "pre.splits.mae.l13": {
+  "value": "0.26–0.28",
+  "text": "0.26–0.28",
+  "tier": "R",
+  "source": "pre-pipelines.facts.json:splits.mae.l13 ← crw-depth-xp-results/embed/<net>/c10up/op_knn15_free.npz:vecs[:,:,:16]; crw-depth-xp-results/compare_pre/c10up.npz:labels; DeiT × mae, layer 13, range over seed-0–20 fits and scored halves"
+ },
+ "v.augreg.l1": {
+  "value": 0.8900783918322606,
+  "text": "0.89",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[AugReg].agree[0]: DeiT × AugReg, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.augreg.l10": {
+  "value": 0.8613738640883382,
+  "text": "0.86",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[AugReg].agree[9]: DeiT × AugReg, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.augreg.l11": {
+  "value": 0.8346394254597943,
+  "text": "0.83",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[AugReg].agree[10]: DeiT × AugReg, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.augreg.l12": {
+  "value": 0.8154200441578531,
+  "text": "0.82",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[AugReg].agree[11]: DeiT × AugReg, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.augreg.l13": {
+  "value": 0.8089218613247737,
+  "text": "0.81",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[AugReg].agree[12]: DeiT × AugReg, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.augreg.l2": {
+  "value": 0.889554411386028,
+  "text": "0.89",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[AugReg].agree[1]: DeiT × AugReg, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.augreg.l3": {
+  "value": 0.8792871242185313,
+  "text": "0.88",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[AugReg].agree[2]: DeiT × AugReg, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.augreg.l4": {
+  "value": 0.8636932592306739,
+  "text": "0.86",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[AugReg].agree[3]: DeiT × AugReg, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.augreg.l5": {
+  "value": 0.8565255037437632,
+  "text": "0.86",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[AugReg].agree[4]: DeiT × AugReg, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.augreg.l6": {
+  "value": 0.8629404893881704,
+  "text": "0.86",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[AugReg].agree[5]: DeiT × AugReg, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.augreg.l7": {
+  "value": 0.8727843286023195,
+  "text": "0.87",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[AugReg].agree[6]: DeiT × AugReg, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.augreg.l8": {
+  "value": 0.8792109621213521,
+  "text": "0.88",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[AugReg].agree[7]: DeiT × AugReg, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.augreg.l9": {
+  "value": 0.8765528262917749,
+  "text": "0.88",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[AugReg].agree[8]: DeiT × AugReg, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.clip.l1": {
+  "value": 0.8453022272700813,
+  "text": "0.85",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[CLIP].agree[0]: DeiT × CLIP, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.clip.l10": {
+  "value": 0.8548906174943459,
+  "text": "0.85",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[CLIP].agree[9]: DeiT × CLIP, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.clip.l11": {
+  "value": 0.8649719193655557,
+  "text": "0.86",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[CLIP].agree[10]: DeiT × CLIP, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.clip.l12": {
+  "value": 0.8606995925470484,
+  "text": "0.86",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[CLIP].agree[11]: DeiT × CLIP, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.clip.l13": {
+  "value": 0.8595611773528644,
+  "text": "0.86",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[CLIP].agree[12]: DeiT × CLIP, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.clip.l2": {
+  "value": 0.8574077270350108,
+  "text": "0.86",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[CLIP].agree[1]: DeiT × CLIP, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.clip.l3": {
+  "value": 0.8597195177809209,
+  "text": "0.86",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[CLIP].agree[2]: DeiT × CLIP, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.clip.l4": {
+  "value": 0.8478780841692886,
+  "text": "0.85",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[CLIP].agree[3]: DeiT × CLIP, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.clip.l5": {
+  "value": 0.8245919847124104,
+  "text": "0.82",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[CLIP].agree[4]: DeiT × CLIP, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.clip.l6": {
+  "value": 0.7969647104808609,
+  "text": "0.80",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[CLIP].agree[5]: DeiT × CLIP, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.clip.l7": {
+  "value": 0.7819817856400959,
+  "text": "0.78",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[CLIP].agree[6]: DeiT × CLIP, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.clip.l8": {
+  "value": 0.7910999332307898,
+  "text": "0.79",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[CLIP].agree[7]: DeiT × CLIP, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.clip.l9": {
+  "value": 0.8231843854788538,
+  "text": "0.82",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[CLIP].agree[8]: DeiT × CLIP, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.dino.l1": {
+  "value": 0.8096465094154035,
+  "text": "0.81",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[DINO].agree[0]: DeiT × DINO, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.dino.l10": {
+  "value": 0.8968050547777757,
+  "text": "0.90",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[DINO].agree[9]: DeiT × DINO, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.dino.l11": {
+  "value": 0.9154944661681594,
+  "text": "0.92",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[DINO].agree[10]: DeiT × DINO, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.dino.l12": {
+  "value": 0.909860439011977,
+  "text": "0.91",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[DINO].agree[11]: DeiT × DINO, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.dino.l13": {
+  "value": 0.9064493215196534,
+  "text": "0.91",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[DINO].agree[12]: DeiT × DINO, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.dino.l2": {
+  "value": 0.8153686971845457,
+  "text": "0.82",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[DINO].agree[1]: DeiT × DINO, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.dino.l3": {
+  "value": 0.8172628610338749,
+  "text": "0.82",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[DINO].agree[2]: DeiT × DINO, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.dino.l4": {
+  "value": 0.8093284721530023,
+  "text": "0.81",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[DINO].agree[3]: DeiT × DINO, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.dino.l5": {
+  "value": 0.7926405795794936,
+  "text": "0.79",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[DINO].agree[4]: DeiT × DINO, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.dino.l6": {
+  "value": 0.7754468184595252,
+  "text": "0.78",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[DINO].agree[5]: DeiT × DINO, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.dino.l7": {
+  "value": 0.7619939531645595,
+  "text": "0.76",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[DINO].agree[6]: DeiT × DINO, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.dino.l8": {
+  "value": 0.7786410299490941,
+  "text": "0.78",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[DINO].agree[7]: DeiT × DINO, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.dino.l9": {
+  "value": 0.83751874083597,
+  "text": "0.84",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[DINO].agree[8]: DeiT × DINO, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.init.l1": {
+  "value": 0.5907914716666086,
+  "text": "0.59",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[untrained].agree[0]: DeiT × untrained, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.init.l10": {
+  "value": 0.26303731811208997,
+  "text": "0.26",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[untrained].agree[9]: DeiT × untrained, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.init.l11": {
+  "value": 0.23519712976321805,
+  "text": "0.24",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[untrained].agree[10]: DeiT × untrained, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.init.l12": {
+  "value": 0.21382873290555326,
+  "text": "0.21",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[untrained].agree[11]: DeiT × untrained, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.init.l13": {
+  "value": 0.2037648080872561,
+  "text": "0.20",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[untrained].agree[12]: DeiT × untrained, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.init.l2": {
+  "value": 0.5855288872986741,
+  "text": "0.59",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[untrained].agree[1]: DeiT × untrained, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.init.l3": {
+  "value": 0.5761997281386994,
+  "text": "0.58",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[untrained].agree[2]: DeiT × untrained, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.init.l4": {
+  "value": 0.5380259236247328,
+  "text": "0.54",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[untrained].agree[3]: DeiT × untrained, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.init.l5": {
+  "value": 0.45045626295781505,
+  "text": "0.45",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[untrained].agree[4]: DeiT × untrained, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.init.l6": {
+  "value": 0.35341185144532344,
+  "text": "0.35",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[untrained].agree[5]: DeiT × untrained, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.init.l7": {
+  "value": 0.29197146530042445,
+  "text": "0.29",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[untrained].agree[6]: DeiT × untrained, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.init.l8": {
+  "value": 0.27016747912214584,
+  "text": "0.27",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[untrained].agree[7]: DeiT × untrained, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.init.l9": {
+  "value": 0.27227214565077956,
+  "text": "0.27",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[untrained].agree[8]: DeiT × untrained, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.mae.l1": {
+  "value": 0.8352506127926774,
+  "text": "0.84",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[MAE].agree[0]: DeiT × MAE, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.mae.l10": {
+  "value": 0.3552805280521552,
+  "text": "0.36",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[MAE].agree[9]: DeiT × MAE, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.mae.l11": {
+  "value": 0.33309291251307244,
+  "text": "0.33",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[MAE].agree[10]: DeiT × MAE, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.mae.l12": {
+  "value": 0.30941020046559653,
+  "text": "0.31",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[MAE].agree[11]: DeiT × MAE, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.mae.l13": {
+  "value": 0.27879606306819926,
+  "text": "0.28",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[MAE].agree[12]: DeiT × MAE, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.mae.l2": {
+  "value": 0.8111247983070736,
+  "text": "0.81",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[MAE].agree[1]: DeiT × MAE, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.mae.l3": {
+  "value": 0.7556042265079732,
+  "text": "0.76",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[MAE].agree[2]: DeiT × MAE, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.mae.l4": {
+  "value": 0.6768057968541978,
+  "text": "0.68",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[MAE].agree[3]: DeiT × MAE, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.mae.l5": {
+  "value": 0.5925123765570376,
+  "text": "0.59",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[MAE].agree[4]: DeiT × MAE, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.mae.l6": {
+  "value": 0.5092788050036698,
+  "text": "0.51",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[MAE].agree[5]: DeiT × MAE, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.mae.l7": {
+  "value": 0.4402183023678745,
+  "text": "0.44",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[MAE].agree[6]: DeiT × MAE, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.mae.l8": {
+  "value": 0.3939520714568835,
+  "text": "0.39",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[MAE].agree[7]: DeiT × MAE, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "v.mae.l9": {
+  "value": 0.3710544549964976,
+  "text": "0.37",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.panels[MAE].agree[8]: DeiT × MAE, CIFAR-10 probe upsampled, one pair, one split"
+ },
+ "vit.layers": {
+  "value": 13,
+  "text": "13",
+  "tier": "P",
+  "source": "pre-pipelines.json:maps.layers, length (12 blocks and the final norm)"
+ },
+ "w.anim.l1": {
+  "value": 0.09245190225940049,
+  "text": "0.09",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “stem”, row “C10 × Animals”, series “Within-class shuffle”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "w.anim.l10": {
+  "value": 0.5192286133400753,
+  "text": "0.52",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “b9”, row “C10 × Animals”, series “Within-class shuffle”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "w.c10.l1": {
+  "value": 0.0960766132900591,
+  "text": "0.10",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “stem”, row “C10 run pairs”, series “Within-class shuffle”: mean over 3 network pairs, one permutation draw, Q refitted"
+ },
+ "w.c10.l10": {
+  "value": 0.8100167299540652,
+  "text": "0.81",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “b9”, row “C10 run pairs”, series “Within-class shuffle”: mean over 3 network pairs, one permutation draw, Q refitted"
+ },
+ "w.c100.l1": {
+  "value": 0.09457605877041586,
+  "text": "0.09",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “stem”, row “C10 × C100”, series “Within-class shuffle”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "w.c100.l10": {
+  "value": 0.5281414562344205,
+  "text": "0.53",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “b9”, row “C10 × C100”, series “Within-class shuffle”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "w.c100c.l1": {
+  "value": 0.09379259624156654,
+  "text": "0.09",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “stem”, row “C10 × C100 coarse”, series “Within-class shuffle”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "w.c100c.l10": {
+  "value": 0.5271204087481757,
+  "text": "0.53",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “b9”, row “C10 × C100 coarse”, series “Within-class shuffle”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "w.in32.l1": {
+  "value": 0.10218266088217232,
+  "text": "0.10",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “stem”, row “C10 × I32”, series “Within-class shuffle”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "w.in32.l10": {
+  "value": 0.5961334648328814,
+  "text": "0.60",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “b9”, row “C10 × I32”, series “Within-class shuffle”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "w.init.l1": {
+  "value": 0.08365211242400779,
+  "text": "0.08",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “stem”, row “C10 × Untrained”, series “Within-class shuffle”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "w.init.l10": {
+  "value": 0.13733877862576419,
+  "text": "0.14",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “b9”, row “C10 × Untrained”, series “Within-class shuffle”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "w.rand.l1": {
+  "value": 0.07905046678591743,
+  "text": "0.08",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “stem”, row “C10 × Shuffle”, series “Within-class shuffle”: mean over 3 network pairs, one permutation draw, Q refitted"
+ },
+ "w.rand.l10": {
+  "value": 0.19339751343584555,
+  "text": "0.19",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “b9”, row “C10 × Shuffle”, series “Within-class shuffle”: mean over 3 network pairs, one permutation draw, Q refitted"
+ },
+ "w.svhn.l1": {
+  "value": 0.09176859909038859,
+  "text": "0.09",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “stem”, row “C10 × SVHN”, series “Within-class shuffle”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "w.svhn.l10": {
+  "value": 0.2539255918119578,
+  "text": "0.25",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “b9”, row “C10 × SVHN”, series “Within-class shuffle”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "w.veh.l1": {
+  "value": 0.10759642098411693,
+  "text": "0.11",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “stem”, row “C10 × Vehicles”, series “Within-class shuffle”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "w.veh.l10": {
+  "value": 0.5487187967546058,
+  "text": "0.55",
+  "tier": "P",
+  "source": "x1-data.json:ladder, panel “b9”, row “C10 × Vehicles”, series “Within-class shuffle”: mean over 6 network pairs, one permutation draw, Q refitted"
+ },
+ "x1.acc1.c100_s0": {
+  "value": 0.665,
+  "text": "66.5%",
+  "tier": "S",
+  "source": "x1-data.facts.json:acc1.c100_s0 ← xp/out/x1_summary.json:training.c100-s0.test_acc; one decimal"
+ },
+ "x1.acc1.c10_s1": {
+  "value": 0.9151,
+  "text": "91.5%",
+  "tier": "S",
+  "source": "x1-data.facts.json:acc1.c10_s1 ← data/stnets/r20s1/info.json:test_acc; one decimal"
+ },
+ "x1.acc1.in32_s0": {
+  "value": 0.24254,
+  "text": "24.3%",
+  "tier": "S",
+  "source": "x1-data.facts.json:acc1.in32_s0 ← xp/out/x1_summary.json:training.in32-s0.test_acc; one decimal"
+ },
+ "x1.acc1.rand_s0": {
+  "value": 0.0984,
+  "text": "9.8%",
+  "tier": "S",
+  "source": "x1-data.facts.json:acc1.rand_s0 ← xp/out/x1_summary.json:training.rand-s0.test_acc; one decimal"
+ },
+ "x1.acc1.svhn_s0": {
+  "value": 0.9634296250768285,
+  "text": "96.3%",
+  "tier": "S",
+  "source": "x1-data.facts.json:acc1.svhn_s0 ← xp/out/x1_summary.json:training.svhn-s0.test_acc; one decimal"
+ },
+ "x1.layers": {
+  "value": 10,
+  "text": "10",
+  "tier": "R",
+  "source": "x1-data.facts.json:layers ← length of the packaged trunk chain (stem, b1..b9)"
+ },
+ "x1.null.perm.b9": {
+  "value": -0.007684054395570589,
+  "text": "-0.01",
+  "tier": "R",
+  "source": "x1-data.facts.json:null.perm.b9 ← data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos_perm replay, mean over off-diagonal ordered pairs at b9"
+ },
+ "x1.pair.c10_c10.b9": {
+  "value": 0.9532567453862644,
+  "text": "0.95",
+  "tier": "R",
+  "source": "x1-data.facts.json:pair.c10_c10.b9 ← data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos replay, upper triangle in nets order, mean of c10|c10 at b9"
+ },
+ "x1.pair.c10_c10.stem": {
+  "value": 0.9470553156550077,
+  "text": "0.95",
+  "tier": "R",
+  "source": "x1-data.facts.json:pair.c10_c10.stem ← data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos replay, upper triangle in nets order, mean of c10|c10 at stem"
+ },
+ "x1.pair.c10_c100.b9": {
+  "value": 0.7481106953565558,
+  "text": "0.75",
+  "tier": "R",
+  "source": "x1-data.facts.json:pair.c10_c100.b9 ← data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos replay, upper triangle in nets order, mean of c10|c100 at b9"
+ },
+ "x1.pair.c10_c100.stem": {
+  "value": 0.9055420235131496,
+  "text": "0.91",
+  "tier": "R",
+  "source": "x1-data.facts.json:pair.c10_c100.stem ← data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos replay, upper triangle in nets order, mean of c10|c100 at stem"
+ },
+ "x1.pair.c10_in32.b9": {
+  "value": 0.7993059870531859,
+  "text": "0.80",
+  "tier": "R",
+  "source": "x1-data.facts.json:pair.c10_in32.b9 ← data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos replay, upper triangle in nets order, mean of c10|in32 at b9"
+ },
+ "x1.pair.c10_in32.stem": {
+  "value": 0.8808076132956613,
+  "text": "0.88",
+  "tier": "R",
+  "source": "x1-data.facts.json:pair.c10_in32.stem ← data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos replay, upper triangle in nets order, mean of c10|in32 at stem"
+ },
+ "x1.pair.c10_init.b9": {
+  "value": 0.16560643111085768,
+  "text": "0.17",
+  "tier": "R",
+  "source": "x1-data.facts.json:pair.c10_init.b9 ← data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos replay, upper triangle in nets order, mean of c10|init at b9"
+ },
+ "x1.pair.c10_init.stem": {
+  "value": 0.5110805888194522,
+  "text": "0.51",
+  "tier": "R",
+  "source": "x1-data.facts.json:pair.c10_init.stem ← data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos replay, upper triangle in nets order, mean of c10|init at stem"
+ },
+ "x1.pair.c10_rand.b9": {
+  "value": 0.23580081563922992,
+  "text": "0.24",
+  "tier": "R",
+  "source": "x1-data.facts.json:pair.c10_rand.b9 ← data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos replay, upper triangle in nets order, mean of c10|rand at b9"
+ },
+ "x1.pair.c10_rand.stem": {
+  "value": 0.5615534686669978,
+  "text": "0.56",
+  "tier": "R",
+  "source": "x1-data.facts.json:pair.c10_rand.stem ← data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos replay, upper triangle in nets order, mean of c10|rand at stem"
+ },
+ "x1.pair.c10_svhn.b9": {
+  "value": 0.3579182529412555,
+  "text": "0.36",
+  "tier": "R",
+  "source": "x1-data.facts.json:pair.c10_svhn.b9 ← data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos replay, upper triangle in nets order, mean of c10|svhn at b9"
+ },
+ "x1.pair.c10_svhn.stem": {
+  "value": 0.5666454317418769,
+  "text": "0.57",
+  "tier": "R",
+  "source": "x1-data.facts.json:pair.c10_svhn.stem ← data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos replay, upper triangle in nets order, mean of c10|svhn at stem"
+ },
+ "x1.ref.init_s0.b9": {
+  "value": 0.13867796762955203,
+  "text": "0.14",
+  "tier": "R",
+  "source": "x1-data.facts.json:ref.init_s0.b9 ← data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos[c10-s0, init-s0] at b9 (rotation onto the reference, scored half)"
+ },
+ "x1.sample.half": {
+  "value": 1000,
+  "text": "1,000",
+  "tier": "R",
+  "source": "x1-data.facts.json:sample.half ← data/fetch/crw-depth-xp-results/compare/c10.npz:len(labels)//2 following stage_compare.py:run"
+ },
+ "x1.sample.modes": {
+  "value": 16,
+  "text": "16",
+  "tier": "R",
+  "source": "x1-data.facts.json:sample.modes ← First 16 from the pinned raw trunk NPZ vecs, as in stage_compare.py:run"
+ },
+ "x1.sample.networks": {
+  "value": 18,
+  "text": "18",
+  "tier": "R",
+  "source": "x1-data.facts.json:sample.networks ← data/fetch/crw-depth-xp-results/compare/c10.npz:len(nets)"
+ },
+ "x1.sample.probe": {
+  "value": 2000,
+  "text": "2,000",
+  "tier": "R",
+  "source": "x1-data.facts.json:sample.probe ← data/fetch/crw-depth-xp-results/compare/c10.npz:len(labels)"
+ },
+ "x1.zoo.raw.b9": {
+  "value": 0.9478029505400886,
+  "text": "0.95",
+  "tier": "R",
+  "source": "x1-data.facts.json:zoo.raw.b9 ← data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos replay, c10-s0 versus c10-s1 at b9"
+ },
+ "x1.zoo.raw.stem": {
+  "value": 0.9273703768692767,
+  "text": "0.93",
+  "tier": "R",
+  "source": "x1-data.facts.json:zoo.raw.stem ← data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos replay, c10-s0 versus c10-s1 at stem"
+ },
+ "x1.zoo.within.b9": {
+  "value": 0.8036180619496955,
+  "text": "0.80",
+  "tier": "R",
+  "source": "x1-data.facts.json:zoo.within.b9 ← data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos_within replay, c10-s0 versus c10-s1 at b9"
+ },
+ "x1.zoo.within.stem": {
+  "value": 0.09897563582585454,
+  "text": "0.10",
+  "tier": "R",
+  "source": "x1-data.facts.json:zoo.within.stem ← data/fetch/crw-depth-xp-results/compare/c10.npz:knn15_trunk_cos_within replay, c10-s0 versus c10-s1 at stem"
+ }
+}

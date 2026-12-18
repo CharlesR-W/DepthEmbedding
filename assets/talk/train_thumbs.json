@@ -1,0 +1,70 @@
+{
+ "tile": 32,
+ "cols": 8,
+ "rows": {
+  "c10": 0,
+  "c100": 1,
+  "in32": 2,
+  "svhn": 3,
+  "probe": 4
+ },
+ "classes": {
+  "probe": [
+   "airplane",
+   "automobile",
+   "bird",
+   "cat",
+   "deer",
+   "dog",
+   "horse",
+   "ship"
+  ],
+  "c10": [
+   "airplane",
+   "automobile",
+   "bird",
+   "cat",
+   "deer",
+   "dog",
+   "horse",
+   "ship"
+  ],
+  "c100": [
+   "apple",
+   "bicycle",
+   "castle",
+   "sunflower",
+   "aquarium_fish",
+   "mountain",
+   "bus",
+   "butterfly"
+  ],
+  "in32": [
+   "kelpie",
+   "lion",
+   "lifeboat",
+   "potpie",
+   "espresso maker",
+   "dining table",
+   "pillow",
+   "cannon"
+  ],
+  "svhn": [
+   5,
+   2,
+   0,
+   1,
+   9,
+   8,
+   3,
+   4
+  ]
+ },
+ "sources": {
+  "c10": "CIFAR-10 train, data_batch_1 (~/Programming/AdditivityAndCellsProbe/data/cifar10/cifar-10-batches-py)",
+  "c100": "CIFAR-100 train (~/Programming/CellsDevelopmental/data/cifar100/cifar-100-python/train)",
+  "in32": "ImageNet-1k 32x32 (Lanczos downsample), VALIDATION split, 8 images (offsets 12000,... via https://huggingface.co/datasets/benjamin-paine/imagenet-1k-32x32); not train images",
+  "svhn": "SVHN cropped digits 32x32, TEST split (http://ufldl.stanford.edu/housenumbers/test_32x32.mat), not train images",
+  "probe": "CIFAR-10 test_batch (~/Programming/AdditivityAndCellsProbe/data/cifar10/cifar-10-batches-py/test_batch)"
+ }
+}

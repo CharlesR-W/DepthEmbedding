@@ -1,0 +1,20 @@
+/* Talk tab: idea figures drawn by js/talk_fig_idea.js (point clouds under the network glyph, image i in accent). */
+.talk .ti-svg .ti-px { image-rendering: pixelated; }
+.talk .ti-svg text { fill: var(--fg); }
+.talk .ti-h { font: 650 24px var(--sans); }
+.talk .ti-n { font: 400 23px var(--sans); }
+.talk .ti-t { font: 400 21px var(--sans); }
+.talk .ti-svg .ti-t { fill: var(--ink-2); }
+.talk .ti-b { font-weight: 700; }
+.talk .ti-svg .ti-acc { fill: var(--accent); }
+.talk .ti-panel { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.talk .ti-dot { opacity: 0.32; }
+.talk .ti-link { fill: none; stroke: var(--fg); stroke-width: 1.4; opacity: 0.55; }
+.talk .ti-link.ti-hot { stroke: var(--accent); stroke-width: 2.2; opacity: 1; }
+.talk .ti-nb { stroke: var(--bg); stroke-width: 1.5; }
+.talk .ti-q { fill: none; stroke: var(--accent); stroke-width: 3.5; }
+.talk .ti-qbox { fill: none; stroke: var(--accent); stroke-width: 4; }
+.talk .ti-cone { fill: var(--accent); fill-opacity: 0.06; stroke: var(--accent); stroke-opacity: 0.35; stroke-width: 1.2; }
+.talk .ti-ptr { fill: none; stroke: var(--mute); stroke-width: 2.5; }
+.talk .tfig[data-tfig="idea-real"] .tfig-body svg,
+.talk .tfig[data-tfig="two-nets-real"] .tfig-body svg { max-height: calc(100vh - 222px); }

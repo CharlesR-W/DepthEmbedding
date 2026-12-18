@@ -1,0 +1,27 @@
+/* Talk tab: concept figures (problems2, plateau2, supra-matrix). Colours from theme variables only. */
+.talk .tc-panel { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.talk .tc-band { fill: color-mix(in srgb, var(--accent) 10%, var(--surface)); stroke: var(--accent); stroke-width: 1.5; }
+.talk .tc-set { fill: var(--bg); stroke: var(--mute); stroke-width: 2; }
+.talk .tc-cut { stroke: var(--fg); stroke-width: 2.5; stroke-dasharray: 7 5; }
+.talk .tc-pt { stroke: var(--bg); stroke-width: 1.5; }
+.talk .tc-dbl { fill: none; stroke: var(--mute); stroke-width: 2.5; }
+.talk .tc-brace { fill: none; stroke: var(--mute); stroke-width: 2; }
+.talk .tc-axis { fill: none; stroke: var(--fg); stroke-width: 2; }
+.talk .tc-plat { fill: color-mix(in srgb, var(--c-set-2) 16%, transparent); }
+.talk .tc-cell { stroke: var(--bg); stroke-width: 3; fill-opacity: .32; }
+.talk .tc-act { fill: var(--fg); stroke: var(--bg); stroke-width: 1.5; }
+.talk .tc-actA { fill: var(--nb); stroke: var(--fg); stroke-width: 2; }
+.talk .tc-knn { stroke: var(--mute); stroke-width: 2; }
+.talk .tc-quiet { font: 400 18px var(--sans); fill: var(--mute); }
+/* supra-matrix: diagonal blocks like the stack figure's within-layer edges (fg, solid); off-diagonal like its threads (mute, dashed) */
+.talk .tc-title { font: 600 22px var(--sans); fill: var(--fg); }
+.talk .tc-lab { font: 500 20px var(--sans); fill: var(--fg); }
+.talk .tc-mute, .talk .tc-zero { fill: var(--mute); }
+.talk .tc-bl { font: italic 500 24px var(--serif); fill: var(--fg); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+.talk .tc-key { font: 400 19px var(--sans); fill: var(--ink-2); }
+.talk .tc-blkD { fill: color-mix(in srgb, var(--fg) 12%, var(--surface)); stroke: color-mix(in srgb, var(--fg) 55%, transparent); stroke-width: 2; }
+.talk .tc-blkO { fill: color-mix(in srgb, var(--mute) 14%, var(--surface)); stroke: var(--mute); stroke-width: 2; stroke-dasharray: 6 4; }
+.talk .tc-blk0 { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.talk .tc-sp { fill: color-mix(in srgb, var(--fg) 45%, transparent); }
+.talk .tc-id { stroke: var(--mute); stroke-width: 2.5; }
+.talk .tfig[data-tfig="supra-matrix"] .tfig-body svg { max-height: 440px; }

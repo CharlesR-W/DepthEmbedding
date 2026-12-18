@@ -1,0 +1,29 @@
+/* Talk tab: the spectral-embedding toy drawn by js/talk_fig_modes.js (slide t-modes). Eigenvector colours are set
+   inline (SIGN ramp from talk_fig_common.js). */
+.talk .tsm-svg text { fill: var(--fg); }
+.talk .tsm-h { font: 650 24px var(--sans); }
+.talk .tsm-svg .tsm-s { font: 400 20px var(--sans); fill: var(--ink-2); }
+.talk .tsm-box { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+.talk .tsm-edge { fill: none; stroke: var(--mute); stroke-opacity: .45; stroke-width: 1; }
+.talk .tsm-pt { fill: var(--mute); }
+.talk .tsm-ring { fill: none; stroke: var(--accent); stroke-width: 3; }
+.talk .tsm-adot { fill: var(--accent); }
+.talk .tsm-svg .tsm-a { font: 700 22px var(--sans); fill: var(--accent); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; }
+.talk .tsm-ringbc { fill: var(--surface); fill-opacity: .4; stroke: var(--fg); stroke-width: 2.2; }
+.talk .tsm-bc { fill: none; stroke: var(--fg); stroke-width: 2; stroke-dasharray: 6 5; }
+.talk .tsm-svg .tsm-bcl { font: 700 22px var(--sans); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; }
+.talk .tsm-phi { font: 600 26px var(--sans); }
+.talk .tsm-v { font: 600 22px var(--sans); }
+.talk .tsm-vd { stroke: var(--fg); stroke-width: 1.5; }
+.talk .tsm-svg .tsm-k { font: 600 22px var(--sans); fill: var(--ink-2); }
+.talk .tsm-axis { fill: none; stroke: var(--mute); stroke-width: 1.5; }
+.talk .tsm-svg .tsm-ax { font: 600 22px var(--sans); fill: var(--ink-2); }
+.talk .tsm-svg .tsm-tick { font: 600 19px var(--sans); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; }
+.talk .tsm-drop { fill: none; stroke: var(--fg); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.talk .tsm-flow { fill: none; stroke: var(--accent); stroke-width: 4; }
+.talk .tfig[data-tfig="strip-modes"] .tfig-body svg { max-height: none; }
+.talk #t-modes .tsm-dist { margin: 10px 0 0; font: 400 clamp(18px, 1.6vw, 23px)/1.4 var(--sans); color: var(--fg); max-width: none; }
+.talk #t-modes .tsm-dist b { font-weight: 650; }
+.talk #t-modes .tfig[data-tfig="strip-modes"] { margin-top: 8px; }
+.talk #t-modes .t-sig { margin-top: 10px; }
+.talk #t-modes .t-lede { font-size: min(24px, 1.85vw); }

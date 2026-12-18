@@ -1,0 +1,308 @@
+{
+  "pairs.per_kind": {
+    "value": 150,
+    "text": "150",
+    "tier": "P",
+    "source": "xp/out/x4/pairs.npz:kind; count per stratum"
+  },
+  "pairs.unique_endpoints": {
+    "value": 579,
+    "text": "579",
+    "tier": "R",
+    "source": "xp/out/x4/pairs.npz:pair_idx; distinct test image IDs"
+  },
+  "pairs.margin_min": {
+    "value": 0.001,
+    "text": "0.001",
+    "tier": "S",
+    "source": "xp/stage_x4.py:MARGIN_MIN; configured eligibility criterion"
+  },
+  "paths.total": {
+    "value": 1800,
+    "text": "1,800",
+    "tier": "P",
+    "source": "xp/out/x4/paths_<start>.npz (six starts):pair_idx; pairs × starts"
+  },
+  "probe.n": {
+    "value": 2000,
+    "text": "2,000",
+    "tier": "R",
+    "source": "xp/out/x4/paths_pixels.npz:probe_idx length"
+  },
+  "grid.steps": {
+    "value": 256,
+    "text": "256",
+    "tier": "R",
+    "source": "xp/out/x4/paths_pixels.npz:s256 length minus one"
+  },
+  "grid.draw": {
+    "value": 65,
+    "text": "65",
+    "tier": "R",
+    "source": "xp/out/x4/paths_pixels.npz:s64 length"
+  },
+  "emb.k": {
+    "value": 16,
+    "text": "16",
+    "tier": "R",
+    "source": "xp/out/x4/paths_b3.npz:emb_site_y coordinate count"
+  },
+  "emb.perplexity": {
+    "value": 100,
+    "text": "100",
+    "tier": "S",
+    "source": "xp/stage_x4.py:KERNEL = ea100; configured Shannon-kernel perplexity"
+  },
+  "margin.min_obs": {
+    "value": 0.06583213806152344,
+    "text": "0.066",
+    "tier": "P",
+    "source": "xp/out/x4/paths_pixels.npz:margin; min at endpoints"
+  },
+  "pace.layers.bound": {
+    "value": 3,
+    "text": "three",
+    "tier": "P",
+    "source": "xp/out/x4/paths_<start>.npz (six starts):d_raw; smallest integer strictly above pace.layers.max"
+  },
+  "pace.layers.max": {
+    "value": 2.649535864761683,
+    "text": "2.6",
+    "tier": "P",
+    "source": "xp/out/x4/paths_<start>.npz (six starts):d_raw; max peak pace at layers 1–10"
+  },
+  "pace.pooled.max": {
+    "value": 3.535160380329009,
+    "text": "3.5",
+    "tier": "P",
+    "source": "xp/out/x4/paths_<start>.npz (six starts):d_raw at pool; max peak pace"
+  },
+  "pace.max": {
+    "value": 3.736553080067979,
+    "text": "3.7",
+    "tier": "P",
+    "source": "xp/out/x4/paths_<start>.npz (six starts):d_raw; max peak pace at any site"
+  },
+  "dots.max": {
+    "value": 3.8152440041358804,
+    "text": "3.8",
+    "tier": "P",
+    "source": "xp/out/x4/paths_<start>.npz (six starts):speed and d_raw at logits; max speed divided by 256 × mean step"
+  },
+  "still.layers.max_steps": {
+    "value": 6,
+    "text": "6",
+    "tier": "P",
+    "source": "xp/out/x4/paths_<start>.npz (six starts):d_raw; max per-walk count with pace < 0.25 at layers 1–10"
+  },
+  "affine.step_dev": {
+    "value": 0.00018195160360723328,
+    "text": "0.00018",
+    "tier": "P",
+    "source": "xp/out/x4/paths_b9.npz:d_raw; max absolute deviation of pace from 1"
+  },
+  "peak.l4.first": {
+    "value": 1.0476147578331607,
+    "text": "1.05",
+    "tier": "P",
+    "source": "xp/out/x4/paths_b3.npz:d_raw at b4; median peak pace over different-class walks"
+  },
+  "peak.l4.scores": {
+    "value": 1.8214673504115155,
+    "text": "1.8",
+    "tier": "P",
+    "source": "xp/out/x4/paths_b3.npz:d_raw at logits; median peak pace over different-class walks"
+  },
+  "prob.img": {
+    "value": 12.988681249535755,
+    "text": "13.0",
+    "tier": "P",
+    "source": "xp/out/x4/paths_pixels.npz:logits; median peak total-variation pace, different-class walks"
+  },
+  "prob.l4": {
+    "value": 11.445427513127065,
+    "text": "11.4",
+    "tier": "P",
+    "source": "xp/out/x4/paths_b3.npz:logits; median peak total-variation pace, different-class walks"
+  },
+  "prob.l7": {
+    "value": 13.776293191260425,
+    "text": "13.8",
+    "tier": "P",
+    "source": "xp/out/x4/paths_b6.npz:logits; median peak total-variation pace, different-class walks"
+  },
+  "prob.l10": {
+    "value": 9.844131403705239,
+    "text": "9.8",
+    "tier": "P",
+    "source": "xp/out/x4/paths_b9.npz:logits; median peak total-variation pace, different-class walks"
+  },
+  "prob.min": {
+    "value": 1.68378654935947,
+    "text": "1.7",
+    "tier": "P",
+    "source": "xp/out/x4/paths_<start>.npz (six starts):logits; peak total-variation pace, different-class walks; min"
+  },
+  "prob.max": {
+    "value": 65.72821330936645,
+    "text": "66",
+    "tier": "P",
+    "source": "xp/out/x4/paths_<start>.npz (six starts):logits; peak total-variation pace, different-class walks; max"
+  },
+  "prob.beats.n": {
+    "value": 900,
+    "text": "900",
+    "tier": "P",
+    "source": "xp/out/x4/paths_<start>.npz (six starts):logits; peak total-variation pace, different-class walks; count exceeding all recorded sites (d_raw)"
+  },
+  "walks.diff.n": {
+    "value": 900,
+    "text": "900",
+    "tier": "P",
+    "source": "xp/out/x4/paths_<start>.npz (six starts):kind; different-class pairs × starts"
+  },
+  "soft.l4.sharper": {
+    "value": 98,
+    "text": "98",
+    "tier": "P",
+    "source": "xp/out/x4/paths_b3.npz and paths_b9.npz:logits; paired different-class probability peaks; count layer 4 > layer 10"
+  },
+  "soft.l4.ratio": {
+    "value": 1.377494563220563,
+    "text": "1.38",
+    "tier": "P",
+    "source": "xp/out/x4/paths_b3.npz and paths_b9.npz:logits; paired different-class probability peaks; median layer 4 ÷ layer 10"
+  },
+  "temp.l4": {
+    "value": 5.844748182253177,
+    "text": "5.8",
+    "tier": "P",
+    "source": "xp/out/x4/paths_b3.npz:logits / 2 before softmax; median probability peak, different-class walks"
+  },
+  "classdiff.l1.max": {
+    "value": 5.132236101350532,
+    "text": "5.1",
+    "tier": "P",
+    "source": "xp/out/x4/paths_stem.npz:logits and labels; max pace of endpoint-class score difference, different-class walks"
+  },
+  "refine.pace_increase": {
+    "value": 0.09132715448940454,
+    "text": "0.09",
+    "tier": "P",
+    "source": "xp/out/x4/paths_<start>.npz (six starts):d1024_raw, d_raw[ref_rows]; largest increase in peak pace"
+  },
+  "refine.pairs": {
+    "value": 50,
+    "text": "50",
+    "tier": "P",
+    "source": "xp/out/x4/paths_<start>.npz (six starts):ref_rows; distinct rows shared by all starts"
+  },
+  "jvp.l4.scores": {
+    "value": 0.01793566028373405,
+    "text": "1.8%",
+    "tier": "S",
+    "source": "xp/out/x4/paths_b3.npz:jvp_fd_med at logits"
+  },
+  "jvp.l4.p99": {
+    "value": 0.08856580662576478,
+    "text": "8.9%",
+    "tier": "S",
+    "source": "xp/out/x4/paths_b3.npz:jvp_fd_p99 at logits"
+  },
+  "stretch.l4.median": {
+    "value": 1.5997935819844313,
+    "text": "1.6",
+    "tier": "P",
+    "source": "xp/out/x4/paths_b3.npz:gain_raw[:,0,:]; median exp(range of log gain to scores), different-class walks"
+  },
+  "stretch.max": {
+    "value": 3.6329631107201794,
+    "text": "3.6",
+    "tier": "P",
+    "source": "xp/out/x4/paths_<start>.npz (six starts):gain_raw[:,0,:]; max exp(range of log gain to scores)"
+  },
+  "relu.step_any": {
+    "value": 0.9994401041666666,
+    "text": "99.9%",
+    "tier": "P",
+    "source": "xp/out/x4/paths_<start>.npz (six starts):relu_prev; min across nonempty starts of the fraction of walk × tap × step entries > 0"
+  },
+  "map.l4": {
+    "value": 5.316838079255831,
+    "text": "5.3",
+    "tier": "P",
+    "source": "xp/out/x4/paths_b3.npz:emb_site_y at b9; median peak Euclidean pace in 16 coordinates, different-class walks"
+  },
+  "map.l10": {
+    "value": 5.5452815354623475,
+    "text": "5.5",
+    "tier": "P",
+    "source": "xp/out/x4/paths_b9.npz:emb_site_y at b9; median peak Euclidean pace in 16 coordinates, different-class walks"
+  },
+  "map.raw.l4": {
+    "value": 1.4589297985047804,
+    "text": "1.5",
+    "tier": "P",
+    "source": "xp/out/x4/paths_b3.npz:d64_raw at b9; median peak pace on 64 steps, different-class walks"
+  },
+  "leaves.pixels.share": {
+    "value": 0.22666666666666666,
+    "text": "23%",
+    "tier": "P",
+    "source": "xp/out/x4/paths_pixels.npz:pred, labels, kind; same-class walks where another class ever wins"
+  },
+  "leaves.b3.share": {
+    "value": 0.26666666666666666,
+    "text": "27%",
+    "tier": "P",
+    "source": "xp/out/x4/paths_b3.npz:pred, labels, kind; same-class walks where another class ever wins"
+  },
+  "leaves.b6.share": {
+    "value": 0.08666666666666667,
+    "text": "9%",
+    "tier": "P",
+    "source": "xp/out/x4/paths_b6.npz:pred, labels, kind; same-class walks where another class ever wins"
+  },
+  "leaves.b8.n": {
+    "value": 0,
+    "text": "0",
+    "tier": "P",
+    "source": "xp/out/x4/paths_b8.npz:pred, labels, kind; same-class walks where another class ever wins"
+  },
+  "third.pixels.share": {
+    "value": 0.5333333333333333,
+    "text": "53%",
+    "tier": "P",
+    "source": "xp/out/x4/paths_pixels.npz:pred, labels, kind; different-class walks where a third class ever wins"
+  },
+  "third.b3.share": {
+    "value": 0.54,
+    "text": "54%",
+    "tier": "P",
+    "source": "xp/out/x4/paths_b3.npz:pred, labels, kind; different-class walks where a third class ever wins"
+  },
+  "third.b9.share": {
+    "value": 0.08666666666666667,
+    "text": "9%",
+    "tier": "P",
+    "source": "xp/out/x4/paths_b9.npz:pred, labels, kind; different-class walks where a third class ever wins"
+  },
+  "ex.l4.cliff_steps": {
+    "value": 9,
+    "text": "9",
+    "tier": "P",
+    "source": "xp/out/x4/paths_b3.npz:logits, row 241; steps between first p_A < 90% and first p_A < 10%"
+  },
+  "ex.l10.cliff_steps": {
+    "value": 20,
+    "text": "20",
+    "tier": "P",
+    "source": "xp/out/x4/paths_b9.npz:logits, row 241; steps between first p_A < 90% and first p_A < 10%"
+  },
+  "ex.l4.max": {
+    "value": 1.8188819824505695,
+    "text": "1.8",
+    "tier": "P",
+    "source": "xp/out/x4/paths_b3.npz:d_raw, row 241; max pace at later layers and scores"
+  }
+}
