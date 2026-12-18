@@ -24,3 +24,5 @@ jd/out/*.npz
 jd/out/*.log
 cx/prep.log
 cx/prep2.log
+cms/out/*.npz
+cms/out/log_*.txt
