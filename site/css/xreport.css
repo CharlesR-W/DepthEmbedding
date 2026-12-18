@@ -78,6 +78,15 @@
 .xp table.rp-table th, .xp table.rp-table td { white-space: nowrap; }
 .xp table.rp-table thead th { white-space: normal; vertical-align: bottom; max-width: 11em; }
 .xp table.rp-table td { font-variant-numeric: tabular-nums; }
+.xp table.rp-notation { font-size: 13px; width: 100%; }
+.xp table.rp-notation th, .xp table.rp-notation td { white-space: normal; vertical-align: middle; max-width: none; }
+.xp table.rp-notation tbody th { white-space: normal; width: 10em; }
+.xp table.rp-notation td.rp-glyph { width: 120px; padding: 2px 8px 2px 0; }
+.xp table.rp-notation td.rp-glyph svg { width: 120px; }
+.xp table.rp-notation td.rp-out, .xp table.rp-notation td.rp-math { white-space: nowrap; }
+.xp table.rp-notation td.rp-out { font-weight: 650; }
+.xp .rp-paper { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
+.xp .rp-paper img { width: 100%; height: auto; display: block; }
 .xp dl.rp-dl { margin: 6px 0 0; max-width: 54em; }
 .xp dl.rp-dl dt { font: 650 13.5px/1.4 var(--sans); color: var(--fg); margin: 12px 0 2px; }
 .xp dl.rp-dl dd { margin: 0; font: 14.5px/1.55 var(--sans); color: var(--ink-2); }

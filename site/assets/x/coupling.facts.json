@@ -1,0 +1,5138 @@
+{
+ "L": {
+  "value": 10,
+  "text": "10",
+  "tier": "P",
+  "source": "cms/out/results.json: len(layers)"
+ },
+ "adjm.allg.c10-s0": {
+  "value": 0.014341696068678791,
+  "text": "0.014",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs global/adjacent_mean"
+ },
+ "adjm.allg.c10-s1": {
+  "value": 0.015148598561855445,
+  "text": "0.015",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s1/all-pairs global/adjacent_mean"
+ },
+ "adjm.allg.c100-s0": {
+  "value": 0.011960571323110921,
+  "text": "0.012",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c100-s0/all-pairs global/adjacent_mean"
+ },
+ "adjm.allg.in32-s0": {
+  "value": 0.011906409974559187,
+  "text": "0.012",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: in32-s0/all-pairs global/adjacent_mean"
+ },
+ "adjm.allg.init-s0": {
+  "value": 0.005483928436161389,
+  "text": "0.005",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: init-s0/all-pairs global/adjacent_mean"
+ },
+ "adjm.allg.svhn-s0": {
+  "value": 0.013002958981742273,
+  "text": "0.013",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: svhn-s0/all-pairs global/adjacent_mean"
+ },
+ "adjm.allp.c10-s0": {
+  "value": 0.00924146873061418,
+  "text": "0.009",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs local/adjacent_mean"
+ },
+ "adjm.allp.c10-s1": {
+  "value": 0.010287334514140531,
+  "text": "0.010",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s1/all-pairs local/adjacent_mean"
+ },
+ "adjm.allp.c100-s0": {
+  "value": 0.008096288879110477,
+  "text": "0.008",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c100-s0/all-pairs local/adjacent_mean"
+ },
+ "adjm.allp.in32-s0": {
+  "value": 0.007942320203364146,
+  "text": "0.008",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: in32-s0/all-pairs local/adjacent_mean"
+ },
+ "adjm.allp.init-s0": {
+  "value": 0.003822048154013188,
+  "text": "0.004",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: init-s0/all-pairs local/adjacent_mean"
+ },
+ "adjm.allp.svhn-s0": {
+  "value": 0.009844111268500759,
+  "text": "0.010",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: svhn-s0/all-pairs local/adjacent_mean"
+ },
+ "adjm.lit.c10-s0": {
+  "value": 0.041652164008054465,
+  "text": "0.042",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain literal/adjacent_mean"
+ },
+ "adjm.lit.c10-s1": {
+  "value": 0.044028583681210876,
+  "text": "0.044",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s1/chain literal/adjacent_mean"
+ },
+ "adjm.lit.c100-s0": {
+  "value": 0.03801870788447559,
+  "text": "0.038",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c100-s0/chain literal/adjacent_mean"
+ },
+ "adjm.lit.in32-s0": {
+  "value": 0.039445052311445274,
+  "text": "0.039",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: in32-s0/chain literal/adjacent_mean"
+ },
+ "adjm.lit.init-s0": {
+  "value": 0.0221259833779186,
+  "text": "0.022",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: init-s0/chain literal/adjacent_mean"
+ },
+ "adjm.lit.svhn-s0": {
+  "value": 0.04812787126542793,
+  "text": "0.048",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: svhn-s0/chain literal/adjacent_mean"
+ },
+ "adjm.sep.c10-s0": {
+  "value": 0.32937927122814115,
+  "text": "0.329",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/own layer eigvecs (no coupling)/adjacent_mean"
+ },
+ "adjm.sep.c10-s1": {
+  "value": 0.3610609620953797,
+  "text": "0.361",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s1/own layer eigvecs (no coupling)/adjacent_mean"
+ },
+ "adjm.sep.c100-s0": {
+  "value": 0.3105830888348343,
+  "text": "0.311",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c100-s0/own layer eigvecs (no coupling)/adjacent_mean"
+ },
+ "adjm.sep.in32-s0": {
+  "value": 0.33325334644732557,
+  "text": "0.333",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: in32-s0/own layer eigvecs (no coupling)/adjacent_mean"
+ },
+ "adjm.sep.init-s0": {
+  "value": 0.1652764082464965,
+  "text": "0.165",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: init-s0/own layer eigvecs (no coupling)/adjacent_mean"
+ },
+ "adjm.sep.svhn-s0": {
+  "value": 0.4684579886393609,
+  "text": "0.468",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: svhn-s0/own layer eigvecs (no coupling)/adjacent_mean"
+ },
+ "adjm.supra.c10-s0": {
+  "value": 0.0418414194541225,
+  "text": "0.042",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/supra t*/adjacent_mean"
+ },
+ "adjm.supra.c10-s1": {
+  "value": 0.04580151535137306,
+  "text": "0.046",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s1/supra t*/adjacent_mean"
+ },
+ "adjm.supra.c100-s0": {
+  "value": 0.03325552208966188,
+  "text": "0.033",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c100-s0/supra t*/adjacent_mean"
+ },
+ "adjm.supra.in32-s0": {
+  "value": 0.03321057074019649,
+  "text": "0.033",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: in32-s0/supra t*/adjacent_mean"
+ },
+ "adjm.supra.init-s0": {
+  "value": 0.0299414301142468,
+  "text": "0.030",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: init-s0/supra t*/adjacent_mean"
+ },
+ "adjm.supra.svhn-s0": {
+  "value": 0.02537237377993263,
+  "text": "0.025",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: svhn-s0/supra t*/adjacent_mean"
+ },
+ "adjm.sym.c10-s0": {
+  "value": 0.04180388628608651,
+  "text": "0.042",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain symmetric/adjacent_mean"
+ },
+ "adjm.sym.c10-s1": {
+  "value": 0.04251992115233508,
+  "text": "0.043",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s1/chain symmetric/adjacent_mean"
+ },
+ "adjm.sym.c100-s0": {
+  "value": 0.03631178719095058,
+  "text": "0.036",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c100-s0/chain symmetric/adjacent_mean"
+ },
+ "adjm.sym.in32-s0": {
+  "value": 0.037617072049114436,
+  "text": "0.038",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: in32-s0/chain symmetric/adjacent_mean"
+ },
+ "adjm.sym.init-s0": {
+  "value": 0.02021380001679063,
+  "text": "0.020",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: init-s0/chain symmetric/adjacent_mean"
+ },
+ "adjm.sym.svhn-s0": {
+  "value": 0.04656619071546528,
+  "text": "0.047",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: svhn-s0/chain symmetric/adjacent_mean"
+ },
+ "b9.allg.c100-s0": {
+  "value": 0.18402414478681137,
+  "text": "0.18",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c100-s0[9]"
+ },
+ "b9.allg.in32-s0": {
+  "value": 0.20735813508682008,
+  "text": "0.21",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/in32-s0[9]"
+ },
+ "b9.allp.c100-s0": {
+  "value": 0.2463645354871012,
+  "text": "0.25",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c100-s0[9]"
+ },
+ "b9.allp.in32-s0": {
+  "value": 0.2895971835518927,
+  "text": "0.29",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/in32-s0[9]"
+ },
+ "b9.lit.c100-s0": {
+  "value": 0.18181374669075012,
+  "text": "0.18",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c100-s0[9]"
+ },
+ "b9.lit.in32-s0": {
+  "value": 0.18946173787117004,
+  "text": "0.19",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/in32-s0[9]"
+ },
+ "b9.supra.c100-s0": {
+  "value": 0.36667519325703624,
+  "text": "0.37",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c100-s0[9]"
+ },
+ "b9.supra.in32-s0": {
+  "value": 0.278193836323239,
+  "text": "0.28",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/in32-s0[9]"
+ },
+ "b9.sym.c100-s0": {
+  "value": 0.2385234236717224,
+  "text": "0.24",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c100-s0[9]"
+ },
+ "b9.sym.in32-s0": {
+  "value": 0.1953403353691101,
+  "text": "0.20",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/in32-s0[9]"
+ },
+ "base.err": {
+  "value": 0.00022945093706364106,
+  "text": "0.00023",
+  "tier": "P",
+  "source": "cms/out/results.json: E0/max_abs_D_vs_talk, max over networks"
+ },
+ "cells": {
+  "value": 60,
+  "text": "60",
+  "tier": "P",
+  "source": "constructions × layers"
+ },
+ "e2.A.c10-s0.0": {
+  "value": 9.2055,
+  "text": "9.21",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s0[0]"
+ },
+ "e2.A.c10-s0.1": {
+  "value": 9.9834,
+  "text": "9.98",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s0[1]"
+ },
+ "e2.A.c10-s0.10": {
+  "value": 24.0317,
+  "text": "24.03",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s0[10]"
+ },
+ "e2.A.c10-s0.11": {
+  "value": 27.4452,
+  "text": "27.45",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s0[11]"
+ },
+ "e2.A.c10-s0.12": {
+  "value": 30.8815,
+  "text": "30.88",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s0[12]"
+ },
+ "e2.A.c10-s0.13": {
+  "value": 33.6751,
+  "text": "33.68",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s0[13]"
+ },
+ "e2.A.c10-s0.2": {
+  "value": 10.9394,
+  "text": "10.94",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s0[2]"
+ },
+ "e2.A.c10-s0.3": {
+  "value": 11.922,
+  "text": "11.92",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s0[3]"
+ },
+ "e2.A.c10-s0.4": {
+  "value": 13.3232,
+  "text": "13.32",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s0[4]"
+ },
+ "e2.A.c10-s0.5": {
+  "value": 15.0377,
+  "text": "15.04",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s0[5]"
+ },
+ "e2.A.c10-s0.6": {
+  "value": 16.726,
+  "text": "16.73",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s0[6]"
+ },
+ "e2.A.c10-s0.7": {
+  "value": 19.0629,
+  "text": "19.06",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s0[7]"
+ },
+ "e2.A.c10-s0.8": {
+  "value": 19.4557,
+  "text": "19.46",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s0[8]"
+ },
+ "e2.A.c10-s0.9": {
+  "value": 21.2053,
+  "text": "21.21",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s0[9]"
+ },
+ "e2.A.c10-s1.0": {
+  "value": 8.9875,
+  "text": "8.99",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s1[0]"
+ },
+ "e2.A.c10-s1.1": {
+  "value": 9.7974,
+  "text": "9.80",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s1[1]"
+ },
+ "e2.A.c10-s1.10": {
+  "value": 23.9932,
+  "text": "23.99",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s1[10]"
+ },
+ "e2.A.c10-s1.11": {
+  "value": 27.7828,
+  "text": "27.78",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s1[11]"
+ },
+ "e2.A.c10-s1.12": {
+  "value": 31.4432,
+  "text": "31.44",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s1[12]"
+ },
+ "e2.A.c10-s1.13": {
+  "value": 34.8548,
+  "text": "34.85",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s1[13]"
+ },
+ "e2.A.c10-s1.2": {
+  "value": 10.6197,
+  "text": "10.62",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s1[2]"
+ },
+ "e2.A.c10-s1.3": {
+  "value": 11.6986,
+  "text": "11.70",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s1[3]"
+ },
+ "e2.A.c10-s1.4": {
+  "value": 13.1362,
+  "text": "13.14",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s1[4]"
+ },
+ "e2.A.c10-s1.5": {
+  "value": 14.6661,
+  "text": "14.67",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s1[5]"
+ },
+ "e2.A.c10-s1.6": {
+  "value": 16.3497,
+  "text": "16.35",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s1[6]"
+ },
+ "e2.A.c10-s1.7": {
+  "value": 18.8975,
+  "text": "18.90",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s1[7]"
+ },
+ "e2.A.c10-s1.8": {
+  "value": 19.3094,
+  "text": "19.31",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s1[8]"
+ },
+ "e2.A.c10-s1.9": {
+  "value": 20.9955,
+  "text": "21.00",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c10-s1[9]"
+ },
+ "e2.A.c100-s0.0": {
+  "value": 9.0258,
+  "text": "9.03",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c100-s0[0]"
+ },
+ "e2.A.c100-s0.1": {
+  "value": 10.0171,
+  "text": "10.02",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c100-s0[1]"
+ },
+ "e2.A.c100-s0.10": {
+  "value": 22.569,
+  "text": "22.57",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c100-s0[10]"
+ },
+ "e2.A.c100-s0.11": {
+  "value": 25.0167,
+  "text": "25.02",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c100-s0[11]"
+ },
+ "e2.A.c100-s0.12": {
+  "value": 26.6359,
+  "text": "26.64",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c100-s0[12]"
+ },
+ "e2.A.c100-s0.13": {
+  "value": 27.8216,
+  "text": "27.82",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c100-s0[13]"
+ },
+ "e2.A.c100-s0.2": {
+  "value": 11.0445,
+  "text": "11.04",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c100-s0[2]"
+ },
+ "e2.A.c100-s0.3": {
+  "value": 12.1301,
+  "text": "12.13",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c100-s0[3]"
+ },
+ "e2.A.c100-s0.4": {
+  "value": 13.3884,
+  "text": "13.39",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c100-s0[4]"
+ },
+ "e2.A.c100-s0.5": {
+  "value": 14.9366,
+  "text": "14.94",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c100-s0[5]"
+ },
+ "e2.A.c100-s0.6": {
+  "value": 16.7116,
+  "text": "16.71",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c100-s0[6]"
+ },
+ "e2.A.c100-s0.7": {
+  "value": 18.4586,
+  "text": "18.46",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c100-s0[7]"
+ },
+ "e2.A.c100-s0.8": {
+  "value": 18.7433,
+  "text": "18.74",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c100-s0[8]"
+ },
+ "e2.A.c100-s0.9": {
+  "value": 20.0966,
+  "text": "20.10",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/c100-s0[9]"
+ },
+ "e2.A.in32-s0.0": {
+  "value": 9.1928,
+  "text": "9.19",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/in32-s0[0]"
+ },
+ "e2.A.in32-s0.1": {
+  "value": 10.1896,
+  "text": "10.19",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/in32-s0[1]"
+ },
+ "e2.A.in32-s0.10": {
+  "value": 23.092,
+  "text": "23.09",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/in32-s0[10]"
+ },
+ "e2.A.in32-s0.11": {
+  "value": 25.3411,
+  "text": "25.34",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/in32-s0[11]"
+ },
+ "e2.A.in32-s0.12": {
+  "value": 26.8691,
+  "text": "26.87",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/in32-s0[12]"
+ },
+ "e2.A.in32-s0.13": {
+  "value": 27.9916,
+  "text": "27.99",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/in32-s0[13]"
+ },
+ "e2.A.in32-s0.2": {
+  "value": 11.1306,
+  "text": "11.13",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/in32-s0[2]"
+ },
+ "e2.A.in32-s0.3": {
+  "value": 12.0978,
+  "text": "12.10",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/in32-s0[3]"
+ },
+ "e2.A.in32-s0.4": {
+  "value": 13.7393,
+  "text": "13.74",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/in32-s0[4]"
+ },
+ "e2.A.in32-s0.5": {
+  "value": 15.3644,
+  "text": "15.36",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/in32-s0[5]"
+ },
+ "e2.A.in32-s0.6": {
+  "value": 16.9504,
+  "text": "16.95",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/in32-s0[6]"
+ },
+ "e2.A.in32-s0.7": {
+  "value": 18.7478,
+  "text": "18.75",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/in32-s0[7]"
+ },
+ "e2.A.in32-s0.8": {
+  "value": 19.0774,
+  "text": "19.08",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/in32-s0[8]"
+ },
+ "e2.A.in32-s0.9": {
+  "value": 20.5889,
+  "text": "20.59",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/in32-s0[9]"
+ },
+ "e2.A.init-s0.0": {
+  "value": 6.6321,
+  "text": "6.63",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/init-s0[0]"
+ },
+ "e2.A.init-s0.1": {
+  "value": 6.8287,
+  "text": "6.83",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/init-s0[1]"
+ },
+ "e2.A.init-s0.10": {
+  "value": 18.9952,
+  "text": "19.00",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/init-s0[10]"
+ },
+ "e2.A.init-s0.11": {
+  "value": 23.0761,
+  "text": "23.08",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/init-s0[11]"
+ },
+ "e2.A.init-s0.12": {
+  "value": 25.8252,
+  "text": "25.83",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/init-s0[12]"
+ },
+ "e2.A.init-s0.13": {
+  "value": 26.7081,
+  "text": "26.71",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/init-s0[13]"
+ },
+ "e2.A.init-s0.2": {
+  "value": 7.8168,
+  "text": "7.82",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/init-s0[2]"
+ },
+ "e2.A.init-s0.3": {
+  "value": 9.0809,
+  "text": "9.08",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/init-s0[3]"
+ },
+ "e2.A.init-s0.4": {
+  "value": 10.3417,
+  "text": "10.34",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/init-s0[4]"
+ },
+ "e2.A.init-s0.5": {
+  "value": 11.8747,
+  "text": "11.87",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/init-s0[5]"
+ },
+ "e2.A.init-s0.6": {
+  "value": 13.3597,
+  "text": "13.36",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/init-s0[6]"
+ },
+ "e2.A.init-s0.7": {
+  "value": 15.172,
+  "text": "15.17",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/init-s0[7]"
+ },
+ "e2.A.init-s0.8": {
+  "value": 15.5901,
+  "text": "15.59",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/init-s0[8]"
+ },
+ "e2.A.init-s0.9": {
+  "value": 17.3212,
+  "text": "17.32",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/init-s0[9]"
+ },
+ "e2.A.svhn-s0.0": {
+  "value": 11.4284,
+  "text": "11.43",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/svhn-s0[0]"
+ },
+ "e2.A.svhn-s0.1": {
+  "value": 12.4333,
+  "text": "12.43",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/svhn-s0[1]"
+ },
+ "e2.A.svhn-s0.10": {
+  "value": 24.6664,
+  "text": "24.67",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/svhn-s0[10]"
+ },
+ "e2.A.svhn-s0.11": {
+  "value": 25.9813,
+  "text": "25.98",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/svhn-s0[11]"
+ },
+ "e2.A.svhn-s0.12": {
+  "value": 26.9364,
+  "text": "26.94",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/svhn-s0[12]"
+ },
+ "e2.A.svhn-s0.13": {
+  "value": 27.5696,
+  "text": "27.57",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/svhn-s0[13]"
+ },
+ "e2.A.svhn-s0.2": {
+  "value": 13.4299,
+  "text": "13.43",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/svhn-s0[2]"
+ },
+ "e2.A.svhn-s0.3": {
+  "value": 14.619,
+  "text": "14.62",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/svhn-s0[3]"
+ },
+ "e2.A.svhn-s0.4": {
+  "value": 16.188,
+  "text": "16.19",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/svhn-s0[4]"
+ },
+ "e2.A.svhn-s0.5": {
+  "value": 17.7068,
+  "text": "17.71",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/svhn-s0[5]"
+ },
+ "e2.A.svhn-s0.6": {
+  "value": 19.3878,
+  "text": "19.39",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/svhn-s0[6]"
+ },
+ "e2.A.svhn-s0.7": {
+  "value": 21.1122,
+  "text": "21.11",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/svhn-s0[7]"
+ },
+ "e2.A.svhn-s0.8": {
+  "value": 21.4747,
+  "text": "21.47",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/svhn-s0[8]"
+ },
+ "e2.A.svhn-s0.9": {
+  "value": 22.9932,
+  "text": "22.99",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/A/svhn-s0[9]"
+ },
+ "e2.B.c10-s0.0": {
+  "value": 17.3534,
+  "text": "17.35",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s0[0]"
+ },
+ "e2.B.c10-s0.1": {
+  "value": 11.6749,
+  "text": "11.67",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s0[1]"
+ },
+ "e2.B.c10-s0.10": {
+  "value": 0.2852,
+  "text": "0.29",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s0[10]"
+ },
+ "e2.B.c10-s0.11": {
+  "value": 0.1413,
+  "text": "0.14",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s0[11]"
+ },
+ "e2.B.c10-s0.12": {
+  "value": 0.0616,
+  "text": "0.06",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s0[12]"
+ },
+ "e2.B.c10-s0.13": {
+  "value": 0.0244,
+  "text": "0.02",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s0[13]"
+ },
+ "e2.B.c10-s0.2": {
+  "value": 7.6512,
+  "text": "7.65",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s0[2]"
+ },
+ "e2.B.c10-s0.3": {
+  "value": 5.2901,
+  "text": "5.29",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s0[3]"
+ },
+ "e2.B.c10-s0.4": {
+  "value": 3.3585,
+  "text": "3.36",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s0[4]"
+ },
+ "e2.B.c10-s0.5": {
+  "value": 2.0377,
+  "text": "2.04",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s0[5]"
+ },
+ "e2.B.c10-s0.6": {
+  "value": 1.3402,
+  "text": "1.34",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s0[6]"
+ },
+ "e2.B.c10-s0.7": {
+  "value": 0.7748,
+  "text": "0.77",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s0[7]"
+ },
+ "e2.B.c10-s0.8": {
+  "value": 0.7098,
+  "text": "0.71",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s0[8]"
+ },
+ "e2.B.c10-s0.9": {
+  "value": 0.4924,
+  "text": "0.49",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s0[9]"
+ },
+ "e2.B.c10-s1.0": {
+  "value": 18.0769,
+  "text": "18.08",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s1[0]"
+ },
+ "e2.B.c10-s1.1": {
+  "value": 11.6927,
+  "text": "11.69",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s1[1]"
+ },
+ "e2.B.c10-s1.10": {
+  "value": 0.3284,
+  "text": "0.33",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s1[10]"
+ },
+ "e2.B.c10-s1.11": {
+  "value": 0.1655,
+  "text": "0.17",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s1[11]"
+ },
+ "e2.B.c10-s1.12": {
+  "value": 0.0769,
+  "text": "0.08",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s1[12]"
+ },
+ "e2.B.c10-s1.13": {
+  "value": 0.0303,
+  "text": "0.03",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s1[13]"
+ },
+ "e2.B.c10-s1.2": {
+  "value": 8.1387,
+  "text": "8.14",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s1[2]"
+ },
+ "e2.B.c10-s1.3": {
+  "value": 5.4739,
+  "text": "5.47",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s1[3]"
+ },
+ "e2.B.c10-s1.4": {
+  "value": 3.3864,
+  "text": "3.39",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s1[4]"
+ },
+ "e2.B.c10-s1.5": {
+  "value": 2.1611,
+  "text": "2.16",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s1[5]"
+ },
+ "e2.B.c10-s1.6": {
+  "value": 1.4538,
+  "text": "1.45",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s1[6]"
+ },
+ "e2.B.c10-s1.7": {
+  "value": 0.8355,
+  "text": "0.84",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s1[7]"
+ },
+ "e2.B.c10-s1.8": {
+  "value": 0.7655,
+  "text": "0.77",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s1[8]"
+ },
+ "e2.B.c10-s1.9": {
+  "value": 0.5503,
+  "text": "0.55",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c10-s1[9]"
+ },
+ "e2.B.c100-s0.0": {
+  "value": 20.2204,
+  "text": "20.22",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c100-s0[0]"
+ },
+ "e2.B.c100-s0.1": {
+  "value": 12.3162,
+  "text": "12.32",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c100-s0[1]"
+ },
+ "e2.B.c100-s0.10": {
+  "value": 0.1822,
+  "text": "0.18",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c100-s0[10]"
+ },
+ "e2.B.c100-s0.11": {
+  "value": 0.0687,
+  "text": "0.07",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c100-s0[11]"
+ },
+ "e2.B.c100-s0.12": {
+  "value": 0.0272,
+  "text": "0.03",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c100-s0[12]"
+ },
+ "e2.B.c100-s0.13": {
+  "value": 0.0101,
+  "text": "0.01",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c100-s0[13]"
+ },
+ "e2.B.c100-s0.2": {
+  "value": 7.7322,
+  "text": "7.73",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c100-s0[2]"
+ },
+ "e2.B.c100-s0.3": {
+  "value": 4.9787,
+  "text": "4.98",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c100-s0[3]"
+ },
+ "e2.B.c100-s0.4": {
+  "value": 3.1011,
+  "text": "3.10",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c100-s0[4]"
+ },
+ "e2.B.c100-s0.5": {
+  "value": 1.835,
+  "text": "1.84",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c100-s0[5]"
+ },
+ "e2.B.c100-s0.6": {
+  "value": 1.0572,
+  "text": "1.06",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c100-s0[6]"
+ },
+ "e2.B.c100-s0.7": {
+  "value": 0.6069,
+  "text": "0.61",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c100-s0[7]"
+ },
+ "e2.B.c100-s0.8": {
+  "value": 0.5563,
+  "text": "0.56",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c100-s0[8]"
+ },
+ "e2.B.c100-s0.9": {
+  "value": 0.3766,
+  "text": "0.38",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/c100-s0[9]"
+ },
+ "e2.B.in32-s0.0": {
+  "value": 19.4611,
+  "text": "19.46",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/in32-s0[0]"
+ },
+ "e2.B.in32-s0.1": {
+  "value": 11.8656,
+  "text": "11.87",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/in32-s0[1]"
+ },
+ "e2.B.in32-s0.10": {
+  "value": 0.1639,
+  "text": "0.16",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/in32-s0[10]"
+ },
+ "e2.B.in32-s0.11": {
+  "value": 0.0629,
+  "text": "0.06",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/in32-s0[11]"
+ },
+ "e2.B.in32-s0.12": {
+  "value": 0.0249,
+  "text": "0.02",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/in32-s0[12]"
+ },
+ "e2.B.in32-s0.13": {
+  "value": 0.0093,
+  "text": "0.01",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/in32-s0[13]"
+ },
+ "e2.B.in32-s0.2": {
+  "value": 7.9069,
+  "text": "7.91",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/in32-s0[2]"
+ },
+ "e2.B.in32-s0.3": {
+  "value": 5.4175,
+  "text": "5.42",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/in32-s0[3]"
+ },
+ "e2.B.in32-s0.4": {
+  "value": 3.0411,
+  "text": "3.04",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/in32-s0[4]"
+ },
+ "e2.B.in32-s0.5": {
+  "value": 1.7445,
+  "text": "1.74",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/in32-s0[5]"
+ },
+ "e2.B.in32-s0.6": {
+  "value": 1.0611,
+  "text": "1.06",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/in32-s0[6]"
+ },
+ "e2.B.in32-s0.7": {
+  "value": 0.6065,
+  "text": "0.61",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/in32-s0[7]"
+ },
+ "e2.B.in32-s0.8": {
+  "value": 0.5498,
+  "text": "0.55",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/in32-s0[8]"
+ },
+ "e2.B.in32-s0.9": {
+  "value": 0.3546,
+  "text": "0.35",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/in32-s0[9]"
+ },
+ "e2.B.init-s0.0": {
+  "value": 23.095,
+  "text": "23.10",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/init-s0[0]"
+ },
+ "e2.B.init-s0.1": {
+  "value": 20.8529,
+  "text": "20.85",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/init-s0[1]"
+ },
+ "e2.B.init-s0.10": {
+  "value": 0.4552,
+  "text": "0.46",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/init-s0[10]"
+ },
+ "e2.B.init-s0.11": {
+  "value": 0.1636,
+  "text": "0.16",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/init-s0[11]"
+ },
+ "e2.B.init-s0.12": {
+  "value": 0.0376,
+  "text": "0.04",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/init-s0[12]"
+ },
+ "e2.B.init-s0.13": {
+  "value": 0.0166,
+  "text": "0.02",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/init-s0[13]"
+ },
+ "e2.B.init-s0.2": {
+  "value": 13.993,
+  "text": "13.99",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/init-s0[2]"
+ },
+ "e2.B.init-s0.3": {
+  "value": 8.2724,
+  "text": "8.27",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/init-s0[3]"
+ },
+ "e2.B.init-s0.4": {
+  "value": 5.0701,
+  "text": "5.07",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/init-s0[4]"
+ },
+ "e2.B.init-s0.5": {
+  "value": 3.0477,
+  "text": "3.05",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/init-s0[5]"
+ },
+ "e2.B.init-s0.6": {
+  "value": 1.9744,
+  "text": "1.97",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/init-s0[6]"
+ },
+ "e2.B.init-s0.7": {
+  "value": 1.2247,
+  "text": "1.22",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/init-s0[7]"
+ },
+ "e2.B.init-s0.8": {
+  "value": 1.1004,
+  "text": "1.10",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/init-s0[8]"
+ },
+ "e2.B.init-s0.9": {
+  "value": 0.6758,
+  "text": "0.68",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/init-s0[9]"
+ },
+ "e2.B.svhn-s0.0": {
+  "value": 15.1353,
+  "text": "15.14",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/svhn-s0[0]"
+ },
+ "e2.B.svhn-s0.1": {
+  "value": 9.2466,
+  "text": "9.25",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/svhn-s0[1]"
+ },
+ "e2.B.svhn-s0.10": {
+  "value": 0.0722,
+  "text": "0.07",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/svhn-s0[10]"
+ },
+ "e2.B.svhn-s0.11": {
+  "value": 0.0282,
+  "text": "0.03",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/svhn-s0[11]"
+ },
+ "e2.B.svhn-s0.12": {
+  "value": 0.0102,
+  "text": "0.01",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/svhn-s0[12]"
+ },
+ "e2.B.svhn-s0.13": {
+  "value": 0.0035,
+  "text": "0.00",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/svhn-s0[13]"
+ },
+ "e2.B.svhn-s0.2": {
+  "value": 6.0038,
+  "text": "6.00",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/svhn-s0[2]"
+ },
+ "e2.B.svhn-s0.3": {
+  "value": 3.7814,
+  "text": "3.78",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/svhn-s0[3]"
+ },
+ "e2.B.svhn-s0.4": {
+  "value": 2.1437,
+  "text": "2.14",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/svhn-s0[4]"
+ },
+ "e2.B.svhn-s0.5": {
+  "value": 1.2462,
+  "text": "1.25",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/svhn-s0[5]"
+ },
+ "e2.B.svhn-s0.6": {
+  "value": 0.6892,
+  "text": "0.69",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/svhn-s0[6]"
+ },
+ "e2.B.svhn-s0.7": {
+  "value": 0.3681,
+  "text": "0.37",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/svhn-s0[7]"
+ },
+ "e2.B.svhn-s0.8": {
+  "value": 0.3209,
+  "text": "0.32",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/svhn-s0[8]"
+ },
+ "e2.B.svhn-s0.9": {
+  "value": 0.1719,
+  "text": "0.17",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/B/svhn-s0[9]"
+ },
+ "e2.c10-s1.0": {
+  "value": 0.1079,
+  "text": "0.108",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c10-s1[0]"
+ },
+ "e2.c10-s1.1": {
+  "value": 0.1093,
+  "text": "0.109",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c10-s1[1]"
+ },
+ "e2.c10-s1.10": {
+  "value": 0.0743,
+  "text": "0.074",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c10-s1[10]"
+ },
+ "e2.c10-s1.11": {
+  "value": 0.0792,
+  "text": "0.079",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c10-s1[11]"
+ },
+ "e2.c10-s1.12": {
+  "value": 0.1228,
+  "text": "0.123",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c10-s1[12]"
+ },
+ "e2.c10-s1.13": {
+  "value": 0.0955,
+  "text": "0.096",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c10-s1[13]"
+ },
+ "e2.c10-s1.2": {
+  "value": 0.0894,
+  "text": "0.089",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c10-s1[2]"
+ },
+ "e2.c10-s1.3": {
+  "value": 0.0873,
+  "text": "0.087",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c10-s1[3]"
+ },
+ "e2.c10-s1.4": {
+  "value": 0.0932,
+  "text": "0.093",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c10-s1[4]"
+ },
+ "e2.c10-s1.5": {
+  "value": 0.0877,
+  "text": "0.088",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c10-s1[5]"
+ },
+ "e2.c10-s1.6": {
+  "value": 0.0834,
+  "text": "0.083",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c10-s1[6]"
+ },
+ "e2.c10-s1.7": {
+  "value": 0.0922,
+  "text": "0.092",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c10-s1[7]"
+ },
+ "e2.c10-s1.8": {
+  "value": 0.1002,
+  "text": "0.100",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c10-s1[8]"
+ },
+ "e2.c10-s1.9": {
+  "value": 0.1115,
+  "text": "0.112",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c10-s1[9]"
+ },
+ "e2.c100-s0.0": {
+  "value": 0.1489,
+  "text": "0.149",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c100-s0[0]"
+ },
+ "e2.c100-s0.1": {
+  "value": 0.1434,
+  "text": "0.143",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c100-s0[1]"
+ },
+ "e2.c100-s0.10": {
+  "value": 0.1589,
+  "text": "0.159",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c100-s0[10]"
+ },
+ "e2.c100-s0.11": {
+  "value": 0.1801,
+  "text": "0.180",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c100-s0[11]"
+ },
+ "e2.c100-s0.12": {
+  "value": 0.2424,
+  "text": "0.242",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c100-s0[12]"
+ },
+ "e2.c100-s0.13": {
+  "value": 0.2787,
+  "text": "0.279",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c100-s0[13]"
+ },
+ "e2.c100-s0.2": {
+  "value": 0.1769,
+  "text": "0.177",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c100-s0[2]"
+ },
+ "e2.c100-s0.3": {
+  "value": 0.1838,
+  "text": "0.184",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c100-s0[3]"
+ },
+ "e2.c100-s0.4": {
+  "value": 0.1766,
+  "text": "0.177",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c100-s0[4]"
+ },
+ "e2.c100-s0.5": {
+  "value": 0.165,
+  "text": "0.165",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c100-s0[5]"
+ },
+ "e2.c100-s0.6": {
+  "value": 0.1828,
+  "text": "0.183",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c100-s0[6]"
+ },
+ "e2.c100-s0.7": {
+  "value": 0.1809,
+  "text": "0.181",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c100-s0[7]"
+ },
+ "e2.c100-s0.8": {
+  "value": 0.1756,
+  "text": "0.176",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c100-s0[8]"
+ },
+ "e2.c100-s0.9": {
+  "value": 0.1551,
+  "text": "0.155",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c100-s0[9]"
+ },
+ "e2.in32-s0.0": {
+  "value": 0.158,
+  "text": "0.158",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/in32-s0[0]"
+ },
+ "e2.in32-s0.1": {
+  "value": 0.1526,
+  "text": "0.153",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/in32-s0[1]"
+ },
+ "e2.in32-s0.10": {
+  "value": 0.171,
+  "text": "0.171",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/in32-s0[10]"
+ },
+ "e2.in32-s0.11": {
+  "value": 0.1798,
+  "text": "0.180",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/in32-s0[11]"
+ },
+ "e2.in32-s0.12": {
+  "value": 0.2295,
+  "text": "0.230",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/in32-s0[12]"
+ },
+ "e2.in32-s0.13": {
+  "value": 0.2569,
+  "text": "0.257",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/in32-s0[13]"
+ },
+ "e2.in32-s0.2": {
+  "value": 0.1876,
+  "text": "0.188",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/in32-s0[2]"
+ },
+ "e2.in32-s0.3": {
+  "value": 0.1879,
+  "text": "0.188",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/in32-s0[3]"
+ },
+ "e2.in32-s0.4": {
+  "value": 0.1893,
+  "text": "0.189",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/in32-s0[4]"
+ },
+ "e2.in32-s0.5": {
+  "value": 0.1827,
+  "text": "0.183",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/in32-s0[5]"
+ },
+ "e2.in32-s0.6": {
+  "value": 0.17,
+  "text": "0.170",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/in32-s0[6]"
+ },
+ "e2.in32-s0.7": {
+  "value": 0.1806,
+  "text": "0.181",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/in32-s0[7]"
+ },
+ "e2.in32-s0.8": {
+  "value": 0.176,
+  "text": "0.176",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/in32-s0[8]"
+ },
+ "e2.in32-s0.9": {
+  "value": 0.1623,
+  "text": "0.162",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/in32-s0[9]"
+ },
+ "e2.init-s0.0": {
+  "value": 0.7729,
+  "text": "0.773",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/init-s0[0]"
+ },
+ "e2.init-s0.1": {
+  "value": 0.7821,
+  "text": "0.782",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/init-s0[1]"
+ },
+ "e2.init-s0.10": {
+  "value": 0.809,
+  "text": "0.809",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/init-s0[10]"
+ },
+ "e2.init-s0.11": {
+  "value": 0.8199,
+  "text": "0.820",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/init-s0[11]"
+ },
+ "e2.init-s0.12": {
+  "value": 0.8437,
+  "text": "0.844",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/init-s0[12]"
+ },
+ "e2.init-s0.13": {
+  "value": 0.85,
+  "text": "0.850",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/init-s0[13]"
+ },
+ "e2.init-s0.2": {
+  "value": 0.7936,
+  "text": "0.794",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/init-s0[2]"
+ },
+ "e2.init-s0.3": {
+  "value": 0.8092,
+  "text": "0.809",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/init-s0[3]"
+ },
+ "e2.init-s0.4": {
+  "value": 0.8057,
+  "text": "0.806",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/init-s0[4]"
+ },
+ "e2.init-s0.5": {
+  "value": 0.8129,
+  "text": "0.813",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/init-s0[5]"
+ },
+ "e2.init-s0.6": {
+  "value": 0.8158,
+  "text": "0.816",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/init-s0[6]"
+ },
+ "e2.init-s0.7": {
+  "value": 0.8117,
+  "text": "0.812",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/init-s0[7]"
+ },
+ "e2.init-s0.8": {
+  "value": 0.8122,
+  "text": "0.812",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/init-s0[8]"
+ },
+ "e2.init-s0.9": {
+  "value": 0.8151,
+  "text": "0.815",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/init-s0[9]"
+ },
+ "e2.nt": {
+  "value": 14,
+  "text": "14",
+  "tier": "P",
+  "source": "cms/out/results.json: len(E2/t_over_tstar)"
+ },
+ "e2.range.max": {
+  "value": 0.13530336472833465,
+  "text": "0.14",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/range_over_t_of_mean_D, max (c100-s0)"
+ },
+ "e2.seed.best": {
+  "value": 0.0743,
+  "text": "0.074",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/c10-s1[10]"
+ },
+ "e2.seed.best_t": {
+  "value": 2.8284,
+  "text": "2.83",
+  "tier": "P",
+  "source": "cms/out/results.json: E2: t/t* at which the second seed's layer-mean D is lowest"
+ },
+ "e2.shuffled.0": {
+  "value": 0.999,
+  "text": "0.999",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/shuffled[0]"
+ },
+ "e2.shuffled.1": {
+  "value": 0.9986,
+  "text": "0.999",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/shuffled[1]"
+ },
+ "e2.shuffled.10": {
+  "value": 0.9937,
+  "text": "0.994",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/shuffled[10]"
+ },
+ "e2.shuffled.11": {
+  "value": 0.9927,
+  "text": "0.993",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/shuffled[11]"
+ },
+ "e2.shuffled.12": {
+  "value": 0.9924,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/shuffled[12]"
+ },
+ "e2.shuffled.13": {
+  "value": 0.9921,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/shuffled[13]"
+ },
+ "e2.shuffled.2": {
+  "value": 0.9983,
+  "text": "0.998",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/shuffled[2]"
+ },
+ "e2.shuffled.3": {
+  "value": 0.9979,
+  "text": "0.998",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/shuffled[3]"
+ },
+ "e2.shuffled.4": {
+  "value": 0.9971,
+  "text": "0.997",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/shuffled[4]"
+ },
+ "e2.shuffled.5": {
+  "value": 0.9965,
+  "text": "0.997",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/shuffled[5]"
+ },
+ "e2.shuffled.6": {
+  "value": 0.9959,
+  "text": "0.996",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/shuffled[6]"
+ },
+ "e2.shuffled.7": {
+  "value": 0.9952,
+  "text": "0.995",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/shuffled[7]"
+ },
+ "e2.shuffled.8": {
+  "value": 0.995,
+  "text": "0.995",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/shuffled[8]"
+ },
+ "e2.shuffled.9": {
+  "value": 0.9944,
+  "text": "0.994",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/shuffled[9]"
+ },
+ "e2.svhn-s0.0": {
+  "value": 0.6111,
+  "text": "0.611",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/svhn-s0[0]"
+ },
+ "e2.svhn-s0.1": {
+  "value": 0.5979,
+  "text": "0.598",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/svhn-s0[1]"
+ },
+ "e2.svhn-s0.10": {
+  "value": 0.5939,
+  "text": "0.594",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/svhn-s0[10]"
+ },
+ "e2.svhn-s0.11": {
+  "value": 0.5902,
+  "text": "0.590",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/svhn-s0[11]"
+ },
+ "e2.svhn-s0.12": {
+  "value": 0.5904,
+  "text": "0.590",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/svhn-s0[12]"
+ },
+ "e2.svhn-s0.13": {
+  "value": 0.5943,
+  "text": "0.594",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/svhn-s0[13]"
+ },
+ "e2.svhn-s0.2": {
+  "value": 0.6175,
+  "text": "0.618",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/svhn-s0[2]"
+ },
+ "e2.svhn-s0.3": {
+  "value": 0.6223,
+  "text": "0.622",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/svhn-s0[3]"
+ },
+ "e2.svhn-s0.4": {
+  "value": 0.6217,
+  "text": "0.622",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/svhn-s0[4]"
+ },
+ "e2.svhn-s0.5": {
+  "value": 0.6226,
+  "text": "0.623",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/svhn-s0[5]"
+ },
+ "e2.svhn-s0.6": {
+  "value": 0.6147,
+  "text": "0.615",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/svhn-s0[6]"
+ },
+ "e2.svhn-s0.7": {
+  "value": 0.6029,
+  "text": "0.603",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/svhn-s0[7]"
+ },
+ "e2.svhn-s0.8": {
+  "value": 0.6004,
+  "text": "0.600",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/svhn-s0[8]"
+ },
+ "e2.svhn-s0.9": {
+  "value": 0.5917,
+  "text": "0.592",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/mean_D_over_layers/svhn-s0[9]"
+ },
+ "e2.thi": {
+  "value": 16.0,
+  "text": "16",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/t_over_tstar, max"
+ },
+ "e2.tlo": {
+  "value": 0.0156,
+  "text": "1/64",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/t_over_tstar, min"
+ },
+ "exc.n": {
+  "value": 11,
+  "text": "11",
+  "tier": "P",
+  "source": "number of (construction, layer) cells where the per-layer D breaks the ranking"
+ },
+ "fo.chains": {
+  "value": 20,
+  "text": "20",
+  "tier": "P",
+  "source": "cms/IDEAS.md IV.D: number of random chains"
+ },
+ "fo.err": {
+  "value": 2.1e-09,
+  "text": "2.1 × 10⁻⁹",
+  "tier": "P",
+  "source": "cms/IDEAS.md IV.D: maximum absolute discrepancy"
+ },
+ "fo.lhi": {
+  "value": 6,
+  "text": "6",
+  "tier": "P",
+  "source": "cms/IDEAS.md IV.D: L (largest)"
+ },
+ "fo.llo": {
+  "value": 3,
+  "text": "3",
+  "tier": "P",
+  "source": "cms/IDEAS.md IV.D: L (smallest)"
+ },
+ "fo.nhi": {
+  "value": 6,
+  "text": "6",
+  "tier": "P",
+  "source": "cms/IDEAS.md IV.D: N (largest)"
+ },
+ "fo.nlo": {
+  "value": 5,
+  "text": "5",
+  "tier": "P",
+  "source": "cms/IDEAS.md IV.D: N (smallest)"
+ },
+ "gap.others.hi": {
+  "value": 0.056463779594130875,
+  "text": "0.056",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref, other constructions: max gap"
+ },
+ "gap.others.lo": {
+  "value": 0.012289261817932134,
+  "text": "0.012",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref, other constructions: min gap"
+ },
+ "gap.supra": {
+  "value": 0.00032436584234141197,
+  "text": "0.0003",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*: |layer-mean D, ImageNet − CIFAR-100|"
+ },
+ "id.err": {
+  "value": 1.021405182655144e-14,
+  "text": "1.0 × 10⁻¹⁴",
+  "tier": "P",
+  "source": "cms/out/results.json: E3/b/max_identity_err"
+ },
+ "k": {
+  "value": 16,
+  "text": "16",
+  "tier": "P",
+  "source": "cms/out/results.json: K"
+ },
+ "link.all.hi": {
+  "value": 0.033467594657837926,
+  "text": "0.033",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs */adjacent, max"
+ },
+ "link.allg.0": {
+  "value": 0.033467594657837926,
+  "text": "0.033",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs global/adjacent[0]"
+ },
+ "link.allg.1": {
+  "value": 0.021577859832306517,
+  "text": "0.022",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs global/adjacent[1]"
+ },
+ "link.allg.2": {
+  "value": 0.011688618552312869,
+  "text": "0.012",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs global/adjacent[2]"
+ },
+ "link.allg.3": {
+  "value": 0.007295761222724371,
+  "text": "0.007",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs global/adjacent[3]"
+ },
+ "link.allg.4": {
+  "value": 0.005861785388092124,
+  "text": "0.006",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs global/adjacent[4]"
+ },
+ "link.allg.5": {
+  "value": 0.0057106440446082225,
+  "text": "0.006",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs global/adjacent[5]"
+ },
+ "link.allg.6": {
+  "value": 0.00817520368070103,
+  "text": "0.008",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs global/adjacent[6]"
+ },
+ "link.allg.7": {
+  "value": 0.011985451856405666,
+  "text": "0.012",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs global/adjacent[7]"
+ },
+ "link.allg.8": {
+  "value": 0.02331234538312038,
+  "text": "0.023",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs global/adjacent[8]"
+ },
+ "link.allp.0": {
+  "value": 0.015738415848461692,
+  "text": "0.016",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs local/adjacent[0]"
+ },
+ "link.allp.1": {
+  "value": 0.012582816058105075,
+  "text": "0.013",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs local/adjacent[1]"
+ },
+ "link.allp.2": {
+  "value": 0.009030690897022133,
+  "text": "0.009",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs local/adjacent[2]"
+ },
+ "link.allp.3": {
+  "value": 0.006696394387133542,
+  "text": "0.007",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs local/adjacent[3]"
+ },
+ "link.allp.4": {
+  "value": 0.005644177820802065,
+  "text": "0.006",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs local/adjacent[4]"
+ },
+ "link.allp.5": {
+  "value": 0.005312113384729811,
+  "text": "0.005",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs local/adjacent[5]"
+ },
+ "link.allp.6": {
+  "value": 0.006615182050309085,
+  "text": "0.007",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs local/adjacent[6]"
+ },
+ "link.allp.7": {
+  "value": 0.007917445024643307,
+  "text": "0.008",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs local/adjacent[7]"
+ },
+ "link.allp.8": {
+  "value": 0.013635983104320903,
+  "text": "0.014",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs local/adjacent[8]"
+ },
+ "link.chain.ends.hi": {
+  "value": 0.005886072292923927,
+  "text": "0.006",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain literal|symmetric/adjacent, max of the first and last link"
+ },
+ "link.lit.0": {
+  "value": 0.005840839818120003,
+  "text": "0.006",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain literal/adjacent[0]"
+ },
+ "link.lit.1": {
+  "value": 0.022129103541374207,
+  "text": "0.022",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain literal/adjacent[1]"
+ },
+ "link.lit.2": {
+  "value": 0.04380469396710396,
+  "text": "0.044",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain literal/adjacent[2]"
+ },
+ "link.lit.3": {
+  "value": 0.1102202981710434,
+  "text": "0.110",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain literal/adjacent[3]"
+ },
+ "link.lit.4": {
+  "value": 0.10567083209753036,
+  "text": "0.106",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain literal/adjacent[4]"
+ },
+ "link.lit.5": {
+  "value": 0.04016481712460518,
+  "text": "0.040",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain literal/adjacent[5]"
+ },
+ "link.lit.6": {
+  "value": 0.02635597251355648,
+  "text": "0.026",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain literal/adjacent[6]"
+ },
+ "link.lit.7": {
+  "value": 0.017042698338627815,
+  "text": "0.017",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain literal/adjacent[7]"
+ },
+ "link.lit.8": {
+  "value": 0.0036402205005288124,
+  "text": "0.004",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain literal/adjacent[8]"
+ },
+ "link.sep.0": {
+  "value": 0.4566181953819105,
+  "text": "0.457",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/own layer eigvecs (no coupling)/adjacent[0]"
+ },
+ "link.sep.1": {
+  "value": 0.4268097494428468,
+  "text": "0.427",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/own layer eigvecs (no coupling)/adjacent[1]"
+ },
+ "link.sep.2": {
+  "value": 0.3829125480143599,
+  "text": "0.383",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/own layer eigvecs (no coupling)/adjacent[2]"
+ },
+ "link.sep.3": {
+  "value": 0.2883860126670159,
+  "text": "0.288",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/own layer eigvecs (no coupling)/adjacent[3]"
+ },
+ "link.sep.4": {
+  "value": 0.2088663561502876,
+  "text": "0.209",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/own layer eigvecs (no coupling)/adjacent[4]"
+ },
+ "link.sep.5": {
+  "value": 0.18381963799557188,
+  "text": "0.184",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/own layer eigvecs (no coupling)/adjacent[5]"
+ },
+ "link.sep.6": {
+  "value": 0.3004030573005998,
+  "text": "0.300",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/own layer eigvecs (no coupling)/adjacent[6]"
+ },
+ "link.sep.7": {
+  "value": 0.21497220851090448,
+  "text": "0.215",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/own layer eigvecs (no coupling)/adjacent[7]"
+ },
+ "link.sep.8": {
+  "value": 0.5016256755897736,
+  "text": "0.502",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/own layer eigvecs (no coupling)/adjacent[8]"
+ },
+ "link.sep.hi": {
+  "value": 0.5016256755897736,
+  "text": "0.502",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/own layer eigvecs/adjacent, max"
+ },
+ "link.sep.lo": {
+  "value": 0.18381963799557188,
+  "text": "0.184",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/own layer eigvecs/adjacent, min"
+ },
+ "link.supra.0": {
+  "value": 0.013600954262609368,
+  "text": "0.014",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/supra t*/adjacent[0]"
+ },
+ "link.supra.1": {
+  "value": 0.024120536784046735,
+  "text": "0.024",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/supra t*/adjacent[1]"
+ },
+ "link.supra.2": {
+  "value": 0.046335927329193484,
+  "text": "0.046",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/supra t*/adjacent[2]"
+ },
+ "link.supra.3": {
+  "value": 0.06615532937237728,
+  "text": "0.066",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/supra t*/adjacent[3]"
+ },
+ "link.supra.4": {
+  "value": 0.05537733035988857,
+  "text": "0.055",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/supra t*/adjacent[4]"
+ },
+ "link.supra.5": {
+  "value": 0.043737250424281594,
+  "text": "0.044",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/supra t*/adjacent[5]"
+ },
+ "link.supra.6": {
+  "value": 0.044946062506290824,
+  "text": "0.045",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/supra t*/adjacent[6]"
+ },
+ "link.supra.7": {
+  "value": 0.04069784822529674,
+  "text": "0.041",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/supra t*/adjacent[7]"
+ },
+ "link.supra.8": {
+  "value": 0.04160153582311793,
+  "text": "0.042",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/supra t*/adjacent[8]"
+ },
+ "link.sym.0": {
+  "value": 0.0045070890337228775,
+  "text": "0.005",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain symmetric/adjacent[0]"
+ },
+ "link.sym.1": {
+  "value": 0.021062716841697693,
+  "text": "0.021",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain symmetric/adjacent[1]"
+ },
+ "link.sym.2": {
+  "value": 0.048068415373563766,
+  "text": "0.048",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain symmetric/adjacent[2]"
+ },
+ "link.sym.3": {
+  "value": 0.1001332551240921,
+  "text": "0.100",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain symmetric/adjacent[3]"
+ },
+ "link.sym.4": {
+  "value": 0.09701550751924515,
+  "text": "0.097",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain symmetric/adjacent[4]"
+ },
+ "link.sym.5": {
+  "value": 0.04724938049912453,
+  "text": "0.047",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain symmetric/adjacent[5]"
+ },
+ "link.sym.6": {
+  "value": 0.030798479914665222,
+  "text": "0.031",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain symmetric/adjacent[6]"
+ },
+ "link.sym.7": {
+  "value": 0.021514059975743294,
+  "text": "0.022",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain symmetric/adjacent[7]"
+ },
+ "link.sym.8": {
+  "value": 0.005886072292923927,
+  "text": "0.006",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain symmetric/adjacent[8]"
+ },
+ "mean.allg.c10-s1": {
+  "value": 0.10535648883398223,
+  "text": "0.105",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c10-s1, mean over layers"
+ },
+ "mean.allg.c100-s0": {
+  "value": 0.18786774474207285,
+  "text": "0.188",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c100-s0, mean over layers"
+ },
+ "mean.allg.in32-s0": {
+  "value": 0.24301174826610872,
+  "text": "0.243",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/in32-s0, mean over layers"
+ },
+ "mean.allg.init-s0": {
+  "value": 0.8488303412196181,
+  "text": "0.849",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/init-s0, mean over layers"
+ },
+ "mean.allg.shuffled": {
+  "value": 0.9923043183237865,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/shuffled, mean over layers"
+ },
+ "mean.allg.svhn-s0": {
+  "value": 0.6002873693481271,
+  "text": "0.600",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/svhn-s0, mean over layers"
+ },
+ "mean.allp.c10-s1": {
+  "value": 0.1306365069972302,
+  "text": "0.131",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c10-s1, mean over layers"
+ },
+ "mean.allp.c100-s0": {
+  "value": 0.20340428940866392,
+  "text": "0.203",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c100-s0, mean over layers"
+ },
+ "mean.allp.in32-s0": {
+  "value": 0.2598680690027948,
+  "text": "0.260",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/in32-s0, mean over layers"
+ },
+ "mean.allp.init-s0": {
+  "value": 0.8504970471142554,
+  "text": "0.850",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/init-s0, mean over layers"
+ },
+ "mean.allp.shuffled": {
+  "value": 0.9920374661354892,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/shuffled, mean over layers"
+ },
+ "mean.allp.svhn-s0": {
+  "value": 0.6024165762815147,
+  "text": "0.602",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/svhn-s0, mean over layers"
+ },
+ "mean.lit.c10-s1": {
+  "value": 0.10976188182830811,
+  "text": "0.110",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c10-s1, mean over layers"
+ },
+ "mean.lit.c100-s0": {
+  "value": 0.14650339186191558,
+  "text": "0.147",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c100-s0, mean over layers"
+ },
+ "mean.lit.in32-s0": {
+  "value": 0.16403330415487288,
+  "text": "0.164",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/in32-s0, mean over layers"
+ },
+ "mean.lit.init-s0": {
+  "value": 0.7948523044586182,
+  "text": "0.795",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/init-s0, mean over layers"
+ },
+ "mean.lit.shuffled": {
+  "value": 0.9952406525611878,
+  "text": "0.995",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/shuffled, mean over layers"
+ },
+ "mean.lit.svhn-s0": {
+  "value": 0.6010107874870301,
+  "text": "0.601",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/svhn-s0, mean over layers"
+ },
+ "mean.sep.c10-s1": {
+  "value": 0.2935163981999731,
+  "text": "0.294",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/c10-s1, mean over layers"
+ },
+ "mean.sep.c100-s0": {
+  "value": 0.36859976778117215,
+  "text": "0.369",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/c100-s0, mean over layers"
+ },
+ "mean.sep.in32-s0": {
+  "value": 0.39981726567502135,
+  "text": "0.400",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/in32-s0, mean over layers"
+ },
+ "mean.sep.init-s0": {
+  "value": 0.8683181041849759,
+  "text": "0.868",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/init-s0, mean over layers"
+ },
+ "mean.sep.shuffled": {
+  "value": 0.9920217896183837,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/shuffled, mean over layers"
+ },
+ "mean.sep.svhn-s0": {
+  "value": 0.737353749164939,
+  "text": "0.737",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/svhn-s0, mean over layers"
+ },
+ "mean.supra.c10-s1": {
+  "value": 0.10023129875714835,
+  "text": "0.100",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c10-s1, mean over layers"
+ },
+ "mean.supra.c100-s0": {
+  "value": 0.17563913110451707,
+  "text": "0.176",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c100-s0, mean over layers"
+ },
+ "mean.supra.in32-s0": {
+  "value": 0.17596349694685848,
+  "text": "0.176",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/in32-s0, mean over layers"
+ },
+ "mean.supra.init-s0": {
+  "value": 0.8121738907447487,
+  "text": "0.812",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/init-s0, mean over layers"
+ },
+ "mean.supra.shuffled": {
+  "value": 0.9950253465907025,
+  "text": "0.995",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/shuffled, mean over layers"
+ },
+ "mean.supra.svhn-s0": {
+  "value": 0.600365330637714,
+  "text": "0.600",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/svhn-s0, mean over layers"
+ },
+ "mean.sym.c10-s1": {
+  "value": 0.12457315176725388,
+  "text": "0.125",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c10-s1, mean over layers"
+ },
+ "mean.sym.c100-s0": {
+  "value": 0.1692377120256424,
+  "text": "0.169",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c100-s0, mean over layers"
+ },
+ "mean.sym.in32-s0": {
+  "value": 0.18152697384357452,
+  "text": "0.182",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/in32-s0, mean over layers"
+ },
+ "mean.sym.init-s0": {
+  "value": 0.8154101252555848,
+  "text": "0.815",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/init-s0, mean over layers"
+ },
+ "mean.sym.shuffled": {
+  "value": 0.9952703714370728,
+  "text": "0.995",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/shuffled, mean over layers"
+ },
+ "mean.sym.svhn-s0": {
+  "value": 0.6207246959209443,
+  "text": "0.621",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/svhn-s0, mean over layers"
+ },
+ "n": {
+  "value": 2000,
+  "text": "2000",
+  "tier": "P",
+  "source": "cms/out/chain_results.json: N"
+ },
+ "recheck": {
+  "value": 4.946522712706569e-05,
+  "text": "0.00005",
+  "tier": "P",
+  "source": "max |D| difference, depth_change.json vs_ref against results.json E0/E3 D and chain_results.json distances"
+ },
+ "same.hi": {
+  "value": 0.239,
+  "text": "0.239",
+  "tier": "P",
+  "source": "cms/out/results.json: E3/D_same_net/b_vs_e0, max over networks and layers"
+ },
+ "same.lo": {
+  "value": 0.0248,
+  "text": "0.025",
+  "tier": "P",
+  "source": "cms/out/results.json: E3/D_same_net/b_vs_e0, min over networks and layers"
+ },
+ "same.ref.0": {
+  "value": 0.1099,
+  "text": "0.110",
+  "tier": "P",
+  "source": "cms/out/results.json: E3/D_same_net/b_vs_e0/c10-s0[0]"
+ },
+ "same.ref.1": {
+  "value": 0.1194,
+  "text": "0.119",
+  "tier": "P",
+  "source": "cms/out/results.json: E3/D_same_net/b_vs_e0/c10-s0[1]"
+ },
+ "same.ref.2": {
+  "value": 0.1421,
+  "text": "0.142",
+  "tier": "P",
+  "source": "cms/out/results.json: E3/D_same_net/b_vs_e0/c10-s0[2]"
+ },
+ "same.ref.3": {
+  "value": 0.157,
+  "text": "0.157",
+  "tier": "P",
+  "source": "cms/out/results.json: E3/D_same_net/b_vs_e0/c10-s0[3]"
+ },
+ "same.ref.4": {
+  "value": 0.1313,
+  "text": "0.131",
+  "tier": "P",
+  "source": "cms/out/results.json: E3/D_same_net/b_vs_e0/c10-s0[4]"
+ },
+ "same.ref.5": {
+  "value": 0.0979,
+  "text": "0.098",
+  "tier": "P",
+  "source": "cms/out/results.json: E3/D_same_net/b_vs_e0/c10-s0[5]"
+ },
+ "same.ref.6": {
+  "value": 0.0914,
+  "text": "0.091",
+  "tier": "P",
+  "source": "cms/out/results.json: E3/D_same_net/b_vs_e0/c10-s0[6]"
+ },
+ "same.ref.7": {
+  "value": 0.1027,
+  "text": "0.103",
+  "tier": "P",
+  "source": "cms/out/results.json: E3/D_same_net/b_vs_e0/c10-s0[7]"
+ },
+ "same.ref.8": {
+  "value": 0.129,
+  "text": "0.129",
+  "tier": "P",
+  "source": "cms/out/results.json: E3/D_same_net/b_vs_e0/c10-s0[8]"
+ },
+ "same.ref.9": {
+  "value": 0.1954,
+  "text": "0.195",
+  "tier": "P",
+  "source": "cms/out/results.json: E3/D_same_net/b_vs_e0/c10-s0[9]"
+ },
+ "sb9.allg.c10-s0": {
+  "value": 0.45670240080879365,
+  "text": "0.457",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs global/stem_vs_b9"
+ },
+ "sb9.allg.c10-s1": {
+  "value": 0.5151457963201089,
+  "text": "0.515",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s1/all-pairs global/stem_vs_b9"
+ },
+ "sb9.allg.c100-s0": {
+  "value": 0.40944788156594586,
+  "text": "0.409",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c100-s0/all-pairs global/stem_vs_b9"
+ },
+ "sb9.allg.hi": {
+  "value": 0.5151457963201089,
+  "text": "0.515",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: */all-pairs global/stem_vs_b9, max over networks"
+ },
+ "sb9.allg.in32-s0": {
+  "value": 0.3791738153333791,
+  "text": "0.379",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: in32-s0/all-pairs global/stem_vs_b9"
+ },
+ "sb9.allg.init-s0": {
+  "value": 0.14144081801290903,
+  "text": "0.141",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: init-s0/all-pairs global/stem_vs_b9"
+ },
+ "sb9.allg.lo": {
+  "value": 0.14144081801290903,
+  "text": "0.141",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: */all-pairs global/stem_vs_b9, min over networks"
+ },
+ "sb9.allg.svhn-s0": {
+  "value": 0.450479639978519,
+  "text": "0.450",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: svhn-s0/all-pairs global/stem_vs_b9"
+ },
+ "sb9.allp.c10-s0": {
+  "value": 0.31474475854237477,
+  "text": "0.315",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/all-pairs local/stem_vs_b9"
+ },
+ "sb9.allp.c10-s1": {
+  "value": 0.36705983297048705,
+  "text": "0.367",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s1/all-pairs local/stem_vs_b9"
+ },
+ "sb9.allp.c100-s0": {
+  "value": 0.2922363532378019,
+  "text": "0.292",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c100-s0/all-pairs local/stem_vs_b9"
+ },
+ "sb9.allp.hi": {
+  "value": 0.36705983297048705,
+  "text": "0.367",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: */all-pairs local/stem_vs_b9, max over networks"
+ },
+ "sb9.allp.in32-s0": {
+  "value": 0.27642140828192596,
+  "text": "0.276",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: in32-s0/all-pairs local/stem_vs_b9"
+ },
+ "sb9.allp.init-s0": {
+  "value": 0.13905102761554589,
+  "text": "0.139",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: init-s0/all-pairs local/stem_vs_b9"
+ },
+ "sb9.allp.lo": {
+  "value": 0.13905102761554589,
+  "text": "0.139",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: */all-pairs local/stem_vs_b9, min over networks"
+ },
+ "sb9.allp.svhn-s0": {
+  "value": 0.36216084463780174,
+  "text": "0.362",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: svhn-s0/all-pairs local/stem_vs_b9"
+ },
+ "sb9.lit.c10-s0": {
+  "value": 0.8382828831672668,
+  "text": "0.838",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain literal/stem_vs_b9"
+ },
+ "sb9.lit.c10-s1": {
+  "value": 0.8465328812599182,
+  "text": "0.847",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s1/chain literal/stem_vs_b9"
+ },
+ "sb9.lit.c100-s0": {
+  "value": 0.7915734052658081,
+  "text": "0.792",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c100-s0/chain literal/stem_vs_b9"
+ },
+ "sb9.lit.hi": {
+  "value": 0.8575783967971802,
+  "text": "0.858",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: */chain literal/stem_vs_b9, max over networks"
+ },
+ "sb9.lit.in32-s0": {
+  "value": 0.7784161567687988,
+  "text": "0.778",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: in32-s0/chain literal/stem_vs_b9"
+ },
+ "sb9.lit.init-s0": {
+  "value": 0.470340758562088,
+  "text": "0.470",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: init-s0/chain literal/stem_vs_b9"
+ },
+ "sb9.lit.lo": {
+  "value": 0.470340758562088,
+  "text": "0.470",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: */chain literal/stem_vs_b9, min over networks"
+ },
+ "sb9.lit.svhn-s0": {
+  "value": 0.8575783967971802,
+  "text": "0.858",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: svhn-s0/chain literal/stem_vs_b9"
+ },
+ "sb9.sep.c10-s0": {
+  "value": 0.9152524417983721,
+  "text": "0.915",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/own layer eigvecs (no coupling)/stem_vs_b9"
+ },
+ "sb9.sep.c10-s1": {
+  "value": 0.9221592057735299,
+  "text": "0.922",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s1/own layer eigvecs (no coupling)/stem_vs_b9"
+ },
+ "sb9.sep.c100-s0": {
+  "value": 0.8862789085792856,
+  "text": "0.886",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c100-s0/own layer eigvecs (no coupling)/stem_vs_b9"
+ },
+ "sb9.sep.hi": {
+  "value": 0.9693306926741582,
+  "text": "0.969",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: */own layer eigvecs (no coupling)/stem_vs_b9, max over networks"
+ },
+ "sb9.sep.in32-s0": {
+  "value": 0.8664184028763129,
+  "text": "0.866",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: in32-s0/own layer eigvecs (no coupling)/stem_vs_b9"
+ },
+ "sb9.sep.init-s0": {
+  "value": 0.6708762406898267,
+  "text": "0.671",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: init-s0/own layer eigvecs (no coupling)/stem_vs_b9"
+ },
+ "sb9.sep.lo": {
+  "value": 0.6708762406898267,
+  "text": "0.671",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: */own layer eigvecs (no coupling)/stem_vs_b9, min over networks"
+ },
+ "sb9.sep.svhn-s0": {
+  "value": 0.9693306926741582,
+  "text": "0.969",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: svhn-s0/own layer eigvecs (no coupling)/stem_vs_b9"
+ },
+ "sb9.supra.c10-s0": {
+  "value": 0.8095204923111524,
+  "text": "0.810",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/supra t*/stem_vs_b9"
+ },
+ "sb9.supra.c10-s1": {
+  "value": 0.8327016049076876,
+  "text": "0.833",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s1/supra t*/stem_vs_b9"
+ },
+ "sb9.supra.c100-s0": {
+  "value": 0.78755945104781,
+  "text": "0.788",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c100-s0/supra t*/stem_vs_b9"
+ },
+ "sb9.supra.hi": {
+  "value": 0.8327016049076876,
+  "text": "0.833",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: */supra t*/stem_vs_b9, max over networks"
+ },
+ "sb9.supra.in32-s0": {
+  "value": 0.7704209767015724,
+  "text": "0.770",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: in32-s0/supra t*/stem_vs_b9"
+ },
+ "sb9.supra.init-s0": {
+  "value": 0.419281931312386,
+  "text": "0.419",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: init-s0/supra t*/stem_vs_b9"
+ },
+ "sb9.supra.lo": {
+  "value": 0.419281931312386,
+  "text": "0.419",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: */supra t*/stem_vs_b9, min over networks"
+ },
+ "sb9.supra.svhn-s0": {
+  "value": 0.7841886643395138,
+  "text": "0.784",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: svhn-s0/supra t*/stem_vs_b9"
+ },
+ "sb9.sym.c10-s0": {
+  "value": 0.8337036371231079,
+  "text": "0.834",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s0/chain symmetric/stem_vs_b9"
+ },
+ "sb9.sym.c10-s1": {
+  "value": 0.8366063833236694,
+  "text": "0.837",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c10-s1/chain symmetric/stem_vs_b9"
+ },
+ "sb9.sym.c100-s0": {
+  "value": 0.7678600549697876,
+  "text": "0.768",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: c100-s0/chain symmetric/stem_vs_b9"
+ },
+ "sb9.sym.hi": {
+  "value": 0.8527786135673523,
+  "text": "0.853",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: */chain symmetric/stem_vs_b9, max over networks"
+ },
+ "sb9.sym.in32-s0": {
+  "value": 0.7643901109695435,
+  "text": "0.764",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: in32-s0/chain symmetric/stem_vs_b9"
+ },
+ "sb9.sym.init-s0": {
+  "value": 0.42716169357299805,
+  "text": "0.427",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: init-s0/chain symmetric/stem_vs_b9"
+ },
+ "sb9.sym.lo": {
+  "value": 0.42716169357299805,
+  "text": "0.427",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: */chain symmetric/stem_vs_b9, min over networks"
+ },
+ "sb9.sym.svhn-s0": {
+  "value": 0.8527786135673523,
+  "text": "0.853",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: svhn-s0/chain symmetric/stem_vs_b9"
+ },
+ "scale_r": {
+  "value": 8,
+  "text": "8",
+  "tier": "P",
+  "source": "spacetime.py: SCALE_R"
+ },
+ "t.0": {
+  "value": 0.0156,
+  "text": "0.016",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/t_over_tstar[0]"
+ },
+ "t.1": {
+  "value": 0.0278,
+  "text": "0.028",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/t_over_tstar[1]"
+ },
+ "t.10": {
+  "value": 2.8284,
+  "text": "2.828",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/t_over_tstar[10]"
+ },
+ "t.11": {
+  "value": 5.0397,
+  "text": "5.040",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/t_over_tstar[11]"
+ },
+ "t.12": {
+  "value": 8.9797,
+  "text": "8.980",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/t_over_tstar[12]"
+ },
+ "t.13": {
+  "value": 16.0,
+  "text": "16.000",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/t_over_tstar[13]"
+ },
+ "t.2": {
+  "value": 0.0496,
+  "text": "0.050",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/t_over_tstar[2]"
+ },
+ "t.3": {
+  "value": 0.0884,
+  "text": "0.088",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/t_over_tstar[3]"
+ },
+ "t.4": {
+  "value": 0.1575,
+  "text": "0.158",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/t_over_tstar[4]"
+ },
+ "t.5": {
+  "value": 0.2806,
+  "text": "0.281",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/t_over_tstar[5]"
+ },
+ "t.6": {
+  "value": 0.5,
+  "text": "0.500",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/t_over_tstar[6]"
+ },
+ "t.7": {
+  "value": 0.8909,
+  "text": "0.891",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/t_over_tstar[7]"
+ },
+ "t.8": {
+  "value": 1.0,
+  "text": "1.000",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/t_over_tstar[8]"
+ },
+ "t.9": {
+  "value": 1.5874,
+  "text": "1.587",
+  "tier": "P",
+  "source": "cms/out/results.json: E2/t_over_tstar[9]"
+ },
+ "tstar.c10-s0": {
+  "value": 6.406659819902193,
+  "text": "6.41",
+  "tier": "P",
+  "source": "cms/out/results.json: E0/tstar/c10-s0"
+ },
+ "tstar.c10-s1": {
+  "value": 6.2403126740198855,
+  "text": "6.24",
+  "tier": "P",
+  "source": "cms/out/results.json: E0/tstar/c10-s1"
+ },
+ "tstar.c100-s0": {
+  "value": 5.95988665180062,
+  "text": "5.96",
+  "tier": "P",
+  "source": "cms/out/results.json: E0/tstar/c100-s0"
+ },
+ "tstar.in32-s0": {
+  "value": 6.154273332546281,
+  "text": "6.15",
+  "tier": "P",
+  "source": "cms/out/results.json: E0/tstar/in32-s0"
+ },
+ "tstar.init-s0": {
+  "value": 3.5902278766641977,
+  "text": "3.59",
+  "tier": "P",
+  "source": "cms/out/results.json: E0/tstar/init-s0"
+ },
+ "tstar.svhn-s0": {
+  "value": 8.136606935893939,
+  "text": "8.14",
+  "tier": "P",
+  "source": "cms/out/results.json: E0/tstar/svhn-s0"
+ },
+ "vr.allg.c10-s1.0": {
+  "value": 0.11688535565409805,
+  "text": "0.117",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c10-s1[0]"
+ },
+ "vr.allg.c10-s1.1": {
+  "value": 0.13380733929086105,
+  "text": "0.134",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c10-s1[1]"
+ },
+ "vr.allg.c10-s1.2": {
+  "value": 0.12354647149426881,
+  "text": "0.124",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c10-s1[2]"
+ },
+ "vr.allg.c10-s1.3": {
+  "value": 0.11046097158576276,
+  "text": "0.110",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c10-s1[3]"
+ },
+ "vr.allg.c10-s1.4": {
+  "value": 0.10673246920777477,
+  "text": "0.107",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c10-s1[4]"
+ },
+ "vr.allg.c10-s1.5": {
+  "value": 0.1039381447949983,
+  "text": "0.104",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c10-s1[5]"
+ },
+ "vr.allg.c10-s1.6": {
+  "value": 0.09956969552198476,
+  "text": "0.100",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c10-s1[6]"
+ },
+ "vr.allg.c10-s1.7": {
+  "value": 0.09323884091445485,
+  "text": "0.093",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c10-s1[7]"
+ },
+ "vr.allg.c10-s1.8": {
+  "value": 0.08695082238320931,
+  "text": "0.087",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c10-s1[8]"
+ },
+ "vr.allg.c10-s1.9": {
+  "value": 0.07843477749240954,
+  "text": "0.078",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c10-s1[9]"
+ },
+ "vr.allg.c100-s0.0": {
+  "value": 0.14695571753634004,
+  "text": "0.147",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c100-s0[0]"
+ },
+ "vr.allg.c100-s0.1": {
+  "value": 0.18104027147234655,
+  "text": "0.181",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c100-s0[1]"
+ },
+ "vr.allg.c100-s0.2": {
+  "value": 0.1956021018300622,
+  "text": "0.196",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c100-s0[2]"
+ },
+ "vr.allg.c100-s0.3": {
+  "value": 0.19842289904283436,
+  "text": "0.198",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c100-s0[3]"
+ },
+ "vr.allg.c100-s0.4": {
+  "value": 0.19764265417602478,
+  "text": "0.198",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c100-s0[4]"
+ },
+ "vr.allg.c100-s0.5": {
+  "value": 0.19792088630448834,
+  "text": "0.198",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c100-s0[5]"
+ },
+ "vr.allg.c100-s0.6": {
+  "value": 0.1957307509518703,
+  "text": "0.196",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c100-s0[6]"
+ },
+ "vr.allg.c100-s0.7": {
+  "value": 0.19255295248973667,
+  "text": "0.193",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c100-s0[7]"
+ },
+ "vr.allg.c100-s0.8": {
+  "value": 0.18878506883021398,
+  "text": "0.189",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c100-s0[8]"
+ },
+ "vr.allg.c100-s0.9": {
+  "value": 0.18402414478681137,
+  "text": "0.184",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/c100-s0[9]"
+ },
+ "vr.allg.in32-s0.0": {
+  "value": 0.19922639708020579,
+  "text": "0.199",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/in32-s0[0]"
+ },
+ "vr.allg.in32-s0.1": {
+  "value": 0.2464038898049244,
+  "text": "0.246",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/in32-s0[1]"
+ },
+ "vr.allg.in32-s0.2": {
+  "value": 0.25773920965259867,
+  "text": "0.258",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/in32-s0[2]"
+ },
+ "vr.allg.in32-s0.3": {
+  "value": 0.2605064375273293,
+  "text": "0.261",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/in32-s0[3]"
+ },
+ "vr.allg.in32-s0.4": {
+  "value": 0.26213388311781133,
+  "text": "0.262",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/in32-s0[4]"
+ },
+ "vr.allg.in32-s0.5": {
+  "value": 0.26173892250219877,
+  "text": "0.262",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/in32-s0[5]"
+ },
+ "vr.allg.in32-s0.6": {
+  "value": 0.25700464785497035,
+  "text": "0.257",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/in32-s0[6]"
+ },
+ "vr.allg.in32-s0.7": {
+  "value": 0.2463784746386549,
+  "text": "0.246",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/in32-s0[7]"
+ },
+ "vr.allg.in32-s0.8": {
+  "value": 0.23162748539557382,
+  "text": "0.232",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/in32-s0[8]"
+ },
+ "vr.allg.in32-s0.9": {
+  "value": 0.20735813508682008,
+  "text": "0.207",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/in32-s0[9]"
+ },
+ "vr.allg.init-s0.0": {
+  "value": 0.7418702330347288,
+  "text": "0.742",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/init-s0[0]"
+ },
+ "vr.allg.init-s0.1": {
+  "value": 0.7951955913422795,
+  "text": "0.795",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/init-s0[1]"
+ },
+ "vr.allg.init-s0.2": {
+  "value": 0.828217573106868,
+  "text": "0.828",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/init-s0[2]"
+ },
+ "vr.allg.init-s0.3": {
+  "value": 0.847857767307217,
+  "text": "0.848",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/init-s0[3]"
+ },
+ "vr.allg.init-s0.4": {
+  "value": 0.8603119836471526,
+  "text": "0.860",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/init-s0[4]"
+ },
+ "vr.allg.init-s0.5": {
+  "value": 0.8694309708308767,
+  "text": "0.869",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/init-s0[5]"
+ },
+ "vr.allg.init-s0.6": {
+  "value": 0.8762082360131247,
+  "text": "0.876",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/init-s0[6]"
+ },
+ "vr.allg.init-s0.7": {
+  "value": 0.8824873948354843,
+  "text": "0.882",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/init-s0[7]"
+ },
+ "vr.allg.init-s0.8": {
+  "value": 0.8892902540986071,
+  "text": "0.889",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/init-s0[8]"
+ },
+ "vr.allg.init-s0.9": {
+  "value": 0.8974334079798431,
+  "text": "0.897",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/init-s0[9]"
+ },
+ "vr.allg.shuffled.0": {
+  "value": 0.993511464478417,
+  "text": "0.994",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/shuffled[0]"
+ },
+ "vr.allg.shuffled.1": {
+  "value": 0.9926504806604984,
+  "text": "0.993",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/shuffled[1]"
+ },
+ "vr.allg.shuffled.2": {
+  "value": 0.9922298575699221,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/shuffled[2]"
+ },
+ "vr.allg.shuffled.3": {
+  "value": 0.9920699990730096,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/shuffled[3]"
+ },
+ "vr.allg.shuffled.4": {
+  "value": 0.9919720486677267,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/shuffled[4]"
+ },
+ "vr.allg.shuffled.5": {
+  "value": 0.9919106416435081,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/shuffled[5]"
+ },
+ "vr.allg.shuffled.6": {
+  "value": 0.991918097775923,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/shuffled[6]"
+ },
+ "vr.allg.shuffled.7": {
+  "value": 0.9920066266399857,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/shuffled[7]"
+ },
+ "vr.allg.shuffled.8": {
+  "value": 0.9922169095995784,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/shuffled[8]"
+ },
+ "vr.allg.shuffled.9": {
+  "value": 0.9925570571292962,
+  "text": "0.993",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/shuffled[9]"
+ },
+ "vr.allg.svhn-s0.0": {
+  "value": 0.5513285317427619,
+  "text": "0.551",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/svhn-s0[0]"
+ },
+ "vr.allg.svhn-s0.1": {
+  "value": 0.596634708679941,
+  "text": "0.597",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/svhn-s0[1]"
+ },
+ "vr.allg.svhn-s0.2": {
+  "value": 0.6200951726568003,
+  "text": "0.620",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/svhn-s0[2]"
+ },
+ "vr.allg.svhn-s0.3": {
+  "value": 0.6255642890135569,
+  "text": "0.626",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/svhn-s0[3]"
+ },
+ "vr.allg.svhn-s0.4": {
+  "value": 0.623297008870944,
+  "text": "0.623",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/svhn-s0[4]"
+ },
+ "vr.allg.svhn-s0.5": {
+  "value": 0.6168697817957293,
+  "text": "0.617",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/svhn-s0[5]"
+ },
+ "vr.allg.svhn-s0.6": {
+  "value": 0.6063507873376707,
+  "text": "0.606",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/svhn-s0[6]"
+ },
+ "vr.allg.svhn-s0.7": {
+  "value": 0.5932635602543859,
+  "text": "0.593",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/svhn-s0[7]"
+ },
+ "vr.allg.svhn-s0.8": {
+  "value": 0.5829034953361586,
+  "text": "0.583",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/svhn-s0[8]"
+ },
+ "vr.allg.svhn-s0.9": {
+  "value": 0.5865663577933226,
+  "text": "0.587",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs global/svhn-s0[9]"
+ },
+ "vr.allp.c10-s1.0": {
+  "value": 0.16316698207300925,
+  "text": "0.163",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c10-s1[0]"
+ },
+ "vr.allp.c10-s1.1": {
+  "value": 0.15844156502383666,
+  "text": "0.158",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c10-s1[1]"
+ },
+ "vr.allp.c10-s1.2": {
+  "value": 0.1396109112827563,
+  "text": "0.140",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c10-s1[2]"
+ },
+ "vr.allp.c10-s1.3": {
+  "value": 0.12279619090817473,
+  "text": "0.123",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c10-s1[3]"
+ },
+ "vr.allp.c10-s1.4": {
+  "value": 0.11700546243073201,
+  "text": "0.117",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c10-s1[4]"
+ },
+ "vr.allp.c10-s1.5": {
+  "value": 0.11561082086257132,
+  "text": "0.116",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c10-s1[5]"
+ },
+ "vr.allp.c10-s1.6": {
+  "value": 0.11570792670001911,
+  "text": "0.116",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c10-s1[6]"
+ },
+ "vr.allp.c10-s1.7": {
+  "value": 0.11778473802972428,
+  "text": "0.118",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c10-s1[7]"
+ },
+ "vr.allp.c10-s1.8": {
+  "value": 0.12364290745221984,
+  "text": "0.124",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c10-s1[8]"
+ },
+ "vr.allp.c10-s1.9": {
+  "value": 0.13259756520925836,
+  "text": "0.133",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c10-s1[9]"
+ },
+ "vr.allp.c100-s0.0": {
+  "value": 0.20000197098635802,
+  "text": "0.200",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c100-s0[0]"
+ },
+ "vr.allp.c100-s0.1": {
+  "value": 0.20301941662147577,
+  "text": "0.203",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c100-s0[1]"
+ },
+ "vr.allp.c100-s0.2": {
+  "value": 0.19873637438887537,
+  "text": "0.199",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c100-s0[2]"
+ },
+ "vr.allp.c100-s0.3": {
+  "value": 0.19229954808843064,
+  "text": "0.192",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c100-s0[3]"
+ },
+ "vr.allp.c100-s0.4": {
+  "value": 0.18784839073161474,
+  "text": "0.188",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c100-s0[4]"
+ },
+ "vr.allp.c100-s0.5": {
+  "value": 0.18935485086163617,
+  "text": "0.189",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c100-s0[5]"
+ },
+ "vr.allp.c100-s0.6": {
+  "value": 0.19360300947908105,
+  "text": "0.194",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c100-s0[6]"
+ },
+ "vr.allp.c100-s0.7": {
+  "value": 0.20317105615963862,
+  "text": "0.203",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c100-s0[7]"
+ },
+ "vr.allp.c100-s0.8": {
+  "value": 0.21964374128242775,
+  "text": "0.220",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c100-s0[8]"
+ },
+ "vr.allp.c100-s0.9": {
+  "value": 0.2463645354871012,
+  "text": "0.246",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/c100-s0[9]"
+ },
+ "vr.allp.in32-s0.0": {
+  "value": 0.2570589929776238,
+  "text": "0.257",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/in32-s0[0]"
+ },
+ "vr.allp.in32-s0.1": {
+  "value": 0.26257027606962846,
+  "text": "0.263",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/in32-s0[1]"
+ },
+ "vr.allp.in32-s0.2": {
+  "value": 0.25650297478239237,
+  "text": "0.257",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/in32-s0[2]"
+ },
+ "vr.allp.in32-s0.3": {
+  "value": 0.24997075309575867,
+  "text": "0.250",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/in32-s0[3]"
+ },
+ "vr.allp.in32-s0.4": {
+  "value": 0.2481724777141442,
+  "text": "0.248",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/in32-s0[4]"
+ },
+ "vr.allp.in32-s0.5": {
+  "value": 0.2500986314537817,
+  "text": "0.250",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/in32-s0[5]"
+ },
+ "vr.allp.in32-s0.6": {
+  "value": 0.2533588973208276,
+  "text": "0.253",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/in32-s0[6]"
+ },
+ "vr.allp.in32-s0.7": {
+  "value": 0.2596475114185961,
+  "text": "0.260",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/in32-s0[7]"
+ },
+ "vr.allp.in32-s0.8": {
+  "value": 0.27170299164330225,
+  "text": "0.272",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/in32-s0[8]"
+ },
+ "vr.allp.in32-s0.9": {
+  "value": 0.2895971835518927,
+  "text": "0.290",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/in32-s0[9]"
+ },
+ "vr.allp.init-s0.0": {
+  "value": 0.802980821011247,
+  "text": "0.803",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/init-s0[0]"
+ },
+ "vr.allp.init-s0.1": {
+  "value": 0.8206213481818883,
+  "text": "0.821",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/init-s0[1]"
+ },
+ "vr.allp.init-s0.2": {
+  "value": 0.832874677527587,
+  "text": "0.833",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/init-s0[2]"
+ },
+ "vr.allp.init-s0.3": {
+  "value": 0.8423141326311062,
+  "text": "0.842",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/init-s0[3]"
+ },
+ "vr.allp.init-s0.4": {
+  "value": 0.8499352792568226,
+  "text": "0.850",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/init-s0[4]"
+ },
+ "vr.allp.init-s0.5": {
+  "value": 0.8570018183974647,
+  "text": "0.857",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/init-s0[5]"
+ },
+ "vr.allp.init-s0.6": {
+  "value": 0.863490081270263,
+  "text": "0.863",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/init-s0[6]"
+ },
+ "vr.allp.init-s0.7": {
+  "value": 0.8703754790020486,
+  "text": "0.870",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/init-s0[7]"
+ },
+ "vr.allp.init-s0.8": {
+  "value": 0.8781613517576262,
+  "text": "0.878",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/init-s0[8]"
+ },
+ "vr.allp.init-s0.9": {
+  "value": 0.8872154821065013,
+  "text": "0.887",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/init-s0[9]"
+ },
+ "vr.allp.shuffled.0": {
+  "value": 0.9922957522150281,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/shuffled[0]"
+ },
+ "vr.allp.shuffled.1": {
+  "value": 0.992163437771116,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/shuffled[1]"
+ },
+ "vr.allp.shuffled.2": {
+  "value": 0.9920869921778012,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/shuffled[2]"
+ },
+ "vr.allp.shuffled.3": {
+  "value": 0.9920577825476148,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/shuffled[3]"
+ },
+ "vr.allp.shuffled.4": {
+  "value": 0.9920134094121288,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/shuffled[4]"
+ },
+ "vr.allp.shuffled.5": {
+  "value": 0.9919667431398428,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/shuffled[5]"
+ },
+ "vr.allp.shuffled.6": {
+  "value": 0.9919466081800685,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/shuffled[6]"
+ },
+ "vr.allp.shuffled.7": {
+  "value": 0.9919498494727911,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/shuffled[7]"
+ },
+ "vr.allp.shuffled.8": {
+  "value": 0.9919705325897638,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/shuffled[8]"
+ },
+ "vr.allp.shuffled.9": {
+  "value": 0.9919235538487365,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/shuffled[9]"
+ },
+ "vr.allp.svhn-s0.0": {
+  "value": 0.5889887770199118,
+  "text": "0.589",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/svhn-s0[0]"
+ },
+ "vr.allp.svhn-s0.1": {
+  "value": 0.5965212205147667,
+  "text": "0.597",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/svhn-s0[1]"
+ },
+ "vr.allp.svhn-s0.2": {
+  "value": 0.6000927857870954,
+  "text": "0.600",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/svhn-s0[2]"
+ },
+ "vr.allp.svhn-s0.3": {
+  "value": 0.5987478172108818,
+  "text": "0.599",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/svhn-s0[3]"
+ },
+ "vr.allp.svhn-s0.4": {
+  "value": 0.5962965180363813,
+  "text": "0.596",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/svhn-s0[4]"
+ },
+ "vr.allp.svhn-s0.5": {
+  "value": 0.5950855893295662,
+  "text": "0.595",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/svhn-s0[5]"
+ },
+ "vr.allp.svhn-s0.6": {
+  "value": 0.5959530255554262,
+  "text": "0.596",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/svhn-s0[6]"
+ },
+ "vr.allp.svhn-s0.7": {
+  "value": 0.6016792844549796,
+  "text": "0.602",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/svhn-s0[7]"
+ },
+ "vr.allp.svhn-s0.8": {
+  "value": 0.6143251444112124,
+  "text": "0.614",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/svhn-s0[8]"
+ },
+ "vr.allp.svhn-s0.9": {
+  "value": 0.6364756004949257,
+  "text": "0.636",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/all-pairs local/svhn-s0[9]"
+ },
+ "vr.lit.c10-s1.0": {
+  "value": 0.14267127215862274,
+  "text": "0.143",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c10-s1[0]"
+ },
+ "vr.lit.c10-s1.1": {
+  "value": 0.13820631802082062,
+  "text": "0.138",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c10-s1[1]"
+ },
+ "vr.lit.c10-s1.2": {
+  "value": 0.13844925165176392,
+  "text": "0.138",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c10-s1[2]"
+ },
+ "vr.lit.c10-s1.3": {
+  "value": 0.12747041881084442,
+  "text": "0.127",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c10-s1[3]"
+ },
+ "vr.lit.c10-s1.4": {
+  "value": 0.0992012545466423,
+  "text": "0.099",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c10-s1[4]"
+ },
+ "vr.lit.c10-s1.5": {
+  "value": 0.08871982991695404,
+  "text": "0.089",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c10-s1[5]"
+ },
+ "vr.lit.c10-s1.6": {
+  "value": 0.0833047404885292,
+  "text": "0.083",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c10-s1[6]"
+ },
+ "vr.lit.c10-s1.7": {
+  "value": 0.08240321278572083,
+  "text": "0.082",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c10-s1[7]"
+ },
+ "vr.lit.c10-s1.8": {
+  "value": 0.09292388707399368,
+  "text": "0.093",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c10-s1[8]"
+ },
+ "vr.lit.c10-s1.9": {
+  "value": 0.1042686328291893,
+  "text": "0.104",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c10-s1[9]"
+ },
+ "vr.lit.c100-s0.0": {
+  "value": 0.14983057975769043,
+  "text": "0.150",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c100-s0[0]"
+ },
+ "vr.lit.c100-s0.1": {
+  "value": 0.14499785006046295,
+  "text": "0.145",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c100-s0[1]"
+ },
+ "vr.lit.c100-s0.2": {
+  "value": 0.14262473583221436,
+  "text": "0.143",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c100-s0[2]"
+ },
+ "vr.lit.c100-s0.3": {
+  "value": 0.1400335431098938,
+  "text": "0.140",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c100-s0[3]"
+ },
+ "vr.lit.c100-s0.4": {
+  "value": 0.14307135343551636,
+  "text": "0.143",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c100-s0[4]"
+ },
+ "vr.lit.c100-s0.5": {
+  "value": 0.1339314579963684,
+  "text": "0.134",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c100-s0[5]"
+ },
+ "vr.lit.c100-s0.6": {
+  "value": 0.1270674616098404,
+  "text": "0.127",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c100-s0[6]"
+ },
+ "vr.lit.c100-s0.7": {
+  "value": 0.13794498145580292,
+  "text": "0.138",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c100-s0[7]"
+ },
+ "vr.lit.c100-s0.8": {
+  "value": 0.16371820867061615,
+  "text": "0.164",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c100-s0[8]"
+ },
+ "vr.lit.c100-s0.9": {
+  "value": 0.18181374669075012,
+  "text": "0.182",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/c100-s0[9]"
+ },
+ "vr.lit.in32-s0.0": {
+  "value": 0.11762721091508865,
+  "text": "0.118",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/in32-s0[0]"
+ },
+ "vr.lit.in32-s0.1": {
+  "value": 0.12382952123880386,
+  "text": "0.124",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/in32-s0[1]"
+ },
+ "vr.lit.in32-s0.2": {
+  "value": 0.1605214774608612,
+  "text": "0.161",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/in32-s0[2]"
+ },
+ "vr.lit.in32-s0.3": {
+  "value": 0.1962343156337738,
+  "text": "0.196",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/in32-s0[3]"
+ },
+ "vr.lit.in32-s0.4": {
+  "value": 0.19807782769203186,
+  "text": "0.198",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/in32-s0[4]"
+ },
+ "vr.lit.in32-s0.5": {
+  "value": 0.1707872748374939,
+  "text": "0.171",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/in32-s0[5]"
+ },
+ "vr.lit.in32-s0.6": {
+  "value": 0.15458473563194275,
+  "text": "0.155",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/in32-s0[6]"
+ },
+ "vr.lit.in32-s0.7": {
+  "value": 0.1547435224056244,
+  "text": "0.155",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/in32-s0[7]"
+ },
+ "vr.lit.in32-s0.8": {
+  "value": 0.17446541786193848,
+  "text": "0.174",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/in32-s0[8]"
+ },
+ "vr.lit.in32-s0.9": {
+  "value": 0.18946173787117004,
+  "text": "0.189",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/in32-s0[9]"
+ },
+ "vr.lit.init-s0.0": {
+  "value": 0.6219339966773987,
+  "text": "0.622",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/init-s0[0]"
+ },
+ "vr.lit.init-s0.1": {
+  "value": 0.6261340975761414,
+  "text": "0.626",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/init-s0[1]"
+ },
+ "vr.lit.init-s0.2": {
+  "value": 0.6519692540168762,
+  "text": "0.652",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/init-s0[2]"
+ },
+ "vr.lit.init-s0.3": {
+  "value": 0.7063985466957092,
+  "text": "0.706",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/init-s0[3]"
+ },
+ "vr.lit.init-s0.4": {
+  "value": 0.7975549101829529,
+  "text": "0.798",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/init-s0[4]"
+ },
+ "vr.lit.init-s0.5": {
+  "value": 0.8747046589851379,
+  "text": "0.875",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/init-s0[5]"
+ },
+ "vr.lit.init-s0.6": {
+  "value": 0.9033129215240479,
+  "text": "0.903",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/init-s0[6]"
+ },
+ "vr.lit.init-s0.7": {
+  "value": 0.9154222011566162,
+  "text": "0.915",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/init-s0[7]"
+ },
+ "vr.lit.init-s0.8": {
+  "value": 0.923860490322113,
+  "text": "0.924",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/init-s0[8]"
+ },
+ "vr.lit.init-s0.9": {
+  "value": 0.9272319674491882,
+  "text": "0.927",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/init-s0[9]"
+ },
+ "vr.lit.shuffled.0": {
+  "value": 0.9966055750846863,
+  "text": "0.997",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/shuffled[0]"
+ },
+ "vr.lit.shuffled.1": {
+  "value": 0.9965362548828125,
+  "text": "0.997",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/shuffled[1]"
+ },
+ "vr.lit.shuffled.2": {
+  "value": 0.9962757229804993,
+  "text": "0.996",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/shuffled[2]"
+ },
+ "vr.lit.shuffled.3": {
+  "value": 0.9955060482025146,
+  "text": "0.996",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/shuffled[3]"
+ },
+ "vr.lit.shuffled.4": {
+  "value": 0.9940328598022461,
+  "text": "0.994",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/shuffled[4]"
+ },
+ "vr.lit.shuffled.5": {
+  "value": 0.9939269423484802,
+  "text": "0.994",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/shuffled[5]"
+ },
+ "vr.lit.shuffled.6": {
+  "value": 0.9945148825645447,
+  "text": "0.995",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/shuffled[6]"
+ },
+ "vr.lit.shuffled.7": {
+  "value": 0.994877815246582,
+  "text": "0.995",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/shuffled[7]"
+ },
+ "vr.lit.shuffled.8": {
+  "value": 0.9950514435768127,
+  "text": "0.995",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/shuffled[8]"
+ },
+ "vr.lit.shuffled.9": {
+  "value": 0.995078980922699,
+  "text": "0.995",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/shuffled[9]"
+ },
+ "vr.lit.svhn-s0.0": {
+  "value": 0.5994462966918945,
+  "text": "0.599",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/svhn-s0[0]"
+ },
+ "vr.lit.svhn-s0.1": {
+  "value": 0.5834371447563171,
+  "text": "0.583",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/svhn-s0[1]"
+ },
+ "vr.lit.svhn-s0.2": {
+  "value": 0.5723811984062195,
+  "text": "0.572",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/svhn-s0[2]"
+ },
+ "vr.lit.svhn-s0.3": {
+  "value": 0.575748860836029,
+  "text": "0.576",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/svhn-s0[3]"
+ },
+ "vr.lit.svhn-s0.4": {
+  "value": 0.5755273699760437,
+  "text": "0.576",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/svhn-s0[4]"
+ },
+ "vr.lit.svhn-s0.5": {
+  "value": 0.5904943346977234,
+  "text": "0.590",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/svhn-s0[5]"
+ },
+ "vr.lit.svhn-s0.6": {
+  "value": 0.5907536149024963,
+  "text": "0.591",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/svhn-s0[6]"
+ },
+ "vr.lit.svhn-s0.7": {
+  "value": 0.608721911907196,
+  "text": "0.609",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/svhn-s0[7]"
+ },
+ "vr.lit.svhn-s0.8": {
+  "value": 0.6463179588317871,
+  "text": "0.646",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/svhn-s0[8]"
+ },
+ "vr.lit.svhn-s0.9": {
+  "value": 0.6672791838645935,
+  "text": "0.667",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain literal/svhn-s0[9]"
+ },
+ "vr.sep.c10-s1.0": {
+  "value": 0.26155987798939867,
+  "text": "0.262",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/c10-s1[0]"
+ },
+ "vr.sep.c10-s1.1": {
+  "value": 0.4845386039223534,
+  "text": "0.485",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/c10-s1[1]"
+ },
+ "vr.sep.c10-s1.2": {
+  "value": 0.47604914629777784,
+  "text": "0.476",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/c10-s1[2]"
+ },
+ "vr.sep.c10-s1.3": {
+  "value": 0.25162743215412403,
+  "text": "0.252",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/c10-s1[3]"
+ },
+ "vr.sep.c10-s1.4": {
+  "value": 0.2660752301908408,
+  "text": "0.266",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/c10-s1[4]"
+ },
+ "vr.sep.c10-s1.5": {
+  "value": 0.2637841807106237,
+  "text": "0.264",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/c10-s1[5]"
+ },
+ "vr.sep.c10-s1.6": {
+  "value": 0.2285662686372369,
+  "text": "0.229",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/c10-s1[6]"
+ },
+ "vr.sep.c10-s1.7": {
+  "value": 0.20747174817633435,
+  "text": "0.207",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/c10-s1[7]"
+ },
+ "vr.sep.c10-s1.8": {
+  "value": 0.23179702572885966,
+  "text": "0.232",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/c10-s1[8]"
+ },
+ "vr.sep.c10-s1.9": {
+  "value": 0.26369446819218173,
+  "text": "0.264",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/c10-s1[9]"
+ },
+ "vr.sep.c100-s0.0": {
+  "value": 0.22886345189389956,
+  "text": "0.229",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/c100-s0[0]"
+ },
+ "vr.sep.c100-s0.1": {
+  "value": 0.4325112359683736,
+  "text": "0.433",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/c100-s0[1]"
+ },
+ "vr.sep.c100-s0.2": {
+  "value": 0.382225150278763,
+  "text": "0.382",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/c100-s0[2]"
+ },
+ "vr.sep.c100-s0.3": {
+  "value": 0.437538428625889,
+  "text": "0.438",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/c100-s0[3]"
+ },
+ "vr.sep.c100-s0.4": {
+  "value": 0.28117885743727855,
+  "text": "0.281",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/c100-s0[4]"
+ },
+ "vr.sep.c100-s0.5": {
+  "value": 0.31314874953331606,
+  "text": "0.313",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/c100-s0[5]"
+ },
+ "vr.sep.c100-s0.6": {
+  "value": 0.2651665744938028,
+  "text": "0.265",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/c100-s0[6]"
+ },
+ "vr.sep.c100-s0.7": {
+  "value": 0.3438351084517739,
+  "text": "0.344",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/c100-s0[7]"
+ },
+ "vr.sep.c100-s0.8": {
+  "value": 0.3656496102887828,
+  "text": "0.366",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/c100-s0[8]"
+ },
+ "vr.sep.c100-s0.9": {
+  "value": 0.635880510839842,
+  "text": "0.636",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/c100-s0[9]"
+ },
+ "vr.sep.in32-s0.0": {
+  "value": 0.23103156595182067,
+  "text": "0.231",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/in32-s0[0]"
+ },
+ "vr.sep.in32-s0.1": {
+  "value": 0.442264716128813,
+  "text": "0.442",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/in32-s0[1]"
+ },
+ "vr.sep.in32-s0.2": {
+  "value": 0.47194338030282135,
+  "text": "0.472",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/in32-s0[2]"
+ },
+ "vr.sep.in32-s0.3": {
+  "value": 0.40199953711972064,
+  "text": "0.402",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/in32-s0[3]"
+ },
+ "vr.sep.in32-s0.4": {
+  "value": 0.38339843097601145,
+  "text": "0.383",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/in32-s0[4]"
+ },
+ "vr.sep.in32-s0.5": {
+  "value": 0.40469328554162054,
+  "text": "0.405",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/in32-s0[5]"
+ },
+ "vr.sep.in32-s0.6": {
+  "value": 0.35480868734732796,
+  "text": "0.355",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/in32-s0[6]"
+ },
+ "vr.sep.in32-s0.7": {
+  "value": 0.3861190327098786,
+  "text": "0.386",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/in32-s0[7]"
+ },
+ "vr.sep.in32-s0.8": {
+  "value": 0.3801458970516453,
+  "text": "0.380",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/in32-s0[8]"
+ },
+ "vr.sep.in32-s0.9": {
+  "value": 0.541768123620554,
+  "text": "0.542",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/in32-s0[9]"
+ },
+ "vr.sep.init-s0.0": {
+  "value": 0.739688706363692,
+  "text": "0.740",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/init-s0[0]"
+ },
+ "vr.sep.init-s0.1": {
+  "value": 0.7744047690336519,
+  "text": "0.774",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/init-s0[1]"
+ },
+ "vr.sep.init-s0.2": {
+  "value": 0.811041804080109,
+  "text": "0.811",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/init-s0[2]"
+ },
+ "vr.sep.init-s0.3": {
+  "value": 0.8581307284961788,
+  "text": "0.858",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/init-s0[3]"
+ },
+ "vr.sep.init-s0.4": {
+  "value": 0.8688325682399245,
+  "text": "0.869",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/init-s0[4]"
+ },
+ "vr.sep.init-s0.5": {
+  "value": 0.8916636446943262,
+  "text": "0.892",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/init-s0[5]"
+ },
+ "vr.sep.init-s0.6": {
+  "value": 0.9035122664744712,
+  "text": "0.904",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/init-s0[6]"
+ },
+ "vr.sep.init-s0.7": {
+  "value": 0.9335123347305192,
+  "text": "0.934",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/init-s0[7]"
+ },
+ "vr.sep.init-s0.8": {
+  "value": 0.9420320310148913,
+  "text": "0.942",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/init-s0[8]"
+ },
+ "vr.sep.init-s0.9": {
+  "value": 0.9603621887219937,
+  "text": "0.960",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/init-s0[9]"
+ },
+ "vr.sep.shuffled.0": {
+  "value": 0.9920529888709316,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/shuffled[0]"
+ },
+ "vr.sep.shuffled.1": {
+  "value": 0.9920697045782579,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/shuffled[1]"
+ },
+ "vr.sep.shuffled.2": {
+  "value": 0.9919116853762237,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/shuffled[2]"
+ },
+ "vr.sep.shuffled.3": {
+  "value": 0.9925165905407277,
+  "text": "0.993",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/shuffled[3]"
+ },
+ "vr.sep.shuffled.4": {
+  "value": 0.9921736246828136,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/shuffled[4]"
+ },
+ "vr.sep.shuffled.5": {
+  "value": 0.9918327469711877,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/shuffled[5]"
+ },
+ "vr.sep.shuffled.6": {
+  "value": 0.9918979653686325,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/shuffled[6]"
+ },
+ "vr.sep.shuffled.7": {
+  "value": 0.9921038007308022,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/shuffled[7]"
+ },
+ "vr.sep.shuffled.8": {
+  "value": 0.9916845929224741,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/shuffled[8]"
+ },
+ "vr.sep.shuffled.9": {
+  "value": 0.991974196141786,
+  "text": "0.992",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/shuffled[9]"
+ },
+ "vr.sep.svhn-s0.0": {
+  "value": 0.7003099170430563,
+  "text": "0.700",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/svhn-s0[0]"
+ },
+ "vr.sep.svhn-s0.1": {
+  "value": 0.6685027110434306,
+  "text": "0.669",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/svhn-s0[1]"
+ },
+ "vr.sep.svhn-s0.2": {
+  "value": 0.7151623060251477,
+  "text": "0.715",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/svhn-s0[2]"
+ },
+ "vr.sep.svhn-s0.3": {
+  "value": 0.7526537966425221,
+  "text": "0.753",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/svhn-s0[3]"
+ },
+ "vr.sep.svhn-s0.4": {
+  "value": 0.7390707018927438,
+  "text": "0.739",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/svhn-s0[4]"
+ },
+ "vr.sep.svhn-s0.5": {
+  "value": 0.6808924757370168,
+  "text": "0.681",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/svhn-s0[5]"
+ },
+ "vr.sep.svhn-s0.6": {
+  "value": 0.6501564794346132,
+  "text": "0.650",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/svhn-s0[6]"
+ },
+ "vr.sep.svhn-s0.7": {
+  "value": 0.7212703812361467,
+  "text": "0.721",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/svhn-s0[7]"
+ },
+ "vr.sep.svhn-s0.8": {
+  "value": 0.7904316655822691,
+  "text": "0.790",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/svhn-s0[8]"
+ },
+ "vr.sep.svhn-s0.9": {
+  "value": 0.9550870570124439,
+  "text": "0.955",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/own layer eigvecs (no coupling)/svhn-s0[9]"
+ },
+ "vr.supra.c10-s1.0": {
+  "value": 0.10647217602446504,
+  "text": "0.106",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c10-s1[0]"
+ },
+ "vr.supra.c10-s1.1": {
+  "value": 0.11543492234201176,
+  "text": "0.115",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c10-s1[1]"
+ },
+ "vr.supra.c10-s1.2": {
+  "value": 0.12634011423791375,
+  "text": "0.126",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c10-s1[2]"
+ },
+ "vr.supra.c10-s1.3": {
+  "value": 0.13677971973865616,
+  "text": "0.137",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c10-s1[3]"
+ },
+ "vr.supra.c10-s1.4": {
+  "value": 0.13771426144110782,
+  "text": "0.138",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c10-s1[4]"
+ },
+ "vr.supra.c10-s1.5": {
+  "value": 0.10967054906293636,
+  "text": "0.110",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c10-s1[5]"
+ },
+ "vr.supra.c10-s1.6": {
+  "value": 0.07837737450254446,
+  "text": "0.078",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c10-s1[6]"
+ },
+ "vr.supra.c10-s1.7": {
+  "value": 0.06172825630123914,
+  "text": "0.062",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c10-s1[7]"
+ },
+ "vr.supra.c10-s1.8": {
+  "value": 0.0587264103567667,
+  "text": "0.059",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c10-s1[8]"
+ },
+ "vr.supra.c10-s1.9": {
+  "value": 0.07106920356384228,
+  "text": "0.071",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c10-s1[9]"
+ },
+ "vr.supra.c100-s0.0": {
+  "value": 0.10186179313020191,
+  "text": "0.102",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c100-s0[0]"
+ },
+ "vr.supra.c100-s0.1": {
+  "value": 0.11219419604406278,
+  "text": "0.112",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c100-s0[1]"
+ },
+ "vr.supra.c100-s0.2": {
+  "value": 0.12604527641791669,
+  "text": "0.126",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c100-s0[2]"
+ },
+ "vr.supra.c100-s0.3": {
+  "value": 0.14635507665811706,
+  "text": "0.146",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c100-s0[3]"
+ },
+ "vr.supra.c100-s0.4": {
+  "value": 0.14704326241491028,
+  "text": "0.147",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c100-s0[4]"
+ },
+ "vr.supra.c100-s0.5": {
+  "value": 0.14167121743021424,
+  "text": "0.142",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c100-s0[5]"
+ },
+ "vr.supra.c100-s0.6": {
+  "value": 0.15208726684325513,
+  "text": "0.152",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c100-s0[6]"
+ },
+ "vr.supra.c100-s0.7": {
+  "value": 0.19460914462958534,
+  "text": "0.195",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c100-s0[7]"
+ },
+ "vr.supra.c100-s0.8": {
+  "value": 0.267848884219871,
+  "text": "0.268",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c100-s0[8]"
+ },
+ "vr.supra.c100-s0.9": {
+  "value": 0.36667519325703624,
+  "text": "0.367",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/c100-s0[9]"
+ },
+ "vr.supra.in32-s0.0": {
+  "value": 0.11955562909180739,
+  "text": "0.120",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/in32-s0[0]"
+ },
+ "vr.supra.in32-s0.1": {
+  "value": 0.13728213139097814,
+  "text": "0.137",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/in32-s0[1]"
+ },
+ "vr.supra.in32-s0.2": {
+  "value": 0.15905394609346524,
+  "text": "0.159",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/in32-s0[2]"
+ },
+ "vr.supra.in32-s0.3": {
+  "value": 0.17187393461908712,
+  "text": "0.172",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/in32-s0[3]"
+ },
+ "vr.supra.in32-s0.4": {
+  "value": 0.17571004867865744,
+  "text": "0.176",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/in32-s0[4]"
+ },
+ "vr.supra.in32-s0.5": {
+  "value": 0.1709629237622441,
+  "text": "0.171",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/in32-s0[5]"
+ },
+ "vr.supra.in32-s0.6": {
+  "value": 0.16389396490400776,
+  "text": "0.164",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/in32-s0[6]"
+ },
+ "vr.supra.in32-s0.7": {
+  "value": 0.1726515831363932,
+  "text": "0.173",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/in32-s0[7]"
+ },
+ "vr.supra.in32-s0.8": {
+  "value": 0.21045697146870515,
+  "text": "0.210",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/in32-s0[8]"
+ },
+ "vr.supra.in32-s0.9": {
+  "value": 0.278193836323239,
+  "text": "0.278",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/in32-s0[9]"
+ },
+ "vr.supra.init-s0.0": {
+  "value": 0.6208667084084883,
+  "text": "0.621",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/init-s0[0]"
+ },
+ "vr.supra.init-s0.1": {
+  "value": 0.6491398995950496,
+  "text": "0.649",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/init-s0[1]"
+ },
+ "vr.supra.init-s0.2": {
+  "value": 0.7059028042717069,
+  "text": "0.706",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/init-s0[2]"
+ },
+ "vr.supra.init-s0.3": {
+  "value": 0.7649736260573244,
+  "text": "0.765",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/init-s0[3]"
+ },
+ "vr.supra.init-s0.4": {
+  "value": 0.8206985158064057,
+  "text": "0.821",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/init-s0[4]"
+ },
+ "vr.supra.init-s0.5": {
+  "value": 0.8665155426807878,
+  "text": "0.867",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/init-s0[5]"
+ },
+ "vr.supra.init-s0.6": {
+  "value": 0.8997953208155645,
+  "text": "0.900",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/init-s0[6]"
+ },
+ "vr.supra.init-s0.7": {
+  "value": 0.9227393875426532,
+  "text": "0.923",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/init-s0[7]"
+ },
+ "vr.supra.init-s0.8": {
+  "value": 0.9308338554650567,
+  "text": "0.931",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/init-s0[8]"
+ },
+ "vr.supra.init-s0.9": {
+  "value": 0.9402732468044501,
+  "text": "0.940",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/init-s0[9]"
+ },
+ "vr.supra.shuffled.0": {
+  "value": 0.9961075074476367,
+  "text": "0.996",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/shuffled[0]"
+ },
+ "vr.supra.shuffled.1": {
+  "value": 0.9957825517722455,
+  "text": "0.996",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/shuffled[1]"
+ },
+ "vr.supra.shuffled.2": {
+  "value": 0.995131950375606,
+  "text": "0.995",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/shuffled[2]"
+ },
+ "vr.supra.shuffled.3": {
+  "value": 0.9941279876828905,
+  "text": "0.994",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/shuffled[3]"
+ },
+ "vr.supra.shuffled.4": {
+  "value": 0.9933152110680269,
+  "text": "0.993",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/shuffled[4]"
+ },
+ "vr.supra.shuffled.5": {
+  "value": 0.9936408545197276,
+  "text": "0.994",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/shuffled[5]"
+ },
+ "vr.supra.shuffled.6": {
+  "value": 0.9944281226462616,
+  "text": "0.994",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/shuffled[6]"
+ },
+ "vr.supra.shuffled.7": {
+  "value": 0.9952530059018584,
+  "text": "0.995",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/shuffled[7]"
+ },
+ "vr.supra.shuffled.8": {
+  "value": 0.9959442511172768,
+  "text": "0.996",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/shuffled[8]"
+ },
+ "vr.supra.shuffled.9": {
+  "value": 0.9965220233754959,
+  "text": "0.997",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/shuffled[9]"
+ },
+ "vr.supra.svhn-s0.0": {
+  "value": 0.5170644725191285,
+  "text": "0.517",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/svhn-s0[0]"
+ },
+ "vr.supra.svhn-s0.1": {
+  "value": 0.5156410735363669,
+  "text": "0.516",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/svhn-s0[1]"
+ },
+ "vr.supra.svhn-s0.2": {
+  "value": 0.532542372378096,
+  "text": "0.533",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/svhn-s0[2]"
+ },
+ "vr.supra.svhn-s0.3": {
+  "value": 0.5498794605028399,
+  "text": "0.550",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/svhn-s0[3]"
+ },
+ "vr.supra.svhn-s0.4": {
+  "value": 0.5623993077221557,
+  "text": "0.562",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/svhn-s0[4]"
+ },
+ "vr.supra.svhn-s0.5": {
+  "value": 0.5733999418401815,
+  "text": "0.573",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/svhn-s0[5]"
+ },
+ "vr.supra.svhn-s0.6": {
+  "value": 0.5966262371020673,
+  "text": "0.597",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/svhn-s0[6]"
+ },
+ "vr.supra.svhn-s0.7": {
+  "value": 0.6482251734060146,
+  "text": "0.648",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/svhn-s0[7]"
+ },
+ "vr.supra.svhn-s0.8": {
+  "value": 0.7177603266123268,
+  "text": "0.718",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/svhn-s0[8]"
+ },
+ "vr.supra.svhn-s0.9": {
+  "value": 0.7901149407579637,
+  "text": "0.790",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/supra t*/svhn-s0[9]"
+ },
+ "vr.sym.c10-s1.0": {
+  "value": 0.1608285903930664,
+  "text": "0.161",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c10-s1[0]"
+ },
+ "vr.sym.c10-s1.1": {
+  "value": 0.16104011237621307,
+  "text": "0.161",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c10-s1[1]"
+ },
+ "vr.sym.c10-s1.2": {
+  "value": 0.15628136694431305,
+  "text": "0.156",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c10-s1[2]"
+ },
+ "vr.sym.c10-s1.3": {
+  "value": 0.1405760496854782,
+  "text": "0.141",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c10-s1[3]"
+ },
+ "vr.sym.c10-s1.4": {
+  "value": 0.11354765295982361,
+  "text": "0.114",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c10-s1[4]"
+ },
+ "vr.sym.c10-s1.5": {
+  "value": 0.09956821799278259,
+  "text": "0.100",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c10-s1[5]"
+ },
+ "vr.sym.c10-s1.6": {
+  "value": 0.09844886511564255,
+  "text": "0.098",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c10-s1[6]"
+ },
+ "vr.sym.c10-s1.7": {
+  "value": 0.10011670738458633,
+  "text": "0.100",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c10-s1[7]"
+ },
+ "vr.sym.c10-s1.8": {
+  "value": 0.1053917407989502,
+  "text": "0.105",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c10-s1[8]"
+ },
+ "vr.sym.c10-s1.9": {
+  "value": 0.10993221402168274,
+  "text": "0.110",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c10-s1[9]"
+ },
+ "vr.sym.c100-s0.0": {
+  "value": 0.147431418299675,
+  "text": "0.147",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c100-s0[0]"
+ },
+ "vr.sym.c100-s0.1": {
+  "value": 0.1504434496164322,
+  "text": "0.150",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c100-s0[1]"
+ },
+ "vr.sym.c100-s0.2": {
+  "value": 0.15441752970218658,
+  "text": "0.154",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c100-s0[2]"
+ },
+ "vr.sym.c100-s0.3": {
+  "value": 0.15997940301895142,
+  "text": "0.160",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c100-s0[3]"
+ },
+ "vr.sym.c100-s0.4": {
+  "value": 0.15558169782161713,
+  "text": "0.156",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c100-s0[4]"
+ },
+ "vr.sym.c100-s0.5": {
+  "value": 0.14440424740314484,
+  "text": "0.144",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c100-s0[5]"
+ },
+ "vr.sym.c100-s0.6": {
+  "value": 0.15151448547840118,
+  "text": "0.152",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c100-s0[6]"
+ },
+ "vr.sym.c100-s0.7": {
+  "value": 0.17662954330444336,
+  "text": "0.177",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c100-s0[7]"
+ },
+ "vr.sym.c100-s0.8": {
+  "value": 0.21345192193984985,
+  "text": "0.213",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c100-s0[8]"
+ },
+ "vr.sym.c100-s0.9": {
+  "value": 0.2385234236717224,
+  "text": "0.239",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/c100-s0[9]"
+ },
+ "vr.sym.in32-s0.0": {
+  "value": 0.1547105461359024,
+  "text": "0.155",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/in32-s0[0]"
+ },
+ "vr.sym.in32-s0.1": {
+  "value": 0.17195801436901093,
+  "text": "0.172",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/in32-s0[1]"
+ },
+ "vr.sym.in32-s0.2": {
+  "value": 0.20534247159957886,
+  "text": "0.205",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/in32-s0[2]"
+ },
+ "vr.sym.in32-s0.3": {
+  "value": 0.22161412239074707,
+  "text": "0.222",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/in32-s0[3]"
+ },
+ "vr.sym.in32-s0.4": {
+  "value": 0.20513077080249786,
+  "text": "0.205",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/in32-s0[4]"
+ },
+ "vr.sym.in32-s0.5": {
+  "value": 0.17103241384029388,
+  "text": "0.171",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/in32-s0[5]"
+ },
+ "vr.sym.in32-s0.6": {
+  "value": 0.15175053477287292,
+  "text": "0.152",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/in32-s0[6]"
+ },
+ "vr.sym.in32-s0.7": {
+  "value": 0.15849970281124115,
+  "text": "0.158",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/in32-s0[7]"
+ },
+ "vr.sym.in32-s0.8": {
+  "value": 0.17989082634449005,
+  "text": "0.180",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/in32-s0[8]"
+ },
+ "vr.sym.in32-s0.9": {
+  "value": 0.1953403353691101,
+  "text": "0.195",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/in32-s0[9]"
+ },
+ "vr.sym.init-s0.0": {
+  "value": 0.647813618183136,
+  "text": "0.648",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/init-s0[0]"
+ },
+ "vr.sym.init-s0.1": {
+  "value": 0.6598214507102966,
+  "text": "0.660",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/init-s0[1]"
+ },
+ "vr.sym.init-s0.2": {
+  "value": 0.6934675574302673,
+  "text": "0.693",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/init-s0[2]"
+ },
+ "vr.sym.init-s0.3": {
+  "value": 0.7472041845321655,
+  "text": "0.747",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/init-s0[3]"
+ },
+ "vr.sym.init-s0.4": {
+  "value": 0.8211185932159424,
+  "text": "0.821",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/init-s0[4]"
+ },
+ "vr.sym.init-s0.5": {
+  "value": 0.8848297595977783,
+  "text": "0.885",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/init-s0[5]"
+ },
+ "vr.sym.init-s0.6": {
+  "value": 0.9118115901947021,
+  "text": "0.912",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/init-s0[6]"
+ },
+ "vr.sym.init-s0.7": {
+  "value": 0.9232386350631714,
+  "text": "0.923",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/init-s0[7]"
+ },
+ "vr.sym.init-s0.8": {
+  "value": 0.9305518865585327,
+  "text": "0.931",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/init-s0[8]"
+ },
+ "vr.sym.init-s0.9": {
+  "value": 0.9342439770698547,
+  "text": "0.934",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/init-s0[9]"
+ },
+ "vr.sym.shuffled.0": {
+  "value": 0.9967682957649231,
+  "text": "0.997",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/shuffled[0]"
+ },
+ "vr.sym.shuffled.1": {
+  "value": 0.9966597557067871,
+  "text": "0.997",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/shuffled[1]"
+ },
+ "vr.sym.shuffled.2": {
+  "value": 0.9963333010673523,
+  "text": "0.996",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/shuffled[2]"
+ },
+ "vr.sym.shuffled.3": {
+  "value": 0.9955780506134033,
+  "text": "0.996",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/shuffled[3]"
+ },
+ "vr.sym.shuffled.4": {
+  "value": 0.9942106604576111,
+  "text": "0.994",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/shuffled[4]"
+ },
+ "vr.sym.shuffled.5": {
+  "value": 0.9938923716545105,
+  "text": "0.994",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/shuffled[5]"
+ },
+ "vr.sym.shuffled.6": {
+  "value": 0.9944208264350891,
+  "text": "0.994",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/shuffled[6]"
+ },
+ "vr.sym.shuffled.7": {
+  "value": 0.9947810769081116,
+  "text": "0.995",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/shuffled[7]"
+ },
+ "vr.sym.shuffled.8": {
+  "value": 0.9949873089790344,
+  "text": "0.995",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/shuffled[8]"
+ },
+ "vr.sym.shuffled.9": {
+  "value": 0.995072066783905,
+  "text": "0.995",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/shuffled[9]"
+ },
+ "vr.sym.svhn-s0.0": {
+  "value": 0.5835855603218079,
+  "text": "0.584",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/svhn-s0[0]"
+ },
+ "vr.sym.svhn-s0.1": {
+  "value": 0.58558189868927,
+  "text": "0.586",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/svhn-s0[1]"
+ },
+ "vr.sym.svhn-s0.2": {
+  "value": 0.6027001738548279,
+  "text": "0.603",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/svhn-s0[2]"
+ },
+ "vr.sym.svhn-s0.3": {
+  "value": 0.6137059330940247,
+  "text": "0.614",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/svhn-s0[3]"
+ },
+ "vr.sym.svhn-s0.4": {
+  "value": 0.5863277912139893,
+  "text": "0.586",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/svhn-s0[4]"
+ },
+ "vr.sym.svhn-s0.5": {
+  "value": 0.5756416916847229,
+  "text": "0.576",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/svhn-s0[5]"
+ },
+ "vr.sym.svhn-s0.6": {
+  "value": 0.5954560041427612,
+  "text": "0.595",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/svhn-s0[6]"
+ },
+ "vr.sym.svhn-s0.7": {
+  "value": 0.6381436586380005,
+  "text": "0.638",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/svhn-s0[7]"
+ },
+ "vr.sym.svhn-s0.8": {
+  "value": 0.6955275535583496,
+  "text": "0.696",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/svhn-s0[8]"
+ },
+ "vr.sym.svhn-s0.9": {
+  "value": 0.7305766940116882,
+  "text": "0.731",
+  "tier": "P",
+  "source": "cms/out/depth_change.json: vs_ref/chain symmetric/svhn-s0[9]"
+ }
+}

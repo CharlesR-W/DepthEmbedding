@@ -5,6 +5,7 @@
   {"id":"inversion", "group":"inverting", "tier":"report", "title":"Can embedding coordinates be mapped back to activations?"},
   {"id":"planted", "group":"probing", "tier":"report", "title":"Does SLaTE recover a planted hierarchy?"},
   {"id":"info-defs", "group":"probing", "tier":"report", "title":"Which score says a clustering coarse-grains the network?"},
+  {"id":"coupling", "group":"probing", "tier":"report", "title":"Must the coupling between layers be imposed?"},
   {"id":"round-2026-12-10", "group":"probing", "tier":"archive", "story":true, "title":"What held up in the 10 December robustness round?"},
   {"id":"robustness", "group":"probing", "tier":"archive", "story":true, "title":"How much does the map depend on its settings?"},
   {"id":"x1-data", "group":"probing", "tier":"archive", "pending":true, "story":true, "title":"Does the training data change the map?"},

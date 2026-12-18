@@ -19,14 +19,21 @@ CONS = [('own layer eigvecs (no coupling)', "each layer's own\n16 eigenvectors\n
 def depth_change():
     e0 = np.load('cms/out/e0.npz'); e3 = np.load('cms/out/e3.npz')
     pd = lambda a, b: float(lib.proj_dist(lib.layer_unit(a[None]), lib.layer_unit(b[None]))[0])
-    out = {}
+    out, frames = {}, {}
     for i, n in enumerate(NETS):
         ch = np.load(f'cms/out/chain_{n}.npz'); _, vec = lib.eigs(n)
         own = np.stack([vec[l][:, 1:17] for l in range(10)])
         cons = {'own layer eigvecs (no coupling)': own, 'supra t*': e0[f'{n}__vecs'], 'chain literal': e3['a__frames'][i],
                 'chain symmetric': e3['b__frames'][i], 'all-pairs global': ch['F_global'], 'all-pairs local': ch['X_local']}
-        out[n] = {k: dict(stem_vs_b9=pd(F[0], F[9]), adjacent_mean=float(np.mean([pd(F[l], F[l + 1]) for l in range(9)])),
-                          vs_own_mean=float(np.mean([pd(F[l], own[l]) for l in range(10)]))) for k, F in cons.items()}
+        out[n] = {}
+        for k, F in cons.items():
+            adj = [pd(F[l], F[l + 1]) for l in range(9)]      # layer l against layer l+1, one value per link
+            vo = [pd(F[l], own[l]) for l in range(10)]
+            out[n][k] = dict(stem_vs_b9=pd(F[0], F[9]), adjacent_mean=float(np.mean(adj)), adjacent=adj,
+                             vs_own_mean=float(np.mean(vo)), vs_own=vo)
+            frames.setdefault(k, {})[n] = F
+    # D_l from the reference network, per construction, with the talk's shuffled control (lib.dist_curves)
+    out['vs_ref'] = {k: {m: [float(x) for x in v] for m, v in lib.dist_curves(fr).items()} for k, fr in frames.items()}
     json.dump(out, open('cms/out/depth_change.json', 'w'), indent=1)
     return out
 
