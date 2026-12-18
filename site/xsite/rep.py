@@ -542,7 +542,7 @@ def rowplot(rows, cols, *, label, W=460, lw=150, rh=30, maxw=620, row_sub=None, 
     default: key of the default row (shaded, ringed);  breaks: row indices before which a dashed separator is drawn
     cols: dicts {title: str or [lines], sub=None, lo, hi, ticks,
                  get: key -> value|None                      one dot per row, in the row's colour;  or
-                 series: [{label, colour, get, ring=False}]  several dots per row, each labelled once above its first dot
+                 series: [{label, colour, get, ring=False, hollow=False}]  several dots per row, each labelled once above its first dot
                  values=True      print each value beside its dot (False: tooltip only)
                  null: key -> value|None, null_label: str    a dashed grey tick per row (a permutation null, a baseline)
                  null_values=False  print each null value under its tick (needs rh >= 34)
@@ -605,7 +605,7 @@ def rowplot(rows, cols, *, label, W=460, lw=150, rh=30, maxw=620, row_sub=None, 
             for s_, v in vals:
                 col = s_.get("colour") or rc(key)
                 tip = " ".join(x for x in (re.sub(r"<[^>]+>", "", " ".join(lines(c))), s_.get("label", ""), fmt(v)) if x)
-                b.append(_dot(Xc(v), y, col, 4.0, ring=s_.get("ring", False) or key == default, title=tip))
+                b.append(_dot(Xc(v), y, col, 4.0, ring=s_.get("ring", False) or key == default, hollow=s_.get("hollow", False), title=tip))
                 if c.get("values", True):
                     lo_, hi_ = min(u for _, u in vals), max(u for _, u in vals)
                     left_ = (v == lo_ and len(vals) > 1 and v != hi_) or (len(vals) == 1 and Xc(v) + 12 + _tw(fmt(v), 11.5, True) > x0 + cw + gapx / 2)
