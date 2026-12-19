@@ -1,6 +1,6 @@
 {
  "card": {
-  "answer": "No. Soft overlap ranks network pairs as hard does (Spearman {{fact:x.neighbour-overlap.rho.lo}}–{{fact:x.neighbour-overlap.rho.hi}}, {{fact:x.neighbour-overlap.s.15}} neighbours); both track neighbourhood size as a fraction of the probe set.",
+  "answer": "Barely. Soft overlap ranks network pairs almost as hard does (Spearman {{fact:x.neighbour-overlap.rho.lo}}–{{fact:x.neighbour-overlap.rho.hi}}, {{fact:x.neighbour-overlap.s.15}} neighbours); both rise with neighbourhood size as a fraction of the probe.",
   "numbers": [
    "overlap of two seeds at layer 1: hard {{fact:x.neighbour-overlap.ov.hard15.c10-s0.c10-s1.0}}, soft {{fact:x.neighbour-overlap.ov.row15.c10-s0.c10-s1.0}}; same shape through depth",
    "Spearman ρ of soft with hard over {{fact:x.neighbour-overlap.ncells}} pairs × layers: {{fact:x.neighbour-overlap.rho.row15}} (per image), {{fact:x.neighbour-overlap.rho.glob15}} (per layer)",

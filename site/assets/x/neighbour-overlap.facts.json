@@ -29,11 +29,47 @@
   "tier": "P",
   "source": "s/(N − 1) = 15/1999: expected hard overlap of unrelated neighbourhoods"
  },
+ "disc.glob": {
+  "value": 220,
+  "text": "220",
+  "tier": "P",
+  "source": "nbc/out/summary.json: kernels: pairs of cells that hard15 and glob15 order oppositely"
+ },
+ "disc.row": {
+  "value": 198,
+  "text": "198",
+  "tier": "P",
+  "source": "nbc/out/summary.json: kernels: pairs of cells that hard15 and row15 order oppositely"
+ },
+ "discpct.glob": {
+  "value": 1.3656114214773432,
+  "text": "1.4",
+  "tier": "P",
+  "source": "nbc/out/summary.json: disc.glob as a percent of all pairs of cells"
+ },
+ "discpct.row": {
+  "value": 1.229050279329609,
+  "text": "1.2",
+  "tier": "P",
+  "source": "nbc/out/summary.json: disc.row as a percent of all pairs of cells"
+ },
  "draws": {
   "value": 3,
   "text": "3",
   "tier": "P",
   "source": "nbc/out/summary.json: draws"
+ },
+ "flip.glob": {
+  "value": 3,
+  "text": "3",
+  "tier": "P",
+  "source": "nbc/out/summary.json: kernels: (pair, neighbouring layers) steps where hard15 and glob15 move in opposite directions"
+ },
+ "flip.row": {
+  "value": 3,
+  "text": "3",
+  "tier": "P",
+  "source": "nbc/out/summary.json: kernels: (pair, neighbouring layers) steps where hard15 and row15 move in opposite directions"
  },
  "frac.1000.15": {
   "value": 1.5,
@@ -143,6 +179,12 @@
   "tier": "P",
   "source": "nbc/out/summary.json: glob: pairs × layers that fall at the last step in s / N"
  },
+ "ncellpairs": {
+  "value": 16110,
+  "text": "16,110",
+  "tier": "P",
+  "source": "unordered pairs of the pair × layer cells"
+ },
  "ncells": {
   "value": 180,
   "text": "180",
@@ -172,6 +214,12 @@
   "text": "15",
   "tier": "P",
   "source": "unordered pairs of the six networks"
+ },
+ "nsteps": {
+  "value": 165,
+  "text": "165",
+  "tier": "P",
+  "source": "pairs × steps between neighbouring layers"
  },
  "ov.glob15.c10-s0.c10-s1.0": {
   "value": 0.9078854918479919,
@@ -3875,6 +3923,18 @@
   "tier": "P",
   "source": "nbc/out/scores.npz: labels, images per class (all ten equal)"
  },
+ "pm.glob.hi": {
+  "value": 0.06548128773768742,
+  "text": "0.065",
+  "tier": "P",
+  "source": "nbc/out/summary.json: kernels/glob15/perm, max over pairs and layers"
+ },
+ "pm.glob.lo": {
+  "value": 0.016802091772357624,
+  "text": "0.017",
+  "tier": "P",
+  "source": "nbc/out/summary.json: kernels/glob15/perm, min over pairs and layers"
+ },
  "pm.glob15.c10-s0.c10-s1.0": {
   "value": 0.03332022329171499,
   "text": "0.033",
@@ -4750,6 +4810,18 @@
   "text": "0.025",
   "tier": "P",
   "source": "nbc/out/summary.json: kernels/hard50/perm[0][3][9], mean of 3 draws"
+ },
+ "pm.row.hi": {
+  "value": 0.06466233730316162,
+  "text": "0.065",
+  "tier": "P",
+  "source": "nbc/out/summary.json: kernels/row15/perm, max over pairs and layers"
+ },
+ "pm.row.lo": {
+  "value": 0.015935571553806465,
+  "text": "0.016",
+  "tier": "P",
+  "source": "nbc/out/summary.json: kernels/row15/perm, min over pairs and layers"
  },
  "pm.row15.c10-s0.c10-s1.0": {
   "value": 0.03011392429471016,

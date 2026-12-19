@@ -130,6 +130,23 @@ def facts():
     assert n_above == h.size, "soft no longer above hard in every cell: rewrite panel 1"
     fx("above", n_above, 0, f"cells (pair, layer) where row{S0} and glob{S0} both exceed hard{S0}")
     fx("rowglob.max", float(np.abs(rw - gl).max()), 2, src(f"max over pairs and layers of |row{S0} − glob{S0}|"))
+    # how far soft departs from hard's order: pairs of cells ordered one way by hard and the other way by soft
+    hf = h.ravel()
+    fx("ncellpairs", hf.size * (hf.size - 1) // 2, 0, "unordered pairs of the pair × layer cells", grouped(hf.size * (hf.size - 1) // 2))
+    for r, x in (("row", rw), ("glob", gl)):
+        xf = x.ravel()
+        disc = int((np.triu(np.sign(hf[:, None] - hf[None]) * np.sign(xf[:, None] - xf[None]), 1) < 0).sum())
+        fx(f"disc.{r}", disc, 0, src(f"kernels: pairs of cells that hard{S0} and {r}{S0} order oppositely"))
+        fx(f"discpct.{r}", 100 * disc / (hf.size * (hf.size - 1) // 2), 1, src(f"disc.{r} as a percent of all pairs of cells"))
+        # steps between neighbouring layers whose direction differs between hard and soft
+        flip = int((np.sign(np.diff(h, axis=1)) * np.sign(np.diff(x, axis=1)) < 0).sum())
+        fx(f"flip.{r}", flip, 0, src(f"kernels: (pair, neighbouring layers) steps where hard{S0} and {r}{S0} move in opposite directions"))
+        pr = arr(f"{r}{S0}", "perm")[iu]
+        fx(f"pm.{r}.lo", float(pr.min()), 3, src(f"kernels/{r}{S0}/perm, min over pairs and layers"))
+        fx(f"pm.{r}.hi", float(pr.max()), 3, src(f"kernels/{r}{S0}/perm, max over pairs and layers"))
+    fx("nsteps", h.shape[0] * (NLAY - 1), 0, "pairs × steps between neighbouring layers")
+    for a, b in ((0, 1), (0, 3)):
+        assert all((np.sign(np.diff(arr(f"hard{S0}", "same")[a, b])) == np.sign(np.diff(arr(f"{r}{S0}", "same")[a, b]))).all() for r in ("row", "glob"))
     # free permutation, hard: s/(N − 1) in expectation
     ph = arr(f"hard{S0}", "perm")[iu]
     fx("pm.hard.lo", float(ph.min()), 4, src(f"kernels/hard{S0}/perm, min over pairs and layers"))
@@ -486,8 +503,8 @@ def frac_table():
 
 # ---------------------------------------------------------------- the page
 def answer():
-    return (f"<strong>No.</strong> Soft overlap ranks network pairs as hard does (Spearman {tok('rho.lo')}–"
-            f"{tok('rho.hi')}, {tok('s.15')} neighbours); both track neighbourhood size as a fraction of the probe set.")
+    return (f"<strong>Barely.</strong> Soft overlap ranks network pairs almost as hard does (Spearman {tok('rho.lo')}–"
+            f"{tok('rho.hi')}, {tok('s.15')} neighbours); both rise with neighbourhood size as a fraction of the probe.")
 
 
 def summary():
@@ -495,14 +512,14 @@ def summary():
     cards = [
         rep.card("held", f"hard → soft, through depth, s = {tok('s.15')}", f"{fx2(f'ov.hard15.{s}.0')} → {fx2(f'ov.row15.{s}.0')}",
                  "overlap of two seeds at layer 1, hard → soft (one width per image)", f"{PRE}-depth",
-                 f"logits: {fx2(f'ov.hard15.{s}.11')} → {fx2(f'ov.row15.{s}.11')} · same shape through depth"),
+                 f"logits: {fx2(f'ov.hard15.{s}.11')} → {fx2(f'ov.row15.{s}.11')} · same direction at every step through depth"),
         rep.card("held", f"every pair of networks and layer ({tok('ncells')})", f"ρ = {tok('rho.row15')}",
                  "Spearman correlation of soft with hard overlap", f"{PRE}-rank",
-                 f"one width per layer: {tok('rho.glob15')} · s = {tok('s.150')}: {tok('rho.row150')}"),
+                 f"{tok('disc.row')} of {tok('ncellpairs')} pairs of cells change order · s = {tok('s.150')}: ρ = {tok('rho.row150')}"),
         rep.card("mixed", "neighbourhood as a share of the probe set, s / N",
                  f"{fx2(fkey('hard', *FRAC[0], 11))} → {fx2(fkey('hard', *FRAC[-1], 11))}",
                  f"hard overlap of two seeds at the logits, s / N = {tokpct(*FRAC[0])} → {tokpct(*FRAC[-1])}", f"{PRE}-size",
-                 f"hard: in order of s / N in {tok('mono.hard')} of {tok('ncells')} cells · soft: one step out of order in {tok('nbrk.row')}"),
+                 f"rises at every step in s / N: hard in {tok('mono.hard')} of {tok('ncells')} cells, soft in {tok('mono.row')}"),
     ]
     cap = (f"Each card: one panel’s statistic. Six ResNet-20s ({', '.join(NL[n] for n in NETS)}), compared on their activations at "
            f"the same layer, {tok('nlay')} layers, N = {tok('n')} CIFAR-10 test images, s = {tok('s.15')} neighbours unless stated.")
@@ -516,46 +533,50 @@ def panels():
     out = []
     lw = V["rhol.row15"]
     out.append(rep.panel(
-        f"{PRE}-depth", None, "Soft overlap is higher than hard, with the same shape through depth", tag=f"Through depth · s = {tok('s.15')}",
+        f"{PRE}-depth", None, "Soft overlap is higher than hard, with nearly the same depth profile", tag=f"Through depth · s = {tok('s.15')}",
         figures=[rep.schematic(sch_bc() + sch_bc_note(), "Overlap of image i’s neighbours in networks A and B"),
                  rep.plot(depth_fig(), "one line per rule · one point = one layer, mean over N images",
                           "Overlap through depth")],
-        verdict_=rep.verdict("held", f"Soft is higher at every layer, same shape through depth; the two soft rules differ by at most "
+        verdict_=rep.verdict("held", f"Soft is higher at every layer and moves with hard at every step here; soft rules differ by about "
                                      f"{tok('rowglob.max')}."),
         more=(f"<p>Soft is above hard in {tok('above')} of {tok('ncells')} cells (pairs × layers), under both soft rules. Reference × "
               f"second seed, hard → soft (one width per image): layer 1 {tok(f'ov.hard15.{s}.0')} → {tok(f'ov.row15.{s}.0')}, logits "
-              f"{tok(f'ov.hard15.{s}.11')} → {tok(f'ov.row15.{s}.11')}. The dashed reference keeps B’s neighbourhoods but gives each "
+              f"{tok(f'ov.hard15.{s}.11')} → {tok(f'ov.row15.{s}.11')}. Over all {tok('npairs')} pairs, soft and hard move in opposite "
+              f"directions between neighbouring layers in {tok('flip.row')} of {tok('nsteps')} steps (per image; per layer {tok('flip.glob')}). The dashed reference keeps B’s neighbourhoods but gives each "
               f"image the neighbours of another image of the same class (mean of {tok('draws')} draws), so it is the overlap that "
               f"class membership alone would give. Permuting B’s images freely gives the chance level: hard "
-              f"{tok('pm.hard.lo')}–{tok('pm.hard.hi')} over all pairs and layers, against s/(N − 1) = {tok('chance.hard')}.</p>")))
+              f"{tok('pm.hard.lo')}–{tok('pm.hard.hi')} over all pairs and layers, against s/(N − 1) = {tok('chance.hard')}; soft per image "
+              f"{tok('pm.row.lo')}–{tok('pm.row.hi')}, per layer {tok('pm.glob.lo')}–{tok('pm.glob.hi')}, so part of soft’s excess is a higher chance level.</p>")))
     out.append(rep.panel(
-        f"{PRE}-rank", None, "Over all pairs and layers, soft orders them as hard does", tag=f"Every pair and layer · s = {tok('s.15')}",
+        f"{PRE}-rank", None, "Over all pairs and layers, soft orders them almost as hard does", tag=f"Every pair and layer · s = {tok('s.15')}",
         figures=[rep.schematic(sch_rank(), "Spearman’s rank correlation"),
                  rep.plot(scatter_fig(), f"one dot = one pair of networks at one layer ({tok('npairs')} × {tok('nlay')})",
                           "Soft against hard overlap")],
-        verdict_=rep.verdict("held", f"ρ = {tok('rho.row15')} (one width per image), {tok('rho.glob15')} (per layer): soft "
-                                     "changes the values, not the order."),
-        more=(f"<p>Spearman ρ over the {tok('ncells')} cells, soft against hard at the same s: s = {tok('s.50')}: "
+        verdict_=rep.verdict("held", f"ρ = {tok('rho.row15')} (one width per image), {tok('rho.glob15')} (per layer): "
+                                     f"{tok('discpct.row')}% of pairs of cells change order."),
+        more=(f"<p>Of the {tok('ncellpairs')} pairs of cells, hard and soft order {tok('disc.row')} oppositely (per image; per layer "
+              f"{tok('disc.glob')}). Spearman ρ over the {tok('ncells')} cells, soft against hard at the same s: s = {tok('s.50')}: "
               f"{tok('rho.row50')} per image, {tok('rho.glob50')} per layer; s = {tok('s.150')}: {tok('rho.row150')} and "
               f"{tok('rho.glob150')}. Within one layer (the {tok('npairs')} pairs only), s = {tok('s.15')}: lowest ρ "
               f"{tok('rhol.row15.min')} (layer {LNAME[lw]}), both rules. Hard at s = {tok('s.15')} against hard at s = "
               f"{tok('s.150')}: ρ = {tok('rhos.hard')}; soft per image, same: {tok('rhos.row')}.</p>")))
     i150 = V["min150"]
     out.append(rep.panel(
-        f"{PRE}-size", None, "Hard overlap nearly follows s/N alone; soft does not remove this",
+        f"{PRE}-size", None, "Hard overlap rises with s/N across probe sizes; soft does too",
         tag="Neighbourhood size s · probe size N",
         figures=[rep.schematic(sch_size(), "What is varied"),
                  rep.plot(scale_plot(), f"one line per s · N = {tok('n')}", "(a) Neighbourhood size s"),
                  rep.plot(frac_plot(), "s/N = share of the probe images inside the neighbourhood · one mark = one (N, s) · one line = one layer",
                           "(b) Overlap against s / N")],
-        verdict_=rep.verdict("mixed", f"Three probe sizes fall on one rising curve in s/N (hard: {tok('mono.hard')} of {tok('ncells')} cells; "
-                                      f"soft: out of order by ≤ {tok('brk.row')})."),
+        verdict_=rep.verdict("mixed", f"Along s/N, hard rises at every step in {tok('mono.hard')} of {tok('ncells')} cells; "
+                                      f"soft dips once in {tok('nbrk.row')}."),
         more=(f"<p>(a) At s = {tok('s.150')} the seed pair’s hard overlap is {tok(f'ov.hard150.{s}.0')} at layer 1, lowest "
               f"{tok('h150.min')} at layer {LNAME[i150]}, and {tok(f'ov.hard150.{s}.11')} at the logits; the within-class "
-              f"reference rises to {tok(f'wi.hard150.{s}.11')} there. A class has {tok('perclass')} of the {tok('n')} probe images, "
-              f"so {tok('s.150')} neighbours fill most of an image’s class. (b) Probe sizes below {tok('n')}: the images split into "
+              f"reference rises to {tok(f'wi.hard150.{s}.11')} there. A class has {tok('perclass')} of the {tok('n')} probe images. "
+              f"(b) Probe sizes below {tok('n')}: the images split into "
               f"{tok('reps.1000')} disjoint subsets of {tok('m.1000')} and {tok('reps.500')} of {tok('m.500')}, neighbours and widths "
-              f"recomputed inside each; a point is the mean over subsets. Seven points per layer, in order of s / N; each cell below "
+              f"recomputed inside each; a point is the mean over subsets. Seven points per layer, in order of s / N; no two share s / N, so "
+              f"this does not test whether s / N alone sets the overlap. Each cell below "
               f"is one pair of networks at one layer. For hard and soft per image, the one step that ever falls is {tokpct(*FRAC[BRK])} (N = {tok('n')}, s = "
               f"{tok('s.50')}) → {tokpct(*FRAC[BRK + 1])} (N = {tok('m.500')}, s = {tok('s.15')}): hard in {tok('nbrk.hard')} cells "
               f"(largest fall {tok('brk.hard')}), soft per image in {tok('nbrk.row')} (largest {tok('brk.row')}), soft per layer in {tok('nbrk.glob')} (largest fall {tok('brk.glob')}; "
