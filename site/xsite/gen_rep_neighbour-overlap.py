@@ -542,7 +542,7 @@ def panels():
               f"{tok('s.150')}: ρ = {tok('rhos.hard')}; soft per image, same: {tok('rhos.row')}.</p>")))
     i150 = V["min150"]
     out.append(rep.panel(
-        f"{PRE}-size", None, "Hard overlap is nearly a function of s/N; soft does not remove this",
+        f"{PRE}-size", None, "Hard overlap nearly follows s/N alone; soft does not remove this",
         tag="Neighbourhood size s · probe size N",
         figures=[rep.schematic(sch_size(), "What is varied"),
                  rep.plot(scale_plot(), f"one line per s · N = {tok('n')}", "(a) Neighbourhood size s"),
