@@ -548,8 +548,8 @@ def panels():
                  rep.plot(scale_plot(), f"one line per s · N = {tok('n')}", "(a) Neighbourhood size s"),
                  rep.plot(frac_plot(), "s/N = share of the probe images inside the neighbourhood · one mark = one (N, s) · one line = one layer",
                           "(b) Overlap against s / N")],
-        verdict_=rep.verdict("mixed", f"Hard rises with s/N, all three N, in {tok('mono.hard')} of {tok('ncells')} cells; soft "
-                                      f"dips once in {tok('nbrk.row')}, by ≤ {tok('brk.row')}."),
+        verdict_=rep.verdict("mixed", f"Three probe sizes fall on one rising curve in s/N (hard: {tok('mono.hard')} of {tok('ncells')} cells; "
+                                      f"soft: out of order by ≤ {tok('brk.row')})."),
         more=(f"<p>(a) At s = {tok('s.150')} the seed pair’s hard overlap is {tok(f'ov.hard150.{s}.0')} at layer 1, lowest "
               f"{tok('h150.min')} at layer {LNAME[i150]}, and {tok(f'ov.hard150.{s}.11')} at the logits; the within-class "
               f"reference rises to {tok(f'wi.hard150.{s}.11')} there. A class has {tok('perclass')} of the {tok('n')} probe images, "
