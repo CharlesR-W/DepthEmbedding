@@ -1,0 +1,75 @@
+{
+ "provenance": {
+  "what": "Agreement between the two published CIFAR-10 ResNet-20 runs (c10-s0, c10-s1) at each of the 10 trunk layers, under three matchings of the probe images, for the Talk tab's chart-within. The shipped facts (assets/x/x1-data.facts.json, zoo.raw.* and zoo.within.*) give only the first and last layer; these are the same arrays at every layer.",
+  "source": "Modal volume crw-depth-xp-results, compare/c10.npz (the file site/xsite/gen_x1.py reads as RAW)",
+  "sha256": "c1a5bdd8d204c999c7cd766480ff7031e3549ec24f93e3180224bb6b0976800f",
+  "arrays": {
+   "same_image": "knn15_trunk_cos[0,1,:]",
+   "same_class": "knn15_trunk_cos_within[0,1,:]",
+   "shuffled": "knn15_trunk_cos_perm[0,1,:]"
+  },
+  "nets": [
+   "c10-s0",
+   "c10-s1"
+  ],
+  "extracted": "2026-12-08",
+  "how": "scratchpad make_talk_data.py (numpy only, no recomputation)",
+  "checks": [
+   "layers 0 and 9 of same_image and same_class equal zoo.raw.stem, zoo.raw.b9, zoo.within.stem, zoo.within.b9 in assets/x/x1-data.facts.json to 1e-9",
+   "layers 1 to 8 equal, as sets, the points of the 'overlap' chart in assets/x/x1-data.json to 1e-12",
+   "labels[within] == labels for all images"
+  ],
+  "notes": [
+   "same_class: network B's images are exchanged within their class by the saved permutation 'within' (9 of 2000 images stay in place), the rotation is refitted, and the score is taken on the held-out half.",
+   "shuffled: the same with the saved unrestricted permutation 'perm', for this pair. The shipped fact null.perm.b9 is the mean of this quantity over all ordered pairs of the 18 networks at the last block."
+  ]
+ },
+ "layers": [
+  "stem",
+  "b1",
+  "b2",
+  "b3",
+  "b4",
+  "b5",
+  "b6",
+  "b7",
+  "b8",
+  "b9"
+ ],
+ "same_image": [
+  0.9273703768692769,
+  0.9224233349735356,
+  0.91881179737999,
+  0.9183329347201485,
+  0.9154316922923654,
+  0.9182563149013757,
+  0.928892994281517,
+  0.9410121957445299,
+  0.9497829088953984,
+  0.9478029505400886
+ ],
+ "same_class": [
+  0.09897563582585459,
+  0.10500933792338582,
+  0.11778135376140607,
+  0.15037141287260755,
+  0.20860723604367737,
+  0.2980178743037513,
+  0.41751356402615963,
+  0.5576827049548185,
+  0.6956924061166248,
+  0.8036180619496951
+ ],
+ "shuffled": [
+  -0.004706646016861123,
+  -0.0043294445264393236,
+  -0.005394906210312178,
+  -0.00595226369041181,
+  -0.006968786561902298,
+  -0.008107284087948592,
+  -0.009720938383688985,
+  -0.01054892739668226,
+  -0.010541453626357555,
+  -0.009453973749979881
+ ]
+}

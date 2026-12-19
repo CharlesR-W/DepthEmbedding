@@ -1,0 +1,88 @@
+<svg viewBox="0 0 400 418" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dot chart, one row per neighbour weighting, sorted by development score. Top panel, split-half reproducibility as the raw overlap of 16 modes, whose chance level is small but above zero: the weightings spread widely, the κ 5 cosine kernel highest and the κ 20 kernel lowest. Bottom panel, similarity of two training seeds on the same scale: all seven sit close together near the top. Rings for the κ 5 kernel and the shipped 15-neighbour graph mark the fresh-image confirmation; κ 5 stays ahead in both panels." class="" font-family="Inter, system-ui, sans-serif"><style>.xch-grid{stroke:#e4e3de;stroke-width:1}.xch-tick{font-size:12px;fill:#6b6b70}.xch-end{font-size:11.5px;fill:#6b6b70}.xch-axis{font-size:12px;fill:#3f3e3b}.xch-line{fill:none;stroke-linejoin:round}.xch-label{font-size:12.5px;font-weight:600;fill:#16161a}.xch-val{font-weight:700}.xch-rule{stroke:#6b6b70;stroke-width:1;stroke-dasharray:2 3}.xch-dot{stroke:#fff;stroke-width:1.5}</style><rect width="100%" height="100%" fill="#fff"/>
+<circle cx="122" cy="8" r="4.2" style="fill:#16161a"/>
+<text x="130" y="12" class="xch-end" text-anchor="start">development: chosen here</text>
+<circle cx="122" cy="23" r="5.4" style="fill:none;stroke:#16161a;stroke-width:1.7"/>
+<text x="130" y="27" class="xch-end" text-anchor="start">fresh images, never used to choose</text>
+<text x="4" y="42" class="xch-label" text-anchor="start">Same network, two disjoint halves of the data</text>
+<text x="4" y="56" class="xch-end" text-anchor="start">raw overlap of 16 modes (chance 0.040, not 0)</text>
+<text x="356" y="56" class="xch-end" text-anchor="end">dev</text>
+<text x="396" y="56" class="xch-end" text-anchor="end">fresh</text>
+<line x1="118" y1="64" x2="118" y2="199" class="xch-grid"/>
+<line x1="168" y1="64" x2="168" y2="199" class="xch-grid"/>
+<line x1="218" y1="64" x2="218" y2="199" class="xch-grid"/>
+<line x1="268" y1="64" x2="268" y2="199" class="xch-grid"/>
+<line x1="318" y1="64" x2="318" y2="199" class="xch-grid"/>
+<text x="4" y="79.5" class="xch-tick" text-anchor="start" style="fill:#c2410c;font-weight:700;">cos kernel, κ 5</text>
+<text x="356" y="79.5" class="xch-tick xch-val" text-anchor="end" style="fill:#c2410c;font-weight:700">0.963</text>
+<line x1="299.4" y1="75.5" x2="283.4" y2="75.5" class="" style="stroke:#c2410c;stroke-width:1.4"/>
+<circle cx="283.4" cy="75.5" r="5.4" style="fill:none;stroke:#c2410c;stroke-width:1.7"/>
+<text x="396" y="79.5" class="xch-tick xch-val" text-anchor="end" style="fill:#c2410c;font-weight:700">0.931</text>
+<circle cx="299.4" cy="75.5" r="4.2" class="xch-dot" style="fill:#c2410c"/>
+<text x="4" y="98.5" class="xch-tick" text-anchor="start" style="fill:#6b6b70;">angular kernel</text>
+<text x="356" y="98.5" class="xch-tick xch-val" text-anchor="end" style="fill:#6b6b70;font-weight:400">0.934</text>
+<circle cx="284.8" cy="94.5" r="4.2" class="xch-dot" style="fill:#6b6b70"/>
+<text x="4" y="117.5" class="xch-tick" text-anchor="start" style="fill:#6b6b70;">kNN, 30</text>
+<text x="356" y="117.5" class="xch-tick xch-val" text-anchor="end" style="fill:#6b6b70;font-weight:400">0.852</text>
+<circle cx="244" cy="113.5" r="4.2" class="xch-dot" style="fill:#6b6b70"/>
+<text x="4" y="136.5" class="xch-tick" text-anchor="start" style="fill:#6b6b70;">entropic, P 100</text>
+<text x="356" y="136.5" class="xch-tick xch-val" text-anchor="end" style="fill:#6b6b70;font-weight:400">0.792</text>
+<circle cx="214" cy="132.5" r="4.2" class="xch-dot" style="fill:#6b6b70"/>
+<text x="4" y="155.5" class="xch-tick" text-anchor="start" style="fill:#16161a;font-weight:700;">kNN, 15 (shipped)</text>
+<text x="356" y="155.5" class="xch-tick xch-val" text-anchor="end" style="fill:#16161a;font-weight:700">0.778</text>
+<line x1="207.2" y1="151.5" x2="182.5" y2="151.5" class="" style="stroke:#16161a;stroke-width:1.4"/>
+<circle cx="182.5" cy="151.5" r="5.4" style="fill:none;stroke:#16161a;stroke-width:1.7"/>
+<text x="396" y="155.5" class="xch-tick xch-val" text-anchor="end" style="fill:#16161a;font-weight:700">0.729</text>
+<circle cx="207.2" cy="151.5" r="4.2" class="xch-dot" style="fill:#16161a"/>
+<text x="4" y="174.5" class="xch-tick" text-anchor="start" style="fill:#6b6b70;">kNN, 10</text>
+<text x="356" y="174.5" class="xch-tick xch-val" text-anchor="end" style="fill:#6b6b70;font-weight:400">0.715</text>
+<circle cx="175.3" cy="170.5" r="4.2" class="xch-dot" style="fill:#6b6b70"/>
+<text x="4" y="193.5" class="xch-tick" text-anchor="start" style="fill:#6b6b70;">cos kernel, κ 20</text>
+<text x="356" y="193.5" class="xch-tick xch-val" text-anchor="end" style="fill:#6b6b70;font-weight:400">0.668</text>
+<circle cx="151.8" cy="189.5" r="4.2" class="xch-dot" style="fill:#6b6b70"/>
+<text x="118" y="213" class="xch-tick" text-anchor="middle">0.6</text>
+<text x="168" y="213" class="xch-tick" text-anchor="middle">0.7</text>
+<text x="218" y="213" class="xch-tick" text-anchor="middle">0.8</text>
+<text x="268" y="213" class="xch-tick" text-anchor="middle">0.9</text>
+<text x="318" y="213" class="xch-tick" text-anchor="middle">1</text>
+<text x="4" y="237" class="xch-label" text-anchor="start">Two training seeds, after one rotation</text>
+<text x="4" y="251" class="xch-end" text-anchor="start">seed similarity, 0 = no better than shuffled images</text>
+<text x="356" y="251" class="xch-end" text-anchor="end">dev</text>
+<text x="396" y="251" class="xch-end" text-anchor="end">fresh</text>
+<line x1="118" y1="259" x2="118" y2="394" class="xch-grid"/>
+<line x1="168" y1="259" x2="168" y2="394" class="xch-grid"/>
+<line x1="218" y1="259" x2="218" y2="394" class="xch-grid"/>
+<line x1="268" y1="259" x2="268" y2="394" class="xch-grid"/>
+<line x1="318" y1="259" x2="318" y2="394" class="xch-grid"/>
+<text x="4" y="274.5" class="xch-tick" text-anchor="start" style="fill:#c2410c;font-weight:700;">cos kernel, κ 5</text>
+<text x="356" y="274.5" class="xch-tick xch-val" text-anchor="end" style="fill:#c2410c;font-weight:700">0.964</text>
+<line x1="299.8" y1="270.5" x2="297.9" y2="270.5" class="" style="stroke:#c2410c;stroke-width:1.4"/>
+<circle cx="297.9" cy="270.5" r="5.4" style="fill:none;stroke:#c2410c;stroke-width:1.7"/>
+<text x="396" y="274.5" class="xch-tick xch-val" text-anchor="end" style="fill:#c2410c;font-weight:700">0.960</text>
+<circle cx="299.8" cy="270.5" r="4.2" class="xch-dot" style="fill:#c2410c"/>
+<text x="4" y="293.5" class="xch-tick" text-anchor="start" style="fill:#6b6b70;">angular kernel</text>
+<text x="356" y="293.5" class="xch-tick xch-val" text-anchor="end" style="fill:#6b6b70;font-weight:400">0.921</text>
+<circle cx="278.6" cy="289.5" r="4.2" class="xch-dot" style="fill:#6b6b70"/>
+<text x="4" y="312.5" class="xch-tick" text-anchor="start" style="fill:#6b6b70;">kNN, 30</text>
+<text x="356" y="312.5" class="xch-tick xch-val" text-anchor="end" style="fill:#6b6b70;font-weight:400">0.963</text>
+<circle cx="299.4" cy="308.5" r="4.2" class="xch-dot" style="fill:#6b6b70"/>
+<text x="4" y="331.5" class="xch-tick" text-anchor="start" style="fill:#6b6b70;">entropic, P 100</text>
+<text x="356" y="331.5" class="xch-tick xch-val" text-anchor="end" style="fill:#6b6b70;font-weight:400">0.961</text>
+<circle cx="298.7" cy="327.5" r="4.2" class="xch-dot" style="fill:#6b6b70"/>
+<text x="4" y="350.5" class="xch-tick" text-anchor="start" style="fill:#16161a;font-weight:700;">kNN, 15 (shipped)</text>
+<text x="356" y="350.5" class="xch-tick xch-val" text-anchor="end" style="fill:#16161a;font-weight:700">0.955</text>
+<line x1="295.7" y1="346.5" x2="292.4" y2="346.5" class="" style="stroke:#16161a;stroke-width:1.4"/>
+<circle cx="292.4" cy="346.5" r="5.4" style="fill:none;stroke:#16161a;stroke-width:1.7"/>
+<text x="396" y="350.5" class="xch-tick xch-val" text-anchor="end" style="fill:#16161a;font-weight:700">0.949</text>
+<circle cx="295.7" cy="346.5" r="4.2" class="xch-dot" style="fill:#16161a"/>
+<text x="4" y="369.5" class="xch-tick" text-anchor="start" style="fill:#6b6b70;">kNN, 10</text>
+<text x="356" y="369.5" class="xch-tick xch-val" text-anchor="end" style="fill:#6b6b70;font-weight:400">0.947</text>
+<circle cx="291.7" cy="365.5" r="4.2" class="xch-dot" style="fill:#6b6b70"/>
+<text x="4" y="388.5" class="xch-tick" text-anchor="start" style="fill:#6b6b70;">cos kernel, κ 20</text>
+<text x="356" y="388.5" class="xch-tick xch-val" text-anchor="end" style="fill:#6b6b70;font-weight:400">0.958</text>
+<circle cx="297.2" cy="384.5" r="4.2" class="xch-dot" style="fill:#6b6b70"/>
+<text x="118" y="408" class="xch-tick" text-anchor="middle">0.6</text>
+<text x="168" y="408" class="xch-tick" text-anchor="middle">0.7</text>
+<text x="218" y="408" class="xch-tick" text-anchor="middle">0.8</text>
+<text x="268" y="408" class="xch-tick" text-anchor="middle">0.9</text>
+<text x="318" y="408" class="xch-tick" text-anchor="middle">1</text>
+</svg>

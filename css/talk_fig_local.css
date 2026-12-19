@@ -1,0 +1,48 @@
+/* Talk tab: t-neighbours, t-laplace (js/talk_fig_local.js). Prefix every selector with .talk */
+.talk .tl-svg text { fill: var(--fg); }
+.talk .tl-svg .tl-h { font: 650 24px var(--sans); }
+.talk .tl-svg .tl-note { font: 400 20px var(--sans); fill: var(--ink-2); }
+.talk .tl-svg .tl-row { font: 700 28px var(--sans); fill: var(--accent); }
+.talk .tl-svg .tl-rs { font: 400 21px var(--sans); fill: var(--fg); }
+.talk .tl-svg .tl-sym { font: 400 64px var(--sans); }
+.talk .tl-svg .tl-verd { font: 700 26px var(--sans); }
+.talk .tl-svg .tl-cap { font: 400 19px var(--sans); fill: var(--ink-2); }
+.talk .tl-svg .tl-lab { font: 700 22px var(--sans); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; }
+.talk .tl-svg .tl-dist { font: 700 22px var(--sans); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; }
+.talk .tl-box { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+.talk .tl-mbox { fill: none; stroke: var(--line); stroke-width: 1; }
+.talk .tl-mat { image-rendering: pixelated; }
+.talk .tl-pts circle, .talk .tl-pt { fill: var(--mute); }
+.talk .tl-a { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.talk .tl-b { fill: var(--surface); stroke: var(--fg); stroke-width: 2.5; }
+.talk .tl-far { stroke: var(--fg); stroke-width: 2; stroke-dasharray: 6 5; fill: none; }
+.talk .tl-zoom { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+.talk .tl-edge { fill: none; stroke: var(--mute); stroke-opacity: .35; stroke-width: 1; }
+.talk .tl-aedge { fill: none; stroke: var(--accent); stroke-opacity: .8; stroke-width: 1.6; }
+.talk .tl-nb { fill: var(--accent); }
+.talk .tl-tick { stroke: var(--accent); stroke-width: 3; }
+/* t-laplace */
+.talk .tl-axis { stroke: var(--mute); stroke-width: 1.5; fill: none; }
+.talk .tl-ball { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke: none; }
+.talk .tl-curve { fill: none; stroke: var(--fg); stroke-width: 3; }
+.talk .tl-avg { fill: none; stroke: var(--accent); stroke-width: 3; stroke-dasharray: 8 5; }
+.talk .tl-drop { stroke: var(--mute); stroke-width: 1.2; stroke-dasharray: 3 4; }
+.talk .tl-gap { fill: none; stroke: var(--fg); stroke-width: 2; }
+.talk .tl-guide { stroke: var(--mute); stroke-width: 1.2; stroke-dasharray: 3 4; }
+.talk .tl-svg .tl-gapt { font: 700 23px var(--sans); }
+.talk .tl-gedge { stroke: var(--mute); stroke-width: 2; stroke-opacity: .6; }
+.talk .tl-gaedge { stroke: var(--accent); stroke-width: 3; }
+.talk .tl-node { stroke: var(--fg); stroke-width: 1.2; }
+.talk .tl-far-node { opacity: .7; }
+.talk .tl-inode { stroke: var(--accent); stroke-width: 4; }
+.talk .tl-svg .tl-val { font: 700 19px var(--sans); fill: var(--fg); }
+.talk .tl-tickdot { stroke: var(--fg); stroke-width: 1; }
+/* slide text */
+.talk #t-neighbours .tfig-body svg, .talk #t-laplace .tfig-body svg { max-height: none; }
+.talk #t-neighbours .t-sig small, .talk #t-laplace .t-sig small { font-size: 18px; }
+.talk #t-laplace .tl-eqs { display: grid; grid-template-columns: 700px 1fr; column-gap: 88px; font-size: 27px; margin-top: 6px; }
+.talk #t-laplace .tl-eqs p { margin: 0; }
+.talk #t-laplace .tl-smooth { font-size: 22px; margin: 14px 0 0; color: var(--fg); }
+.talk #t-neighbours .tl-hows { display: flex; flex-wrap: wrap; gap: 0 40px; align-items: flex-start; }
+.talk #t-neighbours .tl-hows > details { flex: 1 1 0; margin-top: 0; }
+.talk #t-neighbours .tl-hows > details[open] { flex-basis: 100%; }

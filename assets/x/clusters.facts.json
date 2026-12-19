@@ -1,0 +1,2461 @@
+{
+ "ari.fit.mich": {
+  "value": 2000,
+  "text": "2,000",
+  "tier": "P",
+  "source": "rob/qdg.py:prepare, images the spectral clustering is fitted on (bank 'full')"
+ },
+ "ari.l1": {
+  "value": 0.22472165737022398,
+  "text": "0.225",
+  "tier": "P",
+  "source": "site/assets/x/robustness.measurements.json:pairs['dev.knn15.c10_s1.default'].qdg['c10-s0'].per_site_ari[0]"
+ },
+ "ari.l10": {
+  "value": 0.41166314657761166,
+  "text": "0.412",
+  "tier": "P",
+  "source": "site/assets/x/robustness.measurements.json:pairs['dev.knn15.c10_s1.default'].qdg['c10-s0'].per_site_ari[9]"
+ },
+ "ari.l11": {
+  "value": 0.42815547492436185,
+  "text": "0.428",
+  "tier": "P",
+  "source": "site/assets/x/robustness.measurements.json:pairs['dev.knn15.c10_s1.default'].qdg['c10-s0'].per_site_ari[10]"
+ },
+ "ari.l12": {
+  "value": 0.4214531316198768,
+  "text": "0.421",
+  "tier": "P",
+  "source": "site/assets/x/robustness.measurements.json:pairs['dev.knn15.c10_s1.default'].qdg['c10-s0'].per_site_ari[11]"
+ },
+ "ari.l2": {
+  "value": 0.20232951410476738,
+  "text": "0.202",
+  "tier": "P",
+  "source": "site/assets/x/robustness.measurements.json:pairs['dev.knn15.c10_s1.default'].qdg['c10-s0'].per_site_ari[1]"
+ },
+ "ari.l3": {
+  "value": 0.20759050130737053,
+  "text": "0.208",
+  "tier": "P",
+  "source": "site/assets/x/robustness.measurements.json:pairs['dev.knn15.c10_s1.default'].qdg['c10-s0'].per_site_ari[2]"
+ },
+ "ari.l4": {
+  "value": 0.21546998656973773,
+  "text": "0.215",
+  "tier": "P",
+  "source": "site/assets/x/robustness.measurements.json:pairs['dev.knn15.c10_s1.default'].qdg['c10-s0'].per_site_ari[3]"
+ },
+ "ari.l5": {
+  "value": 0.20525799403888623,
+  "text": "0.205",
+  "tier": "P",
+  "source": "site/assets/x/robustness.measurements.json:pairs['dev.knn15.c10_s1.default'].qdg['c10-s0'].per_site_ari[4]"
+ },
+ "ari.l6": {
+  "value": 0.23258712550467459,
+  "text": "0.233",
+  "tier": "P",
+  "source": "site/assets/x/robustness.measurements.json:pairs['dev.knn15.c10_s1.default'].qdg['c10-s0'].per_site_ari[5]"
+ },
+ "ari.l7": {
+  "value": 0.1653625069527011,
+  "text": "0.165",
+  "tier": "P",
+  "source": "site/assets/x/robustness.measurements.json:pairs['dev.knn15.c10_s1.default'].qdg['c10-s0'].per_site_ari[6]"
+ },
+ "ari.l8": {
+  "value": 0.19432446424440258,
+  "text": "0.194",
+  "tier": "P",
+  "source": "site/assets/x/robustness.measurements.json:pairs['dev.knn15.c10_s1.default'].qdg['c10-s0'].per_site_ari[7]"
+ },
+ "ari.l9": {
+  "value": 0.21567064427329627,
+  "text": "0.216",
+  "tier": "P",
+  "source": "site/assets/x/robustness.measurements.json:pairs['dev.knn15.c10_s1.default'].qdg['c10-s0'].per_site_ari[8]"
+ },
+ "ari.top.list": {
+  "value": [
+   10,
+   11,
+   12
+  ],
+  "text": "10–12",
+  "tier": "P",
+  "source": "the three layers with the highest per-layer ARI"
+ },
+ "cap.l10.at": {
+  "value": 0.90022,
+  "text": "0.90",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json: sum of the largest class shares, one per cluster present at step 32000"
+ },
+ "cap.l10.before": {
+  "value": 0.500704,
+  "text": "0.50",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json: sum of the largest class shares, one per cluster present at step 30720"
+ },
+ "cap.l10.final": {
+  "value": 0.8003765,
+  "text": "0.80",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json: sum of the largest class shares, one per cluster present at step 64000"
+ },
+ "cap.l10.first": {
+  "value": 0.30062900000000004,
+  "text": "0.30",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json: sum of the largest class shares, one per cluster present at step 0"
+ },
+ "cap.l10.max": {
+  "value": 0.90022,
+  "text": "0.90",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json: sum of the largest class shares, one per cluster present at step 39680"
+ },
+ "cap.l6.at": {
+  "value": 0.9995609999999999,
+  "text": "1.00",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json: sum of the largest class shares, one per cluster present at step 32000"
+ },
+ "cap.l6.before": {
+  "value": 0.9995609999999999,
+  "text": "1.00",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json: sum of the largest class shares, one per cluster present at step 30720"
+ },
+ "cap.l6.final": {
+  "value": 0.800014,
+  "text": "0.80",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json: sum of the largest class shares, one per cluster present at step 64000"
+ },
+ "cap.l6.first": {
+  "value": 0.500257,
+  "text": "0.50",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json: sum of the largest class shares, one per cluster present at step 0"
+ },
+ "cap.l6.max": {
+  "value": 0.9995609999999999,
+  "text": "1.00",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json: sum of the largest class shares, one per cluster present at step 33280"
+ },
+ "cg.alphas": {
+  "value": "0.25, 0.5, 0.75 and 1",
+  "text": "0.25, 0.5, 0.75 and 1",
+  "tier": "S",
+  "source": "cg-patching.facts.json:alphas ← cg/stage_cg.py:ALPHAS"
+ },
+ "cg.boot.n": {
+  "value": 1000,
+  "text": "1,000",
+  "tier": "S",
+  "source": "cg-patching.facts.json:boot.n ← cg/analyze_cg.py:N_BOOT"
+ },
+ "cg.carry.bar": {
+  "value": 0.5,
+  "text": "0.5",
+  "tier": "S",
+  "source": "cg-patching.facts.json:carry.bar ← cg/analyze_carry.py:REASONABLE (cg/SPEC_carry.md, Verdict)"
+ },
+ "cg.carry.k32.a1.late": {
+  "value": -0.1187174047032992,
+  "text": "−0.12",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a1.late ← cg/results/carry.json:by_k[32].rules.W[a1_traj].late.mean (layers 5-10)"
+ },
+ "cg.carry.k32.a1.mean": {
+  "value": -0.15529515925380918,
+  "text": "−0.16",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a1.mean ← cg/results/carry.json:by_k[32].rules.W[a1_traj].all.mean"
+ },
+ "cg.carry.k32.a1.worse": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a1.worse ← cg/results/carry.json:by_k[32].rules.W[a1_traj].per_rep[*].all.{mean,worst} > b_b9; replicates worse on both"
+ },
+ "cg.carry.k32.a1.worst": {
+  "value": 1.5000144243240356,
+  "text": "1.50",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a1.worst ← cg/results/carry.json:by_k[32].rules.W[a1_traj].all.worst"
+ },
+ "cg.carry.k32.a1nl.late": {
+  "value": 0.1529158459355434,
+  "text": "0.15",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a1nl.late ← cg/results/carry.json:by_k[32].rules.W[a1_traj_nl].late.mean (layers 5-10)"
+ },
+ "cg.carry.k32.a1nl.mean": {
+  "value": 0.030318834301498204,
+  "text": "0.03",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a1nl.mean ← cg/results/carry.json:by_k[32].rules.W[a1_traj_nl].all.mean"
+ },
+ "cg.carry.k32.a1nl.worst": {
+  "value": 2.0315818786621094,
+  "text": "2.03",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a1nl.worst ← cg/results/carry.json:by_k[32].rules.W[a1_traj_nl].all.worst"
+ },
+ "cg.carry.k32.a2.late": {
+  "value": -0.3992088926024735,
+  "text": "−0.40",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a2.late ← cg/results/carry.json:by_k[32].rules.W[a2_pairs].late.mean (layers 5-10)"
+ },
+ "cg.carry.k32.a2.mean": {
+  "value": -0.29624016104369527,
+  "text": "−0.30",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a2.mean ← cg/results/carry.json:by_k[32].rules.W[a2_pairs].all.mean"
+ },
+ "cg.carry.k32.a2.worst": {
+  "value": 0.14667488262057304,
+  "text": "0.15",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a2.worst ← cg/results/carry.json:by_k[32].rules.W[a2_pairs].all.worst"
+ },
+ "cg.carry.k32.a2nl.late": {
+  "value": -0.40879825518156093,
+  "text": "−0.41",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a2nl.late ← cg/results/carry.json:by_k[32].rules.W[a2_pairs_nl].late.mean (layers 5-10)"
+ },
+ "cg.carry.k32.a2nl.mean": {
+  "value": -0.2989616811068522,
+  "text": "−0.30",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a2nl.mean ← cg/results/carry.json:by_k[32].rules.W[a2_pairs_nl].all.mean"
+ },
+ "cg.carry.k32.a2nl.worst": {
+  "value": 0.17195655591785908,
+  "text": "0.17",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.a2nl.worst ← cg/results/carry.json:by_k[32].rules.W[a2_pairs_nl].all.worst"
+ },
+ "cg.carry.k32.best.l10": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.best.l10 ← cg/results/carry.json:by_k[32].rules.W[b_*].per_rep[*].all.{mean,worst}; replicates where b_b9 is lowest on both"
+ },
+ "cg.carry.k32.l10.late": {
+  "value": -1.0324189079304535,
+  "text": "−1.03",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.l10.late ← cg/results/carry.json:by_k[32].rules.W[b_b9].late.mean (layers 5-10)"
+ },
+ "cg.carry.k32.l10.mean": {
+  "value": -0.8353422838780615,
+  "text": "−0.84",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.l10.mean ← cg/results/carry.json:by_k[32].rules.W[b_b9].all.mean"
+ },
+ "cg.carry.k32.l10.worst": {
+  "value": 0.0,
+  "text": "0.00",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.l10.worst ← cg/results/carry.json:by_k[32].rules.W[b_b9].all.worst"
+ },
+ "cg.carry.k32.l9.late": {
+  "value": -0.43585921327273053,
+  "text": "−0.44",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.l9.late ← cg/results/carry.json:by_k[32].rules.W[b_b8].late.mean (layers 5-10)"
+ },
+ "cg.carry.k32.l9.mean": {
+  "value": -0.4710529463158713,
+  "text": "−0.47",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.l9.mean ← cg/results/carry.json:by_k[32].rules.W[b_b8].all.mean"
+ },
+ "cg.carry.k32.l9.worst": {
+  "value": 2.096880853176117,
+  "text": "2.10",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.l9.worst ← cg/results/carry.json:by_k[32].rules.W[b_b8].all.worst"
+ },
+ "cg.carry.k32.logit.late": {
+  "value": -1.0040580317533265,
+  "text": "−1.00",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.logit.late ← cg/results/carry.json:by_k[32].rules.W[e_logit].late.mean (layers 5-10)"
+ },
+ "cg.carry.k32.logit.mean": {
+  "value": -0.8124574752421015,
+  "text": "−0.81",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.logit.mean ← cg/results/carry.json:by_k[32].rules.W[e_logit].all.mean"
+ },
+ "cg.carry.k32.logit.worst": {
+  "value": -0.11825696984305978,
+  "text": "−0.12",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.logit.worst ← cg/results/carry.json:by_k[32].rules.W[e_logit].all.worst"
+ },
+ "cg.carry.k32.pca.late": {
+  "value": -0.3451675133158763,
+  "text": "−0.35",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.pca.late ← cg/results/carry.json:by_k[32].rules.W[c_pca].late.mean (layers 5-10)"
+ },
+ "cg.carry.k32.pca.mean": {
+  "value": -0.3247664322455724,
+  "text": "−0.32",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.pca.mean ← cg/results/carry.json:by_k[32].rules.W[c_pca].all.mean"
+ },
+ "cg.carry.k32.pca.worst": {
+  "value": 1.34647735953331,
+  "text": "1.35",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.pca.worst ← cg/results/carry.json:by_k[32].rules.W[c_pca].all.worst"
+ },
+ "cg.carry.k32.pcanl.late": {
+  "value": 0.0009728192041317599,
+  "text": "0.00",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.pcanl.late ← cg/results/carry.json:by_k[32].rules.W[c_pca_nl].late.mean (layers 5-10)"
+ },
+ "cg.carry.k32.pcanl.mean": {
+  "value": -0.08766171046429211,
+  "text": "−0.09",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.pcanl.mean ← cg/results/carry.json:by_k[32].rules.W[c_pca_nl].all.mean"
+ },
+ "cg.carry.k32.pcanl.worst": {
+  "value": 1.9569050967693329,
+  "text": "1.96",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.pcanl.worst ← cg/results/carry.json:by_k[32].rules.W[c_pca_nl].all.worst"
+ },
+ "cg.carry.k32.walk.late": {
+  "value": -0.3490027746496101,
+  "text": "−0.35",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.walk.late ← cg/results/carry.json:by_k[32].rules.W[d_avgwalk].late.mean (layers 5-10)"
+ },
+ "cg.carry.k32.walk.mean": {
+  "value": -0.3625194114736385,
+  "text": "−0.36",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.walk.mean ← cg/results/carry.json:by_k[32].rules.W[d_avgwalk].all.mean"
+ },
+ "cg.carry.k32.walk.worst": {
+  "value": 1.570526510477066,
+  "text": "1.57",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.walk.worst ← cg/results/carry.json:by_k[32].rules.W[d_avgwalk].all.worst"
+ },
+ "cg.carry.k32.walknl.late": {
+  "value": 0.23665023874491453,
+  "text": "0.24",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.walknl.late ← cg/results/carry.json:by_k[32].rules.W[d_avgwalk_nl].late.mean (layers 5-10)"
+ },
+ "cg.carry.k32.walknl.mean": {
+  "value": 0.04756165399319596,
+  "text": "0.05",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.walknl.mean ← cg/results/carry.json:by_k[32].rules.W[d_avgwalk_nl].all.mean"
+ },
+ "cg.carry.k32.walknl.worst": {
+  "value": 2.587656319141388,
+  "text": "2.59",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.k32.walknl.worst ← cg/results/carry.json:by_k[32].rules.W[d_avgwalk_nl].all.worst"
+ },
+ "cg.carry.rep.n": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg-patching.facts.json:carry.rep.n ← cg/results/carry.json:replicates"
+ },
+ "cg.grid.n": {
+  "value": 7,
+  "text": "7",
+  "tier": "S",
+  "source": "cg-patching.facts.json:grid.n ← cg/analyze_cg.py:N_GRID"
+ },
+ "cg.img.eval": {
+  "value": 2000,
+  "text": "2,000",
+  "tier": "S",
+  "source": "cg-patching.facts.json:img.eval ← cg/SPEC.md: scoring set H (2,000 other CIFAR-10 test images) and H2"
+ },
+ "cg.img.fit": {
+  "value": 2000,
+  "text": "2,000",
+  "tier": "S",
+  "source": "cg-patching.facts.json:img.fit ← cg/SPEC.md: fit set P (the published 2,000-image probe) and P2"
+ },
+ "cg.k.hi": {
+  "value": 41,
+  "text": "41",
+  "tier": "P",
+  "source": "cg-patching.facts.json:k.hi ← cg/results/pooled.json:pooled[*][32][rand].k_l; max over layers and replicates"
+ },
+ "cg.k.lo": {
+  "value": 32,
+  "text": "32",
+  "tier": "P",
+  "source": "cg-patching.facts.json:k.lo ← cg/results/pooled.json:pooled[*][32][rand].k_l; min over layers and replicates"
+ },
+ "cg.k.t128": {
+  "value": 128,
+  "text": "128",
+  "tier": "P",
+  "source": "cg-patching.facts.json:k.t128 ← cg/results/pooled.json:pooled[*][128]; target cluster count"
+ },
+ "cg.k.t8": {
+  "value": 8,
+  "text": "8",
+  "tier": "P",
+  "source": "cg-patching.facts.json:k.t8 ← cg/results/pooled.json:pooled[*][8]; target cluster count"
+ },
+ "cg.k.target": {
+  "value": 32,
+  "text": "32",
+  "tier": "P",
+  "source": "cg-patching.facts.json:k.target ← cg/results/pooled.json:pooled[*][32]; target cluster count"
+ },
+ "cg.k.vote": {
+  "value": 15,
+  "text": "15",
+  "tier": "S",
+  "source": "cg-patching.facts.json:k.vote ← cg/stage_cg.py:VOTE_K"
+ },
+ "cg.rep.n": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg-patching.facts.json:rep.n ← cg/results/pooled.json:pooled[*][*][*].k_l; replicates per cell"
+ },
+ "cg.rep.seeds": {
+  "value": 2,
+  "text": "2",
+  "tier": "P",
+  "source": "cg-patching.facts.json:rep.seeds ← cg/results/pooled.json:info; networks (training seeds)"
+ },
+ "cg.rep.splits": {
+  "value": 2,
+  "text": "2",
+  "tier": "P",
+  "source": "cg-patching.facts.json:rep.splits ← cg/results/pooled.json:info[*]; fit/score splits"
+ },
+ "cg.td.l9.times": {
+  "value": 36.04436994009642,
+  "text": "36",
+  "tier": "P",
+  "source": "cg-patching.facts.json:td.l9.times ← cg/results/pooled.json:pooled[b8][32][td_pairs].raw.vs_rand.mean; exp(-mean)"
+ },
+ "chi.class": {
+  "value": 0.39396,
+  "text": "0.39",
+  "tier": "P",
+  "source": "site/assets/talk/sets/chi2.json:curves[supra_tstar, class].frac_bound at k = 10"
+ },
+ "chi.class.blocks": {
+  "value": 10,
+  "text": "10",
+  "tier": "P",
+  "source": "site/assets/talk/sets/chi2.json:curves[supra_tstar, class].n_blocks at k = 10"
+ },
+ "chi.draws": {
+  "value": 5,
+  "text": "5",
+  "tier": "P",
+  "source": "site/assets/talk/sets/chi2.json:notes.partitions"
+ },
+ "chi.fiedler": {
+  "value": 0.69589,
+  "text": "0.70",
+  "tier": "P",
+  "source": "site/assets/talk/sets/chi2.json:curves[supra_tstar, fiedler].frac_bound at k = 12"
+ },
+ "chi.fiedler.blocks": {
+  "value": 12,
+  "text": "12",
+  "tier": "P",
+  "source": "site/assets/talk/sets/chi2.json:curves[supra_tstar, fiedler].n_blocks at k = 12"
+ },
+ "chi.kmeans": {
+  "value": 0.77298,
+  "text": "0.77",
+  "tier": "P",
+  "source": "site/assets/talk/sets/chi2.json:curves[supra_tstar, kmeans].frac_bound at k = 12"
+ },
+ "chi.kmeans.blocks": {
+  "value": 12,
+  "text": "12",
+  "tier": "P",
+  "source": "site/assets/talk/sets/chi2.json:curves[supra_tstar, kmeans].n_blocks at k = 12"
+ },
+ "chi.layer": {
+  "value": 0.24165,
+  "text": "0.24",
+  "tier": "P",
+  "source": "site/assets/talk/sets/chi2.json:curves[supra_tstar, layer].frac_bound at k = 12"
+ },
+ "chi.layer.blocks": {
+  "value": 12,
+  "text": "12",
+  "tier": "P",
+  "source": "site/assets/talk/sets/chi2.json:curves[supra_tstar, layer].n_blocks at k = 12"
+ },
+ "chi.modes": {
+  "value": 26,
+  "text": "26",
+  "tier": "P",
+  "source": "site/assets/talk/sets/chi2.json:operators.supra_tstar.n_modes"
+ },
+ "chi.random": {
+  "value": 0.00054,
+  "text": "0.0005",
+  "tier": "P",
+  "source": "site/assets/talk/sets/chi2.json:curves[supra_tstar, random].frac_bound at k = 12"
+ },
+ "chi.random.blocks": {
+  "value": 12,
+  "text": "12",
+  "tier": "P",
+  "source": "site/assets/talk/sets/chi2.json:curves[supra_tstar, random].n_blocks at k = 12"
+ },
+ "chi.seba": {
+  "value": 0.50412,
+  "text": "0.50",
+  "tier": "P",
+  "source": "site/assets/talk/sets/chi2.json:curves[supra_tstar, seba].frac_bound at k = 12"
+ },
+ "chi.seba.blocks": {
+  "value": 13,
+  "text": "13",
+  "tier": "P",
+  "source": "site/assets/talk/sets/chi2.json:curves[supra_tstar, seba].n_blocks at k = 12"
+ },
+ "chi.seba_all": {
+  "value": 0.66864,
+  "text": "0.67",
+  "tier": "P",
+  "source": "site/assets/talk/sets/chi2.json:curves[supra_tstar, seba_all].frac_bound at k = 12"
+ },
+ "chi.seba_all.blocks": {
+  "value": 12,
+  "text": "12",
+  "tier": "P",
+  "source": "site/assets/talk/sets/chi2.json:curves[supra_tstar, seba_all].n_blocks at k = 12"
+ },
+ "chi.seba_cm": {
+  "value": 0.65344,
+  "text": "0.65",
+  "tier": "P",
+  "source": "site/assets/talk/sets/chi2.json:curves[supra_tstar, seba_cm].frac_bound at k = 12"
+ },
+ "chi.seba_cm.blocks": {
+  "value": 13,
+  "text": "13",
+  "tier": "P",
+  "source": "site/assets/talk/sets/chi2.json:curves[supra_tstar, seba_cm].n_blocks at k = 12"
+ },
+ "ckpt.n": {
+  "value": 51,
+  "text": "51",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:steps"
+ },
+ "class.max": {
+  "value": 0.10023499999999999,
+  "text": "0.10",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json: largest class share among the probe images"
+ },
+ "cut.layer": {
+  "value": 6,
+  "text": "6",
+  "tier": "P",
+  "source": "the layer ℓ at which stay.lℓ is smallest"
+ },
+ "d.dims": {
+  "value": 16,
+  "text": "16",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:monitor.definition"
+ },
+ "d.l10.first": {
+  "value": 0.9326,
+  "text": "0.93",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:monitor.proj_dist[0]"
+ },
+ "d.l10.p1": {
+  "value": 0.275,
+  "text": "0.28",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:monitor.proj_dist; median over the checkpoint intervals of learning-rate phase 1"
+ },
+ "d.l10.p2": {
+  "value": 0.0486,
+  "text": "0.049",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:monitor.proj_dist; median over the checkpoint intervals of learning-rate phase 2"
+ },
+ "d.l10.p3": {
+  "value": 0.0127,
+  "text": "0.013",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:monitor.proj_dist; median over the checkpoint intervals of learning-rate phase 3"
+ },
+ "d.l6.first": {
+  "value": 0.8453,
+  "text": "0.85",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json:monitor.proj_dist[0]"
+ },
+ "d.l6.p1": {
+  "value": 0.2392,
+  "text": "0.24",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json:monitor.proj_dist; median over the checkpoint intervals of learning-rate phase 1"
+ },
+ "d.l6.p2": {
+  "value": 0.06995,
+  "text": "0.070",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json:monitor.proj_dist; median over the checkpoint intervals of learning-rate phase 2"
+ },
+ "d.l6.p3": {
+  "value": 0.022449999999999998,
+  "text": "0.022",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json:monitor.proj_dist; median over the checkpoint intervals of learning-rate phase 3"
+ },
+ "d.shuffled": {
+  "value": 0.9921,
+  "text": "0.99",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:monitor.proj_dist_shuffled"
+ },
+ "early.keep": {
+  "value": 0.9445,
+  "text": "94%",
+  "tier": "P",
+  "source": "site/assets/talk/sets/supra_weights_kmeans_k12.bin.gz (hard k-means labels of the (image, layer) pairs): smallest share, over layers 1 to 6, of a layer's images in the clusters present at layer 1"
+ },
+ "early.last": {
+  "value": 6,
+  "text": "6",
+  "tier": "P",
+  "source": "= cut.layer"
+ },
+ "early.n": {
+  "value": 6,
+  "text": "6",
+  "tier": "P",
+  "source": "site/assets/talk/sets/supra_weights_kmeans_k12.bin.gz (hard k-means labels of the (image, layer) pairs): clusters present at layer 1"
+ },
+ "fixed.a1.l10": {
+  "value": 1.5000144243240356,
+  "text": "1.50",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[a1_traj].per_layer[b9].regret"
+ },
+ "fixed.a1.l2": {
+  "value": -0.2313670739531517,
+  "text": "−0.23",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[a1_traj].per_layer[b1].regret"
+ },
+ "fixed.a1.l3": {
+  "value": -0.2262573279440403,
+  "text": "−0.23",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[a1_traj].per_layer[b2].regret"
+ },
+ "fixed.a1.l4": {
+  "value": -0.22772760316729546,
+  "text": "−0.23",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[a1_traj].per_layer[b3].regret"
+ },
+ "fixed.a1.l5": {
+  "value": -0.22237416729331017,
+  "text": "−0.22",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[a1_traj].per_layer[b4].regret"
+ },
+ "fixed.a1.l6": {
+  "value": -0.7114550918340683,
+  "text": "−0.71",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[a1_traj].per_layer[b5].regret"
+ },
+ "fixed.a1.l7": {
+  "value": -0.8784292191267014,
+  "text": "−0.88",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[a1_traj].per_layer[b6].regret"
+ },
+ "fixed.a1.l8": {
+  "value": -0.616775281727314,
+  "text": "−0.62",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[a1_traj].per_layer[b7].regret"
+ },
+ "fixed.a1.l9": {
+  "value": 0.21671490743756294,
+  "text": "0.22",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[a1_traj].per_layer[b8].regret"
+ },
+ "fixed.a1.worst_layer": {
+  "value": 10,
+  "text": "10",
+  "tier": "P",
+  "source": "the layer at which fixed.a1.lℓ is largest"
+ },
+ "fixed.a2.l10": {
+  "value": 0.14667488262057304,
+  "text": "0.15",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[a2_pairs].per_layer[b9].regret"
+ },
+ "fixed.a2.l2": {
+  "value": -0.024520939914509654,
+  "text": "−0.02",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[a2_pairs].per_layer[b1].regret"
+ },
+ "fixed.a2.l3": {
+  "value": -0.07666580751538277,
+  "text": "−0.08",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[a2_pairs].per_layer[b2].regret"
+ },
+ "fixed.a2.l4": {
+  "value": -0.1697213463485241,
+  "text": "−0.17",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[a2_pairs].per_layer[b3].regret"
+ },
+ "fixed.a2.l5": {
+  "value": -0.08044662233442068,
+  "text": "−0.08",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[a2_pairs].per_layer[b4].regret"
+ },
+ "fixed.a2.l6": {
+  "value": -0.38089868426322937,
+  "text": "−0.38",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[a2_pairs].per_layer[b5].regret"
+ },
+ "fixed.a2.l7": {
+  "value": -0.8622409552335739,
+  "text": "−0.86",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[a2_pairs].per_layer[b6].regret"
+ },
+ "fixed.a2.l8": {
+  "value": -0.7805636823177338,
+  "text": "−0.78",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[a2_pairs].per_layer[b7].regret"
+ },
+ "fixed.a2.l9": {
+  "value": -0.4377782940864563,
+  "text": "−0.44",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[a2_pairs].per_layer[b8].regret"
+ },
+ "fixed.l10.l10": {
+  "value": 0.0,
+  "text": "0.00",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[b_b9].per_layer[b9].regret"
+ },
+ "fixed.l10.l2": {
+  "value": -0.48852673918008804,
+  "text": "−0.49",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[b_b9].per_layer[b1].regret"
+ },
+ "fixed.l10.l3": {
+  "value": -0.4221075773239136,
+  "text": "−0.42",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[b_b9].per_layer[b2].regret"
+ },
+ "fixed.l10.l4": {
+  "value": -0.41293279081583023,
+  "text": "−0.41",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[b_b9].per_layer[b3].regret"
+ },
+ "fixed.l10.l5": {
+  "value": -0.424956776201725,
+  "text": "−0.42",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[b_b9].per_layer[b4].regret"
+ },
+ "fixed.l10.l6": {
+  "value": -1.2648694515228271,
+  "text": "−1.26",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[b_b9].per_layer[b5].regret"
+ },
+ "fixed.l10.l7": {
+  "value": -1.6449422240257263,
+  "text": "−1.64",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[b_b9].per_layer[b6].regret"
+ },
+ "fixed.l10.l8": {
+  "value": -1.7776966392993927,
+  "text": "−1.78",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[b_b9].per_layer[b7].regret"
+ },
+ "fixed.l10.l9": {
+  "value": -1.0820483565330505,
+  "text": "−1.08",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[b_b9].per_layer[b8].regret"
+ },
+ "fixed.l10.worst_other": {
+  "value": -0.41293279081583023,
+  "text": "−0.41",
+  "tier": "P",
+  "source": "max of cg/results/carry.json:by_k[32].rules.W[b_b9].per_layer[*].regret over layers 2–9"
+ },
+ "fixed.logit.l10": {
+  "value": -0.11825696984305978,
+  "text": "−0.12",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[e_logit].per_layer[b9].regret"
+ },
+ "fixed.logit.l2": {
+  "value": -0.48639437556266785,
+  "text": "−0.49",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[e_logit].per_layer[b1].regret"
+ },
+ "fixed.logit.l3": {
+  "value": -0.4166032522916794,
+  "text": "−0.42",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[e_logit].per_layer[b2].regret"
+ },
+ "fixed.logit.l4": {
+  "value": -0.3847714588046074,
+  "text": "−0.38",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[e_logit].per_layer[b3].regret"
+ },
+ "fixed.logit.l5": {
+  "value": -0.36782146245241165,
+  "text": "−0.37",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[e_logit].per_layer[b4].regret"
+ },
+ "fixed.logit.l6": {
+  "value": -1.202589362859726,
+  "text": "−1.20",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[e_logit].per_layer[b5].regret"
+ },
+ "fixed.logit.l7": {
+  "value": -1.594292163848877,
+  "text": "−1.59",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[e_logit].per_layer[b6].regret"
+ },
+ "fixed.logit.l8": {
+  "value": -1.79446280002594,
+  "text": "−1.79",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[e_logit].per_layer[b7].regret"
+ },
+ "fixed.logit.l9": {
+  "value": -0.9469254314899445,
+  "text": "−0.95",
+  "tier": "P",
+  "source": "cg/results/carry.json:by_k[32].rules.W[e_logit].per_layer[b8].regret"
+ },
+ "late.first": {
+  "value": 8,
+  "text": "8",
+  "tier": "P",
+  "source": "= cut.layer + 2"
+ },
+ "late.keep": {
+  "value": 0.9915,
+  "text": "99%",
+  "tier": "P",
+  "source": "site/assets/talk/sets/supra_weights_kmeans_k12.bin.gz (hard k-means labels of the (image, layer) pairs): smallest share, over layers 8 to 12, of a layer's images in the clusters present at layer 12"
+ },
+ "late.n": {
+  "value": 6,
+  "text": "6",
+  "tier": "P",
+  "source": "site/assets/talk/sets/supra_weights_kmeans_k12.bin.gz (hard k-means labels of the (image, layer) pairs): clusters present at layer 12"
+ },
+ "layers.first": {
+  "value": 2,
+  "text": "2",
+  "tier": "P",
+  "source": "first layer at which the joint arm (td_pairs) was run"
+ },
+ "layers.last": {
+  "value": 10,
+  "text": "10",
+  "tier": "P",
+  "source": "last layer at which centroid replacement was run"
+ },
+ "layers.n": {
+  "value": 9,
+  "text": "9",
+  "tier": "P",
+  "source": "layers 2–10, where the joint arm (td_pairs) was run"
+ },
+ "layers.pool": {
+  "value": 11,
+  "text": "11",
+  "tier": "P",
+  "source": "site/assets/talk/sets/supra_sets_kmeans_k12.json:slices, position of 'pool'"
+ },
+ "lr.at_drop1": {
+  "value": 0.1,
+  "text": "0.1",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:monitor.lr at the checkpoint of step 32000"
+ },
+ "lr.div": {
+  "value": 10.0,
+  "text": "10",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:monitor.lr, ratio across each learning-rate drop"
+ },
+ "mich.starts": {
+  "value": 30,
+  "text": "30",
+  "tier": "P",
+  "source": "cg/SPEC.md: sc_act, n_init"
+ },
+ "mich.upstream.starts": {
+  "value": 5,
+  "text": "5",
+  "tier": "P",
+  "source": "cg/SPEC.md: upstream n_init"
+ },
+ "mid.early": {
+  "value": 0.2845,
+  "text": "28%",
+  "tier": "P",
+  "source": "site/assets/talk/sets/supra_weights_kmeans_k12.bin.gz (hard k-means labels of the (image, layer) pairs): share of layer 7’s images in the clusters present at layer 1"
+ },
+ "mid.layer": {
+  "value": 7,
+  "text": "7",
+  "tier": "P",
+  "source": "= cut.layer + 1, the one layer in between"
+ },
+ "ni": {
+  "value": 2000,
+  "text": "2,000",
+  "tier": "P",
+  "source": "site/assets/talk/sets/supra_sets_kmeans_k12.json:weights.shape[2]"
+ },
+ "nk": {
+  "value": 12,
+  "text": "12",
+  "tier": "P",
+  "source": "site/assets/talk/sets/supra_sets_kmeans_k12.json:weights.shape[0]"
+ },
+ "nl": {
+  "value": 12,
+  "text": "12",
+  "tier": "P",
+  "source": "site/assets/talk/sets/supra_sets_kmeans_k12.json:weights.shape[1]"
+ },
+ "nl.conv": {
+  "value": 10,
+  "text": "10",
+  "tier": "P",
+  "source": "site/assets/talk/sets/supra_sets_kmeans_k12.json:slices before 'pool' and 'logits' (stem and the residual blocks)"
+ },
+ "occ.l10.at": {
+  "value": 9,
+  "text": "9",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:sets[*].size_by_slice > 0; clusters present at step 32000"
+ },
+ "occ.l10.before": {
+  "value": 5,
+  "text": "5",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:sets[*].size_by_slice > 0; clusters present at step 30720"
+ },
+ "occ.l10.final": {
+  "value": 8,
+  "text": "8",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:sets[*].size_by_slice > 0; clusters present at step 64000"
+ },
+ "occ.l10.first": {
+  "value": 3,
+  "text": "3",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:sets[*].size_by_slice > 0; clusters present at step 0"
+ },
+ "occ.l10.max": {
+  "value": 9,
+  "text": "9",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:sets[*].size_by_slice > 0; clusters present at step 39680"
+ },
+ "occ.l6.at": {
+  "value": 12,
+  "text": "12",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json:sets[*].size_by_slice > 0; clusters present at step 32000"
+ },
+ "occ.l6.before": {
+  "value": 12,
+  "text": "12",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json:sets[*].size_by_slice > 0; clusters present at step 30720"
+ },
+ "occ.l6.final": {
+  "value": 8,
+  "text": "8",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json:sets[*].size_by_slice > 0; clusters present at step 64000"
+ },
+ "occ.l6.first": {
+  "value": 5,
+  "text": "5",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json:sets[*].size_by_slice > 0; clusters present at step 0"
+ },
+ "occ.l6.max": {
+  "value": 12,
+  "text": "12",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json:sets[*].size_by_slice > 0; clusters present at step 33280"
+ },
+ "own.below.layers": {
+  "value": 9,
+  "text": "9",
+  "tier": "P",
+  "source": "layers 2–10 at which pooled[b*][32][persite].raw.vs_ref.mean < 0"
+ },
+ "own.rest.max": {
+  "value": -0.01105753089044514,
+  "text": "−0.01",
+  "tier": "P",
+  "source": "max over the layers other than 9 of persite vs_ref.mean"
+ },
+ "own.rest.min": {
+  "value": -0.505567568342595,
+  "text": "−0.51",
+  "tier": "P",
+  "source": "min over the layers other than 9 of persite vs_ref.mean"
+ },
+ "own.sig.layers": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "layers 2–10 at which all replicates have a 95% bootstrap interval below 0 (persite vs_ref n_below)"
+ },
+ "own.sig.list": {
+  "value": [
+   5,
+   8,
+   9,
+   10
+  ],
+  "text": "5, 8, 9, 10",
+  "tier": "P",
+  "source": "those layers"
+ },
+ "own.sig.span": {
+  "value": [
+   5,
+   8,
+   9,
+   10
+  ],
+  "text": "5, 8–10",
+  "tier": "P",
+  "source": "= own.sig.list"
+ },
+ "own.zero.list": {
+  "value": [
+   2,
+   3,
+   6,
+   7
+  ],
+  "text": "2, 3, 6, 7",
+  "tier": "P",
+  "source": "layers 2–10 at which the highest replicate of persite vs_ref is ≥ 0 (the replicate range reaches 0)"
+ },
+ "pairs.n": {
+  "value": 24000,
+  "text": "24,000",
+  "tier": "P",
+  "source": "= ni × nl, the (image, layer) pairs"
+ },
+ "pur.l10.at": {
+  "value": 0.44821700000000003,
+  "text": "0.45",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:sets[*].size_by_slice × purity_by_slice, summed over clusters, / n; checkpoint at step 32000"
+ },
+ "pur.l10.before": {
+  "value": 0.32339549999999995,
+  "text": "0.32",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:sets[*].size_by_slice × purity_by_slice, summed over clusters, / n; checkpoint at step 30720"
+ },
+ "pur.l10.final": {
+  "value": 0.7507825,
+  "text": "0.75",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:sets[*].size_by_slice × purity_by_slice, summed over clusters, / n; checkpoint at step 64000"
+ },
+ "pur.l10.first": {
+  "value": 0.296213,
+  "text": "0.30",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:sets[*].size_by_slice × purity_by_slice, summed over clusters, / n; checkpoint at step 0"
+ },
+ "pur.l10.max": {
+  "value": 0.8124055,
+  "text": "0.81",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:sets[*].size_by_slice × purity_by_slice, summed over clusters, / n; checkpoint at step 39680"
+ },
+ "pur.l6.at": {
+  "value": 0.4240235,
+  "text": "0.42",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json:sets[*].size_by_slice × purity_by_slice, summed over clusters, / n; checkpoint at step 32000"
+ },
+ "pur.l6.before": {
+  "value": 0.421564,
+  "text": "0.42",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json:sets[*].size_by_slice × purity_by_slice, summed over clusters, / n; checkpoint at step 30720"
+ },
+ "pur.l6.final": {
+  "value": 0.40545149999999996,
+  "text": "0.41",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json:sets[*].size_by_slice × purity_by_slice, summed over clusters, / n; checkpoint at step 64000"
+ },
+ "pur.l6.first": {
+  "value": 0.32633999999999996,
+  "text": "0.33",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json:sets[*].size_by_slice × purity_by_slice, summed over clusters, / n; checkpoint at step 0"
+ },
+ "pur.l6.max": {
+  "value": 0.4264219999999999,
+  "text": "0.43",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json:sets[*].size_by_slice × purity_by_slice, summed over clusters, / n; checkpoint at step 33280"
+ },
+ "rand.early.list": {
+  "value": [
+   2,
+   3,
+   4
+  ],
+  "text": "2–4",
+  "tier": "P",
+  "source": "layers 2–10 before that"
+ },
+ "rand.early.max": {
+  "value": 0.34767683204454525,
+  "text": "0.35",
+  "tier": "P",
+  "source": "max of td_pairs vs_rand.mean over those layers"
+ },
+ "rand.early.min": {
+  "value": 0.0015274579034548,
+  "text": "0.00",
+  "tier": "P",
+  "source": "min of td_pairs vs_rand.mean over those layers"
+ },
+ "rand.first": {
+  "value": 5,
+  "text": "5",
+  "tier": "P",
+  "source": "smallest ℓ such that at every layer ≥ ℓ all replicates of td_pairs have a 95% interval below random (vs_rand n_below)"
+ },
+ "rand.late.max": {
+  "value": -0.34083275898669724,
+  "text": "−0.34",
+  "tier": "P",
+  "source": "max of td_pairs vs_rand.mean over the layers from rand.first on"
+ },
+ "rand.late.min": {
+  "value": -4.847014282012667,
+  "text": "−4.85",
+  "tier": "P",
+  "source": "min of td_pairs vs_rand.mean over the layers from rand.first on"
+ },
+ "rand.times.first": {
+  "value": 1.4061180605875476,
+  "text": "1.4",
+  "tier": "P",
+  "source": "exp(−r_random) of td_pairs at layer rand.first / at the last layer: ratio of geometric-mean KLs, random ÷ joint"
+ },
+ "rand.times.last": {
+  "value": 127.35956187173105,
+  "text": "127",
+  "tier": "P",
+  "source": "exp(−r_random) of td_pairs at layer rand.first / at the last layer: ratio of geometric-mean KLs, random ÷ joint"
+ },
+ "rob.fig.qdg.knn15.free.threshold95": {
+  "value": 0.0012593152857765738,
+  "text": "0.001",
+  "tier": "P",
+  "source": "robustness.facts.json:fig.qdg.knn15.free.threshold95 ← robustness.measurements.json / pairs['dev.knn15.c10_s1.default'].qdg['c10-s0'].free.mean_ari.threshold95"
+ },
+ "rob.fig.qdg.knn15.within_class.threshold95": {
+  "value": 0.14510313765998537,
+  "text": "0.145",
+  "tier": "P",
+  "source": "robustness.facts.json:fig.qdg.knn15.within_class.threshold95 ← robustness.measurements.json / pairs['dev.knn15.c10_s1.default'].qdg['c10-s0'].within_class.mean_ari.threshold95"
+ },
+ "rob.qdg.dev.knn15.default.c10_s0.images": {
+  "value": 1000,
+  "text": "1,000",
+  "tier": "P",
+  "source": "robustness.facts.json:qdg.dev.knn15.default.c10_s0.images ← rob/results/dev-scores/c10-s1_knn15_pair.json / qdg.c10-s0 / images"
+ },
+ "rob.qdg.dev.knn15.default.c10_s0.max_ari": {
+  "value": 0.42815547492436185,
+  "text": "0.428",
+  "tier": "P",
+  "source": "robustness.facts.json:qdg.dev.knn15.default.c10_s0.max_ari ← rob/results/dev-scores/c10-s1_knn15_pair.json / qdg.c10-s0 / maximum across per_site_ari"
+ },
+ "rob.qdg.dev.knn15.default.c10_s0.mean_ari": {
+  "value": 0.2603821789573259,
+  "text": "0.260",
+  "tier": "P",
+  "source": "robustness.facts.json:qdg.dev.knn15.default.c10_s0.mean_ari ← rob/results/dev-scores/c10-s1_knn15_pair.json / qdg.c10-s0 / mean_ari"
+ },
+ "rob.qdg.dev.knn15.default.c10_s0.mean_matched_jaccard": {
+  "value": 0.23401780382477835,
+  "text": "0.234",
+  "tier": "P",
+  "source": "robustness.facts.json:qdg.dev.knn15.default.c10_s0.mean_matched_jaccard ← rob/results/dev-scores/c10-s1_knn15_pair.json / qdg.c10-s0 / mean_matched_jaccard"
+ },
+ "rob.qdg.dev.knn15.default.c10_s0.min_ari": {
+  "value": 0.1653625069527011,
+  "text": "0.165",
+  "tier": "P",
+  "source": "robustness.facts.json:qdg.dev.knn15.default.c10_s0.min_ari ← rob/results/dev-scores/c10-s1_knn15_pair.json / qdg.c10-s0 / minimum across per_site_ari"
+ },
+ "stay.l1": {
+  "value": 0.8849840497677556,
+  "text": "88%",
+  "tier": "P",
+  "source": "site/assets/talk/sets/supra_weights_kmeans_k12.bin.gz (hard k-means labels of the (image, layer) pairs): of the image pairs sharing a cluster at layer 1, the share sharing one at layer 2"
+ },
+ "stay.l10": {
+  "value": 0.9637167487944625,
+  "text": "96%",
+  "tier": "P",
+  "source": "site/assets/talk/sets/supra_weights_kmeans_k12.bin.gz (hard k-means labels of the (image, layer) pairs): of the image pairs sharing a cluster at layer 10, the share sharing one at layer 11"
+ },
+ "stay.l11": {
+  "value": 0.9785737934275309,
+  "text": "98%",
+  "tier": "P",
+  "source": "site/assets/talk/sets/supra_weights_kmeans_k12.bin.gz (hard k-means labels of the (image, layer) pairs): of the image pairs sharing a cluster at layer 11, the share sharing one at layer 12"
+ },
+ "stay.l2": {
+  "value": 0.8390707032600836,
+  "text": "84%",
+  "tier": "P",
+  "source": "site/assets/talk/sets/supra_weights_kmeans_k12.bin.gz (hard k-means labels of the (image, layer) pairs): of the image pairs sharing a cluster at layer 2, the share sharing one at layer 3"
+ },
+ "stay.l3": {
+  "value": 0.7886679727119892,
+  "text": "79%",
+  "tier": "P",
+  "source": "site/assets/talk/sets/supra_weights_kmeans_k12.bin.gz (hard k-means labels of the (image, layer) pairs): of the image pairs sharing a cluster at layer 3, the share sharing one at layer 4"
+ },
+ "stay.l4": {
+  "value": 0.7966530226148699,
+  "text": "80%",
+  "tier": "P",
+  "source": "site/assets/talk/sets/supra_weights_kmeans_k12.bin.gz (hard k-means labels of the (image, layer) pairs): of the image pairs sharing a cluster at layer 4, the share sharing one at layer 5"
+ },
+ "stay.l5": {
+  "value": 0.7862035311340667,
+  "text": "79%",
+  "tier": "P",
+  "source": "site/assets/talk/sets/supra_weights_kmeans_k12.bin.gz (hard k-means labels of the (image, layer) pairs): of the image pairs sharing a cluster at layer 5, the share sharing one at layer 6"
+ },
+ "stay.l6": {
+  "value": 0.4665119912876725,
+  "text": "47%",
+  "tier": "P",
+  "source": "site/assets/talk/sets/supra_weights_kmeans_k12.bin.gz (hard k-means labels of the (image, layer) pairs): of the image pairs sharing a cluster at layer 6, the share sharing one at layer 7"
+ },
+ "stay.l7": {
+  "value": 0.8624933271831124,
+  "text": "86%",
+  "tier": "P",
+  "source": "site/assets/talk/sets/supra_weights_kmeans_k12.bin.gz (hard k-means labels of the (image, layer) pairs): of the image pairs sharing a cluster at layer 7, the share sharing one at layer 8"
+ },
+ "stay.l8": {
+  "value": 0.8584828157974073,
+  "text": "86%",
+  "tier": "P",
+  "source": "site/assets/talk/sets/supra_weights_kmeans_k12.bin.gz (hard k-means labels of the (image, layer) pairs): of the image pairs sharing a cluster at layer 8, the share sharing one at layer 9"
+ },
+ "stay.l9": {
+  "value": 0.9466850471187409,
+  "text": "95%",
+  "tier": "P",
+  "source": "site/assets/talk/sets/supra_weights_kmeans_k12.bin.gz (hard k-means labels of the (image, layer) pairs): of the image pairs sharing a cluster at layer 9, the share sharing one at layer 10"
+ },
+ "stay.rest.max": {
+  "value": 0.9785737934275309,
+  "text": "98%",
+  "tier": "P",
+  "source": "max of stay.lℓ over the other layers"
+ },
+ "stay.rest.min": {
+  "value": 0.7862035311340667,
+  "text": "79%",
+  "tier": "P",
+  "source": "min of stay.lℓ over the other layers"
+ },
+ "step.l10.at": {
+  "value": 32000,
+  "text": "32,000",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:steps"
+ },
+ "step.l10.before": {
+  "value": 30720,
+  "text": "30,720",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:steps"
+ },
+ "step.l10.final": {
+  "value": 64000,
+  "text": "64,000",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:steps"
+ },
+ "step.l10.first": {
+  "value": 0,
+  "text": "0",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:steps"
+ },
+ "step.l10.max": {
+  "value": 39680,
+  "text": "39,680",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b9_lin_kmeans_k12.json:steps"
+ },
+ "step.l6.at": {
+  "value": 32000,
+  "text": "32,000",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json:steps"
+ },
+ "step.l6.before": {
+  "value": 30720,
+  "text": "30,720",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json:steps"
+ },
+ "step.l6.final": {
+  "value": 64000,
+  "text": "64,000",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json:steps"
+ },
+ "step.l6.first": {
+  "value": 0,
+  "text": "0",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json:steps"
+ },
+ "step.l6.max": {
+  "value": 33280,
+  "text": "33,280",
+  "tier": "P",
+  "source": "site/assets/talk/sets/train_sets_b5_lin_kmeans_k12.json:steps"
+ },
+ "top1.full.l10": {
+  "value": 0.948375,
+  "text": "0.95",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b9][32][td_full_src].raw.kept_a1.mean"
+ },
+ "top1.full.l2": {
+  "value": 0.12412499999999999,
+  "text": "0.12",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b1][32][td_full_src].raw.kept_a1.mean"
+ },
+ "top1.full.l3": {
+  "value": 0.11299999999999999,
+  "text": "0.11",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b2][32][td_full_src].raw.kept_a1.mean"
+ },
+ "top1.full.l4": {
+  "value": 0.10425,
+  "text": "0.10",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b3][32][td_full_src].raw.kept_a1.mean"
+ },
+ "top1.full.l5": {
+  "value": 0.169375,
+  "text": "0.17",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b4][32][td_full_src].raw.kept_a1.mean"
+ },
+ "top1.full.l6": {
+  "value": 0.39975,
+  "text": "0.40",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b5][32][td_full_src].raw.kept_a1.mean"
+ },
+ "top1.full.l7": {
+  "value": 0.481,
+  "text": "0.48",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b6][32][td_full_src].raw.kept_a1.mean"
+ },
+ "top1.full.l8": {
+  "value": 0.665875,
+  "text": "0.67",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b7][32][td_full_src].raw.kept_a1.mean"
+ },
+ "top1.full.l9": {
+  "value": 0.760125,
+  "text": "0.76",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][td_full_src].raw.kept_a1.mean"
+ },
+ "top1.joint.l10": {
+  "value": 0.921875,
+  "text": "0.92",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b9][32][td_pairs].raw.kept_a1.mean"
+ },
+ "top1.joint.l2": {
+  "value": 0.11937500000000001,
+  "text": "0.12",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b1][32][td_pairs].raw.kept_a1.mean"
+ },
+ "top1.joint.l3": {
+  "value": 0.10600000000000001,
+  "text": "0.11",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b2][32][td_pairs].raw.kept_a1.mean"
+ },
+ "top1.joint.l4": {
+  "value": 0.09275,
+  "text": "0.09",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b3][32][td_pairs].raw.kept_a1.mean"
+ },
+ "top1.joint.l5": {
+  "value": 0.14250000000000002,
+  "text": "0.14",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b4][32][td_pairs].raw.kept_a1.mean"
+ },
+ "top1.joint.l6": {
+  "value": 0.35850000000000004,
+  "text": "0.36",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b5][32][td_pairs].raw.kept_a1.mean"
+ },
+ "top1.joint.l7": {
+  "value": 0.42975,
+  "text": "0.43",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b6][32][td_pairs].raw.kept_a1.mean"
+ },
+ "top1.joint.l8": {
+  "value": 0.562625,
+  "text": "0.56",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b7][32][td_pairs].raw.kept_a1.mean"
+ },
+ "top1.joint.l9": {
+  "value": 0.605875,
+  "text": "0.61",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][td_pairs].raw.kept_a1.mean"
+ },
+ "top1.logit.l10": {
+  "value": 0.918625,
+  "text": "0.92",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b9][32][logit].raw.kept_a1.mean"
+ },
+ "top1.logit.l2": {
+  "value": 0.12187500000000001,
+  "text": "0.12",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b1][32][logit].raw.kept_a1.mean"
+ },
+ "top1.logit.l3": {
+  "value": 0.119625,
+  "text": "0.12",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b2][32][logit].raw.kept_a1.mean"
+ },
+ "top1.logit.l4": {
+  "value": 0.096375,
+  "text": "0.10",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b3][32][logit].raw.kept_a1.mean"
+ },
+ "top1.logit.l5": {
+  "value": 0.12562500000000001,
+  "text": "0.13",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b4][32][logit].raw.kept_a1.mean"
+ },
+ "top1.logit.l6": {
+  "value": 0.49924999999999997,
+  "text": "0.50",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b5][32][logit].raw.kept_a1.mean"
+ },
+ "top1.logit.l7": {
+  "value": 0.597375,
+  "text": "0.60",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b6][32][logit].raw.kept_a1.mean"
+ },
+ "top1.logit.l8": {
+  "value": 0.8470000000000001,
+  "text": "0.85",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b7][32][logit].raw.kept_a1.mean"
+ },
+ "top1.logit.l9": {
+  "value": 0.851,
+  "text": "0.85",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][logit].raw.kept_a1.mean"
+ },
+ "top1.mich.l10": {
+  "value": 0.943625,
+  "text": "0.94",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b9][32][sc_act].raw.kept_a1.mean"
+ },
+ "top1.mich.l2": {
+  "value": 0.1385,
+  "text": "0.14",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b1][32][sc_act].raw.kept_a1.mean"
+ },
+ "top1.mich.l3": {
+  "value": 0.102875,
+  "text": "0.10",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b2][32][sc_act].raw.kept_a1.mean"
+ },
+ "top1.mich.l4": {
+  "value": 0.11750000000000001,
+  "text": "0.12",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b3][32][sc_act].raw.kept_a1.mean"
+ },
+ "top1.mich.l5": {
+  "value": 0.158625,
+  "text": "0.16",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b4][32][sc_act].raw.kept_a1.mean"
+ },
+ "top1.mich.l6": {
+  "value": 0.349875,
+  "text": "0.35",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b5][32][sc_act].raw.kept_a1.mean"
+ },
+ "top1.mich.l7": {
+  "value": 0.435875,
+  "text": "0.44",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b6][32][sc_act].raw.kept_a1.mean"
+ },
+ "top1.mich.l8": {
+  "value": 0.603625,
+  "text": "0.60",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b7][32][sc_act].raw.kept_a1.mean"
+ },
+ "top1.mich.l9": {
+  "value": 0.67,
+  "text": "0.67",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][sc_act].raw.kept_a1.mean"
+ },
+ "top1.own.l10": {
+  "value": 0.9365000000000001,
+  "text": "0.94",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b9][32][persite].raw.kept_a1.mean"
+ },
+ "top1.own.l2": {
+  "value": 0.11649999999999999,
+  "text": "0.12",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b1][32][persite].raw.kept_a1.mean"
+ },
+ "top1.own.l3": {
+  "value": 0.108125,
+  "text": "0.11",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b2][32][persite].raw.kept_a1.mean"
+ },
+ "top1.own.l4": {
+  "value": 0.0935,
+  "text": "0.09",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b3][32][persite].raw.kept_a1.mean"
+ },
+ "top1.own.l5": {
+  "value": 0.15200000000000002,
+  "text": "0.15",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b4][32][persite].raw.kept_a1.mean"
+ },
+ "top1.own.l6": {
+  "value": 0.36624999999999996,
+  "text": "0.37",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b5][32][persite].raw.kept_a1.mean"
+ },
+ "top1.own.l7": {
+  "value": 0.44075,
+  "text": "0.44",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b6][32][persite].raw.kept_a1.mean"
+ },
+ "top1.own.l8": {
+  "value": 0.60075,
+  "text": "0.60",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b7][32][persite].raw.kept_a1.mean"
+ },
+ "top1.own.l9": {
+  "value": 0.674,
+  "text": "0.67",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][persite].raw.kept_a1.mean"
+ },
+ "top1.rand.l10": {
+  "value": 0.09537500000000002,
+  "text": "0.10",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b9][32][rand].raw.kept_a1.mean"
+ },
+ "top1.rand.l2": {
+  "value": 0.09612499999999999,
+  "text": "0.10",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b1][32][rand].raw.kept_a1.mean"
+ },
+ "top1.rand.l3": {
+  "value": 0.10275,
+  "text": "0.10",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b2][32][rand].raw.kept_a1.mean"
+ },
+ "top1.rand.l4": {
+  "value": 0.09687499999999999,
+  "text": "0.10",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b3][32][rand].raw.kept_a1.mean"
+ },
+ "top1.rand.l5": {
+  "value": 0.102125,
+  "text": "0.10",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b4][32][rand].raw.kept_a1.mean"
+ },
+ "top1.rand.l6": {
+  "value": 0.107625,
+  "text": "0.11",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b5][32][rand].raw.kept_a1.mean"
+ },
+ "top1.rand.l7": {
+  "value": 0.10075,
+  "text": "0.10",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b6][32][rand].raw.kept_a1.mean"
+ },
+ "top1.rand.l8": {
+  "value": 0.0975,
+  "text": "0.10",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b7][32][rand].raw.kept_a1.mean"
+ },
+ "top1.rand.l9": {
+  "value": 0.09987500000000002,
+  "text": "0.10",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][rand].raw.kept_a1.mean"
+ },
+ "tr.ckpt.gap": {
+  "value": 1280,
+  "text": "1,280",
+  "tier": "S",
+  "source": "sets-training.facts.json:ckpt.gap ← site/assets/talk/sets/train_sets_b9_lin_k16.json"
+ },
+ "tr.lr.drop1": {
+  "value": 32000,
+  "text": "32,000",
+  "tier": "S",
+  "source": "sets-training.facts.json:lr.drop1 ← site/assets/talk/sets/train_sets_b9_lin_k16.json"
+ },
+ "tr.lr.drop2": {
+  "value": 48000,
+  "text": "48,000",
+  "tier": "S",
+  "source": "sets-training.facts.json:lr.drop2 ← site/assets/talk/sets/train_sets_b9_lin_k16.json"
+ },
+ "tr.steps.total": {
+  "value": 64000,
+  "text": "64,000",
+  "tier": "S",
+  "source": "sets-training.facts.json:steps.total ← site/assets/talk/sets/train_sets_b9_lin_k16.json"
+ },
+ "vsjoint.full.l10": {
+  "value": -0.04729458205640557,
+  "text": "−0.05",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b9][32][td_full_src].raw.vs_ref.mean"
+ },
+ "vsjoint.full.l2": {
+  "value": -0.045407696117993515,
+  "text": "−0.05",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b1][32][td_full_src].raw.vs_ref.mean"
+ },
+ "vsjoint.full.l3": {
+  "value": -0.0937781626888052,
+  "text": "−0.09",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b2][32][td_full_src].raw.vs_ref.mean"
+ },
+ "vsjoint.full.l4": {
+  "value": -0.09533141690811373,
+  "text": "−0.10",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b3][32][td_full_src].raw.vs_ref.mean"
+ },
+ "vsjoint.full.l5": {
+  "value": 0.016681981538853016,
+  "text": "0.02",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b4][32][td_full_src].raw.vs_ref.mean"
+ },
+ "vsjoint.full.l6": {
+  "value": -0.2723904396391077,
+  "text": "−0.27",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b5][32][td_full_src].raw.vs_ref.mean"
+ },
+ "vsjoint.full.l7": {
+  "value": -0.3464547774452515,
+  "text": "−0.35",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b6][32][td_full_src].raw.vs_ref.mean"
+ },
+ "vsjoint.full.l8": {
+  "value": -0.8269701510917228,
+  "text": "−0.83",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b7][32][td_full_src].raw.vs_ref.mean"
+ },
+ "vsjoint.full.l9": {
+  "value": -1.1902898835626818,
+  "text": "−1.19",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][td_full_src].raw.vs_ref.mean"
+ },
+ "vsjoint.logit.l10": {
+  "value": -0.39868472174663405,
+  "text": "−0.40",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b9][32][logit].raw.vs_ref.mean"
+ },
+ "vsjoint.logit.l2": {
+  "value": -0.49093903362450203,
+  "text": "−0.49",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b1][32][logit].raw.vs_ref.mean"
+ },
+ "vsjoint.logit.l3": {
+  "value": -0.44090443108637445,
+  "text": "−0.44",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b2][32][logit].raw.vs_ref.mean"
+ },
+ "vsjoint.logit.l4": {
+  "value": -0.43602004827675955,
+  "text": "−0.44",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b3][32][logit].raw.vs_ref.mean"
+ },
+ "vsjoint.logit.l5": {
+  "value": -0.4404169915253727,
+  "text": "−0.44",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b4][32][logit].raw.vs_ref.mean"
+ },
+ "vsjoint.logit.l6": {
+  "value": -1.3494121078702308,
+  "text": "−1.35",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b5][32][logit].raw.vs_ref.mean"
+ },
+ "vsjoint.logit.l7": {
+  "value": -1.7581134761014714,
+  "text": "−1.76",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b6][32][logit].raw.vs_ref.mean"
+ },
+ "vsjoint.logit.l8": {
+  "value": -2.3287027950526147,
+  "text": "−2.33",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b7][32][logit].raw.vs_ref.mean"
+ },
+ "vsjoint.logit.l9": {
+  "value": -1.7791745331231377,
+  "text": "−1.78",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][logit].raw.vs_ref.mean"
+ },
+ "vsjoint.mich.l10": {
+  "value": 0.049238689132589754,
+  "text": "0.05",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b9][32][sc_act].raw.vs_ref.mean"
+ },
+ "vsjoint.mich.l2": {
+  "value": -0.17613904655712936,
+  "text": "−0.18",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b1][32][sc_act].raw.vs_ref.mean"
+ },
+ "vsjoint.mich.l3": {
+  "value": -0.1926367788533169,
+  "text": "−0.19",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b2][32][sc_act].raw.vs_ref.mean"
+ },
+ "vsjoint.mich.l4": {
+  "value": -0.16618782991014908,
+  "text": "−0.17",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b3][32][sc_act].raw.vs_ref.mean"
+ },
+ "vsjoint.mich.l5": {
+  "value": -0.08225821637142125,
+  "text": "−0.08",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b4][32][sc_act].raw.vs_ref.mean"
+ },
+ "vsjoint.mich.l6": {
+  "value": 0.05634851338564971,
+  "text": "0.06",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b5][32][sc_act].raw.vs_ref.mean"
+ },
+ "vsjoint.mich.l7": {
+  "value": -0.03651395270589039,
+  "text": "−0.04",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b6][32][sc_act].raw.vs_ref.mean"
+ },
+ "vsjoint.mich.l8": {
+  "value": -0.3610231747531755,
+  "text": "−0.36",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b7][32][sc_act].raw.vs_ref.mean"
+ },
+ "vsjoint.mich.l9": {
+  "value": -0.7050421794319708,
+  "text": "−0.71",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][sc_act].raw.vs_ref.mean"
+ },
+ "vsjoint.own.l10": {
+  "value": -0.26593140896458,
+  "text": "−0.27",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b9][32][persite].raw.vs_ref.mean"
+ },
+ "vsjoint.own.l10.below": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b9][32][persite].raw.vs_ref.n_below"
+ },
+ "vsjoint.own.l10.max": {
+  "value": -0.17442287895112518,
+  "text": "−0.17",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b9][32][persite].raw.vs_ref.max"
+ },
+ "vsjoint.own.l10.min": {
+  "value": -0.37758711941781326,
+  "text": "−0.38",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b9][32][persite].raw.vs_ref.min"
+ },
+ "vsjoint.own.l2": {
+  "value": -0.01576334702782335,
+  "text": "−0.02",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b1][32][persite].raw.vs_ref.mean"
+ },
+ "vsjoint.own.l2.below": {
+  "value": 2,
+  "text": "2",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b1][32][persite].raw.vs_ref.n_below"
+ },
+ "vsjoint.own.l2.max": {
+  "value": 0.003440750369343797,
+  "text": "0.00",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b1][32][persite].raw.vs_ref.max"
+ },
+ "vsjoint.own.l2.min": {
+  "value": -0.0351626321721438,
+  "text": "−0.04",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b1][32][persite].raw.vs_ref.min"
+ },
+ "vsjoint.own.l3": {
+  "value": -0.01105753089044514,
+  "text": "−0.01",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b2][32][persite].raw.vs_ref.mean"
+ },
+ "vsjoint.own.l3.below": {
+  "value": 1,
+  "text": "1",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b2][32][persite].raw.vs_ref.n_below"
+ },
+ "vsjoint.own.l3.max": {
+  "value": 0.013695828343243552,
+  "text": "0.01",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b2][32][persite].raw.vs_ref.max"
+ },
+ "vsjoint.own.l3.min": {
+  "value": -0.04312963371341513,
+  "text": "−0.04",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b2][32][persite].raw.vs_ref.min"
+ },
+ "vsjoint.own.l4": {
+  "value": -0.04387003836991943,
+  "text": "−0.04",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b3][32][persite].raw.vs_ref.mean"
+ },
+ "vsjoint.own.l4.below": {
+  "value": 3,
+  "text": "3",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b3][32][persite].raw.vs_ref.n_below"
+ },
+ "vsjoint.own.l4.max": {
+  "value": -0.009078677804307529,
+  "text": "−0.01",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b3][32][persite].raw.vs_ref.max"
+ },
+ "vsjoint.own.l4.min": {
+  "value": -0.07329567355466657,
+  "text": "−0.07",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b3][32][persite].raw.vs_ref.min"
+ },
+ "vsjoint.own.l5": {
+  "value": -0.09700705868249765,
+  "text": "−0.10",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b4][32][persite].raw.vs_ref.mean"
+ },
+ "vsjoint.own.l5.below": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b4][32][persite].raw.vs_ref.n_below"
+ },
+ "vsjoint.own.l5.max": {
+  "value": -0.06257169379856528,
+  "text": "−0.06",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b4][32][persite].raw.vs_ref.max"
+ },
+ "vsjoint.own.l5.min": {
+  "value": -0.11521191306239874,
+  "text": "−0.12",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b4][32][persite].raw.vs_ref.min"
+ },
+ "vsjoint.own.l6": {
+  "value": -0.16904048733549887,
+  "text": "−0.17",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b5][32][persite].raw.vs_ref.mean"
+ },
+ "vsjoint.own.l6.below": {
+  "value": 3,
+  "text": "3",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b5][32][persite].raw.vs_ref.n_below"
+ },
+ "vsjoint.own.l6.max": {
+  "value": 0.0020383677769463377,
+  "text": "0.00",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b5][32][persite].raw.vs_ref.max"
+ },
+ "vsjoint.own.l6.min": {
+  "value": -0.3484867069602309,
+  "text": "−0.35",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b5][32][persite].raw.vs_ref.min"
+ },
+ "vsjoint.own.l7": {
+  "value": -0.1413790729075063,
+  "text": "−0.14",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b6][32][persite].raw.vs_ref.mean"
+ },
+ "vsjoint.own.l7.below": {
+  "value": 3,
+  "text": "3",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b6][32][persite].raw.vs_ref.n_below"
+ },
+ "vsjoint.own.l7.max": {
+  "value": 0.08650092803722932,
+  "text": "0.09",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b6][32][persite].raw.vs_ref.max"
+ },
+ "vsjoint.own.l7.min": {
+  "value": -0.3009234036837343,
+  "text": "−0.30",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b6][32][persite].raw.vs_ref.min"
+ },
+ "vsjoint.own.l8": {
+  "value": -0.505567568342595,
+  "text": "−0.51",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b7][32][persite].raw.vs_ref.mean"
+ },
+ "vsjoint.own.l8.below": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b7][32][persite].raw.vs_ref.n_below"
+ },
+ "vsjoint.own.l8.max": {
+  "value": -0.40500765674244266,
+  "text": "−0.41",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b7][32][persite].raw.vs_ref.max"
+ },
+ "vsjoint.own.l8.min": {
+  "value": -0.5940107654439765,
+  "text": "−0.59",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b7][32][persite].raw.vs_ref.min"
+ },
+ "vsjoint.own.l9": {
+  "value": -0.8332461187528445,
+  "text": "−0.83",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][persite].raw.vs_ref.mean"
+ },
+ "vsjoint.own.l9.below": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][persite].raw.vs_ref.n_below"
+ },
+ "vsjoint.own.l9.max": {
+  "value": -0.7030048050805021,
+  "text": "−0.70",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][persite].raw.vs_ref.max"
+ },
+ "vsjoint.own.l9.min": {
+  "value": -0.9460285175043938,
+  "text": "−0.95",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][persite].raw.vs_ref.min"
+ },
+ "vsrand.full.l10": {
+  "value": -4.971413074795016,
+  "text": "−4.97",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b9][32][td_full_src].raw.vs_rand.mean"
+ },
+ "vsrand.full.l2": {
+  "value": 0.301839454595893,
+  "text": "0.30",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b1][32][td_full_src].raw.vs_rand.mean"
+ },
+ "vsrand.full.l3": {
+  "value": 0.0447694681531814,
+  "text": "0.04",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b2][32][td_full_src].raw.vs_rand.mean"
+ },
+ "vsrand.full.l4": {
+  "value": -0.09373667998744445,
+  "text": "−0.09",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b3][32][td_full_src].raw.vs_rand.mean"
+ },
+ "vsrand.full.l5": {
+  "value": -0.32323448318944503,
+  "text": "−0.32",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b4][32][td_full_src].raw.vs_rand.mean"
+ },
+ "vsrand.full.l6": {
+  "value": -2.0478294743646104,
+  "text": "−2.05",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b5][32][td_full_src].raw.vs_rand.mean"
+ },
+ "vsrand.full.l7": {
+  "value": -2.8603213857062766,
+  "text": "−2.86",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b6][32][td_full_src].raw.vs_rand.mean"
+ },
+ "vsrand.full.l8": {
+  "value": -3.5958148153426577,
+  "text": "−3.60",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b7][32][td_full_src].raw.vs_rand.mean"
+ },
+ "vsrand.full.l9": {
+  "value": -4.797213099199526,
+  "text": "−4.80",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][td_full_src].raw.vs_rand.mean"
+ },
+ "vsrand.joint.l10": {
+  "value": -4.847014282012667,
+  "text": "−4.85",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b9][32][td_pairs].raw.vs_rand.mean"
+ },
+ "vsrand.joint.l10.below": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b9][32][td_pairs].raw.vs_rand.n_below"
+ },
+ "vsrand.joint.l2": {
+  "value": 0.34767683204454525,
+  "text": "0.35",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b1][32][td_pairs].raw.vs_rand.mean"
+ },
+ "vsrand.joint.l2.below": {
+  "value": 0,
+  "text": "0",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b1][32][td_pairs].raw.vs_rand.n_below"
+ },
+ "vsrand.joint.l3": {
+  "value": 0.1396938635762084,
+  "text": "0.14",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b2][32][td_pairs].raw.vs_rand.mean"
+ },
+ "vsrand.joint.l3.below": {
+  "value": 0,
+  "text": "0",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b2][32][td_pairs].raw.vs_rand.n_below"
+ },
+ "vsrand.joint.l4": {
+  "value": 0.0015274579034548,
+  "text": "0.00",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b3][32][td_pairs].raw.vs_rand.mean"
+ },
+ "vsrand.joint.l4.below": {
+  "value": 2,
+  "text": "2",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b3][32][td_pairs].raw.vs_rand.n_below"
+ },
+ "vsrand.joint.l5": {
+  "value": -0.34083275898669724,
+  "text": "−0.34",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b4][32][td_pairs].raw.vs_rand.mean"
+ },
+ "vsrand.joint.l5.below": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b4][32][td_pairs].raw.vs_rand.n_below"
+ },
+ "vsrand.joint.l6": {
+  "value": -1.7642859627129346,
+  "text": "−1.76",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b5][32][td_pairs].raw.vs_rand.mean"
+ },
+ "vsrand.joint.l6.below": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b5][32][td_pairs].raw.vs_rand.n_below"
+ },
+ "vsrand.joint.l7": {
+  "value": -2.492971763323746,
+  "text": "−2.49",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b6][32][td_pairs].raw.vs_rand.mean"
+ },
+ "vsrand.joint.l7.below": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b6][32][td_pairs].raw.vs_rand.n_below"
+ },
+ "vsrand.joint.l8": {
+  "value": -2.7318045977022267,
+  "text": "−2.73",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b7][32][td_pairs].raw.vs_rand.mean"
+ },
+ "vsrand.joint.l8.below": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b7][32][td_pairs].raw.vs_rand.n_below"
+ },
+ "vsrand.joint.l9": {
+  "value": -3.5847506778895477,
+  "text": "−3.58",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][td_pairs].raw.vs_rand.mean"
+ },
+ "vsrand.joint.l9.below": {
+  "value": 4,
+  "text": "4",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][td_pairs].raw.vs_rand.n_below"
+ },
+ "vsrand.logit.l10": {
+  "value": -5.272518156541843,
+  "text": "−5.27",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b9][32][logit].raw.vs_rand.mean"
+ },
+ "vsrand.logit.l2": {
+  "value": -0.13641908568126637,
+  "text": "−0.14",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b1][32][logit].raw.vs_rand.mean"
+ },
+ "vsrand.logit.l3": {
+  "value": -0.29537786995418636,
+  "text": "−0.30",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b2][32][logit].raw.vs_rand.mean"
+ },
+ "vsrand.logit.l4": {
+  "value": -0.4180849592552165,
+  "text": "−0.42",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b3][32][logit].raw.vs_rand.mean"
+ },
+ "vsrand.logit.l5": {
+  "value": -0.7691430896376936,
+  "text": "−0.77",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b4][32][logit].raw.vs_rand.mean"
+ },
+ "vsrand.logit.l6": {
+  "value": -3.1478049503191636,
+  "text": "−3.15",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b5][32][logit].raw.vs_rand.mean"
+ },
+ "vsrand.logit.l7": {
+  "value": -4.307599361007187,
+  "text": "−4.31",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b6][32][logit].raw.vs_rand.mean"
+ },
+ "vsrand.logit.l8": {
+  "value": -5.155904211733087,
+  "text": "−5.16",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b7][32][logit].raw.vs_rand.mean"
+ },
+ "vsrand.logit.l9": {
+  "value": -5.3948830546705775,
+  "text": "−5.39",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][logit].raw.vs_rand.mean"
+ },
+ "vsrand.mich.l10": {
+  "value": -4.760730804034586,
+  "text": "−4.76",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b9][32][sc_act].raw.vs_rand.mean"
+ },
+ "vsrand.mich.l2": {
+  "value": 0.17358797209181553,
+  "text": "0.17",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b1][32][sc_act].raw.vs_rand.mean"
+ },
+ "vsrand.mich.l3": {
+  "value": -0.052276906430565734,
+  "text": "−0.05",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b2][32][sc_act].raw.vs_rand.mean"
+ },
+ "vsrand.mich.l4": {
+  "value": -0.16355932248237973,
+  "text": "−0.16",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b3][32][sc_act].raw.vs_rand.mean"
+ },
+ "vsrand.mich.l5": {
+  "value": -0.4230141164819743,
+  "text": "−0.42",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b4][32][sc_act].raw.vs_rand.mean"
+ },
+ "vsrand.mich.l6": {
+  "value": -1.713884199977853,
+  "text": "−1.71",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b5][32][sc_act].raw.vs_rand.mean"
+ },
+ "vsrand.mich.l7": {
+  "value": -2.5408415586401594,
+  "text": "−2.54",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b6][32][sc_act].raw.vs_rand.mean"
+ },
+ "vsrand.mich.l8": {
+  "value": -3.1096307851437444,
+  "text": "−3.11",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b7][32][sc_act].raw.vs_rand.mean"
+ },
+ "vsrand.mich.l9": {
+  "value": -4.305322086444396,
+  "text": "−4.31",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][sc_act].raw.vs_rand.mean"
+ },
+ "vsrand.own.l10": {
+  "value": -5.142242753650794,
+  "text": "−5.14",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b9][32][persite].raw.vs_rand.mean"
+ },
+ "vsrand.own.l2": {
+  "value": 0.3311171391685229,
+  "text": "0.33",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b1][32][persite].raw.vs_rand.mean"
+ },
+ "vsrand.own.l3": {
+  "value": 0.1281557287953196,
+  "text": "0.13",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b2][32][persite].raw.vs_rand.mean"
+ },
+ "vsrand.own.l4": {
+  "value": -0.04246730721225309,
+  "text": "−0.04",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b3][32][persite].raw.vs_rand.mean"
+ },
+ "vsrand.own.l5": {
+  "value": -0.43923309148221046,
+  "text": "−0.44",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b4][32][persite].raw.vs_rand.mean"
+ },
+ "vsrand.own.l6": {
+  "value": -1.937970278759443,
+  "text": "−1.94",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b5][32][persite].raw.vs_rand.mean"
+ },
+ "vsrand.own.l7": {
+  "value": -2.6346691630455195,
+  "text": "−2.63",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b6][32][persite].raw.vs_rand.mean"
+ },
+ "vsrand.own.l8": {
+  "value": -3.240525512477179,
+  "text": "−3.24",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b7][32][persite].raw.vs_rand.mean"
+ },
+ "vsrand.own.l9": {
+  "value": -4.430046083944921,
+  "text": "−4.43",
+  "tier": "P",
+  "source": "cg/results/pooled.json:pooled[b8][32][persite].raw.vs_rand.mean"
+ }
+}

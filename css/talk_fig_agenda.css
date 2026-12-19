@@ -1,0 +1,29 @@
+/* Talk tab: research-agenda flowchart (t-agenda) and the "Next" list on t-end. */
+.talk .tfig[data-tfig="agenda"] .tfig-body svg { max-height: calc(100vh - 280px); }
+.talk .ta-node rect { stroke-width: 2; }
+.talk .ta-off rect { fill: var(--surface); stroke: var(--mute-2); }
+.talk .tk-svg .ta-off .ta-t { fill: var(--mute); }
+.talk .ta-on rect { fill: color-mix(in srgb, var(--accent) 14%, var(--surface)); stroke: var(--accent); }
+.talk .ta-here rect { fill: color-mix(in srgb, var(--accent) 32%, var(--surface)); stroke-width: 5; }
+.talk .tk-svg .ta-t { font: 600 22px var(--sans); fill: var(--fg); }
+.talk .tk-svg .ta-here .ta-t { font: 700 29px var(--sans); }
+.talk .tk-svg .ta-s { font: 400 20px var(--sans); fill: var(--ink-2); }
+.talk .tk-svg .ta-off .ta-s { fill: var(--mute); }
+.talk .tk-svg .ta-here .ta-s { font: 650 23px var(--sans); fill: var(--accent); }
+.talk .tk-svg .ta-go { font: 400 20px var(--sans); fill: var(--mute); }
+.talk .ta-link:hover rect, .talk .ta-link:focus-visible rect { stroke: var(--fg); }
+.talk .ta-link:hover .ta-go { fill: var(--accent); }
+.talk .ta-edge { fill: none; stroke: var(--mute-2); stroke-width: 3; }
+.talk .ta-edge-hot { stroke: var(--accent); stroke-width: 4.5; }
+.talk .ta-head { fill: var(--mute-2); }
+.talk .ta-head-hot { fill: var(--accent); }
+.talk .ta-sw { stroke-width: 2; }
+.talk .ta-sw-off { fill: var(--surface); stroke: var(--mute-2); }
+.talk .ta-sw-on { fill: color-mix(in srgb, var(--accent) 14%, var(--surface)); stroke: var(--accent); }
+
+/* t-end: future goals */
+.talk .t-next { margin-top: 28px; max-width: 68em; }
+.talk .t-next h3 { margin: 0 0 8px; font: 650 clamp(15px, 1.2vw, 17px) var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--accent); }
+.talk .t-next ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.talk .t-next li { font: 400 clamp(18px, 1.6vw, 22px)/1.35 var(--sans); color: var(--fg); }
+.talk .t-next li b { font-weight: 650; }

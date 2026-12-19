@@ -1,0 +1,40 @@
+/* Talk tab: slide t-lineup (player + per-layer residual underneath). Colours from theme variables only. */
+.talk #t-lineup .pf-foot { grid-template-columns: auto 1fr; margin-top: 8px; }
+.talk #t-lineup .pf-foot .pf-key { grid-column: auto; }
+.talk #t-lineup .tfig[data-tfig="lineup-resid"] { margin-top: 6px; }
+.talk #t-lineup .tfig > figcaption { max-width: none; margin-top: 4px; }
+.talk .lr-svg { display: block; font-family: var(--sans); overflow: visible; }
+.talk .lr-svg text { fill: var(--fg); }
+.talk .lr-svg .lr-tick { font-variant-numeric: tabular-nums; }
+.talk .lr-svg .lr-tick { font-size: 18px; fill: var(--mute); }
+.talk .lr-svg .lr-axt { font-size: 18px; fill: var(--mute); }
+.talk .lr-svg .lr-lab { font-size: 20px; font-weight: 650; }
+.talk .lr-svg .lr-ov { font-weight: 500; fill: var(--mute); }
+.talk .lr-grid { stroke: var(--line); stroke-width: 1; }
+.talk .lr-zero { stroke: var(--mute); stroke-width: 1.25; }
+.talk .lr-line { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.talk .lr-leader { stroke-width: 1.25; }
+.talk .lr-cline { stroke: var(--accent); stroke-width: 2.5; }
+.talk .lr-dot { stroke: var(--bg); stroke-width: 2; }
+/* network colours (one per network: underline at its panel name, its line in the residual chart); chosen away from the
+   class colours of the dots where possible */
+.talk { --lu-net-1: #3fb3e8; --lu-net-2: #b07cf0; --lu-net-3: #e34948; }
+.talk #t-lineup .pf-ptitle b.lu-name { font-size: 24px; border-bottom: 5px solid var(--lu-col); padding-bottom: 1px; line-height: 1.25; }
+.talk #t-lineup .lu-gwrap { display: block; flex-basis: 100%; }
+.talk #t-lineup .lu-glyph { display: block; width: 100%; max-width: 230px; height: auto; margin: 6px 0 0; overflow: visible; }
+.talk #t-lineup .pf-psub.lu-kind { color: var(--fg); font-weight: 600; }
+body.t-present .talk #t-lineup .pf-psub { font-size: 20px; }
+.talk #t-lineup .pf-psub + .pf-psub { display: none; }
+.talk #t-lineup .t-cap { margin: 2px 0 0; font: 400 18px/1.35 var(--sans); color: var(--ink-2); }
+.talk #t-lineup .pfig[data-minimal] { max-width: 100%; margin-top: 4px; }
+.talk #t-lineup .pfig[data-minimal] .pf-panel { min-width: 0; }
+.talk #t-lineup .pfig[data-minimal] .lu-gwrap { display: none; }
+.talk #t-lineup .pfig[data-minimal] .pf-ptitle b.lu-name { border: 0; padding: 0; font-size: 19px; line-height: 1.2; }
+.talk #t-lineup .pfig[data-minimal] .pf-psub { display: none; }
+.talk #t-lineup .tfig[data-tfig="lineup-resid"] { margin-top: 0; width: 100%; }
+.talk #t-lineup .lr-svg { width: 100%; height: 190px; }
+.talk #t-lineup .lr-svg .lr-axt { font-size: 16px; }
+.talk #t-lineup .lr-svg .lr-tick { font-size: 15px; }
+.talk #t-lineup .lr-svg .lr-lab { font-size: 17px; }
+.talk #t-lineup .lr-svg .lr-ov { display: none; }
+.talk #t-lineup .lr-svg .lr-cline { stroke-width: 2; }
