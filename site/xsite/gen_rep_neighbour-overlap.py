@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html as H
 import json
 import math
 import random
@@ -61,6 +62,9 @@ PAIRS = [(a, b) for a in range(len(NETS)) for b in range(a + 1, len(NETS))]     
 SUBM = sorted((int(m) for m in D["sub"]["hard15"]), reverse=True)                 # [1000, 500]
 NFULL = D["N"]
 SHOW_L = [0, 9, 11]                                                               # layers 1, 10 and logits
+# (N, s) points with an overlap for the seed pair, in order of s / N: full set at every s, subsets at s = 15 and 50
+FRAC = sorted([(NFULL, s) for s in SCALES] + [(m, s) for m in SUBM for s in (15, 50)], key=lambda p: p[1] / p[0])
+BRK = FRAC.index((NFULL, 50))                                                     # the near-tie step: N = 2,000, s = 50 → N = 500, s = 15
 
 arr = lambda k, f: np.asarray(D["kernels"][k][f], float)
 
@@ -81,6 +85,11 @@ def grouped(n):
 
 def pk(a, b):
     return f"{NETS[a]}.{NETS[b]}"
+
+
+def fkey(r, N, s, l):
+    """Fact key of the seed pair's overlap under rule r at probe size N and s neighbours (subsets: mean over subsets)."""
+    return f"ov.{r}{s}.{pk(0, 1)}.{l}" if N == NFULL else f"sub.{r}{s}.{N}.{l}"
 
 
 # ---------------------------------------------------------------- facts
@@ -152,6 +161,27 @@ def facts():
         sd = a.std(0, ddof=1)[iu].ravel()
         fx(f"sd.{r}", float(np.median(sd)), 3, src(f"sub/{r}{S0}/{SUBM[-1]}: sample SD over subsets, median over pairs × layers"))
         fx(f"sdmax.{r}", float(sd.max()), 3, src(f"sub/{r}{S0}/{SUBM[-1]}: sample SD over subsets, max over pairs × layers"))
+    # s / N: the seven (N, s) points in order of s / N; does overlap rise along them in every pair and layer?
+    for N, s in FRAC:
+        pct = 100 * s / N
+        fx(f"frac.{N}.{s}", pct, 2, f"s / N = {s} / {N}, in percent", text=f"{pct:.2f}".rstrip("0").rstrip("."), tier="S")
+    for r in ("hard", "row", "glob"):
+        A = np.stack([arr(f"{r}{s}", "same") if N == NFULL else np.asarray(D["sub"][f"{r}{s}"][str(N)], float).mean(0)
+                      for N, s in FRAC])[:, iu[0], iu[1], :]                       # (7 points, 15 pairs, 12 layers)
+        d = np.diff(A, axis=0)
+        bad = np.argwhere(d <= 0)
+        steps = sorted({int(k) for k in bad[:, 0]})
+        V[f"brkstep.{r}"] = steps
+        if r == "glob":
+            fx("nbrklast.glob", int((d[-1] <= 0).sum()), 0, src("glob: pairs × layers that fall at the last step in s / N"))
+        fx(f"mono.{r}", int((d > 0).all(0).sum()), 0, src(f"kernels/{r}<s>/same and sub/{r}<s>/<N>: pairs × layers whose overlap rises at every step in s / N"))
+        fx(f"nbrk.{r}", int((~(d > 0).all(0)).sum()), 0, src(f"kernels/{r}<s>/same and sub/{r}<s>/<N>: pairs × layers with a fall at some step in s / N"))
+        if len(bad):
+            fx(f"brk.{r}", float(-d.min()), 3, src(f"largest fall between neighbouring s / N points, {r}"))
+    # every break, hard or soft, is the one step from N = 2,000 at s = 50 to N = 500 at s = 15
+    assert FRAC[BRK + 1] == (SUBM[-1], 15) and all(V[f"brkstep.{r}"] in ([], [BRK]) for r in ("hard", "row"))
+    assert set(V["brkstep.glob"]) <= {BRK, len(FRAC) - 2}
+    assert all(np.all(np.diff([F.v(fkey("hard", N, s, l)) for N, s in FRAC]) > 0) for l in SHOW_L)
     # s = 150: does the seed pair still fall in the late layers?
     h150 = arr("hard150", "same")[0, 1]
     V["min150"] = int(np.argmin(h150))
@@ -358,13 +388,6 @@ def ntxt(m):
     return ft("n") if m == NFULL else ft(f"m.{m}")
 
 
-def ax_N():
-    ms = sorted(SUBM + [NFULL])
-    a, b = math.log2(ms[0]), math.log2(ms[-1])
-    return {"pos": lambda v: (math.log2(v) - a) / (b - a), "ticks": [(m, ntxt(m), m == NFULL) for m in ms],
-            "label": "N, probe images (log scale)"}
-
-
 def scale_plot():
     series = []
     for s in SCALES:
@@ -382,34 +405,89 @@ def scale_plot():
     return rep.lineplot(series, rep.ax_layer(), yax, W=360, Ht=270, right=58, maxw=520, label=lab, notes=notes)
 
 
-def probe_plot():
-    ms = sorted(SUBM + [NFULL])
+LW = {0: "layer 1", 9: "layer 10", 11: "logits"}
+SHAPE_N = {2000: "circle", 1000: "square", 500: "triangle"}
+LSHADE = {0: 45, 9: 72, 11: 100}                                                    # hard colour, lighter for earlier layers
+
+
+def lcol(l):
+    return RC["hard"] if LSHADE[l] == 100 else f"color-mix(in srgb, {RC['hard']} {LSHADE[l]}%, var(--bg))"
+FRAC_TICKS = [(2000, 15), (1000, 15), (2000, 50), (1000, 50), (500, 50)]               # 0.75 %, 1.5 %, 2.5 %, 5 %, 10 %
+
+
+def fpct(N, s):
+    return f"{ft(f'frac.{N}.{s}')}%"
+
+
+def tokpct(N, s):
+    return f"{tok(f'frac.{N}.{s}')}%"
+
+
+def ax_frac():
+    lo, hi = math.log(FRAC[0][1] / FRAC[0][0]), math.log(FRAC[-1][1] / FRAC[-1][0])
+    return {"pos": lambda v: (math.log(v) - lo) / (hi - lo), "ticks": [(s / N, fpct(N, s), False) for N, s in FRAC_TICKS],
+            "label": "s / N (log scale)"}
+
+
+def shape(kind, x, y, colour, title="", r=4.2):
+    st = f'style="fill:{colour};stroke:var(--bg);stroke-width:1.2"'
+    t = f"<title>{H.escape(title)}</title>" if title else ""
+    if kind == "circle":
+        return f'<circle cx="{f1(x)}" cy="{f1(y)}" r="{r}" {st}>{t}</circle>'
+    if kind == "square":
+        q = r * .9
+        return f'<rect x="{f1(x - q)}" y="{f1(y - q)}" width="{f1(2 * q)}" height="{f1(2 * q)}" {st}>{t}</rect>'
+    q = r * 1.25
+    return (f'<path d="M{f1(x)},{f1(y - q)}L{f1(x + q * .95)},{f1(y + q * .7)}L{f1(x - q * .95)},{f1(y + q * .7)}Z" '
+            f'{st}>{t}</path>')
+
+
+def frac_plot():
+    """Hard overlap of the seed pair against s / N: seven (N, s) points per layer, joined in order of s / N; shape = N."""
     series = []
-    LW = {0: "layer 1", 9: "layer 10", 11: "logits"}
+    for l in SHOW_L:
+        series.append({"pts": [(s / N, F.v(fkey("hard", N, s, l))) for N, s in FRAC], "colour": lcol(l), "width": 2,
+                       "label": LW[l], "title": f"{LW[l]}, hard: " + ", ".join(f"{fpct(N, s)} {ft(fkey('hard', N, s, l))}" for N, s in FRAC)})
+    series.append({"pts": [(s / N, s / (N - 1)) for N, s in FRAC], "colour": COL["null"], "dash": "5 3", "width": 1.3,
+                   "label": "chance", "title": "s/(N − 1), the hard overlap of unrelated neighbourhoods"})
+    yax = {"lo": 0, "hi": 1, "ticks": [0, .25, .5, .75, 1], "label": "hard overlap = shared neighbours / s", "sub": "reference × second seed"}
+    pos = {}
 
-    def val(r, m, l):
-        return F.v(f"ov.{r}{S0}.{pk(0, 1)}.{l}") if m == NFULL else F.v(f"sub.{r}{S0}.{m}.{l}")
+    def under(X, Y):
+        pos["X"], pos["Y"] = X, Y
+        return []
+    lab = ("Line chart: hard overlap of the reference network and the second seed against s / N, the share of the probe images "
+           "inside the neighbourhood, at layer 1, layer 10 and the logits; marker shape gives the probe size N. "
+           + "; ".join(f"{LW[l]}: " + ", ".join(f"{fpct(N, s)} (N = {ntxt(N)}, s = {ft(f's.{s}')}) {ft(fkey('hard', N, s, l))}"
+                                                 for N, s in FRAC) for l in SHOW_L) + ".")
+    out = rep.lineplot(series, ax_frac(), yax, W=360, Ht=270, right=62, maxw=520, label=lab, leaders=True, under=under)
+    X, Y = pos["X"], pos["Y"]
+    b = []
+    for l in SHOW_L:
+        for N, s in FRAC:
+            b.append(shape(SHAPE_N[N], X(s / N), Y(F.v(fkey("hard", N, s, l))), lcol(l),
+                           f"{LW[l]}, N = {ntxt(N)}, s = {ft(f's.{s}')}: {ft(fkey('hard', N, s, l))}"))
+    x0, y0 = X(FRAC[3][1] / FRAC[3][0]) + 4, Y(.36)                                        # legend, under the logits line
+    for j, N in enumerate(sorted(SHAPE_N, reverse=True)):
+        b.append(shape(SHAPE_N[N], x0, y0 + j * 15, "var(--ink-2)"))
+        b.append(T(x0 + 9, y0 + j * 15 + 4, f"N = {ntxt(N)}", "xch-end", "start", "fill:var(--ink-2)"))
+    assert out.endswith("</svg>")
+    return out[:-len("</svg>")] + "\n".join(b) + "\n</svg>"
 
-    def txt(r, m, l):
-        return ft(f"ov.{r}{S0}.{pk(0, 1)}.{l}") if m == NFULL else ft(f"sub.{r}{S0}.{m}.{l}")
-    for r in ("row", "hard"):
+
+def frac_table():
+    head = ["reference × second seed, overlap at s / N →"] + [tokpct(N, s) for N, s in FRAC]
+    rows = [["(N, s)"] + [f"{tok('n') if N == NFULL else tok(f'm.{N}')}, {tok(f's.{s}')}" for N, s in FRAC]]
+    for r in ("hard", "row"):
         for l in SHOW_L:
-            series.append({"pts": [(m, val(r, m, l)) for m in ms], "colour": RC[r], "dots": True, "width": 2,
-                           "label": f"{LW[l]}, {'hard' if r == 'hard' else 'soft'}",
-                           "title": f"{LW[l]}, {RN[r]}: " + ", ".join(f"N = {ntxt(m)} {txt(r, m, l)}" for m in ms)})
-    series.append({"pts": [(m, S0 / (m - 1)) for m in ms], "colour": COL["null"], "dash": "5 3", "width": 1.3,
-                   "label": "chance, hard", "title": "s/(N − 1), the hard overlap of unrelated neighbourhoods"})
-    yax = {"lo": 0, "hi": 1, "ticks": [0, .25, .5, .75, 1], "label": f"overlap, s = {ft('s.15')}", "sub": "reference × second seed"}
-    lab = (f"Line chart: overlap of the reference network and the second seed against the number of probe images N, s = {ft('s.15')}, "
-           "at layer 1, layer 10 and the logits, hard and soft (one width per image). "
-           + "; ".join(f"{LW[l]}, {RN[r]}: " + ", ".join(f"N = {ntxt(m)} {txt(r, m, l)}" for m in ms) for r in ("hard", "row") for l in SHOW_L) + ".")
-    return rep.lineplot(series, ax_N(), yax, W=360, Ht=270, right=104, maxw=520, label=lab, leaders=True)
+            rows.append([f"{LW[l]}, {RN[r]}"] + [tok(fkey(r, N, s, l)) for N, s in FRAC])
+    return rep.table(head, rows)
 
 
 # ---------------------------------------------------------------- the page
 def answer():
-    return (f"<strong>No.</strong> Soft overlap orders network pairs as the hard count does (Spearman {tok('rho.lo')}–"
-            f"{tok('rho.hi')} at {tok('s.15')} neighbours); both depend on neighbourhood size relative to probe size.")
+    return (f"<strong>No.</strong> Soft overlap ranks network pairs as hard does (Spearman {tok('rho.lo')}–"
+            f"{tok('rho.hi')}, {tok('s.15')} neighbours); both track neighbourhood size as a fraction of the probe set.")
 
 
 def summary():
@@ -421,9 +499,10 @@ def summary():
         rep.card("held", f"every pair of networks and layer ({tok('ncells')})", f"ρ = {tok('rho.row15')}",
                  "Spearman correlation of soft with hard overlap", f"{PRE}-rank",
                  f"one width per layer: {tok('rho.glob15')} · s = {tok('s.150')}: {tok('rho.row150')}"),
-        rep.card("mixed", "neighbourhood size s and probe size N", f"{fx2(f'ov.hard15.{s}.11')} → {fx2('sub.hard15.500.11')}",
-                 f"hard overlap of two seeds at the logits, N = {tok('n')} → {tok('m.500')}", f"{PRE}-size",
-                 f"soft: {fx2(f'ov.row15.{s}.11')} → {fx2('sub.row15.500.11')} · s = {tok('s.150')}: no late-layer fall"),
+        rep.card("mixed", "neighbourhood as a share of the probe set, s / N",
+                 f"{fx2(fkey('hard', *FRAC[0], 11))} → {fx2(fkey('hard', *FRAC[-1], 11))}",
+                 f"hard overlap of two seeds at the logits, s / N = {tokpct(*FRAC[0])} → {tokpct(*FRAC[-1])}", f"{PRE}-size",
+                 f"hard: in order of s / N in {tok('mono.hard')} of {tok('ncells')} cells · soft: one step out of order in {tok('nbrk.row')}"),
     ]
     cap = (f"Each card: one panel’s statistic. Six ResNet-20s ({', '.join(NL[n] for n in NETS)}), compared on their activations at "
            f"the same layer, {tok('nlay')} layers, N = {tok('n')} CIFAR-10 test images, s = {tok('s.15')} neighbours unless stated.")
@@ -463,23 +542,27 @@ def panels():
               f"{tok('s.150')}: ρ = {tok('rhos.hard')}; soft per image, same: {tok('rhos.row')}.</p>")))
     i150 = V["min150"]
     out.append(rep.panel(
-        f"{PRE}-size", None, "Both depend on neighbourhood size relative to probe size", tag="Neighbourhood size s · probe size N",
+        f"{PRE}-size", None, "Hard overlap is nearly a function of s/N; soft does not remove this",
+        tag="Neighbourhood size s · probe size N",
         figures=[rep.schematic(sch_size(), "What is varied"),
                  rep.plot(scale_plot(), f"one line per s · N = {tok('n')}", "(a) Neighbourhood size s"),
-                 rep.plot(probe_plot(), "one point = mean over disjoint subsets of N images, neighbours recomputed inside each",
-                          "(b) Probe size N")],
-        verdict_=rep.verdict("mixed", f"Both rise as N shrinks; at s = {tok('s.150')} the late-layer fall is gone. Soft does not "
-                                      "remove this."),
+                 rep.plot(frac_plot(), "s/N = share of the probe images inside the neighbourhood · one mark = one (N, s) · one line = one layer",
+                          "(b) Overlap against s / N")],
+        verdict_=rep.verdict("mixed", f"Hard rises with s/N, all three N, in {tok('mono.hard')} of {tok('ncells')} cells; soft "
+                                      f"dips once in {tok('nbrk.row')}, by ≤ {tok('brk.row')}."),
         more=(f"<p>(a) At s = {tok('s.150')} the seed pair’s hard overlap is {tok(f'ov.hard150.{s}.0')} at layer 1, lowest "
               f"{tok('h150.min')} at layer {LNAME[i150]}, and {tok(f'ov.hard150.{s}.11')} at the logits; the within-class "
               f"reference rises to {tok(f'wi.hard150.{s}.11')} there. A class has {tok('perclass')} of the {tok('n')} probe images, "
-              f"so {tok('s.150')} neighbours fill most of an image’s class. (b) Subsets: {tok('reps.500')} disjoint subsets of "
-              f"{tok('m.500')} images, {tok('reps.1000')} of {tok('m.1000')}. Hard at the logits: {tok('sub.hard15.500.11')}, "
-              f"{tok('sub.hard15.1000.11')}, {tok(f'ov.hard15.{s}.11')} for N = {tok('m.500')}, {tok('m.1000')}, {tok('n')}; "
-              f"soft per image {tok('sub.row15.500.11')}, {tok('sub.row15.1000.11')}, {tok(f'ov.row15.{s}.11')}. Sampling noise "
-              f"is small for both: across the {tok('reps.500')} subsets of {tok('m.500')}, the sample standard deviation is "
+              f"so {tok('s.150')} neighbours fill most of an image’s class. (b) Probe sizes below {tok('n')}: the images split into "
+              f"{tok('reps.1000')} disjoint subsets of {tok('m.1000')} and {tok('reps.500')} of {tok('m.500')}, neighbours and widths "
+              f"recomputed inside each; a point is the mean over subsets. Seven points per layer, in order of s / N; each cell below "
+              f"is one pair of networks at one layer. For hard and soft per image, the one step that ever falls is {tokpct(*FRAC[BRK])} (N = {tok('n')}, s = "
+              f"{tok('s.50')}) → {tokpct(*FRAC[BRK + 1])} (N = {tok('m.500')}, s = {tok('s.15')}): hard in {tok('nbrk.hard')} cells "
+              f"(largest fall {tok('brk.hard')}), soft per image in {tok('nbrk.row')} (largest {tok('brk.row')}), soft per layer in {tok('nbrk.glob')} (largest fall {tok('brk.glob')}; "
+              f"{tok('nbrklast.glob')} of these cells also fall at the last step, {tokpct(*FRAC[-2])} → {tokpct(*FRAC[-1])}). Sampling "
+              f"noise: across the {tok('reps.500')} subsets of {tok('m.500')}, the sample standard deviation is "
               f"{tok('sd.hard')} (hard) and {tok('sd.row')} (soft per image), median over the {tok('ncells')} cells; largest "
-              f"{tok('sdmax.hard')} and {tok('sdmax.row')}.</p>")))
+              f"{tok('sdmax.hard')} and {tok('sdmax.row')}.</p>" + frac_table())))
     out.append('<aside class="x-interp" aria-label="Interpretation"><b>Our reading</b> The archived neighbour-overlap results stand as '
                f"measured, at {tok('s.15')} neighbours of {tok('n')} images. What to carry is the neighbourhood size as a fraction "
                "of the probe set, not hard versus soft.</aside>")

@@ -5,6 +5,24 @@
   "tier": "P",
   "source": "cells (pair, layer) where row15 and glob15 both exceed hard15"
  },
+ "brk.glob": {
+  "value": 0.033073559403419495,
+  "text": "0.033",
+  "tier": "P",
+  "source": "nbc/out/summary.json: largest fall between neighbouring s / N points, glob"
+ },
+ "brk.hard": {
+  "value": 0.001665741205215454,
+  "text": "0.002",
+  "tier": "P",
+  "source": "nbc/out/summary.json: largest fall between neighbouring s / N points, hard"
+ },
+ "brk.row": {
+  "value": 0.02231394499540329,
+  "text": "0.022",
+  "tier": "P",
+  "source": "nbc/out/summary.json: largest fall between neighbouring s / N points, row"
+ },
  "chance.hard": {
   "value": 0.007503751875937969,
   "text": "0.0075",
@@ -16,6 +34,48 @@
   "text": "3",
   "tier": "P",
   "source": "nbc/out/summary.json: draws"
+ },
+ "frac.1000.15": {
+  "value": 1.5,
+  "text": "1.5",
+  "tier": "S",
+  "source": "s / N = 15 / 1000, in percent"
+ },
+ "frac.1000.50": {
+  "value": 5.0,
+  "text": "5",
+  "tier": "S",
+  "source": "s / N = 50 / 1000, in percent"
+ },
+ "frac.2000.15": {
+  "value": 0.75,
+  "text": "0.75",
+  "tier": "S",
+  "source": "s / N = 15 / 2000, in percent"
+ },
+ "frac.2000.150": {
+  "value": 7.5,
+  "text": "7.5",
+  "tier": "S",
+  "source": "s / N = 150 / 2000, in percent"
+ },
+ "frac.2000.50": {
+  "value": 2.5,
+  "text": "2.5",
+  "tier": "S",
+  "source": "s / N = 50 / 2000, in percent"
+ },
+ "frac.500.15": {
+  "value": 3.0,
+  "text": "3",
+  "tier": "S",
+  "source": "s / N = 15 / 500, in percent"
+ },
+ "frac.500.50": {
+  "value": 10.0,
+  "text": "10",
+  "tier": "S",
+  "source": "s / N = 50 / 500, in percent"
  },
  "h150.min": {
   "value": 0.6311049461364746,
@@ -35,11 +95,53 @@
   "tier": "P",
   "source": "nbc/out/summary.json: sub keys: probe size 500"
  },
+ "mono.glob": {
+  "value": 34,
+  "text": "34",
+  "tier": "P",
+  "source": "nbc/out/summary.json: kernels/glob<s>/same and sub/glob<s>/<N>: pairs × layers whose overlap rises at every step in s / N"
+ },
+ "mono.hard": {
+  "value": 178,
+  "text": "178",
+  "tier": "P",
+  "source": "nbc/out/summary.json: kernels/hard<s>/same and sub/hard<s>/<N>: pairs × layers whose overlap rises at every step in s / N"
+ },
+ "mono.row": {
+  "value": 34,
+  "text": "34",
+  "tier": "P",
+  "source": "nbc/out/summary.json: kernels/row<s>/same and sub/row<s>/<N>: pairs × layers whose overlap rises at every step in s / N"
+ },
  "n": {
   "value": 2000,
   "text": "2,000",
   "tier": "P",
   "source": "nbc/out/summary.json: N"
+ },
+ "nbrk.glob": {
+  "value": 146,
+  "text": "146",
+  "tier": "P",
+  "source": "nbc/out/summary.json: kernels/glob<s>/same and sub/glob<s>/<N>: pairs × layers with a fall at some step in s / N"
+ },
+ "nbrk.hard": {
+  "value": 2,
+  "text": "2",
+  "tier": "P",
+  "source": "nbc/out/summary.json: kernels/hard<s>/same and sub/hard<s>/<N>: pairs × layers with a fall at some step in s / N"
+ },
+ "nbrk.row": {
+  "value": 146,
+  "text": "146",
+  "tier": "P",
+  "source": "nbc/out/summary.json: kernels/row<s>/same and sub/row<s>/<N>: pairs × layers with a fall at some step in s / N"
+ },
+ "nbrklast.glob": {
+  "value": 1,
+  "text": "1",
+  "tier": "P",
+  "source": "nbc/out/summary.json: glob: pairs × layers that fall at the last step in s / N"
  },
  "ncells": {
   "value": 180,
@@ -6071,12 +6173,6 @@
   "tier": "P",
   "source": "nbc/out/summary.json: sub/hard15/500, mean over subsets, [0][1][11]"
  },
- "sub.hard15.500.11.r2": {
-  "value": 0.4814314767718315,
-  "text": "0.48",
-  "tier": "P",
-  "source": "nbc/out/summary.json: sub/hard15/500, mean over subsets, [0][1][11] (2 places)"
- },
  "sub.hard15.500.2": {
   "value": 0.6104961782693863,
   "text": "0.610",
@@ -6221,6 +6317,12 @@
   "tier": "P",
   "source": "nbc/out/summary.json: sub/hard50/500, mean over subsets, [0][1][11]"
  },
+ "sub.hard50.500.11.r2": {
+  "value": 0.7756459414958954,
+  "text": "0.78",
+  "tier": "P",
+  "source": "nbc/out/summary.json: sub/hard50/500, mean over subsets, [0][1][11] (2 places)"
+ },
  "sub.hard50.500.2": {
   "value": 0.6865208745002747,
   "text": "0.687",
@@ -6364,12 +6466,6 @@
   "text": "0.625",
   "tier": "P",
   "source": "nbc/out/summary.json: sub/row15/500, mean over subsets, [0][1][11]"
- },
- "sub.row15.500.11.r2": {
-  "value": 0.6248281449079514,
-  "text": "0.62",
-  "tier": "P",
-  "source": "nbc/out/summary.json: sub/row15/500, mean over subsets, [0][1][11] (2 places)"
  },
  "sub.row15.500.2": {
   "value": 0.8080975264310837,
